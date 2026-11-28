@@ -868,6 +868,20 @@ test('renders the default empty freight listing when empty_reason is absent', ()
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('empty shipping_list with empty_reason 0 prints a line equal to 0', () => {
+  const stdout = output('shipping_list', {
+    action: 'list',
+    page: 1,
+    per_page: 20,
+    total: 0,
+    shipments: [],
+    empty_reason: 0,
+  });
+
+  expect(stdout.split('\n')).toContain('0');
+  expect(stdout).not.toContain('No visible freight contracts.');
+});
+
 test('renders active freight with role, destination, deadline/late, recovery, payout, late fee, cargo, and next step', () => {
   const stdout = output('shipping_active', {
     action: 'active',

@@ -137,7 +137,6 @@ export function formatFacilityMaintenanceUpkeep(row: Record<string, unknown>): s
   return parts.length ? parts.join(', ') : undefined;
 }
 
-/** Item id and finite number as sent. Empty, non-object, or no finite entry prints nothing. */
 export function maintenanceAverageBurnRows(value: unknown): Array<Record<string, string>> | undefined {
   if (!isRecord(value)) return undefined;
   const rows: Array<Record<string, string>> = [];

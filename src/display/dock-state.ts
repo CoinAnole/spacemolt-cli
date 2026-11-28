@@ -69,7 +69,6 @@ export const LOCATION_ALIAS_COPIES: ReadonlyArray<{ dest: string; source: string
   { dest: 'online_players_count', source: 'nearby_player_count' },
 ];
 
-/** Dest-key set for skipping aliased location fields in scalar dumps. */
 export const LOCATION_ALIAS_DUMP_KEYS = new Set(LOCATION_ALIAS_COPIES.map((row) => row.dest));
 
 const ORIGINAL_DETAIL_KEYS = Symbol('originalDetailKeys');

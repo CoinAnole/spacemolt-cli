@@ -76,6 +76,19 @@ describe('rewriteStorageViewHint', () => {
     );
   });
 
+  test('marks the 95 percent pooled threshold with an across-stations title', () => {
+    const rewritten = rewriteStorageViewHint(
+      {
+        base_id: 'alpha',
+        hint: '100 items in storage at alpha, beta',
+        items: [{ item_id: 'iron_ore', quantity: 95 }],
+      },
+      { requestedStationId: 'alpha' },
+    );
+
+    expect(rewritten.storage_title).toBe('across 2 stations');
+  });
+
   test('pooled faction hint keeps the faction label and bunker suffix', () => {
     const rewritten = rewriteStorageViewHint(
       {

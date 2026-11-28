@@ -234,7 +234,7 @@ function renderShippingList(result: Record<string, unknown>): boolean {
     const warning = presentString(listing.warning);
     if (warning !== undefined) warningSent = true;
     // Listing fields, not contract. Only a boolean opens Eligible; only a non-blank string opens Reason.
-    if (typeof listing.eligible === 'boolean') eligibleSent = true;
+    if (formatBoolean(listing.eligible)) eligibleSent = true;
     const reason = trimmedString(listing.ineligible_reason);
     if (reason !== undefined) reasonSent = true;
     rows.push({

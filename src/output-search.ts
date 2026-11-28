@@ -275,15 +275,7 @@ function appendJqPath(parent: string, key: string): string {
 }
 
 function formatOutputSearchValue(value: unknown): string {
-  if (value === null) return 'null';
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean' ||
-    typeof value === 'bigint'
-  ) {
-    return String(value);
-  }
+  if (isScalar(value)) return String(value);
   const rendered = stringifyApiJson(value);
   return rendered === undefined ? String(value) : rendered;
 }

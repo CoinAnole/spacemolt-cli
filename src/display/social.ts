@@ -58,7 +58,7 @@ function emitOptionalLine(label: string, value: unknown): void {
 }
 
 function emitBody(title: string, value: unknown): boolean {
-  if (typeof value !== 'string' || value.trim() === '') return false;
+  if (typeof value !== 'string' || nonBlankSent(value) === undefined) return false;
   emitLine(`\n${c.bright}${title}:${c.reset}`);
   for (const line of value.split(/\r?\n/)) emitLine(line);
   return true;

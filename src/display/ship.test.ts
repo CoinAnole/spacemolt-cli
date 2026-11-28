@@ -542,6 +542,14 @@ test('get_ship prints passive recipe ids', () => {
   expect(stdout).toContain('Passive Recipes: passive_refine_iron_ore');
 });
 
+test('get_ship prints root passive_recipes when ship.passive_recipes is omitted', () => {
+  const fixture = structuredClone(shipFixture) as Record<string, unknown> & { ship: Record<string, unknown> };
+  delete fixture.ship.passive_recipes;
+  fixture.passive_recipes = ['passive_refine_copper'];
+  const stdout = renderShip(fixture).stdout.join('\n');
+  expect(stdout).toContain('Passive Recipes: passive_refine_copper');
+});
+
 test('get_ship prints zero and omitted passive-recipe quantities', () => {
   const fixture = structuredClone(shipFixture) as Record<string, unknown>;
   fixture.passive_recipe_details = [
@@ -1237,6 +1245,16 @@ test('get_wrecks prints a zero cargo quantity', () => {
   expect(lucky).not.toContain('?x');
 });
 
+test('get_wrecks lists cargo from items when cargo is not an array', () => {
+  const fixture = cloneWrecksFixture();
+  const wreck = wreckAt(fixture, 0);
+  delete wreck.cargo;
+  wreck.items = [{ name: 'Iron Ore', quantity: 10 }];
+
+  const lucky = wreckSection(renderGetWrecks(fixture).stdout.join('\n'), 'wreck-1');
+  expect(lucky).toContain('    - 10x Iron Ore');
+});
+
 test('get_wrecks prints a question mark when cargo quantity is omitted', () => {
   const fixture = cloneWrecksFixture();
   const cargo = wreckAt(fixture, 0).cargo as Array<Record<string, unknown>>;
@@ -1246,6 +1264,17 @@ test('get_wrecks prints a question mark when cargo quantity is omitted', () => {
 
   const lucky = wreckSection(renderGetWrecks(fixture).stdout.join('\n'), 'wreck-1');
   expect(lucky).toContain('?x Iron Ore');
+});
+
+test('get_wrecks prints cargo item_id when name is absent', () => {
+  const fixture = cloneWrecksFixture();
+  const cargo = wreckAt(fixture, 0).cargo as Array<Record<string, unknown>>;
+  const item = cargo[0];
+  if (!item) throw new Error('expected cargo item');
+  delete item.name;
+
+  const lucky = wreckSection(renderGetWrecks(fixture).stdout.join('\n'), 'wreck-1');
+  expect(lucky).toContain('10x ore_iron');
 });
 
 test('get_wrecks prints a question mark when a module has no name or id', () => {
@@ -1259,6 +1288,17 @@ test('get_wrecks prints a question mark when a module has no name or id', () => 
 
   const lucky = wreckSection(renderGetWrecks(fixture).stdout.join('\n'), 'wreck-1');
   expect(lucky.split('\n')).toContain('    - ?');
+});
+
+test('get_wrecks prints module type_id when name is absent', () => {
+  const fixture = cloneWrecksFixture();
+  const modules = wreckAt(fixture, 0).modules as Array<Record<string, unknown>>;
+  const fitted = modules[0];
+  if (!fitted) throw new Error('expected module');
+  delete fitted.name;
+
+  const lucky = wreckSection(renderGetWrecks(fixture).stdout.join('\n'), 'wreck-1');
+  expect(lucky).toContain('    - pulse_laser_i');
 });
 
 test('get_wrecks omits the victim suffix when victim_name is omitted', () => {
@@ -1277,6 +1317,15 @@ test('get_wrecks prints Ship unknown when ship name and class are absent', () =>
   const lucky = wreckSection(renderGetWrecks(fixture).stdout.join('\n'), 'wreck-1');
   const shipLine = lucky.split('\n').find((line) => line.startsWith('  Ship:'));
   expect(shipLine).toContain('Ship: unknown');
+});
+
+test('get_wrecks prints wreck_id when id is absent', () => {
+  const fixture = cloneWrecksFixture();
+  const wreck = wreckAt(fixture, 0);
+  delete wreck.id;
+  wreck.wreck_id = 'wreck-fallback';
+  const stdout = renderGetWrecks(fixture).stdout.join('\n');
+  expect(stdout).toContain('Wreck: wreck-fallback');
 });
 
 test('get_wrecks prints (No wrecks at this location) for an empty wrecks array', () => {

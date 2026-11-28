@@ -822,11 +822,6 @@ function craftRentalDisplay(record: Record<string, unknown>): string | undefined
   return record.external === true ? 'yes' : undefined;
 }
 
-function queuePauseReason(value: unknown): string | undefined {
-  if (typeof value !== 'string' || value.trim() === '') return undefined;
-  return value;
-}
-
 function emitCraftCost(label: string, value: unknown): void {
   if (!isRecord(value)) return;
   const inputs = summarizeNamedItemQuantities(value.inputs);
@@ -1369,7 +1364,7 @@ export const genericFormatters = [
           output_display: summarizeNamedItemQuantities(job.produces),
           rental_display: craftRentalDisplay(job),
           escrow_display: formatCreditsAmount(craftEscrowCredits(job)),
-          pause_reason: queuePauseReason(isRecord(job) ? job.pause_reason : undefined),
+          pause_reason: sentNonBlankString(isRecord(job) ? job.pause_reason : undefined),
         }));
         const columns: Array<[string, string[]]> = [
           ['Job', ['job_id']],

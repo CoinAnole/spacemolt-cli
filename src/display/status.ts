@@ -330,10 +330,9 @@ function formatMissionObjectText(value: unknown): string | undefined {
 function formatMissionGiver(value: unknown): string | undefined {
   if (!isRecord(value)) return formatMissionObjectText(value);
 
-  const title =
-    value.title === undefined || value.title === null || value.title === '' ? undefined : String(value.title);
-  const name = value.name === undefined || value.name === null || value.name === '' ? undefined : String(value.name);
-  const id = value.id === undefined || value.id === null || value.id === '' ? undefined : String(value.id);
+  const title = rowsHaveValue([value], ['title']) ? String(value.title) : undefined;
+  const name = rowsHaveValue([value], ['name']) ? String(value.name) : undefined;
+  const id = rowsHaveValue([value], ['id']) ? String(value.id) : undefined;
   const label = [title, name].filter(Boolean).join(' ');
   if (label && id && label !== id) return `${label} (${id})`;
   if (label) return label;

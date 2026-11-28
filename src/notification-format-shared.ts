@@ -3806,7 +3806,6 @@ const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
     headlinePreview('SYSTEM', formatSystemProgressSummaryMessage(data), options),
 
   ship_commission_complete: (data, _notification, options) => {
-    // Receipt when present; null falls through to Policy 5 generic (scalar bag / last resort).
     const receipt = formatShipCommissionReceipt(data);
     if (!receipt) return null;
     return headlinePreview('SHIP READY', receipt, options);

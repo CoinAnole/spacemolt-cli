@@ -167,6 +167,12 @@ describe('emitStationDefences', () => {
     withDisplayRenderBuffer(buffer, () => emitStationDefences({ weapon_reach: 2 }), { plain: true });
     expect(buffer.stdout.join('\n')).toBe('Guns: ? DPS (reach 2)');
   });
+
+  test('emitStationDefences prints Armor 0 when armor is null', () => {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(buffer, () => emitStationDefences({ armor: null }), { plain: true });
+    expect(buffer.stdout.join('\n')).toContain('Armor: 0');
+  });
 });
 
 describe('emitStationIds', () => {
@@ -623,5 +629,19 @@ describe('emitCreditBalance', () => {
     const printed = withDisplayRenderBuffer(buffer, () => emitCreditBalance({ credits: '' }), { plain: true });
     expect(printed).toBe(false);
     expect(buffer.stdout.join('\n')).toBe('');
+  });
+
+  test('emitCreditBalance prints explicit credits 0', () => {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    const printed = withDisplayRenderBuffer(buffer, () => emitCreditBalance({ credits: 0 }), { plain: true });
+    expect(printed).toBe(true);
+    expect(buffer.stdout.join('\n')).toBe('Credits: 0');
+  });
+
+  test('emitCreditBalance omits null credits', () => {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    const printed = withDisplayRenderBuffer(buffer, () => emitCreditBalance({ credits: null }), { plain: true });
+    expect(printed).toBe(false);
+    expect(buffer.stdout.join('\n')).not.toContain('Credits:');
   });
 });

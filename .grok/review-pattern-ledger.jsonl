@@ -138,3 +138,8 @@
 {"family":"test","file":"src/storage-view-display.test.ts","line":79,"quote":"test('pooled faction hint keeps the faction label and bunker suffix', () => {"}
 {"family":"test","file":"src/display/ship.test.ts","line":1925,"quote":"expect(stdout).toContain('yes');"}
 {"family":"test","file":"src/display/jettison.test.ts","line":612,"quote":"output_quantity: '3',"}
+{"family":"test","file":"src/display/status.test.ts","line":8775,"quote":"expect(stdout).toContain('Difficulty: 0');"}
+{"family":"test","file":"src/display/status.test.ts","line":8725,"quote":"expect(stdout).toContain('Dialog: Come back anytime.');"}
+{"family":"test","file":"src/display/status.test.ts","line":8750,"quote":"expect(stdout).toContain('Giver: Dockmaster Vale (npc-vale)');"}
+{"family":"comment","file":"src/notification-format-shared.ts","line":3910,"quote":"// OpenAPI remainder (0.598.3 fallbacks)"}
+{"family":"test","file":"src/display/jettison.test.ts","line":528,"quote":"quantity: 0,"}

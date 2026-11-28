@@ -2415,6 +2415,8 @@ test('get_trades buy price modifier prints buy and sell price modifiers', () => 
 
   expect(stdout).toContain('Buy price modifier:');
   expect(stdout).toContain('Sell price modifier:');
+  expect(stdout).toContain('Buy price modifier: 1.1x');
+  expect(stdout).toContain('Sell price modifier: 0.9x');
 });
 
 test('get_trades buy_price_modifier 0 prints no buy or sell price modifier lines', () => {
@@ -2959,6 +2961,68 @@ test('storage_view with empty storage_title prints Storage and not at earth_stat
   expect(stdout).not.toContain('at earth_station');
 });
 
+test('storage_view ship with modules 0 and cargo_used 0 prints both zeros', () => {
+  const stdout = renderStructuredResult(
+    'storage_view',
+    {
+      base_id: 'earth_station',
+      items: [],
+      ships: [
+        {
+          ship_id: 'ship-1',
+          class_id: 'prospector',
+          modules: 0,
+          cargo_used: 0,
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  const lines = stdout.split('\n');
+  const header = lines.find((line) => line.includes('Ship Name') && line.includes('Mods') && line.includes('Cargo'));
+  const cells = header?.split('|').map((cell) => cell.trim()) ?? [];
+  const row =
+    lines
+      .find((line) => line.includes('ship-1'))
+      ?.split('|')
+      .map((cell) => cell.trim()) ?? [];
+
+  expect(row[cells.indexOf('Mods')]).toBe('0');
+  expect(row[cells.indexOf('Cargo')]).toBe('0');
+});
+
+test('storage_view ship_name Surveyor and class_name Prospector prints Surveyor in the Ship Name cell', () => {
+  const stdout = renderStructuredResult(
+    'storage_view',
+    {
+      base_id: 'earth_station',
+      items: [],
+      ships: [
+        {
+          ship_id: 'ship-1',
+          ship_name: 'Surveyor',
+          class_name: 'Prospector',
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  const lines = stdout.split('\n');
+  const header = lines.find((line) => line.includes('Ship Name'));
+  const cells = header?.split('|').map((cell) => cell.trim()) ?? [];
+  const row =
+    lines
+      .find((line) => line.includes('ship-1'))
+      ?.split('|')
+      .map((cell) => cell.trim()) ?? [];
+
+  expect(row[cells.indexOf('Ship Name')]).toBe('Surveyor');
+});
+
 test('faction storage ignores a non-boolean deposits blocked value', () => {
   const stdout = renderStructuredResult(
     'storage_view',
@@ -3124,6 +3188,31 @@ test('view_orders remaining 0 and quantity 100 prints 0/100', () => {
   expect(stdout).toContain('0/100');
 });
 
+test('view_orders filled_quantity 0 prints 0 in the Filled cell', () => {
+  const stdout = renderStructuredResult(
+    'view_orders',
+    {
+      orders: [
+        {
+          filled_quantity: 0,
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  const lines = stdout.split('\n');
+  const header = lines.find((line) => line.includes('Filled'));
+  const cells = header?.split('|').map((cell) => cell.trim()) ?? [];
+  const row = lines
+    .find((line) => line.includes('|') && line !== header && !line.includes('-+-'))
+    ?.split('|')
+    .map((cell) => cell.trim());
+
+  expect(row?.[cells.indexOf('Filled')]).toContain('0');
+});
+
 test('view_orders quantity without remaining prints the quantity alone', () => {
   const stdout = renderStructuredResult(
     'view_orders',
@@ -3142,6 +3231,32 @@ test('view_orders quantity without remaining prints the quantity alone', () => {
 
   expect(openCell).toContain('100');
   expect(openCell).not.toContain('/');
+});
+
+test('view_orders listing_fee 0 prints 0 cr in the Fee cell', () => {
+  const stdout = renderStructuredResult(
+    'view_orders',
+    {
+      orders: [
+        {
+          listing_fee: 0,
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  const lines = stdout.split('\n');
+  const header = lines.find((line) => line.includes('Fee'));
+  const cells = header?.split('|').map((cell) => cell.trim()) ?? [];
+  const row = lines
+    .find((line) => line.includes('0 cr'))
+    ?.split('|')
+    .map((cell) => cell.trim());
+
+  expect(row?.[cells.indexOf('Fee')]).toContain('0 cr');
+  expect(stdout).not.toContain('=== Response ===');
 });
 
 test('browse_ships listing with hull 0 omits Hull', () => {

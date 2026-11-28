@@ -339,6 +339,20 @@ describe('notification presentation', () => {
     expect(presented.summarizedCount).toBe(0);
   });
 
+  test('leaves a crafting update with a yes-like failed flag individual', () => {
+    const update = {
+      type: 'crafting',
+      msg_type: 'crafting_update',
+      timestamp: '2026-06-29T00:00:00.000Z',
+      data: { failed: 'yes' },
+    };
+
+    const presented = presentNotifications([update]);
+
+    expect(presented.notifications).toEqual([update]);
+    expect(presented.summarizedCount).toBe(0);
+  });
+
   test('leaves crafting completion and failure notifications visible', () => {
     const completed = {
       type: 'crafting',

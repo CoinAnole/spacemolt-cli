@@ -94,6 +94,20 @@ describe('ANSI display helpers', () => {
     ).toBe('coin (Prospector) [DOCKED] [OFFLINE]');
   });
 
+  test('formatPlayer omits docked and offline unless the value is strictly true', () => {
+    const formatted = formatPlayer(
+      {
+        username: 'coin',
+        docked: 1,
+        offline: 1,
+      },
+      colorCodes(true),
+      true,
+    );
+    expect(formatted).not.toContain('[DOCKED]');
+    expect(formatted).not.toContain('[OFFLINE]');
+  });
+
   test('formatPlayer handles anonymous and unknown players', () => {
     expect(formatPlayer({ anonymous: true }, colorCodes(true), true)).toBe('[Anonymous]');
     expect(formatPlayer({})).toBe('Unknown');

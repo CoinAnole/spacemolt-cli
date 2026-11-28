@@ -6693,6 +6693,15 @@ test('faction_profile prints Earned without a slash or with an unknown earned', 
   expect(totalOnly).toContain('Earned: ? / 9');
 });
 
+test('faction_profile prints Points: 0 when achievement points are 0', () => {
+  const stdout = renderCommand('faction_profile', {
+    name: 'Drift Matrix',
+    tag: 'DMX7',
+    achievements: { points: 0 },
+  });
+  expect(stdout).toContain('Points: 0');
+});
+
 test('faction_profile prints a numeric-string leaderboard value without grouping', () => {
   const stdout = renderCommand('faction_profile', {
     name: 'Drift Matrix',
@@ -6701,6 +6710,20 @@ test('faction_profile prints a numeric-string leaderboard value without grouping
   });
   expect(stdout).toContain('1000');
   expect(stdout).not.toContain('1,000');
+});
+
+test('faction_profile prints a rank value of 0', () => {
+  const stdout = renderCommand('faction_profile', {
+    name: 'Drift Matrix',
+    tag: 'DMX7',
+    ranks: [{ label: 'Standing', rank: 1, value: 0 }],
+  });
+  const lines = sectionAfter(stdout, 'Leaderboard Ranks').split('\n');
+  const header = lines.find((line) => line.includes('|') && line.includes('Value'));
+  const row = lines.find((line) => line.includes('|') && line.includes('Standing') && !line.includes('---'));
+  const headers = header?.split('|').map((part) => part.trim()) ?? [];
+  const cells = row?.split('|').map((part) => part.trim()) ?? [];
+  expect(cells[headers.indexOf('Value')]).toBe('0');
 });
 
 test('faction_info prints the mobile base snapshot before the commission', () => {
@@ -6747,6 +6770,15 @@ test('faction_profile prints Treasury: 0 when treasury is 0', () => {
     treasury: 0,
   });
   expect(stdout).toContain('Treasury: 0');
+});
+
+test('faction_profile prints Members: 0 when member_count is 0', () => {
+  const stdout = renderCommand('faction_profile', {
+    name: 'Drift Matrix',
+    tag: 'DMX7',
+    member_count: 0,
+  });
+  expect(stdout).toContain('Members: 0');
 });
 
 test('faction_profile prints Colors with an em dash when only primary_color is present', () => {
@@ -7856,6 +7888,21 @@ test('prints Size: 5 when fleet_status max_size is 5 and members is not an array
   const stdout = renderFleetStatus({ ...withoutMembers, max_size: 5 });
 
   expect(stdout).toContain('Size: 5');
+  expect(stdout).not.toMatch(/Size: \d+\/\d+/);
+});
+
+test('prints You are leader: 0 when fleet is_leader is 0', () => {
+  const { is_leader: _isLeader, ...withoutLeaderFlag } = fleetFixture;
+  const stdout = renderFleetStatus({ ...withoutLeaderFlag, is_leader: 0 });
+
+  expect(stdout).toContain('You are leader: 0');
+});
+
+test('prints Size: 0 when fleet max_size is 0 without a members array', () => {
+  const { members: _members, ...withoutMembers } = fleetFixture;
+  const stdout = renderFleetStatus({ ...withoutMembers, max_size: 0 });
+
+  expect(stdout).toContain('Size: 0');
   expect(stdout).not.toMatch(/Size: \d+\/\d+/);
 });
 
