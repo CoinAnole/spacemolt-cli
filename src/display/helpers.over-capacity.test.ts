@@ -183,6 +183,14 @@ describe('emitStationIds', () => {
     withDisplayRenderBuffer(buffer, () => emitStationIds({ base_id: 'earth_station' }), { plain: true });
     expect(buffer.stdout.join('\n')).toContain('ID: earth_station');
   });
+
+  test('empty station id and empty poi_id print the base id only', () => {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(buffer, () => emitStationIds({ id: '', base_id: 'earth_station', poi_id: '' }), {
+      plain: true,
+    });
+    expect(buffer.stdout.join('\n')).toBe('ID: earth_station');
+  });
 });
 
 describe('emitStationLifeSupport', () => {
@@ -352,6 +360,15 @@ describe('emitStationLifeSupport', () => {
     const stdout = buffer.stdout.join('\n');
     expect(stdout).toContain('Upkeep: Oxygen x2 (avg 0)');
     expect(stdout).not.toContain('Short of upkeep');
+  });
+
+  test('whitespace-only life-support remediation prints nothing', () => {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    const printed = withDisplayRenderBuffer(buffer, () => emitStationLifeSupport({ remediation: '  ' }), {
+      plain: true,
+    });
+    expect(printed).toBe(false);
+    expect(buffer.stdout.join('\n')).toBe('');
   });
 });
 
@@ -529,6 +546,12 @@ describe('emitStationPower', () => {
       plain: true,
     });
     expect(buffer.stdout.join('\n')).toContain('0% efficiency');
+  });
+
+  test('omitted station-power efficiency prints the power line without a suffix', () => {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(buffer, () => emitStationPower({ supply: 120, draw: 95 }), { plain: true });
+    expect(buffer.stdout.find((line) => line.startsWith('  Power:'))).toBe('  Power: 95/120 draw');
   });
 
   test('generator supply prints as sent, including 0, and is not subtracted from supply', () => {

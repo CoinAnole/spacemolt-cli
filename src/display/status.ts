@@ -596,7 +596,7 @@ function summarizeCompletionRewards(r: Record<string, unknown>): {
 
   if (isRecord(r.items_received)) {
     const items = Object.entries(r.items_received)
-      .filter(([, quantity]) => quantity !== undefined && quantity !== null && quantity !== '')
+      .filter(([, quantity]) => rowsHaveValue([{ quantity }], ['quantity']))
       .map(([item, quantity]) => `${item} x${formatNumber(quantity)}`);
     if (items.length) result.itemsLine = `Items received: ${items.join(', ')}`;
   }

@@ -822,7 +822,6 @@ function craftRentalDisplay(record: Record<string, unknown>): string | undefined
   return record.external === true ? 'yes' : undefined;
 }
 
-// Whitespace-only is blank. A non-blank string is kept as sent, including surrounding spaces.
 function queuePauseReason(value: unknown): string | undefined {
   if (typeof value !== 'string' || value.trim() === '') return undefined;
   return value;

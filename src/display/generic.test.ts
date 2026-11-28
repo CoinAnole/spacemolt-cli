@@ -1253,6 +1253,25 @@ test('distress_signal prints location without a parenthetical when poi_name equa
   expect(stdout).not.toContain('earth_station (earth_station)');
 });
 
+test('distress_signal prints a system-only location', () => {
+  const rendered = renderStructuredResult(
+    'distress_signal',
+    {
+      details: {
+        action: 'distress_signal',
+        distress_type: 'fuel',
+        system: 'sol',
+        system_name: 'Sol',
+      },
+    },
+    options,
+    context,
+  );
+
+  expect(rendered.success).toBe(true);
+  expect(rendered.stdout.find((line) => line.startsWith('Location:'))).toBe('Location: Sol (sol)');
+});
+
 test.each([
   ['storage_deposit', storageDepositAutoDockedFixture, 'Deposit Items', 'Storage Total: 42'],
   ['storage_withdraw', storageWithdrawAutoDockedFixture, 'Withdraw Items', 'Storage Remaining: 35'],

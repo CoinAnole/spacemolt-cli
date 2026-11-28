@@ -71,6 +71,12 @@ describe('formatItemTable', () => {
     expect(row?.split('|')[0]?.trim()).toBe('Iron Ore');
   });
 
+  test('formatItemTable uses item_id when name and item_name are empty', () => {
+    const lines = formatItemTable([{ item_id: 'ore_iron', name: '', item_name: '', quantity: 3, size: 2 }]);
+    const row = lines.find((line) => line.includes('ore_iron'));
+    expect(row?.split('|')[0]?.trim()).toBe('ore_iron');
+  });
+
   test('formatItemTable prints an empty id when item_id is absent', () => {
     const lines = formatItemTable([{ name: 'Fuel Cell', quantity: 1, size: 1 }]);
     const row = lines.find((line) => line.includes('Fuel Cell'));

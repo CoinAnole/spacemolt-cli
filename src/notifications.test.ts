@@ -4879,6 +4879,28 @@ describe('notification formatting', () => {
         );
         expect(preview.details).toEqual(['ID: b1']);
       });
+
+      test('battle_alert omits the id detail when the headline already includes it', () => {
+        const preview = formatNotificationPreview(
+          note('battle_alert', { message: 'See ID: battle-42', battle_id: 'battle-42' }),
+        );
+        expect(preview.headline).toBe('See ID: battle-42');
+        expect(preview.details).toEqual([]);
+      });
+
+      test('battle_alert omits the sides digest when the headline already includes it', () => {
+        const preview = formatNotificationPreview(
+          note('battle_alert', {
+            message: '2v3',
+            sides: [
+              { side_id: 1, player_count: 2 },
+              { side_id: 2, player_count: 3 },
+            ],
+          }),
+        );
+        expect(preview.headline).toBe('2v3');
+        expect(preview.details).toEqual([]);
+      });
     });
 
     describe('drone_scan', () => {
@@ -4978,6 +5000,12 @@ describe('notification formatting', () => {
         expect(preview.details[0]).toContain(', +1 more');
         expect(preview.details[0]).not.toContain('Ghost');
         expect(preview.details[1]).toBe('Use: get_drone drone_id=drone-1');
+      });
+
+      test('drone_scan with only a players array still prints the digest', () => {
+        const preview = formatNotificationPreview(note('drone_scan', { players: [{ username: 'Ada', hull_pct: 0 }] }));
+        expect(preview.headline).toBe('Scout scan complete');
+        expect(preview.details).toEqual(['Ada (0% hull)']);
       });
     });
 
@@ -5094,6 +5122,14 @@ describe('notification formatting', () => {
           }),
         );
         expect(preview.details[0]).toBe('ore_iron richness 0');
+      });
+
+      test('drone_survey with only a resources array still prints the digest', () => {
+        const preview = formatNotificationPreview(
+          note('drone_survey', { resources: [{ resource_id: 'ore_iron', remaining: 3 }] }),
+        );
+        expect(preview.headline).toBe('Survey complete');
+        expect(preview.details).toEqual(['ore_iron, 3 left']);
       });
     });
   });
@@ -12323,6 +12359,15 @@ describe('notification formatting', () => {
         data: { message: 'See trade-9', trade_id: 'trade-9' },
       });
       expect(preview.headline).toBe('See trade-9');
+      expect(preview.details).toEqual([]);
+    });
+
+    test('hold_update omits start tick when the headline already includes it', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'hold_update',
+        data: { message: 'start tick 1,200', start_tick: 1200 },
+      });
+      expect(preview.headline).toBe('start tick 1,200');
       expect(preview.details).toEqual([]);
     });
 

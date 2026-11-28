@@ -1750,6 +1750,22 @@ test('refuel prints a zero fuel delta as (0) and not (+0)', () => {
   expect(stdout).not.toContain('(+0)');
 });
 
+test('refuel ship fuel with fuel omitted', () => {
+  const stdout = renderStructuredResult(
+    'refuel',
+    {
+      action: 'refuel',
+      fuel_now: 20,
+      fuel_max: 100,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('Ship fuel: 20/100');
+  expect(stdout).not.toContain('Ship fuel: 20/100 (');
+});
+
 test('refuel prints a target id without a name', () => {
   const stdout = renderStructuredResult(
     'refuel',

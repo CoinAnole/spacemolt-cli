@@ -38,10 +38,6 @@ function formatExactNumber(value: unknown): string | undefined {
   return undefined;
 }
 
-function formatPilotingXp(value: unknown): string | undefined {
-  return formatExactNumber(value);
-}
-
 function presentString(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   return value.trim() ? value : undefined;
@@ -553,7 +549,7 @@ function renderSettlement(result: Record<string, unknown>, command: string | und
   emitField('Claim debt', result.claim_debt, formatCredits);
   emitField('Late delivery', result.late, formatBoolean);
   emitField('Terminal reason', result.contract.terminal_reason);
-  emitField('Piloting XP', result.piloting_xp, formatPilotingXp);
+  emitField('Piloting XP', result.piloting_xp, formatExactNumber);
   return true;
 }
 

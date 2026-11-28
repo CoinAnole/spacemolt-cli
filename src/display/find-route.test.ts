@@ -463,6 +463,24 @@ describe('find_route formatter', () => {
     expect(zero.split('\n')).toContain('Fuel available: 85');
   });
 
+  test('prints a blank Toll cell, not (invalid), when gate_toll is undefined and another step keeps Toll', () => {
+    const stdout = stdoutOf(
+      foundBody({
+        route: [
+          { system_id: 'sol', name: 'Sol', jumps: 0 },
+          { system_id: 'alpha', name: 'Alpha', jumps: 1, via_gate: true, gate_toll: 40 },
+          { system_id: 'tau', name: 'Tau', jumps: 2, via_gate: true, gate_toll: undefined },
+        ],
+        total_jumps: 2,
+        target_system: 'tau',
+      }),
+    );
+    expect(tableHeader(stdout, 'Route')).toEqual(['System', 'ID', 'Jumps', 'Wormhole', 'Entrance', 'Gate', 'Toll']);
+    expect(cells(rowByText(stdout, 'Route', 'Alpha'))[6]).toBe('40');
+    expect(cells(rowByText(stdout, 'Route', 'Tau'))[6]).toBe('');
+    expect(cells(rowByText(stdout, 'Route', 'Tau'))[6]).not.toBe('(invalid)');
+  });
+
   test('prints a finite gate_toll as sent and a non-finite toll as (invalid) without changing fuel', () => {
     const stdout = stdoutOf(
       foundBody({

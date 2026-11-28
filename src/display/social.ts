@@ -222,7 +222,7 @@ function formatPageNumber(value: number): string {
 }
 
 function memberTime(value: unknown): string | undefined {
-  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  if (nonBlankSent(value) === undefined) return undefined;
   const preview = formatTimestampPreview(value);
   return preview || undefined;
 }
@@ -619,20 +619,6 @@ function flattenTickRecords(entries: Array<Record<string, unknown>>, field: stri
   return rows;
 }
 
-function boardingLogRows(entries: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
-  return flattenTickRecords(entries, 'boarding').map((row) => ({
-    ...row,
-    event_display: formatBoardingEvent(row.event ?? row.event_type),
-    reason_display: formatBoardingReason(row.reason),
-    destroyed_display: formatYesBlank(row.destroyed),
-    casualties_display: formatYesFlags([
-      ['yes', row.casualties_occurred],
-      ['attacker', row.attacker_casualties],
-      ['defender', row.defender_casualties],
-    ]),
-  }));
-}
-
 function boardingLogColumns(rows: Array<Record<string, unknown>>): Array<[string, string[]]> {
   const columns: Array<[string, string[]]> = [
     ['Tick', ['tick']],
@@ -693,7 +679,17 @@ function zoneMoveLogColumns(rows: Array<Record<string, unknown>>): Array<[string
 }
 
 function emitBattleLogDetailTables(entries: Array<Record<string, unknown>>): void {
-  const boardingRows = boardingLogRows(entries);
+  const boardingRows = flattenTickRecords(entries, 'boarding').map((row) => ({
+    ...row,
+    event_display: formatBoardingEvent(row.event ?? row.event_type),
+    reason_display: formatBoardingReason(row.reason),
+    destroyed_display: formatYesBlank(row.destroyed),
+    casualties_display: formatYesFlags([
+      ['yes', row.casualties_occurred],
+      ['attacker', row.attacker_casualties],
+      ['defender', row.defender_casualties],
+    ]),
+  }));
   if (boardingRows.length) {
     printCompactTable('Boarding', boardingRows, boardingLogColumns(boardingRows), { maxCellWidth: 80 });
   }
@@ -1520,7 +1516,6 @@ export const socialFormatters = [
     { commands: ['chat'], shapeFallback: true },
   ),
 
-  // Chat history
   formatter(
     (r) => {
       if (!Array.isArray(r.messages)) return false;
@@ -1740,7 +1735,6 @@ export const socialFormatters = [
     { commands: ['get_guide'] },
   ),
 
-  // Action log
   formatter(
     (r) => {
       if (!Array.isArray(r.entries)) return false;

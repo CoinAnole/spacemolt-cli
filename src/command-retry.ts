@@ -39,10 +39,6 @@ const UNAVAILABLE_RETRIES = 3;
 const SESSION_RECOVERIES = 1;
 const RATE_WAIT_CAP_SECONDS = 60;
 const UNAVAILABLE_HEADER_WAIT_MS = 1_000;
-/**
- * One initial attempt, plus 3 rate-limit retries, plus 1 session recovery,
- * and each of those 5 attempts may itself send 1 + 3 HTTP 503 retries.
- */
 const MAX_COMMAND_SENDS = (1 + RATE_RETRIES + SESSION_RECOVERIES) * (1 + UNAVAILABLE_RETRIES);
 
 const SESSION_CODES = new Set(['not_authenticated', 'session_expired', 'session_invalid', 'invalid_session']);

@@ -3420,6 +3420,26 @@ test('prints Details and omits Crafting time for an empty-string crafting time',
   expect(stdout).not.toContain('Crafting time');
 });
 
+test('prints Crafting time for an empty-array crafting time', () => {
+  const stdout = renderCatalogInspect(
+    {
+      type: 'recipes',
+      recipes: [
+        {
+          id: 'array_time_recipe',
+          name: 'Array Time Recipe',
+          category: 'refining',
+          crafting_time: [],
+        },
+      ],
+    },
+    'array_time_recipe',
+  );
+
+  expect(stdout).toContain('Details');
+  expect(stdout.split('\n')).toContain('Crafting time: ');
+});
+
 test('prints Details and omits Crafting time for a null crafting time', () => {
   const stdout = renderCatalogInspect(
     {

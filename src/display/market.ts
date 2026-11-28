@@ -1145,12 +1145,6 @@ const SHIP_BROWSE_PAGE_FIELDS = [
   ['total_pages', 'Total pages'],
 ] as const;
 
-function shipBrowsePageText(value: unknown): string | undefined {
-  if (typeof value === 'bigint') return value.toString();
-  if (typeof value === 'number' && Number.isFinite(value)) return Object.is(value, -0) ? '0' : String(value);
-  return undefined;
-}
-
 function shipBrowseHasPageField(result: Record<string, unknown>): boolean {
   return SHIP_BROWSE_PAGE_FIELDS.some(([key]) => Object.hasOwn(result, key));
 }
@@ -1158,7 +1152,7 @@ function shipBrowseHasPageField(result: Record<string, unknown>): boolean {
 function emitShipBrowsePage(result: Record<string, unknown>): void {
   for (const [key, label] of SHIP_BROWSE_PAGE_FIELDS) {
     if (!Object.hasOwn(result, key)) continue;
-    const text = shipBrowsePageText(result[key]);
+    const text = exactSentCount(result[key]);
     if (text === undefined) continue;
     emitLine(`${label}: ${text}`);
   }

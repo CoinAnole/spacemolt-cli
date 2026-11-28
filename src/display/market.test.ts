@@ -2210,6 +2210,22 @@ test('commission_quote with shipyard_tier_here and no required tier prints Shipy
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('commission_quote with build_time 0 prints Build time: 0 ticks and not the raw response', () => {
+  const stdout = renderStructuredResult(
+    'commission_quote',
+    {
+      ship_class: 'prospector',
+      can_commission: true,
+      build_time: 0,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('Build time: 0 ticks');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
 test('commission_status materials title uses viper (commission-9) when ship_name is absent', () => {
   const stdout = renderStructuredResult(
     'commission_status',
@@ -2909,6 +2925,38 @@ test('personal storage does not print a deposit block', () => {
   ).stdout.join('\n');
 
   expect(stdout).not.toContain('Deposits blocked');
+});
+
+test('storage_view with storage_title across 3 stations prints that heading and not at earth_station', () => {
+  const stdout = renderStructuredResult(
+    'storage_view',
+    {
+      base_id: 'earth_station',
+      storage_title: 'across 3 stations',
+      items: [{ item_id: 'ore_iron', quantity: 1 }],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('=== Storage across 3 stations ===');
+  expect(stdout).not.toContain('at earth_station');
+});
+
+test('storage_view with empty storage_title prints Storage and not at earth_station', () => {
+  const stdout = renderStructuredResult(
+    'storage_view',
+    {
+      base_id: 'earth_station',
+      storage_title: '',
+      items: [{ item_id: 'ore_iron', quantity: 1 }],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('=== Storage ===');
+  expect(stdout).not.toContain('at earth_station');
 });
 
 test('faction storage ignores a non-boolean deposits blocked value', () => {

@@ -666,6 +666,17 @@ test('survey_system omits Bloom for an empty bloom_status with intensity 0.8', (
   expect(stdout).toContain('Survey power: 18');
 });
 
+test('survey_system prints Bloom active (intensity 0) for an empty-string bloom_intensity', () => {
+  const stdout = stdoutOf(
+    clonePresent((details) => {
+      details.bloom_status = 'active';
+      details.bloom_intensity = '';
+    }),
+  );
+
+  expect(stdout.split('\n')).toContain('Bloom: active (intensity 0)');
+});
+
 test('survey_system omits Bloom for a numeric bloom_status with intensity 0.8', () => {
   const stdout = stdoutOf(
     clonePresent((details) => {
