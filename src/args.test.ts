@@ -1436,11 +1436,17 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       name: 'Long Reach',
       far_system: 'vega',
     });
-    expect(parseOk(['set_gate_access', 'allies']).payload).toEqual({ access: 'allies' });
-    expect(convertPayloadTypes(parseOk(['set_toll', '0']).payload, 'set_toll')).toEqual({ price: 0 });
-    expect(convertPayloadTypes(parseOk(['set_toll', '1000001']).payload, 'set_toll')).toEqual({ price: 1000001 });
-    expect(validatePayloadAgainstSchema('set_toll', { price: 1000001 })).toEqual([]);
-    expect(validatePayloadAgainstSchema('set_gate_access', { access: 'allies' })).toEqual([]);
+    expect(parseInternalOk(['facility_set_gate_access', 'allies']).payload).toEqual({ access: 'allies' });
+    expect(
+      convertInternalPayloadTypes(parseInternalOk(['facility_set_toll', '0']).payload, 'facility_set_toll'),
+    ).toEqual({ price: 0 });
+    expect(
+      convertInternalPayloadTypes(parseInternalOk(['facility_set_toll', '1000001']).payload, 'facility_set_toll'),
+    ).toEqual({ price: 1000001 });
+    expect(validatePayloadAgainstSchema('facility_set_toll', { price: 1000001 }, internalCommandRegistry)).toEqual([]);
+    expect(
+      validatePayloadAgainstSchema('facility_set_gate_access', { access: 'allies' }, internalCommandRegistry),
+    ).toEqual([]);
     expect(validatePayloadAgainstSchema('found_gate_site', { name: 'Long Reach', far_system: 'vega' })).toEqual([]);
     expect(parseOk(['dismantle_outpost']).payload).toEqual({});
     expect(parseOk(['buy_ship_license', 'solarian_frigate']).payload).toEqual({

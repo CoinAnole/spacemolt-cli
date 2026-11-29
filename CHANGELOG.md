@@ -301,6 +301,7 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 - `get_base` prints `Fuel bunker: reserve / capacity` when `faction_fuel_reserve` or `faction_fuel_capacity` is present, including 0.
 
 - **Breaking:** `create_fleet` is now `fleet create`. The path stays `POST /api/v2/spacemolt_fleet/create`. There is no compatibility shim. Human dry-run text uses `fleet create`. Machine dry-run `command` is `fleet_create`.
+- **Breaking:** `set_gate_access` and `set_toll` are now `facility set_gate_access` and `facility set_toll`. The paths stay `POST /api/v2/spacemolt_facility/set_gate_access` and `POST /api/v2/spacemolt_facility/set_toll`. There is no compatibility shim. Human dry-run text uses the spaced form. Machine dry-run `command` is `facility_set_gate_access` or `facility_set_toll`. `found_gate_site`, `build_outpost`, and `dismantle_outpost` stay flat.
 
 ## 2.10.0 — 2026-10-24
 

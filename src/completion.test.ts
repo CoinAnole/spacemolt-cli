@@ -584,6 +584,16 @@ describe('shell completion generation', () => {
     expect(topLevel).not.toContain('fleet_create');
   });
 
+  test('runtime completion suggests facility gate access and toll', () => {
+    const values = completeWords({ shell: 'fish', words: ['spacemolt', 'facility', 'set'], current: 'set' }).map(
+      (candidate) => candidate.value,
+    );
+
+    expect(values).toContain('set_gate_access');
+    expect(values).toContain('set_toll');
+    expect(values).toContain('set_access');
+  });
+
   test('runtime completion handles global options before nested grouped commands', async () => {
     const sessionPath = await tempSessionWithCachedIds();
     const expectedFactionCreateActions = [
