@@ -317,7 +317,7 @@ describe('boarding_locked', () => {
     expect(ERROR_CODES).toContain('boarding_locked');
     expect(getErrorSuggestion('boarding_locked')).toContain('emergency_warp_device');
     expect(getErrorSuggestion('boarding_locked')).toContain('spacemolt get_battle_status');
-    expect(getErrorSuggestion('boarding_locked')).toContain('spacemolt battle_stance fire');
+    expect(getErrorSuggestion('boarding_locked')).toContain('spacemolt battle stance fire');
     expect(getErrorSuggestion('boarding_locked')).toContain('spacemolt use_item');
     expect(getErrorSuggestion('boarding_locked')).toMatch(/latch clears|wait/i);
     expect(getErrorSuggestion('boarding_locked')).toMatch(/Flee makes no progress/);
@@ -722,15 +722,15 @@ describe('own_faction_station', () => {
 
     const generic = getErrorSuggestion('own_faction_station');
     expect(generic).toBe(
-      'You cannot fight a station your own faction owns. Do not attack that station. On battle_engage, omit side_id to join your station\'s side. On faction join, leave the battle first, then retry. Run "spacemolt get_battle_status" to see the fight.',
+      'You cannot fight a station your own faction owns. Do not attack that station. On battle engage, omit side_id to join your station\'s side. On faction join, leave the battle first, then retry. Run "spacemolt get_battle_status" to see the fight.',
     );
     expect(getErrorSuggestion('own_faction_station', 'repair')).toBe(generic);
     expect(getErrorSuggestion('own_faction_station', 'join_faction')).toBe(generic);
     expect(generic).toContain('faction join');
     expect(generic).not.toContain('join_faction');
-    expect(generic).toContain('battle_engage');
+    expect(generic).toContain('battle engage');
     expect(generic).toContain('get_battle_status');
-    expect(generic).toContain('On battle_engage, omit side_id');
+    expect(generic).toContain('On battle engage, omit side_id');
     expect(generic).not.toContain('Do not retry "spacemolt attack"');
     expect(generic).not.toContain('This error may be retryable');
 

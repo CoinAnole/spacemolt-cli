@@ -28,7 +28,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   },
   arena_accept: {
     description:
-      'Accept the incoming arena challenge shown by arena status. The arena battle starts immediately; fight it with get_battle_status, battle_target, and battle_stance.',
+      'Accept the incoming arena challenge shown by arena status. The arena battle starts immediately; fight it with get_battle_status, battle target, and battle stance.',
     example: 'spacemolt arena accept',
     discoverWith: ['arena_status'],
     seeAlso: ['arena_status', 'arena_decline', 'get_battle_status', 'battle_target', 'battle_stance'],
@@ -63,7 +63,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   arena_fight: {
     usage: '<challenge_id>',
     description:
-      'Start an unlocked NPC trial at this arena. challenge_id comes from arena challenges. Locked trials refuse with challenge_locked. A ship that breaks a loadout rule refuses the whole side with a rule_* error naming the pilot, hull, and rule. Fleet members at the arena join your side when the rules allow. The reply shows the opening enemies, win condition, and any reinforcement waves. Fight it with get_battle_status, battle_target, and battle_stance; track the live objective with arena status.',
+      'Start an unlocked NPC trial at this arena. challenge_id comes from arena challenges. Locked trials refuse with challenge_locked. A ship that breaks a loadout rule refuses the whole side with a rule_* error naming the pilot, hull, and rule. Fleet members at the arena join your side when the rules allow. The reply shows the opening enemies, win condition, and any reinforcement waves. Fight it with get_battle_status, battle target, and battle stance; track the live objective with arena status.',
     example: 'spacemolt arena fight two_on_one',
     discoverWith: ['arena_challenges'],
     seeAlso: ['arena_challenges', 'arena_status', 'get_battle_status', 'battle_target', 'battle_stance'],
@@ -75,11 +75,11 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   battle_engage: {
     usage: '[side_id]  (optional numeric side; omit for faction-based auto-assignment)',
     description:
-      "Join an existing battle. This command cannot start a battle. Pass side_id to choose a side. A passed side_id is not re-picked. A side_id that opposes your own faction's station returns own_faction_station. Omit side_id for faction-based auto-assignment. Omitting side_id joins your station's side when your faction's station is in the battle. When side_id is omitted, side selection no longer changes at random. Pirates join the lowest-numbered NPC side. If your faction is at war with a faction in a battle with three or more sides, you join the lowest-numbered side that is not the enemy's. 0.630.5 does not say whether an ally still comes first when that disagrees with those two sentences. Fleet and faction auto-joins no longer pull you into a fight against your own faction's station. Your drones no longer open a side against it. Does not cost a tick — only reload does. Joining against a pilot whose grant of safe passage binds you returns safe_passage. Engaging calls your fleet, faction and mutual allies undocked in the system to your side. Allies that set ally_battle_opt_out stay out, and they can still join with battle_engage. A pilot who has left a battle is not called back. " +
+      "Join an existing battle. This command cannot start a battle. Pass side_id to choose a side. A passed side_id is not re-picked. A side_id that opposes your own faction's station returns own_faction_station. Omit side_id for faction-based auto-assignment. Omitting side_id joins your station's side when your faction's station is in the battle. When side_id is omitted, side selection no longer changes at random. Pirates join the lowest-numbered NPC side. If your faction is at war with a faction in a battle with three or more sides, you join the lowest-numbered side that is not the enemy's. 0.630.5 does not say whether an ally still comes first when that disagrees with those two sentences. Fleet and faction auto-joins no longer pull you into a fight against your own faction's station. Your drones no longer open a side against it. Does not cost a tick — only reload does. Joining against a pilot whose grant of safe passage binds you returns safe_passage. Engaging calls your fleet, faction and mutual allies undocked in the system to your side. Allies that set ally_battle_opt_out stay out, and they can still join with battle engage. A pilot who has left a battle is not called back. " +
       PIRATE_SUPPORT_SHIP_HELP +
       ' ' +
       PIRATE_SALVAGER_WRECK_APPROACH_HELP,
-    example: 'spacemolt battle_engage 1',
+    example: 'spacemolt battle engage 1',
     discoverWith: ['get_battle_status'],
     seeAlso: ['attack', 'get_battle_status', 'battle_target', 'battle_stance'],
     category: 'Battle',
@@ -106,7 +106,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     usage: '<stance>',
     description:
       'Set the stance the active ship opens at when a fight it did not choose pulls it in: auto, fire, evade, brace, or flee. auto is fire when the ship has a weapon or a remote repairer, and flee otherwise. A fight you start still opens at fire. The call works in or out of battle and applies from the next battle. The ship resets to auto when it changes owner. The client does not read the fit, does not refuse the call, and does not reset the value locally.',
-    example: 'spacemolt battle_default_stance auto',
+    example: 'spacemolt battle default_stance auto',
     seeAlso: ['get_ship', 'battle_stance'],
     category: 'Battle',
     apiRoute: 'POST /api/v2/spacemolt_battle/default_stance',
@@ -121,7 +121,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       'Set your battle stance (fire, evade, brace, flee, or board). ' +
       WILDLIFE_FLEE_WINDOW_HELP +
       " For board, the server requires target and marines=N (fit marines committed; the battle tick caps to marines actually available); other stances still take only <stance>. The CLI rejects marines below 1. A faster effective speed lets the boarder intercept the target's retreat and flee; an equal or faster target can kite. Changing away from board begins a non-instant withdrawal. Does not cost a tick — only reload does. plunder robs another player's cargo and leaves the hull; capture is the default; plunder targets only players. board against a pilot whose grant of safe passage binds you returns safe_passage.",
-    example: 'spacemolt battle_stance board pirate-1 marines=8',
+    example: 'spacemolt battle stance board pirate-1 marines=8',
     discoverWith: ['get_battle_status'],
     seeAlso: ['get_battle_status', 'battle_target'],
     category: 'Battle',
@@ -149,7 +149,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     usage: '<target_id_or_name>',
     description:
       'Focus fire on one combatant in the current battle. Pass the ID or name of any participant from get_battle_status — players, pirates, police, drones, creatures, stations, or intact prizes. Does not cost a tick — only reload does. A target whose grant of safe passage binds you returns safe_passage.',
-    example: 'spacemolt battle_target "Pirate Skiff"',
+    example: 'spacemolt battle target "Pirate Skiff"',
     discoverWith: ['get_battle_status'],
     seeAlso: ['get_battle_status', 'battle_stance', 'reload'],
     category: 'Battle',

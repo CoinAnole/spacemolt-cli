@@ -255,7 +255,7 @@ describe('convertPayloadTypes', () => {
   });
 
   test('handles battle side_id as numeric', () => {
-    const result = convertPayloadTypes({ side_id: '2' }, 'battle_engage');
+    const result = convertInternalPayloadTypes({ side_id: '2' }, 'battle_engage');
     expect(result.side_id).toBe(2);
   });
 
@@ -468,7 +468,7 @@ describe('normalizeParsedPayload', () => {
       id: 'drone_1',
       text: 'scan',
     });
-    expect(normalizeParsedPayload('battle_target', { target_id: 'player_1' })).toEqual({ id: 'player_1' });
+    expect(normalizeInternalPayload('battle_target', { target_id: 'player_1' })).toEqual({ id: 'player_1' });
     expect(normalizeInternalPayload('fleet_invite', { player_id: 'PlayerName' })).toEqual({ id: 'PlayerName' });
     expect(normalizeParsedPayload('delete_note', { note_id: 'note_1' })).toEqual({ target: 'note_1' });
     expect(normalizeInternalPayload('faction_personnel', { action: 'status' })).toEqual({
@@ -859,7 +859,7 @@ describe('dry-run previews', () => {
 
 describe('parseArgs - rest args', () => {
   test('rest arg captures all remaining tokens for non-chat commands', () => {
-    const { command, payload } = parseOk(['captains_log_add', 'hello', 'world', 'how', 'are', 'you']);
+    const { command, payload } = parseInternalOk(['captains_log_add', 'hello', 'world', 'how', 'are', 'you']);
     expect(command).toBe('captains_log_add');
     expect(payload.entry).toBe('hello world how are you');
   });
@@ -974,7 +974,7 @@ describe('parseArgs - rest args', () => {
   });
 
   test('rest arg at first position captures free text containing equals signs', () => {
-    const { payload } = parseOk(['captains_log_add', 'test with key=value in text']);
+    const { payload } = parseInternalOk(['captains_log_add', 'test with key=value in text']);
     expect(payload.entry).toBe('test with key=value in text');
   });
 
@@ -2171,7 +2171,7 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
   });
 
   test('captains_log_list with index', () => {
-    const { payload } = parseOk(['captains_log_list', '5']);
+    const { payload } = parseInternalOk(['captains_log_list', '5']);
     expect(payload.index).toBe('5');
   });
 
@@ -2219,8 +2219,8 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
   });
 
   test('new explicit battle commands parse positional payloads', () => {
-    expect(parseOk(['battle_stance', 'brace']).payload.stance).toBe('brace');
-    expect(parseOk(['battle_target', 'player_1']).payload.target_id).toBe('player_1');
+    expect(parseInternalOk(['battle_stance', 'brace']).payload.stance).toBe('brace');
+    expect(parseInternalOk(['battle_target', 'player_1']).payload.target_id).toBe('player_1');
     expect(parseOk(['reload', 'weapon_1', 'ammo_light']).payload).toEqual({
       weapon_instance_id: 'weapon_1',
       ammo_item_id: 'ammo_light',
@@ -2235,17 +2235,20 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
   });
 
   test('battle_default_stance binds stance to id and keeps board off the enum', () => {
-    const parsed = parseOk(['battle_default_stance', 'auto']);
+    const parsed = parseInternalOk(['battle_default_stance', 'auto']);
     expect(parsed.payload).toEqual({ stance: 'auto' });
-    expect(normalizeParsedPayload('battle_default_stance', parsed.payload)).toEqual({ id: 'auto' });
+    expect(normalizeInternalPayload('battle_default_stance', parsed.payload)).toEqual({ id: 'auto' });
     expect(
-      convertPayloadTypes(normalizeParsedPayload('battle_default_stance', parsed.payload), 'battle_default_stance'),
+      convertInternalPayloadTypes(
+        normalizeInternalPayload('battle_default_stance', parsed.payload),
+        'battle_default_stance',
+      ),
     ).toEqual({
       id: 'auto',
     });
-    expect(parseOk(['battle_default_stance', 'stance=flee']).payload).toEqual({ stance: 'flee' });
-    expect(parseOk(['battle_default_stance', 'id=brace']).payload).toEqual({ id: 'brace' });
-    expect(parseArgs(['battle_default_stance', 'board'])).toEqual({
+    expect(parseInternalOk(['battle_default_stance', 'stance=flee']).payload).toEqual({ stance: 'flee' });
+    expect(parseInternalOk(['battle_default_stance', 'id=brace']).payload).toEqual({ id: 'brace' });
+    expect(parseInternalArgs(['battle_default_stance', 'board'])).toEqual({
       ok: false,
       errors: [
         {
@@ -2258,71 +2261,73 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
   });
 
   test('battle_stance binds optional target and validates stance/marines locally', () => {
-    expect(parseOk(['battle_stance', 'board', 'pirate-1']).payload).toEqual({
+    expect(parseInternalOk(['battle_stance', 'board', 'pirate-1']).payload).toEqual({
       stance: 'board',
       target: 'pirate-1',
     });
-    expect(parseOk(['battle_stance', 'board', 'pirate-1', 'marines=8']).payload).toEqual({
-      stance: 'board',
-      target: 'pirate-1',
-      marines: '8',
-    });
-    expect(parseOk(['battle_stance', 'board', 'target=pirate-1', 'marines=8']).payload).toEqual({
+    expect(parseInternalOk(['battle_stance', 'board', 'pirate-1', 'marines=8']).payload).toEqual({
       stance: 'board',
       target: 'pirate-1',
       marines: '8',
     });
-    expect(parseOk(['battle_stance', 'board', 'pirate_1']).payload).toEqual({
+    expect(parseInternalOk(['battle_stance', 'board', 'target=pirate-1', 'marines=8']).payload).toEqual({
+      stance: 'board',
+      target: 'pirate-1',
+      marines: '8',
+    });
+    expect(parseInternalOk(['battle_stance', 'board', 'pirate_1']).payload).toEqual({
       stance: 'board',
       target: 'pirate_1',
     });
-    expect(parseOk(['battle_stance', 'board', 'target=pirate_1']).payload).toEqual({
+    expect(parseInternalOk(['battle_stance', 'board', 'target=pirate_1']).payload).toEqual({
       stance: 'board',
       target: 'pirate_1',
     });
-    expect(parseOk(['battle_stance', 'board']).payload).toEqual({ stance: 'board' });
-    expect(parseOk(['battle_stance', 'board', 'pirate-1', '8']).payload).toEqual({
+    expect(parseInternalOk(['battle_stance', 'board']).payload).toEqual({ stance: 'board' });
+    expect(parseInternalOk(['battle_stance', 'board', 'pirate-1', '8']).payload).toEqual({
       stance: 'board',
       target: 'pirate-1',
     });
-    expect(parseOk(['battle_stance', 'fire', 'pirate-1']).payload).toEqual({
+    expect(parseInternalOk(['battle_stance', 'fire', 'pirate-1']).payload).toEqual({
       stance: 'fire',
       target: 'pirate-1',
     });
-    expect(parseOk(['battle_stance', 'board', 'target=pirate-1', '8']).payload).toEqual({
+    expect(parseInternalOk(['battle_stance', 'board', 'target=pirate-1', '8']).payload).toEqual({
       stance: 'board',
       target: ['pirate-1', '8'],
     });
 
-    const targetIdAlias = parseOk(['battle_stance', 'board', 'target_id=pirate-1']);
+    const targetIdAlias = parseInternalOk(['battle_stance', 'board', 'target_id=pirate-1']);
     expect(targetIdAlias.payload).toEqual({ stance: 'board', target_id: 'pirate-1' });
-    expect(normalizeParsedPayload('battle_stance', targetIdAlias.payload)).toEqual({
+    expect(normalizeInternalPayload('battle_stance', targetIdAlias.payload)).toEqual({
       id: 'board',
       target: 'pirate-1',
     });
 
-    const boardPayload = parseOk(['battle_stance', 'board', 'pirate-1', 'marines=8']).payload;
-    expect(normalizeParsedPayload('battle_stance', boardPayload)).toEqual({
+    const boardPayload = parseInternalOk(['battle_stance', 'board', 'pirate-1', 'marines=8']).payload;
+    expect(normalizeInternalPayload('battle_stance', boardPayload)).toEqual({
       id: 'board',
       target: 'pirate-1',
       marines: '8',
     });
-    expect(convertPayloadTypes(normalizeParsedPayload('battle_stance', boardPayload), 'battle_stance')).toEqual({
+    expect(
+      convertInternalPayloadTypes(normalizeInternalPayload('battle_stance', boardPayload), 'battle_stance'),
+    ).toEqual({
       id: 'board',
       target: 'pirate-1',
       marines: 8,
     });
 
     const stanceEnumMessage = 'Invalid value "charge" for "stance". Expected one of: fire, evade, brace, flee, board';
-    expect(parseArgs(['battle_stance', 'charge'])).toEqual({
+    expect(parseInternalArgs(['battle_stance', 'charge'])).toEqual({
       ok: false,
       errors: [{ field: 'stance', message: stanceEnumMessage, code: 'invalid_enum' }],
     });
-    expect(parseArgs(['battle_stance', 'stance=charge'])).toEqual({
+    expect(parseInternalArgs(['battle_stance', 'stance=charge'])).toEqual({
       ok: false,
       errors: [{ field: 'stance', message: stanceEnumMessage, code: 'invalid_enum' }],
     });
-    expect(parseArgs(['battle_stance', 'id=charge'])).toEqual({
+    expect(parseInternalArgs(['battle_stance', 'id=charge'])).toEqual({
       ok: false,
       errors: [
         {
@@ -2332,9 +2337,9 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
         },
       ],
     });
-    expect(parseOk(['battle_stance', 'id=board']).payload).toEqual({ id: 'board' });
+    expect(parseInternalOk(['battle_stance', 'id=board']).payload).toEqual({ id: 'board' });
 
-    expect(parseArgs(['battle_stance', 'board', 'pirate-1', 'marines=0'])).toEqual({
+    expect(parseInternalArgs(['battle_stance', 'board', 'pirate-1', 'marines=0'])).toEqual({
       ok: false,
       errors: [
         {
@@ -2344,7 +2349,7 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
         },
       ],
     });
-    expect(parseArgs(['battle_stance', 'board', 'pirate-1', 'marines=-1'])).toEqual({
+    expect(parseInternalArgs(['battle_stance', 'board', 'pirate-1', 'marines=-1'])).toEqual({
       ok: false,
       errors: [
         {
@@ -2354,7 +2359,7 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
         },
       ],
     });
-    expect(parseArgs(['battle_stance', 'board', 'pirate-1', 'marines=1.5'])).toEqual({
+    expect(parseInternalArgs(['battle_stance', 'board', 'pirate-1', 'marines=1.5'])).toEqual({
       ok: false,
       errors: [
         {
@@ -2603,7 +2608,7 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
 
   test('new note and captains log delete commands parse positional payloads', () => {
     expect(parseOk(['delete_note', 'note_1']).payload.note_id).toBe('note_1');
-    expect(parseOk(['captains_log_delete', '3']).payload.index).toBe('3');
+    expect(parseInternalOk(['captains_log_delete', '3']).payload.index).toBe('3');
   });
 });
 
@@ -2643,7 +2648,7 @@ describe('validateRequiredArgs', () => {
 
   test('canonical API field satisfies friendly required arg after normalization', () => {
     expect(validateRequiredArgs('travel', { id: 'sol_earth' })).toBeNull();
-    expect(validateRequiredArgs('battle_target', { id: 'player_1' })).toBeNull();
+    expect(validateInternalRequiredArgs('battle_target', { id: 'player_1' })).toBeNull();
     expect(validateRequiredArgs('delete_note', { target: 'note_1' })).toBeNull();
   });
 
@@ -2668,14 +2673,14 @@ describe('validateRequiredArgs', () => {
   test('shipping_post requires the caller-supplied base reward from v0.529', () => {
     const shippingQuote = 'shipping_quote';
     const partial = { package_id: 'package-1', destination_base_id: 'nova-station' };
-    expect(validateRequiredArgs('shipping_post', partial)).toBe('base_reward');
-    expect(validateRequiredArgs('shipping_post', { ...partial, base_reward: '5000' })).toBeNull();
-    expect(parseOk(['shipping_post', 'package-1', 'nova-station', '5000']).payload).toEqual({
+    expect(validateInternalRequiredArgs('shipping_post', partial)).toBe('base_reward');
+    expect(validateInternalRequiredArgs('shipping_post', { ...partial, base_reward: '5000' })).toBeNull();
+    expect(parseInternalOk(['shipping_post', 'package-1', 'nova-station', '5000']).payload).toEqual({
       package_id: 'package-1',
       destination_base_id: 'nova-station',
       base_reward: '5000',
     });
-    expect(parseArgs(['shipping_post', 'package-1', 'nova-station', '0'])).toEqual({
+    expect(parseInternalArgs(['shipping_post', 'package-1', 'nova-station', '0'])).toEqual({
       ok: false,
       errors: [
         {
@@ -2685,7 +2690,7 @@ describe('validateRequiredArgs', () => {
         },
       ],
     });
-    expect(parseArgs(['shipping_post', 'package-1', 'nova-station', '-1'])).toEqual({
+    expect(parseInternalArgs(['shipping_post', 'package-1', 'nova-station', '-1'])).toEqual({
       ok: false,
       errors: [
         {
@@ -2695,33 +2700,38 @@ describe('validateRequiredArgs', () => {
         },
       ],
     });
-    expect(parseArgs(['shipping_post', 'package-1', 'nova-station', '1']).ok).toBe(true);
+    expect(parseInternalArgs(['shipping_post', 'package-1', 'nova-station', '1']).ok).toBe(true);
     expect(parseArgs([shippingQuote, 'package-1', 'nova-station', 'base_reward=0']).ok).toBe(true);
   });
 
   test('shipping quote and post keep max_recent_defaults named with no minimum or maximum', () => {
-    expect(parseOk(['shipping_quote', 'package-1', 'nova-station', 'max_recent_defaults=0']).payload).toEqual({
+    expect(parseInternalOk(['shipping_quote', 'package-1', 'nova-station', 'max_recent_defaults=0']).payload).toEqual({
       package_id: 'package-1',
       destination_base_id: 'nova-station',
       max_recent_defaults: '0',
     });
-    expect(parseOk(['shipping_post', 'package-1', 'nova-station', '5000', 'max_recent_defaults=0']).payload).toEqual({
+    expect(
+      parseInternalOk(['shipping_post', 'package-1', 'nova-station', '5000', 'max_recent_defaults=0']).payload,
+    ).toEqual({
       package_id: 'package-1',
       destination_base_id: 'nova-station',
       base_reward: '5000',
       max_recent_defaults: '0',
     });
-    expect(parseOk(['shipping_quote', 'package-1', 'nova-station', 'max_recent_defaults=-3']).payload).toMatchObject({
+    expect(
+      parseInternalOk(['shipping_quote', 'package-1', 'nova-station', 'max_recent_defaults=-3']).payload,
+    ).toMatchObject({
       max_recent_defaults: '-3',
     });
     expect(
-      parseOk(['shipping_post', 'package-1', 'nova-station', '5000', 'max_recent_defaults=9007199254740993']).payload,
+      parseInternalOk(['shipping_post', 'package-1', 'nova-station', '5000', 'max_recent_defaults=9007199254740993'])
+        .payload,
     ).toMatchObject({ max_recent_defaults: '9007199254740993' });
-    expect(parseOk(['shipping_quote', 'package-1', 'nova-station', '0']).payload).toEqual({
+    expect(parseInternalOk(['shipping_quote', 'package-1', 'nova-station', '0']).payload).toEqual({
       package_id: 'package-1',
       destination_base_id: 'nova-station',
     });
-    expect(parseOk(['shipping_post', 'package-1', 'nova-station', '5000', '0']).payload).toEqual({
+    expect(parseInternalOk(['shipping_post', 'package-1', 'nova-station', '5000', '0']).payload).toEqual({
       package_id: 'package-1',
       destination_base_id: 'nova-station',
       base_reward: '5000',
@@ -2735,10 +2745,10 @@ describe('validateRequiredArgs', () => {
       destination_base_id: 'nova-station',
       base_reward: reward,
     };
-    expect(validatePayloadAgainstSchema('shipping_post', payload)).toEqual([]);
+    expect(validatePayloadAgainstSchema('shipping_post', payload, internalCommandRegistry)).toEqual([]);
     expect(payload.base_reward).toBe(reward);
 
-    const typed = convertPayloadTypes(
+    const typed = convertInternalPayloadTypes(
       {
         package_id: 'package-1',
         destination_base_id: 'nova-station',
@@ -2747,7 +2757,7 @@ describe('validateRequiredArgs', () => {
       'shipping_post',
     );
     expect(typed.base_reward).toBe(reward);
-    expect(validatePayloadAgainstSchema('shipping_post', typed)).toEqual([]);
+    expect(validatePayloadAgainstSchema('shipping_post', typed, internalCommandRegistry)).toEqual([]);
     expect(typed.base_reward).toBe(reward);
   });
 
@@ -2758,7 +2768,7 @@ describe('validateRequiredArgs', () => {
       destination_base_id: 'nova-station',
       base_reward: reward,
     };
-    const errors = validatePayloadAgainstSchema('shipping_post', payload);
+    const errors = validatePayloadAgainstSchema('shipping_post', payload, internalCommandRegistry);
     expect(errors).toEqual([
       {
         field: 'base_reward',

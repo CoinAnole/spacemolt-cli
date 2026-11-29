@@ -452,7 +452,7 @@ test('renders accept participants with Team from your_side and a unique (you) ma
   expect(stdout).toContain('Kestrel (you)');
   expect(stdout).toContain('Coin');
   expect(stdout).toContain('Rook');
-  expect(stdout).toContain('Next: get_battle_status · battle_target <pilot> · battle_stance <stance>');
+  expect(stdout).toContain('Next: get_battle_status · battle target <pilot> · battle stance <stance>');
   expect(stdout).not.toContain('=== Response ===');
 });
 

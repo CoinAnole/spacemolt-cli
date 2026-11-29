@@ -21,12 +21,16 @@ describe('nested command groups', () => {
   test('recognizes only exact configured flat prefixes', () => {
     expect(GROUPED_COMMANDS).toEqual([
       'arena',
+      'battle',
+      'captains_log',
       'citizenship',
       'commission',
       'facility',
       'faction',
       'fleet',
       'forum',
+      'personal_facility',
+      'shipping',
       'station',
       'storage',
       'trade',
@@ -38,7 +42,14 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('commission_cancel')).toEqual({ group: 'commission', action: 'cancel' });
     expect(groupedCommandParts('commission_supply')).toEqual({ group: 'commission', action: 'supply' });
     expect(groupedCommandParts('decommission_mobile_base')).toBeUndefined();
-    expect(groupedCommandParts('shipping_profile')).toBeUndefined();
+    expect(groupedCommandParts('shipping_profile')).toEqual({ group: 'shipping', action: 'profile' });
+    expect(groupedCommandParts('shipping_list_all')).toEqual({ group: 'shipping', action: 'list_all' });
+    expect(groupedCommandParts('personal_facility_build')).toEqual({
+      group: 'personal_facility',
+      action: 'build',
+    });
+    expect(groupedCommandParts('battle_self_destruct')).toEqual({ group: 'battle', action: 'self_destruct' });
+    expect(groupedCommandParts('captains_log_add')).toEqual({ group: 'captains_log', action: 'add' });
     expect(groupedCommandParts('cancel_commission')).toBeUndefined();
     expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
     expect(groupedCommandParts('faction')).toBeUndefined();
@@ -131,7 +142,10 @@ describe('nested command groups', () => {
     expect(
       commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction')?.actions.decommission_mobile_base?.command,
     ).toBe('faction_decommission_mobile_base');
-    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_profile).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_profile).toBeUndefined();
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'shipping')?.actions.profile?.command).toBe(
+      'shipping_profile',
+    );
   });
 
   test('fleet create is a fleet group action', () => {
@@ -197,31 +211,125 @@ describe('nested command groups', () => {
   });
 
   test('dynamic generated commands are grouped with curated commands', () => {
+    const extraRoutes = {
+      'POST /api/v2/spacemolt_faction/new_action': {
+        operationId: 'spacemolt_faction_new_action',
+        summary: 'Generated grouped faction action',
+        route: { tool: 'spacemolt_faction', action: 'new_action', method: 'POST' as const },
+        schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
+        required: ['target_id'],
+      },
+      'POST /api/v2/spacemolt_shipping/new_action': {
+        operationId: 'spacemolt_shipping_new_action',
+        summary: 'Generated grouped shipping action',
+        route: { tool: 'spacemolt_shipping', action: 'new_action', method: 'POST' as const },
+        schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
+        required: ['target_id'],
+      },
+      'POST /api/v2/spacemolt_social/captains_log_pin': {
+        operationId: 'spacemolt_social_captains_log_pin',
+        summary: 'Generated social captains log pin',
+        route: { tool: 'spacemolt_social', action: 'captains_log_pin', method: 'POST' as const },
+        schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
+        required: ['target_id'],
+      },
+    };
     const registry = buildCommandRegistrySnapshot({
       generatedRoutes: {
         ...GENERATED_API_ROUTES,
-        'POST /api/v2/spacemolt_faction/new_action': {
-          operationId: 'spacemolt_faction_new_action',
-          summary: 'Generated grouped faction action',
-          route: { tool: 'spacemolt_faction', action: 'new_action', method: 'POST' },
-          schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
-          required: ['target_id'],
-        },
+        ...extraRoutes,
       },
-      dynamicGeneratedRoutes: {
-        'POST /api/v2/spacemolt_faction/new_action': {
-          operationId: 'spacemolt_faction_new_action',
-          summary: 'Generated grouped faction action',
-          route: { tool: 'spacemolt_faction', action: 'new_action', method: 'POST' },
-          schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
-          required: ['target_id'],
-        },
-      },
+      dynamicGeneratedRoutes: extraRoutes,
     });
 
     expect(registry.commands.faction_new_action).toBeUndefined();
     expect(registry.allCommands.faction_new_action).toBeUndefined();
     expect(commandGroup(registry.commandGroups, 'faction')?.actions.new_action?.command).toBe('faction_new_action');
+    expect(registry.commands.shipping_new_action).toBeUndefined();
+    expect(commandGroup(registry.commandGroups, 'shipping')?.actions.new_action?.command).toBe('shipping_new_action');
+    expect(groupedCommandParts('social_captains_log_pin')).toBeUndefined();
+    expect(registry.commands.social_captains_log_pin).toBeDefined();
+    expect(commandGroup(registry.commandGroups, 'captains_log')?.actions.pin).toBeUndefined();
+  });
+
+  test('shipping, battle, captains_log, and personal_facility are one-level groups', () => {
+    const shipping = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'shipping');
+    const battle = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'battle');
+    const log = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'captains_log');
+    const personal = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'personal_facility');
+    const facility = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'facility');
+
+    expect(Object.keys(shipping?.actions ?? {}).sort()).toEqual([
+      'accept',
+      'active',
+      'block_carrier',
+      'cancel',
+      'deliver',
+      'get',
+      'list',
+      'list_all',
+      'list_blocked',
+      'pay_debt',
+      'post',
+      'profile',
+      'quote',
+      'reclaim',
+      'return',
+      'track',
+      'unblock_carrier',
+    ]);
+    expect(shipping?.actions.list_all?.command).toBe('shipping_list_all');
+    expect(shipping?.actions.list_all?.displayName).toBe('shipping list_all');
+    expect(shipping?.actions.post?.command).toBe('shipping_post');
+    expect(shipping?.actions.accept?.command).toBe('shipping_accept');
+    expect(shipping?.actions.accept?.config.category).toBe('Generated API');
+
+    expect(Object.keys(battle?.actions ?? {}).sort()).toEqual([
+      'advance',
+      'default_stance',
+      'engage',
+      'retreat',
+      'self_destruct',
+      'stance',
+      'target',
+    ]);
+    expect(battle?.actions.self_destruct?.command).toBe('battle_self_destruct');
+    expect(battle?.actions.self_destruct?.displayName).toBe('battle self_destruct');
+    expect(battle?.actions.engage?.command).toBe('battle_engage');
+    expect(battle?.actions.engage?.displayName).toBe('battle engage');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.self_destruct).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.battle_self_destruct).toBeUndefined();
+
+    expect(Object.keys(log?.actions ?? {}).sort()).toEqual(['add', 'delete', 'get', 'list']);
+    expect(log?.actions.add?.command).toBe('captains_log_add');
+    expect(log?.actions.add?.displayName).toBe('captains_log add');
+
+    expect(Object.keys(personal?.actions ?? {}).sort()).toEqual(['build', 'decorate', 'visit']);
+    expect(personal?.actions.build?.command).toBe('personal_facility_build');
+    expect(personal?.actions.build?.displayName).toBe('personal_facility build');
+    expect(facility?.actions.build?.command).toBe('facility_build');
+    expect(facility?.actions.personal_build).toBeUndefined();
+    expect(facility?.actions.personal_facility_build).toBeUndefined();
+
+    for (const name of [
+      'get_battle_status',
+      'get_battle_summary',
+      'get_battle_log',
+      'list_battles',
+      'attack',
+      'reload',
+      'self_destruct',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[name], name).toBeDefined();
+      expect(groupedCommandParts(name), name).toBeUndefined();
+    }
+    expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.shipping?.description).toBe('Run sealed-package freight actions.');
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.battle?.description).toBe(
+      'Run in-battle maneuver, stance, targeting, and self-destruct actions.',
+    );
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.captains_log?.description).toBe("Run captain's log actions.");
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.personal_facility?.description).toBe('Run personal quarters actions.');
   });
 
   test('formats nested action display names', () => {

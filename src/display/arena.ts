@@ -861,7 +861,7 @@ function renderArenaAccept(result: Record<string, unknown>): boolean {
   emitLine(`Your side: ${yourSide}   Opponent side: ${opponentSide}`);
   emitArenaParticipants(result.participants, yourSide, 'opponent');
   emitLine('');
-  emitLine('Next: get_battle_status · battle_target <pilot> · battle_stance <stance>');
+  emitLine('Next: get_battle_status · battle target <pilot> · battle stance <stance>');
   return true;
 }
 
@@ -879,7 +879,7 @@ export function renderArenaFight(result: Record<string, unknown>): boolean {
   emitTrialStart(start);
   emitArenaParticipants(start.participants, start.your_side, 'enemy');
   emitLine('');
-  emitLine('Next: get_battle_status · battle_target <pilot> · battle_stance <stance>');
+  emitLine('Next: get_battle_status · battle target <pilot> · battle stance <stance>');
   return true;
 }
 

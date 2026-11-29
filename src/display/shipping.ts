@@ -1,4 +1,13 @@
-import { c, emitLine, emitLines, formatIntegerText, formatter, isRecord, printCompactTable } from './helpers.ts';
+import {
+  c,
+  commandNameEquals,
+  emitLine,
+  emitLines,
+  formatIntegerText,
+  formatter,
+  isRecord,
+  printCompactTable,
+} from './helpers.ts';
 import { formatCompactTable } from './tables.ts';
 
 type ValueFormatter = (value: unknown) => string | undefined;
@@ -203,8 +212,8 @@ function renderContract(contract: Record<string, unknown>, title: string, compac
 }
 
 function contractTitle(command: string | undefined): string {
-  if (command === 'shipping_post') return 'Posted Freight Contract';
-  if (command === 'shipping_accept') return 'Accepted Freight Contract';
+  if (commandNameEquals(command, 'shipping_post')) return 'Posted Freight Contract';
+  if (commandNameEquals(command, 'shipping_accept')) return 'Accepted Freight Contract';
   return 'Freight Contract';
 }
 
@@ -531,9 +540,9 @@ function renderDebtPayment(result: Record<string, unknown>): boolean {
 }
 
 function settlementTitle(command: string | undefined): string {
-  if (command === 'shipping_deliver') return 'Freight Delivered';
-  if (command === 'shipping_return') return 'Freight Returned';
-  if (command === 'shipping_reclaim') return 'Freight Reclaimed';
+  if (commandNameEquals(command, 'shipping_deliver')) return 'Freight Delivered';
+  if (commandNameEquals(command, 'shipping_return')) return 'Freight Returned';
+  if (commandNameEquals(command, 'shipping_reclaim')) return 'Freight Reclaimed';
   return 'Freight Contract Canceled';
 }
 

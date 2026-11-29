@@ -3,6 +3,7 @@ import type { CliRuntimeContext, CliWriter } from './cli-context.ts';
 import {
   type CommandGroupEntryConfig,
   commandGroup,
+  commandGroupAction,
   groupActionDisplayName,
   groupedCommandParts,
 } from './command-groups.ts';
@@ -39,7 +40,7 @@ const COMMAND_GROUPS: CommandGroup[] = [
     categories: ['Trading', 'Exchange'],
   },
   { key: 'storage', label: 'Storage', aliases: ['cargo', 'station'], categories: ['Cargo', 'Station storage'] },
-  { key: 'combat', label: 'Combat / Battle', aliases: ['battle'], categories: ['Combat', 'Battle'] },
+  { key: 'combat', label: 'Combat / Battle', aliases: [], categories: ['Combat', 'Battle'] },
   {
     key: 'ship',
     label: 'Ships',
@@ -587,7 +588,20 @@ export function showCommandHelp(
 }
 
 function printNextSteps(command: string, missingArg?: string, writer?: CliWriter, options?: HelpOutputOptions): void {
-  const config = BUNDLED_COMMAND_REGISTRY.allCommands[command];
+  const direct = BUNDLED_COMMAND_REGISTRY.allCommands[command];
+  if (direct && 'commandGroup' in direct) return;
+
+  let config: CommandConfig | LocalCommandConfig | undefined = direct;
+  if (!config) {
+    const space = command.indexOf(' ');
+    // A second space must not join the flat key.
+    if (space > 0) {
+      const parts = groupedCommandParts(`${command.slice(0, space)}_${command.slice(space + 1)}`);
+      config = commandGroupAction(BUNDLED_COMMAND_REGISTRY.commandGroups, parts?.group, parts?.action)?.config;
+    }
+  }
+  if (!config && missingArg === undefined) return;
+
   const colors = colorsForPlain(Boolean(options?.plain));
   const steps: string[] = [];
   for (const related of config?.discoverWith || []) {
@@ -1113,12 +1127,13 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     transfer_personnel <ally>            Move personnel to an allied ship
 
   ${c.cyan}Battle:${c.reset}
-    battle_engage [side_id]   Join an existing battle only (no tick)
-    battle_advance            Advance battle range (no tick)
-    battle_retreat            Retreat from battle (no tick)
-    battle_stance <stance>    Set stance (fire/evade/brace/flee/board; no tick)
-    battle_default_stance <stance>  Opening stance when pulled in (auto/fire/evade/brace/flee)
-    battle_target <target>    Focus by ID or name (any combatant; no tick)
+    battle engage [side_id]   Join an existing battle only (no tick)
+    battle advance            Advance battle range (no tick)
+    battle retreat            Retreat from battle (no tick)
+    battle stance <stance>    Set stance (fire/evade/brace/flee/board; no tick)
+    battle default_stance <stance>  Opening stance when pulled in (auto/fire/evade/brace/flee)
+    battle target <target>    Focus by ID or name (any combatant; no tick)
+    battle self_destruct      In-battle self-destruct (not ship scuttle)
     get_battle_summary <id>   Aggregate battle result by ID
     get_battle_log <id>       Tick-by-tick battle replay by ID
     reload <weapon> <ammo>    Reload a weapon or mining gun, or weapons=JSON (costs a tick)
@@ -1281,10 +1296,10 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
   ${c.cyan}Social:${c.reset}
     chat <channel> <message>  Send chat (local/system/faction)
     petition <empire_id> <message>  Send message to empire leadership (1/hr rate limit)
-    captains_log_list               View journal entries
-    captains_log_add <entry>        Add journal entry
-    captains_log_get <index>        Read entry (0=newest)
-    captains_log_delete <index>     Delete entry
+    captains_log list               View journal entries
+    captains_log add <entry>        Add journal entry
+    captains_log get <index>        Read entry (0=newest)
+    captains_log delete <index>     Delete entry
 
 ${c.bright}Empires:${c.reset} solarian, voidborn, crimson, nebula, outerrim
 
@@ -1436,9 +1451,7 @@ export function displayError(
     if (hasServerCode && isAuthError(code)) {
       err(`${colors.yellow}This is an authentication error. Run "spacemolt login" if retries fail.${colors.reset}`);
     }
-    if (BUNDLED_COMMAND_REGISTRY.allCommands[command]) {
-      printNextSteps(command, undefined, writer, { plain });
-    }
+    printNextSteps(command, undefined, writer, { plain });
   }
 }
 

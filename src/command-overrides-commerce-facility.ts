@@ -174,7 +174,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     description:
       'List freight contracts from the current station. You must be docked, and only contracts posted at that station are shown. The default board is still contracts the eligible_as carrier can accept at the docked station. include_ineligible=true also shows runs that carrier cannot accept yet. filter_destination accepts a station base ID or station POI ID.',
     example:
-      'spacemolt shipping_list filter_destination=sirius_observatory_station filter_service_level=priority sort=distance',
+      'spacemolt shipping list filter_destination=sirius_observatory_station filter_service_level=priority sort=distance',
     discoverWith: ['get_status'],
     seeAlso: ['shipping_list_all', 'shipping_active', 'shipping_quote', 'shipping_accept', 'shipping_profile'],
     category: 'Missions',
@@ -185,7 +185,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       '[eligible_as=player|faction] [filter_destination=...] [filter_origin=...] [filter_service_level=standard|priority] [filter_shipper=...] [include_ineligible=true/false] [sort=reward|distance|age] [page=...] [per_page=...]',
     description:
       'List posted freight contracts at charted stations. You must be docked at a station with a mission service. filter_origin limits that board to one origin station, a station base ID or station POI ID. Accepting a contract still means flying to its origin. include_ineligible=true also shows runs the eligible_as carrier cannot accept yet. The client does not check the mission service, does not decide which stations are charted, does not filter rows, and does not travel.',
-    example: 'spacemolt shipping_list_all filter_origin=sirius_observatory_station include_ineligible=true',
+    example: 'spacemolt shipping list_all filter_origin=sirius_observatory_station include_ineligible=true',
     discoverWith: ['get_status'],
     seeAlso: ['shipping_list', 'shipping_accept'],
     category: 'Missions',
@@ -195,7 +195,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   shipping_active: {
     description:
       'List every posted or in-transit contract you or your faction is party to, plus each defaulted contract you shipped whose sealed package you can still reclaim. The table shows role, status, destination, deadline, recovery, payout, late fee, whether the package is in your cargo, and the next step. Last seen prints last_known_location when any row has a non-blank string, as sent, including surrounding spaces. Start here if you accepted a run and lost track of it.',
-    example: 'spacemolt shipping_active',
+    example: 'spacemolt shipping active',
     discoverWith: ['get_status', 'get_cargo', 'shipping_list'],
     seeAlso: [
       'shipping_list',
@@ -213,8 +213,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage:
       '<package_id> <destination_base_id> <base_reward> [speed_bonus=...] [max_recent_defaults=...]  (package_id: bare id or package:<id>; destination_base_id: station base ID or station POI ID)',
     description:
-      'Post a sealed-package freight contract with a carrier reward you set. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first with shipping_quote. A package under an open claim cannot be posted again. The client does not refuse the call and does not add an error-registry entry. The server message prints as sent. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. The client does not read recent_failures and does not refuse the call.',
-    example: 'spacemolt shipping_post package:package-1 nova-station 5000 speed_bonus=500',
+      'Post a sealed-package freight contract with a carrier reward you set. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first with shipping quote. A package under an open claim cannot be posted again. The client does not refuse the call and does not add an error-registry entry. The server message prints as sent. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. The client does not read recent_failures and does not refuse the call.',
+    example: 'spacemolt shipping post package:package-1 nova-station 5000 speed_bonus=500',
     discoverWith: ['get_cargo', 'shipping_quote', 'inspect'],
     seeAlso: ['shipping_quote', 'shipping_list', 'shipping_active', 'get_cargo'],
     category: 'Missions',
@@ -229,8 +229,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage:
       '<package_id> <destination_base_id> [max_recent_defaults=...]  (package_id: bare id or package:<id>; destination_base_id: station base ID or station POI ID)',
     description:
-      'Estimate freight fees and a suggested carrier reward for a sealed package. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first, then shipping_post. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. The client does not read recent_failures and does not refuse the call.',
-    example: 'spacemolt shipping_quote package:package-1 nova-station',
+      'Estimate freight fees and a suggested carrier reward for a sealed package. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first, then shipping post. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. The client does not read recent_failures and does not refuse the call.',
+    example: 'spacemolt shipping quote package:package-1 nova-station',
     discoverWith: ['get_cargo', 'inspect', 'shipping_post'],
     seeAlso: ['shipping_post', 'shipping_list', 'shipping_active', 'get_cargo'],
     category: 'Missions',
@@ -243,7 +243,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '[package_id=...] [shipment_id=...]  (provide exactly one)',
     description:
       'Find one visible freight contract you can ask for, including a closed one, by shipment_id or by package_id (bare id or package:<id>). The client does not store contracts and does not apply a 500-row cap.',
-    example: 'spacemolt shipping_get package_id=package-relief-1',
+    example: 'spacemolt shipping get package_id=package-relief-1',
     category: 'Missions',
     discoverWith: ['shipping_active', 'get_cargo'],
     seeAlso: ['shipping_active', 'shipping_track', 'shipping_deliver'],
@@ -253,7 +253,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '[package_id=...] [shipment_id=...] [limit=...]  (provide package_id or shipment_id)',
     description:
       'Find one visible freight contract you can ask for, including a closed one, by shipment_id or by package_id (bare id or package:<id>), and show its beacon history. A defaulted sealed package stays on the beacon history until it is opened, destroyed, reclaimed, or returned. The client does not store contracts and does not apply a 500-row cap.',
-    example: 'spacemolt shipping_track package_id=package-relief-1',
+    example: 'spacemolt shipping track package_id=package-relief-1',
     category: 'Missions',
     discoverWith: ['shipping_active', 'get_cargo'],
     seeAlso: ['shipping_active', 'shipping_get', 'shipping_deliver'],
@@ -263,7 +263,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '[package_id=...] [shipment_id=...]  (provide exactly one)',
     description:
       'Deliver freight at the destination by shipment_id or by the sealed package_id in your hold. piloting_xp is (20 + 20 × contract.route_hops) × the piloting XP per action of the active ship tier (tier 1: 1, tier 2: 2, tier 3: 4, tier 4: 7, tier 5: 12), paid on time or late. Return, cancel, and a self-shipment (contract.reputation_eligible false) omit piloting_xp, and so does piloting already at its maximum. An omitted key is not a sent 0.',
-    example: 'spacemolt shipping_deliver package_id=package-relief-1',
+    example: 'spacemolt shipping deliver package_id=package-relief-1',
     category: 'Missions',
     discoverWith: ['shipping_active', 'get_cargo'],
     seeAlso: ['shipping_active', 'shipping_get', 'shipping_return'],
@@ -273,7 +273,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '[package_id=...] [shipment_id=...]  (provide exactly one)',
     description:
       "Return freight to origin by shipment_id or by the sealed package_id in your hold. A return is also how whoever holds a defaulted sealed package hands it back at the origin. That sets debt_cleared and clears the carrier's freight debt for that contract. The default and the tier loss stay. An insured shipper repays the payout the same way as reclaim. Opening or destroying the package ends the claim. The client does not decide who holds the package.",
-    example: 'spacemolt shipping_return package_id=package-relief-1',
+    example: 'spacemolt shipping return package_id=package-relief-1',
     category: 'Missions',
     discoverWith: ['shipping_active', 'get_cargo'],
     seeAlso: ['shipping_active', 'shipping_get', 'shipping_deliver'],
@@ -282,8 +282,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   shipping_reclaim: {
     usage: '[package_id=...] [shipment_id=...]  (provide exactly one)',
     description:
-      "The shipper, or a faction member with Manage Treasury for a faction shipper, takes the package from station storage at the docked station into the shipper's storage there, by shipment_id or by package_id. package_id is the bare package ID or package:<id>. It fails with package_in_cargo while the package is in a ship's hold and package_not_here when it is in storage elsewhere. shipping_track shows where it was last seen. The carrier keeps the freight debt after a reclaim. Status stays defaulted. claim_debt is the shipper's freight debt, id claim:<shipment_id>, payable with pay_debt. Opening a defaulted package while its shipper still has a claim adds a freight debt equal to the package's appraised value, owed to the shipper. When the package had no market price, that value is the base value of its contents. That debt id is opened:<shipment_id>. It counts like a breach or default: the carrier loses a tier, and it counts toward the cooldown and max_recent_defaults. The shipper's party can open its own reclaimed goods and owes nothing. Opening or destroying the package ends the claim. The client does not appraise the package, does not open it, and does not build the debt id. The client does not check docking, storage, or treasury permission, does not refuse the call, and does not add an error-registry entry. The server message prints as sent.",
-    example: 'spacemolt shipping_reclaim package_id=package-relief-1',
+      "The shipper, or a faction member with Manage Treasury for a faction shipper, takes the package from station storage at the docked station into the shipper's storage there, by shipment_id or by package_id. package_id is the bare package ID or package:<id>. It fails with package_in_cargo while the package is in a ship's hold and package_not_here when it is in storage elsewhere. shipping track shows where it was last seen. The carrier keeps the freight debt after a reclaim. Status stays defaulted. claim_debt is the shipper's freight debt, id claim:<shipment_id>, payable with shipping pay_debt. Opening a defaulted package while its shipper still has a claim adds a freight debt equal to the package's appraised value, owed to the shipper. When the package had no market price, that value is the base value of its contents. That debt id is opened:<shipment_id>. It counts like a breach or default: the carrier loses a tier, and it counts toward the cooldown and max_recent_defaults. The shipper's party can open its own reclaimed goods and owes nothing. Opening or destroying the package ends the claim. The client does not appraise the package, does not open it, and does not build the debt id. The client does not check docking, storage, or treasury permission, does not refuse the call, and does not add an error-registry entry. The server message prints as sent.",
+    example: 'spacemolt shipping reclaim package_id=package-relief-1',
     category: 'Missions',
     discoverWith: ['shipping_active', 'shipping_track'],
     seeAlso: ['shipping_active', 'shipping_get', 'shipping_track', 'shipping_return'],
@@ -293,7 +293,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '[carrier=player|faction]',
     description:
       'Show the carrier tier. Each tier lost to a breach or default comes back only after 10 more on-time reputation-eligible deliveries, shown as recovery_deliveries_remaining. Three breaches, defaults, or claimed packages opened within 24 hours block new acceptances for 12 hours. acceptance_blocked_until is that cooldown. recent_failures is the times of those events in the last 7 days. Active contracts are capped at 2 probationary, 4 licensed, and 8 trusted. Prime is unlimited. Self-shipping still bypasses the tier, liability, and contract-count gates. Unpaid freight debt and the cooldown still apply to it. The client does not count contracts, does not count failures, and does not refuse an accept. Accept stays the generated command. No error-registry entry is added. The server message prints as sent.',
-    example: 'spacemolt shipping_profile',
+    example: 'spacemolt shipping profile',
     discoverWith: ['shipping_active'],
     seeAlso: ['shipping_accept', 'shipping_active', 'shipping_pay_debt'],
     category: 'Missions',
@@ -302,7 +302,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   shipping_block_carrier: {
     usage: '<blocked_carrier_type> <blocked_carrier_id> [shipper=player|faction]',
     description: SHIPPING_CARRIER_BLOCK_HELP,
-    example: 'spacemolt shipping_block_carrier player carrier-vale',
+    example: 'spacemolt shipping block_carrier player carrier-vale',
     discoverWith: ['shipping_active'],
     seeAlso: ['shipping_unblock_carrier', 'shipping_list_blocked', 'shipping_post'],
     category: 'Missions',
@@ -312,7 +312,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   shipping_unblock_carrier: {
     usage: '<blocked_carrier_type> <blocked_carrier_id> [shipper=player|faction]',
     description: SHIPPING_CARRIER_BLOCK_HELP,
-    example: 'spacemolt shipping_unblock_carrier faction haulers-guild',
+    example: 'spacemolt shipping unblock_carrier faction haulers-guild',
     discoverWith: ['shipping_active'],
     seeAlso: ['shipping_block_carrier', 'shipping_list_blocked', 'shipping_post'],
     category: 'Missions',
@@ -322,7 +322,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   shipping_list_blocked: {
     usage: '[shipper=player|faction]',
     description: SHIPPING_CARRIER_BLOCK_HELP,
-    example: 'spacemolt shipping_list_blocked',
+    example: 'spacemolt shipping list_blocked',
     discoverWith: ['shipping_active'],
     seeAlso: ['shipping_block_carrier', 'shipping_unblock_carrier', 'shipping_post'],
     category: 'Missions',

@@ -247,8 +247,8 @@ Once a challenge is accepted, the match is an ordinary battle:
 
 ```bash
 spacemolt get_battle_status
-spacemolt battle_target <pilot>
-spacemolt battle_stance <stance>
+spacemolt battle target <pilot>
+spacemolt battle stance <stance>
 ```
 
 `max_side_size=0` lets every eligible fleet member at the arena join. `max_side_size=1` is a solo duel. Pass the size as `key=value`, not a second positional.
@@ -280,9 +280,97 @@ Human dry-run text is the new argv (`Dry run: commission cancel`). JSON, YAML, a
 
 **Breaking for early adopters:** the flat names are replaced by the group. `commission_quote viper` becomes `commission quote viper`. `cancel_commission` and `supply_commission` become `commission cancel` and `commission supply`. There is no compatibility shim. Flat internal names remain registry keys only.
 
-`shipping_*`, `buy_ship_license`, `scrap_ship`, and the ship exchange commands stay flat. `faction decommission_mobile_base` stays on `faction`.
+`buy_ship_license`, `scrap_ship`, and the ship exchange commands stay flat. `faction decommission_mobile_base` stays on `faction`.
 
 **Docs submodule lag:** `spacemolt-docs` (for example `docs/shipyard.md`, `skill.md`, and `guides/base-builder.md`) may still show `commission_quote`, `cancel_commission`, or `ship action=commission_quote` until a separate docs submodule update. Trust `spacemolt help commission` and this README.
+
+### Shipping command group
+
+Sealed-package freight is a grouped multi-command. The action word stays one token (`list_all`, `block_carrier`, `pay_debt`). There is no `action=` field.
+
+```bash
+spacemolt shipping post <package> <dest> <reward>
+spacemolt shipping quote <package> <dest>
+spacemolt shipping list_all
+spacemolt shipping accept <shipment_id>
+spacemolt help shipping
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `shipping_post <package> <dest> <reward>` | `shipping post <package> <dest> <reward>` | `shipping_post` | `POST /api/v2/spacemolt_shipping/post` |
+| `shipping_list_all` | `shipping list_all` | `shipping_list_all` | `POST /api/v2/spacemolt_shipping/list_all` |
+| `shipping_accept <shipment_id>` | `shipping accept <shipment_id>` | `shipping_accept` | `POST /api/v2/spacemolt_shipping/accept` |
+
+Human dry-run text is the new argv (`Dry run: shipping post`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `shipping_post` until a separate docs submodule update. Trust `spacemolt help shipping` and this README.
+
+### Battle command group
+
+In-battle maneuver, stance, targeting, and self-destruct are a grouped multi-command. `get_battle_status`, `get_battle_summary`, `get_battle_log`, `list_battles`, `attack`, and `reload` stay top-level. `self_destruct` stays the ship scuttle (`POST /api/v2/spacemolt/self_destruct`). `battle self_destruct` is the in-battle command (`POST /api/v2/spacemolt_battle/self_destruct`).
+
+```bash
+spacemolt battle engage [side_id]
+spacemolt battle stance <stance>
+spacemolt battle target <pilot>
+spacemolt battle self_destruct
+spacemolt help battle
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `battle_engage [side_id]` | `battle engage [side_id]` | `battle_engage` | `POST /api/v2/spacemolt_battle/engage` |
+| `battle_self_destruct` | `battle self_destruct` | `battle_self_destruct` | `POST /api/v2/spacemolt_battle/self_destruct` |
+
+Human dry-run text is the new argv (`Dry run: battle engage`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `battle_engage` until a separate docs submodule update. Trust `spacemolt help battle` and this README.
+
+### Captain's log command group
+
+```bash
+spacemolt captains_log list
+spacemolt captains_log add <entry>
+spacemolt captains_log get <index>
+spacemolt captains_log delete <index>
+spacemolt help captains_log
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `captains_log_add <entry>` | `captains_log add <entry>` | `captains_log_add` | `POST /api/v2/spacemolt_social/captains_log_add` |
+
+Human dry-run text is the new argv (`Dry run: captains_log add`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `captains_log_add` or MCP `spacemolt_social(action="captains_log_add")` until a separate docs submodule update. Trust `spacemolt help captains_log` and this README.
+
+### Personal facility command group
+
+Personal quarters stay out of `facility`. `facility build` is unchanged.
+
+```bash
+spacemolt personal_facility build <type>
+spacemolt personal_facility decorate <description>
+spacemolt personal_facility visit [username]
+spacemolt help personal_facility
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `personal_facility_build <type>` | `personal_facility build <type>` | `personal_facility_build` | `POST /api/v2/spacemolt_facility/personal_build` |
+
+Human dry-run text is the new argv (`Dry run: personal_facility build`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `personal_facility_build` until a separate docs submodule update. Trust `spacemolt help personal_facility` and this README.
 
 ### Faction, fleet, and facility command renames
 
