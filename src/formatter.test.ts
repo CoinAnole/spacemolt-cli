@@ -168,7 +168,7 @@ const namedFormatterFixtureCases = {
     fixture: commissionShipFixture,
   },
   supply_commission: {
-    command: 'supply_commission',
+    command: 'commission_supply',
     fixture: supplyCommissionFixture,
   },
   create_market_order: createMarketOrderFixtureCase,
@@ -5334,7 +5334,7 @@ describe('structuredContent formatters', () => {
       'ID: commission-1',
     ],
     [
-      'cancel_commission',
+      'commission_cancel',
       {
         details: {
           refund: 7500,
@@ -5348,7 +5348,7 @@ describe('structuredContent formatters', () => {
       'Refund: 7500',
     ],
     [
-      'supply_commission',
+      'commission_supply',
       {
         details: supplyCommissionFixture,
         player: { credits: 5000 },
@@ -5397,7 +5397,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats supply_commission materials by name with needed and gathered', () => {
-    const { stdout, stderr } = captureStructuredOutput('supply_commission', {
+    const { stdout, stderr } = captureStructuredOutput('commission_supply', {
       details: supplyCommissionFixture,
       player: { credits: 5000 },
       cargo: [],
@@ -5411,7 +5411,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats a cancel_commission receipt without deciding who received the refund', () => {
-    const { stdout, stderr } = captureStructuredOutput('cancel_commission', cancelCommissionFixture);
+    const { stdout, stderr } = captureStructuredOutput('commission_cancel', cancelCommissionFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('  Commission cancelled.  ');
@@ -5432,7 +5432,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('cancel_commission omits an empty materials array and an omitted note', () => {
-    const omitted = captureStructuredOutput('cancel_commission', {
+    const omitted = captureStructuredOutput('commission_cancel', {
       details: {
         message: 'Cancelled.',
         refund: 7500n,
@@ -5450,7 +5450,7 @@ describe('structuredContent formatters', () => {
     expect(omitted.stdout).not.toContain('(None)');
     expect(omitted.stdout).not.toContain('=== Response ===');
 
-    const empty = captureStructuredOutput('cancel_commission', {
+    const empty = captureStructuredOutput('commission_cancel', {
       details: {
         message: 'Cancelled.',
         refund: 1,
@@ -5466,7 +5466,7 @@ describe('structuredContent formatters', () => {
     expect(empty.stdout).not.toContain('(None)');
     expect(empty.stdout).not.toContain('item(s)');
 
-    const blank = captureStructuredOutput('cancel_commission', {
+    const blank = captureStructuredOutput('commission_cancel', {
       details: { materials_returned: [] },
     });
     expect(blank.stderr).toBe('');
@@ -5474,7 +5474,7 @@ describe('structuredContent formatters', () => {
     expect(blank.stdout).not.toContain('item(s)');
     expect(blank.stdout).not.toContain('=== Response ===');
 
-    const note = captureStructuredOutput('cancel_commission', {
+    const note = captureStructuredOutput('commission_cancel', {
       details: {
         refund: 3,
         credits_total: 3,

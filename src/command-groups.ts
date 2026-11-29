@@ -3,6 +3,7 @@ import type { CommandConfig, LocalCommandConfig } from './commands.ts';
 export const GROUPED_COMMANDS = [
   'arena',
   'citizenship',
+  'commission',
   'facility',
   'faction',
   'fleet',
@@ -35,6 +36,7 @@ export type CommandGroups = Partial<Record<GroupedCommandName, NestedCommandGrou
 const GROUP_DESCRIPTIONS: Record<GroupedCommandName, string> = {
   arena: 'Run arena challenge and lobby actions.',
   citizenship: 'Run citizenship actions.',
+  commission: 'Run shipyard commission actions.',
   facility: 'Run facility actions.',
   faction: 'Run faction actions.',
   fleet: 'Run fleet actions.',

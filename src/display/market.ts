@@ -1619,10 +1619,10 @@ export const marketFormatters = [
   }),
 
   namedFormatter('supply_commission', ['commission_id', 'materials'], formatSupplyCommission, {
-    commands: ['supply_commission'],
+    commands: ['commission_supply'],
   }),
 
-  formatter(formatCancelCommission, { commands: ['cancel_commission'] }),
+  formatter(formatCancelCommission, { commands: ['commission_cancel'] }),
 
   formatter(
     (r) => {
