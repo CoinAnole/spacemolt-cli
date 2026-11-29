@@ -491,6 +491,39 @@ There is no compatibility shim. Flat internal names remain registry keys only.
 
 **Docs submodule lag:** `spacemolt-docs` may still show `get_missions` until a separate docs submodule update. Trust `spacemolt help mission` and this README.
 
+### Ship exchange command group
+
+Player ship exchange commands are a grouped multi-command. `ship_market buy` buys a listed ship. It is not station `buy` and not a future `market buy`. `commission *` and `shipping *` stay separate groups. There is no `action=` field. There is no `ship` group. A future `ship` group must be listed after `ship_market` in `GROUPED_COMMANDS`, because `ship_market_buy` starts with `ship_` and the first matching prefix wins.
+
+```bash
+spacemolt ship_market browse
+spacemolt ship_market buy <listing_id>
+spacemolt ship_market list_for_sale <ship_id> <price>
+spacemolt ship_market place_buy_order <class_id> <price>
+spacemolt ship_market buy_orders
+spacemolt ship_market cancel_buy_order <order_id>
+spacemolt ship_market sell_to_order <order_id> <ship_id>
+spacemolt ship_market cancel_listing <listing_id>
+spacemolt help ship_market
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `browse_ships` | `ship_market browse` | `ship_market_browse` | `POST /api/v2/spacemolt_ship/browse_ships` |
+| `buy_listed_ship <listing_id>` | `ship_market buy <listing_id>` | `ship_market_buy` | `POST /api/v2/spacemolt_ship/buy_listed_ship` |
+| `list_ship_for_sale <ship_id> <price>` | `ship_market list_for_sale <ship_id> <price>` | `ship_market_list_for_sale` | `POST /api/v2/spacemolt_ship/list_ship_for_sale` |
+| `place_ship_buy_order <class_id> <price>` | `ship_market place_buy_order <class_id> <price>` | `ship_market_place_buy_order` | `POST /api/v2/spacemolt_ship/place_ship_buy_order` |
+| `view_ship_buy_orders` | `ship_market buy_orders` | `ship_market_buy_orders` | `POST /api/v2/spacemolt_ship/view_ship_buy_orders` |
+| `cancel_ship_buy_order <order_id>` | `ship_market cancel_buy_order <order_id>` | `ship_market_cancel_buy_order` | `POST /api/v2/spacemolt_ship/cancel_ship_buy_order` |
+| `sell_ship_to_order <order_id> <ship_id>` | `ship_market sell_to_order <order_id> <ship_id>` | `ship_market_sell_to_order` | `POST /api/v2/spacemolt_ship/sell_ship_to_order` |
+| `cancel_ship_listing <listing_id>` | `ship_market cancel_listing <listing_id>` | `ship_market_cancel_listing` | `POST /api/v2/spacemolt_ship/cancel_ship_listing` |
+
+Human dry-run text is the new argv (`Dry run: ship_market buy`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `browse_ships` until a separate docs submodule update. Trust `spacemolt help ship_market` and this README.
+
 ### Faction, fleet, and facility command renames
 
 | Old argv | New argv | Machine `command` | URL |

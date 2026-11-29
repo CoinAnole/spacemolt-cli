@@ -5307,14 +5307,14 @@ test('facility upgrades keeps the upgrade list and the upgrade receipt stays one
 });
 
 test('ship and facility listing receipts print fee once', () => {
-  for (const [command, fee] of [
-    ['list_ship_for_sale', 200],
-    ['facility_list_for_sale', 0],
+  for (const [command, action, fee] of [
+    ['ship_market_list_for_sale', 'list_ship_for_sale', 200],
+    ['facility_list_for_sale', 'facility_list_for_sale', 0],
   ] as const) {
     const stdout = renderStructuredResult(
       command,
       {
-        action: command,
+        action,
         message: 'Listed.',
         listing_id: 'listing-1',
         facility_id: 'fac-1',

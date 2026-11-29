@@ -2041,7 +2041,7 @@ test('get_insurance_quote with expires_in 0 prints Expires in: 0 and not the raw
 
 test('ship buy order with being_built false prints Building: no', () => {
   const stdout = renderStructuredResult(
-    'view_ship_buy_orders',
+    'ship_market buy_orders',
     {
       orders: [
         {
@@ -2060,9 +2060,9 @@ test('ship buy order with being_built false prints Building: no', () => {
   expect(stdout).toContain('Building: no');
 });
 
-test('view_ship_buy_orders row without being_built omits Building', () => {
+test('ship_market_buy_orders row without being_built omits Building', () => {
   const stdout = renderStructuredResult(
-    'view_ship_buy_orders',
+    'ship_market_buy_orders',
     {
       orders: [
         {
@@ -2080,9 +2080,9 @@ test('view_ship_buy_orders row without being_built omits Building', () => {
   expect(stdout).not.toContain('Building');
 });
 
-test('browse_ships listing with ship_id, a numeric price, hull, and shield 0 prints the hull line', () => {
+test('ship_market_browse listing with ship_id, a numeric price, hull, and shield 0 prints the hull line', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -2106,9 +2106,9 @@ test('browse_ships listing with ship_id, a numeric price, hull, and shield 0 pri
   expect(stdout).not.toContain('Shield');
 });
 
-test('browse_ships listing with price 0 prints Price: 0 credits', () => {
+test('ship_market_browse listing with price 0 prints Price: 0 credits', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -2129,9 +2129,9 @@ test('browse_ships listing with price 0 prints Price: 0 credits', () => {
   expect(stdout).not.toContain('=== Response ===');
 });
 
-test('browse_ships listing with scale 0 prints the ship name and omits (Scale', () => {
+test('ship_market_browse listing with scale 0 prints the ship name and omits (Scale', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -2155,7 +2155,7 @@ test('browse_ships listing with scale 0 prints the ship name and omits (Scale', 
 
 test('ship buy order at a different station prints Station: Luna Station', () => {
   const stdout = renderStructuredResult(
-    'view_ship_buy_orders',
+    'ship_market_buy_orders',
     {
       base_name: 'Earth Station',
       orders: [
@@ -2567,9 +2567,9 @@ test('faction storage prints a bigint credit balance without grouping', () => {
   expect(stdout).not.toContain('9,007,199,254,740,993');
 });
 
-test('browse_ships listing with no seller fields prints Seller: Unknown', () => {
+test('ship_market_browse listing with no seller fields prints Seller: Unknown', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -2589,9 +2589,9 @@ test('browse_ships listing with no seller fields prints Seller: Unknown', () => 
   expect(stdout).toContain('Seller: Unknown');
 });
 
-test('browse_ships listing with only seller_id prints Seller: seller-9', () => {
+test('ship_market_browse listing with only seller_id prints Seller: seller-9', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -2612,9 +2612,9 @@ test('browse_ships listing with only seller_id prints Seller: seller-9', () => {
   expect(stdout).toContain('Seller: seller-9');
 });
 
-test('browse_ships listing with seller and seller_name prints Seller: Marlowe', () => {
+test('ship_market_browse listing with seller and seller_name prints Seller: Marlowe', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -2637,9 +2637,9 @@ test('browse_ships listing with seller and seller_name prints Seller: Marlowe', 
   expect(stdout).not.toContain('Seller: Ada');
 });
 
-test('browse_ships listing with seller_name and no seller prints Seller: Ada', () => {
+test('ship_market_browse listing with seller_name and no seller prints Seller: Ada', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -2660,9 +2660,9 @@ test('browse_ships listing with seller_name and no seller prints Seller: Ada', (
   expect(stdout).toContain('Seller: Ada');
 });
 
-test('browse_ships listing with ship_id and a numeric price but no class_id prints (Unknown)', () => {
+test('ship_market_browse listing with ship_id and a numeric price but no class_id prints (Unknown)', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -2681,9 +2681,9 @@ test('browse_ships listing with ship_id and a numeric price but no class_id prin
   expect(stdout).toContain('(Unknown)');
 });
 
-test('browse_ships listing with class_id and no ship_name prints prospector (prospector)', () => {
+test('ship_market_browse listing with class_id and no ship_name prints prospector (prospector)', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -2702,9 +2702,9 @@ test('browse_ships listing with class_id and no ship_name prints prospector (pro
   expect(stdout).toContain('prospector (prospector)');
 });
 
-test('view_ship_buy_orders price of 0 prints Price: 0 credits', () => {
+test('ship_market_buy_orders price of 0 prints Price: 0 credits', () => {
   const stdout = renderStructuredResult(
-    'view_ship_buy_orders',
+    'ship_market_buy_orders',
     {
       orders: [
         {
@@ -2723,9 +2723,9 @@ test('view_ship_buy_orders price of 0 prints Price: 0 credits', () => {
   expect(stdout).toContain('Price: 0 credits');
 });
 
-test('view_ship_buy_orders tax escrow 0 prints Tax escrow: 0 credits', () => {
+test('ship_market_buy_orders tax escrow 0 prints Tax escrow: 0 credits', () => {
   const stdout = renderStructuredResult(
-    'view_ship_buy_orders',
+    'ship_market_buy_orders',
     {
       orders: [
         {
@@ -2744,9 +2744,9 @@ test('view_ship_buy_orders tax escrow 0 prints Tax escrow: 0 credits', () => {
   expect(stdout).toContain('Tax escrow: 0 credits');
 });
 
-test('view_ship_buy_orders row with class_id and no class_name prints prospector (prospector)', () => {
+test('ship_market_buy_orders row with class_id and no class_name prints prospector (prospector)', () => {
   const stdout = renderStructuredResult(
-    'view_ship_buy_orders',
+    'ship_market_buy_orders',
     {
       orders: [
         {
@@ -2765,7 +2765,7 @@ test('view_ship_buy_orders row with class_id and no class_name prints prospector
 
 test('empty-string ship buy-order buyer omits Buyer', () => {
   const stdout = renderStructuredResult(
-    'view_ship_buy_orders',
+    'ship_market_buy_orders',
     {
       orders: [
         {
@@ -3292,9 +3292,9 @@ test('view_orders listing_fee 0 prints 0 cr in the Fee cell', () => {
   expect(stdout).not.toContain('=== Response ===');
 });
 
-test('browse_ships listing with hull 0 omits Hull', () => {
+test('ship_market_browse listing with hull 0 omits Hull', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -3318,9 +3318,9 @@ test('browse_ships listing with hull 0 omits Hull', () => {
   expect(stdout).toContain('Shield: 20');
 });
 
-test('browse_ships listing with category and no tier prints Mining', () => {
+test('ship_market_browse listing with category and no tier prints Mining', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -3342,9 +3342,9 @@ test('browse_ships listing with category and no tier prints Mining', () => {
   expect(stdout).not.toContain('Mining -');
 });
 
-test('browse_ships listing with tier and no category prints T2', () => {
+test('ship_market_browse listing with tier and no category prints T2', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -3366,9 +3366,9 @@ test('browse_ships listing with tier and no category prints T2', () => {
   expect(stdout).not.toContain(' - ');
 });
 
-test('browse_ships listing with tier 0 prints the ship name and omits T0', () => {
+test('ship_market_browse listing with tier 0 prints the ship name and omits T0', () => {
   const stdout = renderStructuredResult(
-    'browse_ships',
+    'ship_market_browse',
     {
       base_name: 'Earth Station',
       listings: [
@@ -3391,10 +3391,10 @@ test('browse_ships listing with tier 0 prints the ship name and omits T0', () =>
 });
 
 function renderBrowseShips(result: Record<string, unknown>): string {
-  return renderStructuredResult('browse_ships', result, options, context).stdout.join('\n');
+  return renderStructuredResult('ship_market browse', result, options, context).stdout.join('\n');
 }
 
-test('browse_ships all_stations prints each listing station and does not invent a header station', () => {
+test('ship_market_browse all_stations prints each listing station and does not invent a header station', () => {
   const stdout = renderBrowseShips({
     base_id: '',
     base_name: '',
@@ -3473,7 +3473,7 @@ test('browse_ships all_stations prints each listing station and does not invent 
   expect(stdout).not.toContain('=== Response ===');
 });
 
-test('browse_ships with omitted base fields prints Ships for Sale @ Station', () => {
+test('ship_market_browse with omitted base fields prints Ships for Sale @ Station', () => {
   const stdout = renderBrowseShips({
     listings: [
       {
@@ -3490,7 +3490,7 @@ test('browse_ships with omitted base fields prints Ships for Sale @ Station', ()
   expect(stdout).toContain('@ Station');
 });
 
-test('browse_ships with base_id and no base_name prints Ships for Sale @ earth_station', () => {
+test('ship_market_browse with base_id and no base_name prints Ships for Sale @ earth_station', () => {
   const stdout = renderBrowseShips({
     base_id: 'earth_station',
     listings: [
@@ -3508,7 +3508,7 @@ test('browse_ships with base_id and no base_name prints Ships for Sale @ earth_s
   expect(stdout).not.toContain('=== Response ===');
 });
 
-test('browse_ships with a legacy base prints Ships for Sale @ Legacy Yard before order stations', () => {
+test('ship_market_browse with a legacy base prints Ships for Sale @ Legacy Yard before order stations', () => {
   const stdout = renderBrowseShips({
     base: 'Legacy Yard',
     listings: [
@@ -3535,7 +3535,7 @@ test('browse_ships with a legacy base prints Ships for Sale @ Legacy Yard before
   expect(stdout).not.toContain('@ Station');
 });
 
-test('browse_ships omits an absent page key and keeps a single-station header name', () => {
+test('ship_market_browse omits an absent page key and keeps a single-station header name', () => {
   const stdout = renderBrowseShips({
     base_id: 'earth_station',
     base_name: 'Earth Station',
@@ -3563,7 +3563,7 @@ test('browse_ships omits an absent page key and keeps a single-station header na
   expect(stdout).not.toContain('=== Response ===');
 });
 
-test('browse_ships with no matches prints page fields, including a bigint 0, and omits total', () => {
+test('ship_market_browse with no matches prints page fields, including a bigint 0, and omits total', () => {
   const stdout = renderBrowseShips({
     base_id: '',
     base_name: '',
@@ -3584,7 +3584,7 @@ test('browse_ships with no matches prints page fields, including a bigint 0, and
   expect(stdout).not.toContain('=== Response ===');
 });
 
-test('browse_ships leaves a non-numeric page key and an omitted listing station unprinted', () => {
+test('ship_market_browse leaves a non-numeric page key and an omitted listing station unprinted', () => {
   const stdout = renderBrowseShips({
     base_name: 'Earth Station',
     page: '1',

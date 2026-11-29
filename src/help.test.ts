@@ -1752,9 +1752,9 @@ describe('help output branches', () => {
 
     const output = capture.stdout.join('\n');
     expect(output).toContain(
-      'place_ship_buy_order <class_id> <price> - Place a standing buy order for a ship class at this station',
+      'ship_market place_buy_order <class_id> <price> - Place a standing buy order for a ship class at this station',
     );
-    expect(output).toContain('view_ship_buy_orders - View your open ship buy orders across all stations');
+    expect(output).toContain('ship_market buy_orders - View your open ship buy orders across all stations');
     expect(output).not.toContain('at this base');
     expect(output).not.toContain('across all bases');
   });
@@ -2679,8 +2679,8 @@ describe('help output branches', () => {
     expect(output).toContain('wreck_not_here');
   });
 
-  test('switch_ship and buy_listed_ship help name already_towing', () => {
-    for (const command of ['switch_ship', 'buy_listed_ship'] as const) {
+  test('switch_ship and ship_market buy help name already_towing', () => {
+    for (const command of ['switch_ship', 'ship_market buy'] as const) {
       const capture = captureWriter();
 
       expect(showCommandHelp(command, capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
@@ -2697,7 +2697,7 @@ describe('help output branches', () => {
       expect(output).toContain('optional ship_id');
       expect(output).toContain("while docked at that ship's station");
       expect(output).not.toMatch(/storage withdraw[^.]*while docked/);
-      if (command === 'buy_listed_ship') {
+      if (command === 'ship_market buy') {
         expect(output).toContain('before payment or boarding');
         expect(output).toContain('seller must refit');
       } else {
@@ -2914,15 +2914,14 @@ describe('help output branches', () => {
     showFullHelp(capture.writer);
     const output = capture.stdout.join('\n');
 
-    expect(output).toContain('place_ship_buy_order <class_id> <price>');
-    expect(output).toContain('view_ship_buy_orders');
-    expect(output).toContain('sell_ship_to_order <order_id> <ship_id>');
-    expect(output).toContain('cancel_ship_buy_order <order_id>');
-    // Existing listing commands still present
-    expect(output).toContain('list_ship_for_sale');
-    expect(output).toContain('browse_ships');
-    expect(output).toContain('buy_listed_ship <id>');
-    expect(output).toContain('cancel_ship_listing <id>');
+    expect(output).toContain('ship_market place_buy_order <class_id> <price>');
+    expect(output).toContain('ship_market buy_orders');
+    expect(output).toContain('ship_market sell_to_order <order_id> <ship_id>');
+    expect(output).toContain('ship_market cancel_buy_order <order_id>');
+    expect(output).toContain('ship_market list_for_sale');
+    expect(output).toContain('ship_market browse');
+    expect(output).toContain('ship_market buy <id>');
+    expect(output).toContain('ship_market cancel_listing <id>');
   });
 
   test('help catalog points mining constants at catalog_dump', () => {
@@ -4097,7 +4096,7 @@ describe('help output branches', () => {
   test('displayError gives switch_ship already_towing a storage withdraw suggestion', () => {
     const error = { code: 'already_towing', message: 'Already towing.' };
     const suggestions = new Map<string, string | undefined>();
-    for (const command of ['switch_ship', 'buy_listed_ship'] as const) {
+    for (const command of ['switch_ship', 'ship_market_buy', 'ship_market buy'] as const) {
       const capture = captureWriter();
       displayError(command, error, { context: displayErrorContext(capture.writer) });
       const output = capture.stderr.join('\n');
@@ -4111,7 +4110,8 @@ describe('help output branches', () => {
         output.split('\n').find((line) => line.includes('Suggestion:')),
       );
     }
-    expect(suggestions.get('buy_listed_ship')).toBe(suggestions.get('switch_ship'));
+    expect(suggestions.get('ship_market_buy')).toBe(suggestions.get('switch_ship'));
+    expect(suggestions.get('ship_market buy')).toBe(suggestions.get('switch_ship'));
   });
 
   test('displayError scopes not_found to wreck loot and inspect', () => {

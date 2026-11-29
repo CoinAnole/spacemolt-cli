@@ -164,13 +164,13 @@ const COMMAND_ID_RESOLVER_RULES: Record<string, Partial<Record<IdKind, string[]>
   facility_buy_listing: { listing: ['listing_id'] },
   facility_cancel_listing: { listing: ['listing_id'] },
   faction_facility_upgrade: { facility: ['facility_id'] },
-  buy_listed_ship: { listing: ['listing_id', 'id'] },
-  cancel_ship_listing: { listing: ['listing_id', 'id'] },
+  ship_market_buy: { listing: ['listing_id', 'id'] },
+  ship_market_cancel_listing: { listing: ['listing_id', 'id'] },
   switch_ship: { ship: ['ship_id', 'id'] },
   treat_personnel: { player: ['id', 'target'] },
   transfer_personnel: { player: ['id', 'target'] },
   scrap_ship: { ship: ['ship_id', 'id'] },
-  list_ship_for_sale: { ship: ['ship_id', 'id'] },
+  ship_market_list_for_sale: { ship: ['ship_id', 'id'] },
   get_ship: { ship: ['ship_id', 'id'] },
   craft: { package: ['package_id'] },
 };
@@ -784,7 +784,7 @@ function printDiscoveryCommands(kind: IdKind, writer?: CliWriter): void {
     drone: ['drone list'],
     wreck: ['get_wrecks'],
     facility: ['facility_list', 'faction_facility_list'],
-    listing: ['facility_browse_for_sale', 'browse_ships', 'get_trades'],
+    listing: ['facility_browse_for_sale', 'ship_market browse', 'get_trades'],
     package: ['inspect', 'get_cargo', 'storage view'],
   };
   out(`Run one of these to populate it:`);

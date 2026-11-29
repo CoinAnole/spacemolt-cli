@@ -2939,7 +2939,18 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats ship listings before generic market listings', () => {
-    const { stdout, stderr } = captureStructuredOutput('browse_ships', browseShipsFixture);
+    for (const command of ['ship_market_browse', 'ship_market browse']) {
+      const { stdout, stderr } = captureStructuredOutput(command, browseShipsFixture);
+
+      expect(stderr).toBe('');
+      expect(stdout).toContain('=== Ships for Sale @ Earth Station ===');
+      expect(stdout).toContain('Lucky Strike (prospector) (Scale 1)');
+      expect(stdout).toContain('Listing ID: listing-1');
+      expect(stdout).toContain('=== Ship Buy Orders @ Earth Station ===');
+      expect(stdout).toContain('Order ID: ship-order-1');
+      expect(stdout).not.toContain('=== Response ===');
+    }
+    const { stdout, stderr } = captureStructuredOutput('ship_market_browse', browseShipsFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toMatchInlineSnapshot(`
@@ -2965,7 +2976,16 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats ship buy order list responses before generic item order fallback', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_ship_buy_orders', viewShipBuyOrdersFixture);
+    for (const command of ['ship_market_buy_orders', 'ship_market buy_orders']) {
+      const { stdout, stderr } = captureStructuredOutput(command, viewShipBuyOrdersFixture);
+
+      expect(stderr).toBe('');
+      expect(stdout).toContain('=== Ship Buy Orders @ Earth Station ===');
+      expect(stdout).toContain('Order ID: ship-order-1');
+      expect(stdout).not.toContain('=== Orders ===');
+      expect(stdout).not.toContain('=== Response ===');
+    }
+    const { stdout, stderr } = captureStructuredOutput('ship_market_buy_orders', viewShipBuyOrdersFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Ship Buy Orders @ Earth Station ===');
@@ -5358,7 +5378,7 @@ describe('structuredContent formatters', () => {
       'Nanite Hull Coating',
     ],
     [
-      'list_ship_for_sale',
+      'ship_market_list_for_sale',
       {
         details: {
           listing_id: 'listing-1',
@@ -5373,7 +5393,7 @@ describe('structuredContent formatters', () => {
       'Listing Id: listing-1',
     ],
     [
-      'buy_listed_ship',
+      'ship_market_buy',
       {
         details: {
           ship_id: 'ship-2',

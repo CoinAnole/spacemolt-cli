@@ -420,7 +420,7 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     code: 'already_towing',
     message: 'You are already towing a ship.',
     suggestion:
-      'You are towing one of your ships (already_towing). The ship must be at the same station. Unload it with "spacemolt storage withdraw <ship_id>". That command can auto-dock first. ship_id is an alias of item_id. Do not retry "spacemolt switch_ship" or "spacemolt buy_listed_ship" until that ship is unloaded. A towed wreck is not this error. Switching hulls, or buying a listed ship, releases a towed wreck where it lies. Use "spacemolt release_tow" only for a wreck.',
+      'You are towing one of your ships (already_towing). The ship must be at the same station. Unload it with "spacemolt storage withdraw <ship_id>". That command can auto-dock first. ship_id is an alias of item_id. Do not retry "spacemolt switch_ship" or "spacemolt ship_market buy" until that ship is unloaded. A towed wreck is not this error. Switching hulls, or buying a listed ship, releases a towed wreck where it lies. Use "spacemolt release_tow" only for a wreck.',
     retryable: false,
     auth: false,
     relatedCommands: ['storage_withdraw', 'list_ships', 'release_tow'],
