@@ -1149,9 +1149,12 @@ describe('shell completion generation', () => {
     const bash = generateCompletion('bash');
 
     expect(fish).toContain('__fish_seen_subcommand_from chat" -a content=');
-    expect(fish).toContain('__fish_seen_subcommand_from create_note" -a content=');
+    expect(fish).toContain('__spacemolt_seen_nested_command note create" -a content=');
+    expect(fish).toContain('-a note -d "Run private note actions."');
+    expect(fish).not.toContain('__fish_seen_subcommand_from create_note');
     expect(bashCommandCaseBody(bash, 'chat')).toContain('content=');
-    expect(bashCommandCaseBody(bash, 'create_note')).toContain('content=');
+    expect(bashNestedActionBody(bash, 'note', 'create')).toContain('content=');
+    expect(bashCommandCaseBody(bash, 'create_note')).toBe('');
   });
 
   test('bash and fish suggest schema-less declared fields as key-value inserts', () => {

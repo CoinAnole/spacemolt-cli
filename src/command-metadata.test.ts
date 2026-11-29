@@ -524,48 +524,61 @@ describe('command metadata', () => {
     expect(CURATED_COMMAND_DESCRIPTIONS.forum_reply).toBe('Reply to a forum thread');
   });
 
-  test('create_note and delete_note help state that notes take no cargo space', () => {
+  test('note create and note delete help state that notes take no cargo space', () => {
     const createNote =
-      'Create a new note document. Notes take no cargo space (gameserver 0.632.5). A full hold still accepts a new note, and create_note does not return cargo_full.';
+      'Create a new note document. Notes take no cargo space (gameserver 0.632.5). A full hold still accepts a new note, and note create does not return cargo_full.';
     const deleteNote =
       'Permanently delete a note document you own. Deleting a note leaves cargo unchanged and does not free a cargo unit (gameserver 0.632.5).';
 
-    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.create_note?.description).toBeUndefined();
-    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.delete_note?.description).toBeUndefined();
-    expect(CURATED_COMMAND_DESCRIPTIONS.create_note).toBe(createNote);
-    expect(COMMANDS.create_note?.description).toBe(createNote);
-    expect(CURATED_COMMAND_DESCRIPTIONS.create_note).toBe(COMMANDS.create_note?.description);
-    expect(CURATED_COMMAND_DESCRIPTIONS.delete_note).toBe(deleteNote);
-    expect(COMMANDS.delete_note?.description).toBe(deleteNote);
-    expect(CURATED_COMMAND_DESCRIPTIONS.delete_note).toBe(COMMANDS.delete_note?.description);
-    expect(COMMANDS.create_note?.usage).toBe('<title> <content>  (create private note)');
-    expect(COMMANDS.delete_note?.usage).toBe('<note_id>  (delete note permanently)');
-    expect(COMMANDS.create_note?.route).toEqual({
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.note_create?.description).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.note_delete?.description).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.create_note).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.delete_note).toBeUndefined();
+    expect(CURATED_COMMAND_DESCRIPTIONS.note_create).toBe(createNote);
+    expect(COMMANDS.note_create?.description).toBe(createNote);
+    expect(CURATED_COMMAND_DESCRIPTIONS.note_create).toBe(COMMANDS.note_create?.description);
+    expect(CURATED_COMMAND_DESCRIPTIONS.note_delete).toBe(deleteNote);
+    expect(COMMANDS.note_delete?.description).toBe(deleteNote);
+    expect(CURATED_COMMAND_DESCRIPTIONS.note_delete).toBe(COMMANDS.note_delete?.description);
+    expect(COMMANDS.create_note).toBeUndefined();
+    expect(COMMANDS.delete_note).toBeUndefined();
+    expect(COMMANDS.note_create?.usage).toBe('<title> <content>  (create private note)');
+    expect(COMMANDS.note_delete?.usage).toBe('<note_id>  (delete note permanently)');
+    expect(COMMANDS.note_create?.route).toEqual({
       tool: 'spacemolt_social',
       action: 'create_note',
       method: 'POST',
     });
-    expect(COMMANDS.delete_note?.route).toEqual({
+    expect(COMMANDS.note_delete?.route).toEqual({
       tool: 'spacemolt_social',
       action: 'delete_note',
       method: 'POST',
     });
-    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.create_note?.positionals).toEqual(['title', { rest: 'content' }]);
-    expect(COMMANDS.create_note?.args).toEqual(['title', { rest: 'content' }]);
-    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.delete_note?.positionals).toEqual(['note_id']);
-    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.delete_note?.aliases).toEqual({ note_id: 'target' });
-    expect(COMMANDS.delete_note?.args).toEqual(['note_id']);
-    expect(COMMANDS.delete_note?.aliases).toEqual({ note_id: 'target' });
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.note_create?.positionals).toEqual(['title', { rest: 'content' }]);
+    expect(COMMANDS.note_create?.args).toEqual(['title', { rest: 'content' }]);
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.note_delete?.positionals).toEqual(['note_id']);
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.note_delete?.aliases).toEqual({ note_id: 'target' });
+    expect(COMMANDS.note_delete?.args).toEqual(['note_id']);
+    expect(COMMANDS.note_delete?.aliases).toEqual({ note_id: 'target' });
+    expect(BUNDLED_COMMAND_REGISTRY.commands.create_note).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.delete_note).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.note?.actions.create?.command).toBe('note_create');
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.note?.actions.write?.command).toBe('note_write');
 
-    const createHelp = captureHelp('create_note');
+    const createHelp = captureHelp('note create');
     expect(createHelp).toContain('Notes take no cargo space');
     expect(createHelp).toContain('full hold');
     expect(createHelp).toContain('cargo_full');
+    expect(createHelp).toContain('spacemolt note create');
+    expect(createHelp).not.toContain('spacemolt create_note');
     expect(createHelp).not.toContain('`');
 
-    const deleteHelp = captureHelp('delete_note');
+    const deleteHelp = captureHelp('note delete');
     expect(deleteHelp).toContain('leaves cargo unchanged');
     expect(deleteHelp).toContain('does not free a cargo unit');
+    expect(deleteHelp).toContain('spacemolt note delete');
+    expect(deleteHelp).toContain('note_id -> target');
+    expect(deleteHelp).not.toContain('spacemolt delete_note');
     expect(deleteHelp).not.toContain('`');
 
     const groupStdout: string[] = [];

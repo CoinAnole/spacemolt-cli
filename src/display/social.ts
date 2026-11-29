@@ -1592,7 +1592,7 @@ export const socialFormatters = [
       emitBody('Content', r.content ?? r.text);
       return true;
     },
-    { commands: ['read_note'] },
+    { commands: ['note_read'] },
   ),
 
   formatter(
@@ -1625,7 +1625,7 @@ export const socialFormatters = [
       emitNotePageLines(r);
       return true;
     },
-    { commands: ['get_notes'] },
+    { commands: ['note_list'] },
   ),
 
   formatter(

@@ -35,6 +35,7 @@ describe('nested command groups', () => {
       'storage',
       'trade',
       'passenger',
+      'note',
     ]);
     expect(groupedCommandParts('faction_info')).toEqual({ group: 'faction', action: 'info' });
     expect(groupedCommandParts('storage_view')).toEqual({ group: 'storage', action: 'view' });
@@ -57,6 +58,17 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('list_station_passengers')).toBeUndefined();
     expect(groupedCommandParts('load_passenger')).toBeUndefined();
     expect(groupedCommandParts('unload_passenger')).toBeUndefined();
+    expect(groupedCommandParts('note_create')).toEqual({ group: 'note', action: 'create' });
+    expect(groupedCommandParts('note_write')).toEqual({ group: 'note', action: 'write' });
+    expect(groupedCommandParts('note_read')).toEqual({ group: 'note', action: 'read' });
+    expect(groupedCommandParts('note_delete')).toEqual({ group: 'note', action: 'delete' });
+    expect(groupedCommandParts('note_list')).toEqual({ group: 'note', action: 'list' });
+    expect(groupedCommandParts('create_note')).toBeUndefined();
+    expect(groupedCommandParts('write_note')).toBeUndefined();
+    expect(groupedCommandParts('read_note')).toBeUndefined();
+    expect(groupedCommandParts('delete_note')).toBeUndefined();
+    expect(groupedCommandParts('get_notes')).toBeUndefined();
+    expect(groupedCommandParts('social_create_note')).toBeUndefined();
     expect(groupedCommandParts('cancel_commission')).toBeUndefined();
     expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
     expect(groupedCommandParts('faction')).toBeUndefined();
@@ -379,5 +391,80 @@ describe('nested command groups', () => {
       expect(BUNDLED_COMMAND_REGISTRY.commands[name], name).toBeUndefined();
       expect(BUNDLED_COMMAND_REGISTRY.allCommands[name], name).toBeUndefined();
     }
+  });
+
+  test('note is one group and the old names stay hidden', () => {
+    const note = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'note');
+    expect(Object.keys(note?.actions ?? {}).sort()).toEqual(['create', 'delete', 'list', 'read', 'write']);
+    const create = note?.actions.create;
+    const write = note?.actions.write;
+    const read = note?.actions.read;
+    const remove = note?.actions.delete;
+    const list = note?.actions.list;
+    expect(create?.command).toBe('note_create');
+    expect(create?.displayName).toBe('note create');
+    expect(write?.command).toBe('note_write');
+    expect(write?.displayName).toBe('note write');
+    expect(read?.command).toBe('note_read');
+    expect(read?.displayName).toBe('note read');
+    expect(remove?.command).toBe('note_delete');
+    expect(remove?.displayName).toBe('note delete');
+    expect(list?.command).toBe('note_list');
+    expect(list?.displayName).toBe('note list');
+    if (!create || !write || !read || !remove || !list) return;
+    expect(routeSignature(create.config.route)).toBe('POST /api/v2/spacemolt_social/create_note');
+    expect(routeSignature(write.config.route)).toBe('POST /api/v2/spacemolt_social/write_note');
+    expect(routeSignature(read.config.route)).toBe('POST /api/v2/spacemolt_social/read_note');
+    expect(routeSignature(remove.config.route)).toBe('POST /api/v2/spacemolt_social/delete_note');
+    expect(routeSignature(list.config.route)).toBe('POST /api/v2/spacemolt_social/get_notes');
+    expect(remove.config.aliases).toEqual({ note_id: 'target' });
+    expect(create.command).not.toBe(write.command);
+    expect(BUNDLED_COMMAND_REGISTRY.commands.note).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.note).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.note?.description).toBe('Run private note actions.');
+    for (const name of [
+      'create_note',
+      'write_note',
+      'read_note',
+      'delete_note',
+      'get_notes',
+      'note_create',
+      'note_write',
+      'note_read',
+      'note_delete',
+      'note_list',
+      'social_create_note',
+      'social_write_note',
+      'social_read_note',
+      'social_delete_note',
+      'social_get_notes',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[name], name).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[name], name).toBeUndefined();
+    }
+    for (const name of Object.keys(BUNDLED_COMMAND_REGISTRY.commands)) {
+      expect(name.startsWith('note_'), name).toBe(false);
+    }
+    expect(
+      Object.values(note.actions)
+        .map((action) => action.command)
+        .sort(),
+    ).toEqual(['note_create', 'note_delete', 'note_list', 'note_read', 'note_write']);
+
+    const widgetRoute = {
+      operationId: 'spacemolt_social_create_widget',
+      summary: 'Generated social widget',
+      route: { tool: 'spacemolt_social', action: 'create_widget', method: 'POST' as const },
+    };
+    const registry = buildCommandRegistrySnapshot({
+      generatedRoutes: {
+        ...GENERATED_API_ROUTES,
+        'POST /api/v2/spacemolt_social/create_widget': widgetRoute,
+      },
+    });
+    expect(registry.commands.social_create_widget).toBeDefined();
+    expect(groupedCommandParts('social_create_widget')).toBeUndefined();
+    expect(commandGroup(registry.commandGroups, 'note')?.actions.create_widget).toBeUndefined();
+    expect(registry.commands.note_create_widget).toBeUndefined();
   });
 });

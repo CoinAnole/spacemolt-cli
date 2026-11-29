@@ -397,6 +397,33 @@ There is no compatibility shim. Flat internal names remain registry keys only.
 
 **Docs submodule lag:** `spacemolt-docs` may still show `list_passengers` until a separate docs submodule update. Trust `spacemolt help passenger` and this README.
 
+### Note command group
+
+Private notes are a grouped multi-command. `note write` overwrites an existing note and stays separate from `note create`. There is no `action=` field.
+
+```bash
+spacemolt note create <title> <content>
+spacemolt note write <note_id> <content>
+spacemolt note read <note_id>
+spacemolt note delete <note_id>
+spacemolt note list
+spacemolt help note
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `create_note <title> <content>` | `note create <title> <content>` | `note_create` | `POST /api/v2/spacemolt_social/create_note` |
+| `write_note <note_id> <content>` | `note write <note_id> <content>` | `note_write` | `POST /api/v2/spacemolt_social/write_note` |
+| `read_note <note_id>` | `note read <note_id>` | `note_read` | `POST /api/v2/spacemolt_social/read_note` |
+| `delete_note <note_id>` | `note delete <note_id>` | `note_delete` | `POST /api/v2/spacemolt_social/delete_note` |
+| `get_notes` | `note list` | `note_list` | `POST /api/v2/spacemolt_social/get_notes` |
+
+Human dry-run text is the new argv (`Dry run: note create`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `create_note` until a separate docs submodule update. Trust `spacemolt help note` and this README.
+
 ### Faction, fleet, and facility command renames
 
 | Old argv | New argv | Machine `command` | URL |

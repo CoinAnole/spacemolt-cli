@@ -936,7 +936,17 @@ describe('cached ID payload resolver', () => {
       })}\n`,
     );
 
-    expect(preparePayload('read_note', { note_id: 'note-1' }, options(), sessionPath)).toEqual({
+    expect(prepareInternalPayload('note_read', { note_id: 'note-1' }, options(), sessionPath)).toEqual({
+      type: 'payload',
+      payload: { target: 'note-1' },
+    });
+    expect(
+      prepareInternalPayload('note_write', { note_id: 'note-1', content: 'body' }, options(), sessionPath),
+    ).toEqual({
+      type: 'payload',
+      payload: { target: 'note-1', content: 'body' },
+    });
+    expect(prepareInternalPayload('note_delete', { note_id: 'note-1' }, options(), sessionPath)).toEqual({
       type: 'payload',
       payload: { target: 'note-1' },
     });

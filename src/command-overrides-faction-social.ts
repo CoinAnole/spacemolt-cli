@@ -512,7 +512,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
       },
     },
   },
-  create_note: {
+  note_create: {
     usage: '<title> <content>  (create private note)',
     category: 'Notes',
     apiRoute: 'POST /api/v2/spacemolt_social/create_note',
@@ -523,7 +523,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
       },
     ],
   },
-  write_note: {
+  note_write: {
     usage: '<note_id> <content>  (overwrite note)',
     category: 'Notes',
     apiRoute: 'POST /api/v2/spacemolt_social/write_note',
@@ -534,13 +534,13 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
       },
     ],
   },
-  read_note: {
+  note_read: {
     usage: '<note_id>  (read note content)',
     category: 'Notes',
     apiRoute: 'POST /api/v2/spacemolt_social/read_note',
     positionals: ['note_id'],
   },
-  delete_note: {
+  note_delete: {
     usage: '<note_id>  (delete note permanently)',
     category: 'Notes',
     apiRoute: 'POST /api/v2/spacemolt_social/delete_note',
@@ -549,7 +549,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
       note_id: 'target',
     },
   },
-  get_notes: {
+  note_list: {
     usage: '[page=1] [page_size=20]  (list note documents)',
     category: 'Notes',
     apiRoute: 'POST /api/v2/spacemolt_social/get_notes',
