@@ -134,6 +134,27 @@ describe('nested command groups', () => {
     }
   });
 
+  test('faction membership commands are faction group actions', () => {
+    const faction = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction');
+    expect(faction?.actions.create?.command).toBe('faction_create');
+    expect(faction?.actions.create?.displayName).toBe('faction create');
+    expect(faction?.actions.join?.command).toBe('faction_join');
+    expect(faction?.actions.join?.displayName).toBe('faction join');
+    expect(faction?.actions.leave?.command).toBe('faction_leave');
+    expect(faction?.actions.leave?.displayName).toBe('faction leave');
+    for (const name of [
+      'create_faction',
+      'join_faction',
+      'leave_faction',
+      'faction_create',
+      'faction_join',
+      'faction_leave',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[name], name).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[name], name).toBeUndefined();
+    }
+  });
+
   test('dynamic generated commands are grouped with curated commands', () => {
     const registry = buildCommandRegistrySnapshot({
       generatedRoutes: {

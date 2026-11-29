@@ -37,24 +37,24 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
       },
     },
   },
-  create_faction: {
+  faction_create: {
     usage: '<name> <tag>  (tag is 4 characters)',
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/create',
     positionals: ['name', 'tag'],
     // OpenAPI wire order is id (tag) then text (name); override index aliases so
-    // UX create_faction <name> <tag> maps correctly to { text, id }.
+    // UX faction create <name> <tag> maps to { text, id }.
     aliases: {
       name: 'text',
       tag: 'id',
     },
   },
-  join_faction: {
+  faction_join: {
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/join',
     positionals: ['faction_id'],
   },
-  leave_faction: {
+  faction_leave: {
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/leave',
   },

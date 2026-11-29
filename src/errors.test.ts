@@ -706,7 +706,7 @@ describe('invalid_target', () => {
 });
 
 describe('own_faction_station', () => {
-  test('is not retryable, with attack, battle_engage, and join_faction overlays', () => {
+  test('is not retryable, with attack, battle_engage, and faction_join overlays', () => {
     expect(ERROR_REGISTRY.own_faction_station?.retryable).toBe(false);
     expect(ERROR_REGISTRY.own_faction_station?.auth).toBe(false);
     expect(isRetryableError('own_faction_station')).toBe(false);
@@ -717,17 +717,17 @@ describe('own_faction_station', () => {
     expect(Object.keys(ERROR_REGISTRY.own_faction_station?.commandSuggestions ?? {})).toEqual([
       'attack',
       'battle_engage',
-      'join_faction',
+      'faction_join',
     ]);
 
     const generic = getErrorSuggestion('own_faction_station');
     expect(generic).toBe(
-      'You cannot fight a station your own faction owns. Do not attack that station. On battle_engage, omit side_id to join your station\'s side. On join_faction, leave the battle first, then retry. Run "spacemolt get_battle_status" to see the fight.',
+      'You cannot fight a station your own faction owns. Do not attack that station. On battle_engage, omit side_id to join your station\'s side. On faction join, leave the battle first, then retry. Run "spacemolt get_battle_status" to see the fight.',
     );
     expect(getErrorSuggestion('own_faction_station', 'repair')).toBe(generic);
-    expect(getErrorSuggestion('own_faction_station', 'faction join')).toBe(generic);
-    expect(generic).not.toContain('faction join');
-    expect(generic).toContain('join_faction');
+    expect(getErrorSuggestion('own_faction_station', 'join_faction')).toBe(generic);
+    expect(generic).toContain('faction join');
+    expect(generic).not.toContain('join_faction');
     expect(generic).toContain('battle_engage');
     expect(generic).toContain('get_battle_status');
     expect(generic).toContain('On battle_engage, omit side_id');
@@ -745,10 +745,11 @@ describe('own_faction_station', () => {
     expect(engage).not.toContain('join_faction');
     expect(engage).not.toContain('This error may be retryable');
 
-    const join = getErrorSuggestion('own_faction_station', 'join_faction');
-    expect(join).toContain('spacemolt join_faction');
+    const join = getErrorSuggestion('own_faction_station', 'faction join');
+    expect(join).toContain('spacemolt faction join');
     expect(join).toContain('get_battle_status');
     expect(join).not.toContain('omit side_id');
+    expect(join).not.toContain('join_faction');
     expect(join).not.toContain('This error may be retryable');
 
     expect(getRelatedCommands('own_faction_station')).toEqual(['get_battle_status']);
@@ -1097,7 +1098,7 @@ describe('faction_full', () => {
       'The faction is full. The server message states the member cap. members_limit is the member-list page size, not that cap.',
     );
     expect(suggestion).not.toMatch(/\d/);
-    expect(getErrorSuggestion('faction_full', 'join_faction')).toBe(suggestion);
+    expect(getErrorSuggestion('faction_full', 'faction join')).toBe(suggestion);
     expect(getRelatedCommands('faction_full')).toEqual(['faction_info']);
   });
 });

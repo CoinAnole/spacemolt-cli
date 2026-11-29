@@ -344,6 +344,16 @@ describe('local command handlers', () => {
     expect(runResult.response.structuredContent?.url).toContain('/api/v2/spacemolt_faction_commerce/create_buy_order');
   });
 
+  test('faction create normalizes name and tag to text and id', () => {
+    const argv = ['faction', 'create', 'Surveyor Mining', 'SMC1'];
+    const handler = resolveHandler(argv, options);
+    expect(handler?.name).toBe('faction create');
+    const parsed = handler?.parse(argv, { ...options, profile: 'pilot' }, fakeContext([], []));
+    expect(parsed?.ok).toBe(true);
+    if (!parsed || !parsed.ok) return;
+    expect(parsed.payload).toEqual({ text: 'Surveyor Mining', id: 'SMC1' });
+  });
+
   test('unknown nested actions fail without API dispatch', () => {
     const handler = resolveHandler(['faction', 'made_up'], options);
 
@@ -1800,7 +1810,8 @@ describe('local command handlers', () => {
     expect(exitCode).toBe(0);
     expect(output).toContain('Faction Commands');
     expect(output).toContain('faction create_buy_order');
-    expect(output).toContain('create_faction');
+    expect(output).toContain('faction create <name> <tag>');
+    expect(output).not.toContain('create_faction');
     expect(output).not.toContain('spacemolt faction <action> [args...]');
   });
 

@@ -1738,7 +1738,7 @@ export const genericHighValueFixtures: Record<string, HighValueFixtureEntry> = {
   faction_list: { command: 'faction_list', fixture: factionsFixture },
   get_empire_info: { command: 'get_empire_info', fixture: empireInfoFixture },
   get_tax_estimate: { command: 'get_tax_estimate', fixture: taxEstimateFixture },
-  create_faction: { command: 'create_faction', fixture: createFactionFixture, schemaTarget: 'details' },
+  create_faction: { command: 'faction_create', fixture: createFactionFixture, schemaTarget: 'details' },
   set_colors: { command: 'set_colors', fixture: setColorsFixture, schemaTarget: 'details' },
   set_status: { command: 'set_status', fixture: setStatusFixture, schemaTarget: 'details' },
   undock: {

@@ -482,7 +482,7 @@ describe('notification formatting', () => {
     {
       msgType: 'faction_invite',
       data: { faction_name: 'Wardens', faction_id: 'fac_1' },
-      snippets: ['[FACTION]', 'Wardens', 'join_faction faction_id=fac_1', 'faction decline_invite faction_id=fac_1'],
+      snippets: ['[FACTION]', 'Wardens', 'faction join faction_id=fac_1', 'faction decline_invite faction_id=fac_1'],
     },
     {
       msgType: 'faction_kick',
@@ -9925,7 +9925,7 @@ describe('notification formatting', () => {
       });
       expect(preview.tag).toBe('FACTION');
       expect(preview.headline).toContain('Wardens');
-      expect(preview.details.join('\n')).toContain('join_faction faction_id=fac_1');
+      expect(preview.details.join('\n')).toContain('faction join faction_id=fac_1');
       expect(preview.details.join('\n')).toContain('faction decline_invite faction_id=fac_1');
     });
 

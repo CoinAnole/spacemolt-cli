@@ -354,7 +354,7 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     code: 'own_faction_station',
     message: 'You cannot fight a station your own faction owns.',
     suggestion:
-      'You cannot fight a station your own faction owns. Do not attack that station. On battle_engage, omit side_id to join your station\'s side. On join_faction, leave the battle first, then retry. Run "spacemolt get_battle_status" to see the fight.',
+      'You cannot fight a station your own faction owns. Do not attack that station. On battle_engage, omit side_id to join your station\'s side. On faction join, leave the battle first, then retry. Run "spacemolt get_battle_status" to see the fight.',
     retryable: false,
     auth: false,
     relatedCommands: ['get_battle_status'],
@@ -363,8 +363,8 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
         'A station owned by your own faction cannot be attacked. Do not retry "spacemolt attack" on that station. Run "spacemolt get_battle_status" if a fight is already running.',
       battle_engage:
         'That side_id opposes a station your own faction owns. Omit side_id so "spacemolt battle_engage" joins your station\'s side. Do not pass a side that fights it.',
-      join_faction:
-        'You are fighting a station this faction owns. Leave the battle first, then retry "spacemolt join_faction". Run "spacemolt get_battle_status" to see the fight.',
+      faction_join:
+        'You are fighting a station this faction owns. Leave the battle first, then retry "spacemolt faction join". Run "spacemolt get_battle_status" to see the fight.',
     },
   },
   player_not_found: {

@@ -1234,9 +1234,9 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
   ${c.cyan}Faction:${c.reset}
     faction info [faction_id]         Your faction (or specific faction)
     faction list                      All factions
-    create_faction <name> <tag>       Start a faction
-    join_faction <faction_id>         Join via invite
-    leave_faction                     Leave your faction
+    faction create <name> <tag>       Start a faction
+    faction join <faction_id>         Join via invite
+    faction leave                     Leave your faction
     faction edit [description=.. charter=.. primary_color=.. secondary_color=..]
     faction invite <player>           Invite player (requires invite permission)
     faction kick <player>             Kick member (requires kick permission)

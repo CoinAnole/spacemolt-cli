@@ -478,15 +478,18 @@ describe('help output branches', () => {
 
     const output = capture.stdout.join('\n');
     const nestedIndex = output.indexOf('faction create_buy_order');
-    const createFactionIndex = output.indexOf('create_faction');
-    const joinFactionIndex = output.indexOf('join_faction');
+    const createFactionIndex = output.indexOf('faction create <name> <tag>');
+    const joinFactionIndex = output.indexOf('faction join');
     const achievementsIndex = output.indexOf('get_faction_achievements');
 
     expect(nestedIndex).toBeGreaterThan(-1);
     expect(createFactionIndex).toBeGreaterThan(-1);
     expect(joinFactionIndex).toBeGreaterThan(-1);
     expect(achievementsIndex).toBeGreaterThan(-1);
-    expect(nestedIndex).toBeLessThan(createFactionIndex);
+    expect(createFactionIndex).toBeLessThan(achievementsIndex);
+    expect(joinFactionIndex).toBeLessThan(achievementsIndex);
+    expect(output).not.toContain('create_faction');
+    expect(output).not.toContain('join_faction');
   });
 
   test('showFullHelp Navigation documents travel to a POI or station', () => {
@@ -3186,7 +3189,7 @@ describe('help output branches', () => {
   test('displayError points faction_full at the server message', () => {
     const capture = captureWriter();
     displayError(
-      'join_faction',
+      'faction join',
       { code: 'faction_full', message: 'Faction is full (member cap 40)' },
       { context: displayErrorContext(capture.writer) },
     );
@@ -3741,7 +3744,24 @@ describe('help output branches', () => {
     expect(output).not.toContain('This error may be retryable.');
   });
 
-  test('displayError gives join_faction own_faction_station a leave-then-retry overlay', () => {
+  test('displayError gives faction join own_faction_station a leave-then-retry overlay', () => {
+    const capture = captureWriter();
+    displayError(
+      'faction join',
+      { code: 'own_faction_station', message: 'fixture-not-a-server-quote' },
+      { context: displayErrorContext(capture.writer) },
+    );
+
+    const output = capture.stderr.join('\n');
+    expect(output).toContain('Error [own_faction_station]');
+    expect(output).toContain('fixture-not-a-server-quote');
+    expect(output).toContain('Suggestion:');
+    expect(output).toContain('spacemolt faction join');
+    expect(output).not.toContain('spacemolt join_faction');
+    expect(output).not.toContain('This error may be retryable.');
+  });
+
+  test('displayError gives join_faction own_faction_station the generic suggestion', () => {
     const capture = captureWriter();
     displayError(
       'join_faction',
@@ -3753,7 +3773,10 @@ describe('help output branches', () => {
     expect(output).toContain('Error [own_faction_station]');
     expect(output).toContain('fixture-not-a-server-quote');
     expect(output).toContain('Suggestion:');
-    expect(output).toContain('spacemolt join_faction');
+    expect(output).toContain('On faction join');
+    expect(output).toContain('On battle_engage, omit side_id');
+    expect(output).not.toContain('spacemolt faction join');
+    expect(output).not.toContain('spacemolt join_faction');
     expect(output).not.toContain('This error may be retryable.');
   });
 
