@@ -404,9 +404,9 @@ describe('command metadata', () => {
   });
 
   test('view_market search filter is client-only metadata', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.commands.view_market;
+    const config = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view?.config;
     if (!config) {
-      throw new Error('view_market command metadata is missing');
+      throw new Error('market view command metadata is missing');
     }
 
     expect(config.clientOnlyFields).toEqual(expect.arrayContaining(['search']));
@@ -723,7 +723,7 @@ describe('dry-run previews', () => {
     expect(buyNotes).toEqual([
       'Buys from the current market.',
       'auto_list=true may create a buy order for unfilled quantity. It pays no listing fee and escrows sales tax or the station market fee.',
-      'Use a quantity to allow server-side estimate_purchase preview.',
+      'Use a quantity to allow server-side market estimate_purchase preview.',
     ]);
   });
 
@@ -845,8 +845,11 @@ describe('dry-run previews', () => {
   });
 
   test('buy with quantity uses the server estimate endpoint as its preview', () => {
-    expect(getServerPreviewCommand('buy', { item_id: 'ore_iron', quantity: 50 })).toBe('estimate_purchase');
+    expect(getServerPreviewCommand('buy', { item_id: 'ore_iron', quantity: 50 })).toBe('market_estimate_purchase');
     expect(getServerPreviewCommand('buy', { item_id: 'ore_iron' })).toBeNull();
+    const preview = createDryRunResponse('market_estimate_purchase', { item_id: 'fuel', quantity: 10 });
+    expect(preview.structuredContent?.command).toBe('market_estimate_purchase');
+    expect(String(preview.structuredContent?.url)).toContain('/api/v2/spacemolt_market/estimate_purchase');
   });
 
   test('refuel dry-run notes explain station top-off quantity semantics', () => {
@@ -1944,28 +1947,28 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(payload.system_id).toBe('sol');
   });
 
-  test('view_market with category filter', () => {
-    const { payload } = parseOk(['view_market', 'ore_iron', 'ore']);
+  test('market_view with category filter', () => {
+    const { payload } = parseInternalOk(['market_view', 'ore_iron', 'ore']);
     expect(payload.item_id).toBe('ore_iron');
     expect(payload.category).toBe('ore');
   });
 
-  test('view_market accepts category as a named filter', () => {
-    const { payload } = parseOk(['view_market', '--category', 'ore']);
+  test('market_view accepts category as a named filter', () => {
+    const { payload } = parseInternalOk(['market_view', '--category', 'ore']);
     expect(payload.category).toBe('ore');
   });
 
-  test('view_market accepts item and search filters as flags', () => {
-    const item = parseOk(['view_market', '--item', 'iron_ore']);
-    expect(normalizeParsedPayload('view_market', item.payload)).toMatchObject({ item_id: 'iron_ore' });
+  test('market_view accepts item and search filters as flags', () => {
+    const item = parseInternalOk(['market_view', '--item', 'iron_ore']);
+    expect(normalizeInternalPayload('market_view', item.payload)).toMatchObject({ item_id: 'iron_ore' });
 
-    const search = parseOk(['view_market', '--search', 'iron']);
+    const search = parseInternalOk(['market_view', '--search', 'iron']);
     expect(search.payload.search).toBe('iron');
   });
 
-  test('view_market accepts incremental market cursor', () => {
-    const { payload } = parseOk(['view_market', '--since', '900683']);
-    expect(convertPayloadTypes(payload, 'view_market')).toMatchObject({ since: 900683 });
+  test('market_view accepts incremental market cursor', () => {
+    const { payload } = parseInternalOk(['market_view', '--since', '900683']);
+    expect(convertInternalPayloadTypes(payload, 'market_view')).toMatchObject({ since: 900683 });
   });
 
   test('achievement queries require no arguments', () => {
@@ -1973,43 +1976,56 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(parseOk(['get_faction_achievements']).payload).toEqual({});
   });
 
-  test('view_orders with station_id', () => {
-    const { payload } = parseOk(['view_orders', 'sol_central']);
+  test('market_orders with station_id', () => {
+    const { payload } = parseInternalOk(['market_orders', 'sol_central']);
     expect(payload.station_id).toBe('sol_central');
   });
 
-  test('view_orders accepts item and search filters', () => {
-    const item = parseOk(['view_orders', '--item', 'iron_ore']);
-    expect(normalizeParsedPayload('view_orders', item.payload)).toMatchObject({ item_id: 'iron_ore' });
+  test('market_orders accepts item and search filters', () => {
+    const item = parseInternalOk(['market_orders', '--item', 'iron_ore']);
+    expect(normalizeInternalPayload('market_orders', item.payload)).toMatchObject({ item_id: 'iron_ore' });
 
-    const search = parseOk(['view_orders', '--search', 'iron']);
+    const search = parseInternalOk(['market_orders', '--search', 'iron']);
     expect(search.payload.search).toBe('iron');
   });
 
-  test('modify_order positionals send order_id and price_each', () => {
-    const { payload } = parseOk(['modify_order', 'ord_abc123', '7']);
-    const normalized = convertPayloadTypes(normalizeParsedPayload('modify_order', payload), 'modify_order');
+  test('market_modify_order positionals send order_id and price_each', () => {
+    const { payload } = parseInternalOk(['market_modify_order', 'ord_abc123', '7']);
+    const normalized = convertInternalPayloadTypes(
+      normalizeInternalPayload('market_modify_order', payload),
+      'market_modify_order',
+    );
     expect(normalized).toEqual({ order_id: 'ord_abc123', price_each: 7 });
     expect(normalized).not.toHaveProperty('new_price');
   });
 
-  test('modify_order maps new_price and price aliases to price_each', () => {
-    const viaNewPrice = parseOk(['modify_order', 'ord_abc123', 'new_price=9']);
-    expect(convertPayloadTypes(normalizeParsedPayload('modify_order', viaNewPrice.payload), 'modify_order')).toEqual({
+  test('market_modify_order maps new_price and price aliases to price_each', () => {
+    const viaNewPrice = parseInternalOk(['market_modify_order', 'ord_abc123', 'new_price=9']);
+    expect(
+      convertInternalPayloadTypes(
+        normalizeInternalPayload('market_modify_order', viaNewPrice.payload),
+        'market_modify_order',
+      ),
+    ).toEqual({
       order_id: 'ord_abc123',
       price_each: 9,
     });
 
-    const viaPrice = parseOk(['modify_order', 'ord_abc123', 'price=11']);
-    expect(convertPayloadTypes(normalizeParsedPayload('modify_order', viaPrice.payload), 'modify_order')).toEqual({
+    const viaPrice = parseInternalOk(['market_modify_order', 'ord_abc123', 'price=11']);
+    expect(
+      convertInternalPayloadTypes(
+        normalizeInternalPayload('market_modify_order', viaPrice.payload),
+        'market_modify_order',
+      ),
+    ).toEqual({
       order_id: 'ord_abc123',
       price_each: 11,
     });
 
     // Price aliases must not collapse onto order_id (the pre-fix generated-alias bug).
-    expect(COMMANDS.modify_order?.aliases?.new_price).toBe('price_each');
-    expect(COMMANDS.modify_order?.aliases?.price).toBe('price_each');
-    expect(COMMANDS.modify_order?.aliases?.new_price).not.toBe('order_id');
+    expect(COMMANDS.market_modify_order?.aliases?.new_price).toBe('price_each');
+    expect(COMMANDS.market_modify_order?.aliases?.price).toBe('price_each');
+    expect(COMMANDS.market_modify_order?.aliases?.new_price).not.toBe('order_id');
   });
 
   test('storage view parses station positional and filters', () => {
@@ -2182,9 +2198,8 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(payload.description).toBe('Protect the base');
   });
 
-  test('cancel_order without required (both order_id and order_ids are optional)', () => {
-    // cancel_order has no required args - both order_id and order_ids are optional
-    const missing = validateRequiredArgs('cancel_order', {});
+  test('market_cancel_order without required (both order_id and order_ids are optional)', () => {
+    const missing = validateInternalRequiredArgs('market_cancel_order', {});
     expect(missing).toBeNull();
   });
 
@@ -2878,8 +2893,8 @@ describe('CLI output modes', () => {
 
   test('--follow is a global boolean flag in any option position', () => {
     for (const argv of [
-      ['--follow', 'subscribe_market'],
-      ['subscribe_market', '--follow'],
+      ['--follow', 'market', 'subscribe'],
+      ['market', 'subscribe', '--follow'],
       ['subscribe_observation', 'active_scan=true', '--plain', '--follow'],
     ]) {
       const result = parseGlobalOptions(argv);

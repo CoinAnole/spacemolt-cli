@@ -568,7 +568,7 @@ function isPlayerBulkSellShape(result: Record<string, unknown>): boolean {
 }
 
 function renderPlayerBulkSellOrders(result: Record<string, unknown>, command?: string): boolean {
-  if (!commandNameEquals(command, 'create_sell_order') || !isPlayerBulkSellShape(result)) return false;
+  if (!commandNameEquals(command, 'market_create_sell_order') || !isPlayerBulkSellShape(result)) return false;
   const summary = result.summary;
   const resultsValue = result.results;
   if (!isRecord(summary) || !Array.isArray(resultsValue)) return false;
@@ -643,7 +643,7 @@ function isPlayerBulkBuyShape(result: Record<string, unknown>): boolean {
 }
 
 function renderPlayerBulkBuyOrders(result: Record<string, unknown>, command?: string): boolean {
-  if (!commandNameEquals(command, 'create_buy_order')) return false;
+  if (!commandNameEquals(command, 'market_create_buy_order')) return false;
   if (result.action !== 'create_buy_order' || result.kind !== 'bulk' || result.mode !== 'bulk') return false;
   const summary = result.summary;
   const resultsValue = result.results;
@@ -1312,7 +1312,7 @@ export const marketFormatters = [
         printCompactTable('Items', rows, marketSummaryColumns(rows));
         emitLine('');
         emitLine('Depth columns show quantity / orders at the best price.');
-        emitLine('Use spacemolt view_market <item_id> for full order depth.');
+        emitLine('Use spacemolt market view <item_id> for full order depth.');
         return true;
       }
       for (const item of items) {
@@ -1345,11 +1345,11 @@ export const marketFormatters = [
       }
       return true;
     },
-    { commands: ['view_market', 'subscribe_market'], shapeFallback: true },
+    { commands: ['market_view', 'market_subscribe'], shapeFallback: true },
   ),
 
   namedFormatter('analyze_market', ['insights', 'station', 'skill_level'], formatAnalyzeMarket, {
-    commands: ['analyze_market'],
+    commands: ['market_analyze'],
     suppressShapeFallbackOnDecline: true,
   }),
 
@@ -1360,11 +1360,11 @@ export const marketFormatters = [
   }),
 
   namedFormatter('player_bulk_sell_orders', ['kind', 'results', 'summary'], renderPlayerBulkSellOrders, {
-    commands: ['create_sell_order'],
+    commands: ['market_create_sell_order'],
     suppressShapeFallbackOnDecline: true,
   }),
   namedFormatter('player_bulk_buy_orders', ['kind', 'results', 'summary'], renderPlayerBulkBuyOrders, {
-    commands: ['create_buy_order'],
+    commands: ['market_create_buy_order'],
     suppressShapeFallbackOnDecline: true,
   }),
 
@@ -1428,11 +1428,16 @@ export const marketFormatters = [
       if (escrowRefunded !== undefined) emitLine(`Escrow refunded: ${escrowRefunded}`);
       if (listingFee !== undefined) emitLine(`Listing fee: ${listingFee}`);
       if (r.order_id) emitLine(`Order ID: ${r.order_id}`);
-      if (side === 'sell' && commandNameEquals(command, 'create_sell_order')) emitSmugglingAward(r);
+      if (side === 'sell' && commandNameEquals(command, 'market_create_sell_order')) emitSmugglingAward(r);
       return true;
     },
     {
-      commands: ['create_sell_order', 'create_buy_order', 'faction_create_sell_order', 'faction_create_buy_order'],
+      commands: [
+        'market_create_sell_order',
+        'market_create_buy_order',
+        'faction_create_sell_order',
+        'faction_create_buy_order',
+      ],
       shapeFallback: true,
     },
   ),
@@ -1589,7 +1594,7 @@ export const marketFormatters = [
       printMarketOrders(r, orders);
       return true;
     },
-    { commands: ['view_orders'], shapeFallback: true },
+    { commands: ['market_orders'], shapeFallback: true },
   ),
 
   // Ship commissions

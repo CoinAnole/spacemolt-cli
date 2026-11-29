@@ -205,7 +205,7 @@ describe('id cache', () => {
   });
 
   test('item and facility context.base_id are not ID-resolution candidates', () => {
-    const itemHints = extractIdHints('view_market', viewMarketFixture, '2026-05-18T00:00:00.000Z');
+    const itemHints = extractIdHints('market_view', viewMarketFixture, '2026-05-18T00:00:00.000Z');
     expect(itemHints.some((hint) => hint.kind === 'item' && hint.context?.base_id === 'earth_station')).toBe(true);
     expect(resolveCachedId('item', 'earth_station', itemHints)).toEqual({
       type: 'unresolved',
@@ -268,7 +268,7 @@ describe('id cache', () => {
 
   test('extracts item and player IDs from common query outputs', () => {
     const cargoHints = extractIdHints('get_cargo', cargoFixture, '2026-05-18T00:00:00.000Z');
-    const marketHints = extractIdHints('view_market', viewMarketFixture, '2026-05-18T00:00:00.000Z');
+    const marketHints = extractIdHints('market_view', viewMarketFixture, '2026-05-18T00:00:00.000Z');
     const nearbyHints = extractIdHints('get_nearby', nearbyFixture, '2026-05-18T00:00:00.000Z');
 
     expect(cargoHints).toContainEqual(expect.objectContaining({ kind: 'item', id: 'ore_iron', name: 'Iron Ore' }));

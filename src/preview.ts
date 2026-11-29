@@ -19,7 +19,7 @@ const RISK_NOTES: Record<string, string[]> = {
   buy: [
     'Buys from the current market.',
     'auto_list=true may create a buy order for unfilled quantity. It pays no listing fee and escrows sales tax or the station market fee.',
-    'Use a quantity to allow server-side estimate_purchase preview.',
+    'Use a quantity to allow server-side market estimate_purchase preview.',
   ],
   jump: ['Moves your ship to a connected system and may consume fuel or time.'],
   scrap_ship: ['Permanently destroys a stored ship. This cannot be undone.'],
@@ -167,6 +167,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function getServerPreviewCommand(command: string, payload: Record<string, unknown>): string | null {
-  if (command === 'buy' && payload.item_id && payload.quantity !== undefined) return 'estimate_purchase';
+  if (command === 'buy' && payload.item_id && payload.quantity !== undefined) return 'market_estimate_purchase';
   return null;
 }

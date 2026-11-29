@@ -5,9 +5,14 @@ import * as path from 'node:path';
 import type { SpaceMoltClient } from './api';
 import { ApiCommandHandler } from './api-command-handler';
 import type { CliEnv, CliRuntimeContext } from './cli-context';
-import { buildCommandRegistrySnapshot, type CommandRegistrySnapshot } from './command-registry';
+import {
+  BUNDLED_COMMAND_REGISTRY,
+  buildCommandRegistrySnapshot,
+  type CommandRegistrySnapshot,
+} from './command-registry';
 import type { CommandHandler } from './command-types';
 import { GENERATED_API_GAMESERVER_VERSION, GENERATED_API_ROUTES } from './generated/api-commands';
+import { GroupedApiCommandHandler } from './grouped-api-command-handler';
 import { type IdHint, saveIdCache } from './id-cache';
 import { resolveHandler } from './local-command-handlers';
 import { runInvocation } from './main';
@@ -787,11 +792,13 @@ describe('local command handlers', () => {
   });
 
   test('API command local search restoration does not mutate global output search options', () => {
-    const handler = new ApiCommandHandler('view_market');
+    const action = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view;
+    if (!action) throw new Error('market view command metadata is missing');
+    const handler = new GroupedApiCommandHandler('market', 'view', action);
     const parseOptions: GlobalOptions = { ...options, outputSearch: 'iron' };
 
-    const first = handler.parse(['view_market'], parseOptions, fakeContext([], []));
-    const second = handler.parse(['view_market'], parseOptions, fakeContext([], []));
+    const first = handler.parse(['market', 'view'], parseOptions, fakeContext([], []));
+    const second = handler.parse(['market', 'view'], parseOptions, fakeContext([], []));
 
     expect(first.ok).toBe(true);
     expect(second.ok).toBe(true);

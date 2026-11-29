@@ -10,4 +10,4 @@
   Fuel Cell | fuel_cell | fuel     |          |           |           |           
 
 Depth columns show quantity / orders at the best price.
-Use spacemolt view_market <item_id> for full order depth.
+Use spacemolt market view <item_id> for full order depth.

@@ -321,13 +321,40 @@ describe('CLI local usability behavior', () => {
     expect(result.stdout).toContain('"quantity": 2');
   });
 
-  test('view_market accepts company_store filter without raw mode', async () => {
-    const result = await runDirect(['--dry-run', 'view_market', 'company_store=true']);
+  test('market view accepts company_store filter without raw mode', async () => {
+    const result = await runDirect(['--dry-run', '--json', 'market', 'view', 'company_store=true']);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain('"command": "view_market"');
+    expect(result.stdout).toContain('"command": "market_view"');
     expect(result.stdout).toContain('"url": "https://game.spacemolt.com/api/v2/spacemolt_market/view_market"');
     expect(result.stdout).toContain('"company_store": true');
+
+    const human = await runDirect(['--dry-run', '--plain', 'market', 'view', 'company_store=true']);
+    expect(human.exitCode).toBe(0);
+    expect(stripAnsi(human.stdout)).toContain('Dry run: market view');
+    expect(stripAnsi(human.stdout)).not.toContain('Dry run: market_view');
+
+    const unknown = await runDirect(['view_market']);
+    expect(unknown.exitCode).not.toBe(0);
+    expect(unknown.stderr).toContain('Unknown command "view_market"');
+  });
+
+  test('bare market renders group help and exits 0, including under --json', async () => {
+    const human = await runDirect(['market']);
+    expect(human.exitCode).toBe(0);
+    const output = stripAnsi(human.stdout);
+    expect(output).toContain('market view');
+    expect(output).toContain('market subscribe');
+    expect(output).toContain('market create_buy_order');
+    expect(output).toContain('market create_sell_order');
+    expect(output).toContain('buy');
+    expect(output).toContain('sell');
+    expect(output).not.toContain('is a command group');
+
+    const json = await runDirect(['--json', 'market']);
+    expect(json.exitCode).toBe(0);
+    expect(stripAnsi(json.stdout)).toContain('market view');
+    expect(json.stderr).not.toContain('unknown_command');
   });
 
   test('faction company store orders accept private flag without raw mode', async () => {

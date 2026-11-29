@@ -616,7 +616,7 @@ describe('command metadata', () => {
       'get_status',
       'get_system',
       'get_cargo',
-      'view_market',
+      'market',
       'buy',
       'sell',
       'refuel',
@@ -852,7 +852,7 @@ describe('command metadata', () => {
     expect(config?.seeAlso).toEqual([
       'undock',
       'get_status',
-      'view_market',
+      'market_view',
       'get_battle_status',
       'mission_active',
       'get_cargo',
@@ -1179,7 +1179,7 @@ describe('command metadata', () => {
 
   test('get_active_missions help names post-action reprints including complete_mission', () => {
     const description =
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, create_buy_order, create_sell_order, sell_wreck, scrap_wreck, survey_system, mission complete, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.';
+      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, sell_wreck, scrap_wreck, survey_system, mission complete, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.';
     const config = COMMANDS.mission_active;
     expect(config?.description).toBe(description);
     expect(CURATED_COMMAND_DESCRIPTIONS.mission_active).toBe(description);
@@ -3328,12 +3328,12 @@ describe('command metadata', () => {
   });
 
   test('market and jettison help advertises v0.441 request options', () => {
-    const viewMarket = BUNDLED_COMMAND_REGISTRY.commands.view_market;
+    const viewMarket = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view?.config;
     expect(viewMarket?.args).toEqual(['item_id', 'category', 'company_store', 'since']);
     expect(viewMarket?.usage).toContain('[company_store=true]');
     expect(viewMarket?.schema?.company_store?.type).toBe('boolean');
 
-    const viewMarketHelp = captureHelp('view_market');
+    const viewMarketHelp = captureHelp('market view');
     expect(viewMarketHelp).toContain('[company_store=true]');
     expect(viewMarketHelp).toContain('Company Store');
 
@@ -3812,7 +3812,7 @@ describe('command metadata', () => {
   test('view_market help teaches Company Store narrowing', () => {
     const description =
       "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. since=<tick> asks for an incremental diff. Fuel is excluded from incremental diffs, and so is contraband except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Summary rows and the one-item book print each item's category. The category argument remains a server-side summary filter. base_id is a station base ID or station POI ID for another charted station while docked anywhere. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their market access rules. The client does not check that the caller is docked, does not decide which stations are charted, does not hide a frontier station, and does not apply faction access.";
-    const viewMarket = BUNDLED_COMMAND_REGISTRY.commands.view_market;
+    const viewMarket = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view?.config;
     expect(viewMarket?.description).toBe(description);
     expect(viewMarket?.description).toContain('public plus your faction');
     expect(viewMarket?.description).toContain('best price');
@@ -3828,7 +3828,7 @@ describe('command metadata', () => {
     expect(viewMarket?.description).not.toContain('Fuel is excluded from the feed.');
     expect(viewMarket?.usage).toContain('narrows to only your faction');
     expect(viewMarket?.usage).toContain('[base_id=...]');
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.view_market?.positionals).toEqual([
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.market_view?.positionals).toEqual([
       'item_id',
       'category',
       'company_store',
@@ -3836,7 +3836,7 @@ describe('command metadata', () => {
     ]);
     expect(viewMarket?.args).toEqual(['item_id', 'category', 'company_store', 'since']);
     expect(viewMarket?.example).toBe(
-      'spacemolt view_market --item ore_iron; spacemolt view_market base_id=sirius_observatory_station',
+      'spacemolt market view --item ore_iron; spacemolt market view base_id=sirius_observatory_station',
     );
     expect(viewMarket?.description).toContain('station base ID or station POI ID');
     expect(viewMarket?.description).toContain('Omitting it keeps the current station.');
@@ -3844,23 +3844,25 @@ describe('command metadata', () => {
     expect(viewMarket?.description).toContain('does not decide which stations are charted');
     expect(viewMarket?.description).toContain('does not hide a frontier station');
     expect(viewMarket?.description).toContain('does not apply faction access');
-    expect(parseArgs(['view_market', 'sirius_observatory_station'])).toEqual({
+    expect(parseArgs(['market_view', 'sirius_observatory_station'], { registry: internalCommandRegistry })).toEqual({
       ok: true,
-      command: 'view_market',
+      command: 'market_view',
       payload: { item_id: 'sirius_observatory_station' },
     });
-    expect(parseArgs(['view_market', 'base_id=sirius_observatory_station'])).toEqual({
+    expect(
+      parseArgs(['market_view', 'base_id=sirius_observatory_station'], { registry: internalCommandRegistry }),
+    ).toEqual({
       ok: true,
-      command: 'view_market',
+      command: 'market_view',
       payload: { base_id: 'sirius_observatory_station' },
     });
 
-    const viewMarketHelp = captureHelp('view_market');
+    const viewMarketHelp = captureHelp('market view');
     expect(viewMarketHelp).toContain(description);
     expect(viewMarketHelp).toContain('[company_store=true]');
     expect(viewMarketHelp).toContain('[base_id=...]');
-    expect(viewMarketHelp).toContain('spacemolt view_market --item ore_iron');
-    expect(viewMarketHelp).toContain('spacemolt view_market base_id=sirius_observatory_station');
+    expect(viewMarketHelp).toContain('spacemolt market view --item ore_iron');
+    expect(viewMarketHelp).toContain('spacemolt market view base_id=sirius_observatory_station');
     expect(viewMarketHelp).not.toContain('station book');
     expect(viewMarketHelp).toContain('public plus your faction');
     expect(viewMarketHelp).toContain('narrows to only those private listings');
@@ -3874,25 +3876,25 @@ describe('command metadata', () => {
 
   test('subscribe_market help teaches public liquidity', () => {
     const description =
-      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use view_market company_store=true for your Company Store. Snapshot items and each market_update include the same category string view_market returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.';
-    const subscribe = BUNDLED_COMMAND_REGISTRY.commands.subscribe_market;
+      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use market view company_store=true for your Company Store. Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.';
+    const subscribe = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.subscribe?.config;
     expect(subscribe?.description).toBe(description);
     expect(subscribe?.description).toContain('public liquidity');
     expect(subscribe?.description).not.toContain('public-liquidity');
     expect(subscribe?.description).toContain(
-      'Snapshot items and each market_update include the same category string view_market returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.',
+      'Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.',
     );
     expect(subscribe?.description).not.toContain('fuel, contraband, and Company Store excluded');
     expect(subscribe?.description).not.toContain('incremental diff');
 
-    const subscribeHelp = captureHelp('subscribe_market');
+    const subscribeHelp = captureHelp('market subscribe');
     expect(subscribeHelp).toContain(description);
     expect(subscribeHelp).toContain('public liquidity');
     expect(subscribeHelp).not.toContain('public-liquidity');
     expect(subscribeHelp).toContain('Company Store');
-    expect(subscribeHelp).toContain('view_market company_store=true');
+    expect(subscribeHelp).toContain('market view company_store=true');
     expect(subscribeHelp).toContain(
-      'Snapshot items and each market_update include the same category string view_market returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.',
+      'Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.',
     );
     expect(subscribeHelp).not.toContain('fuel, contraband, and Company Store excluded');
     expect(subscribeHelp).not.toContain('incremental diff');
@@ -3900,7 +3902,7 @@ describe('command metadata', () => {
 
   test('analyze_market help teaches 0.618.0 insight limits and drops item_id and page', () => {
     const description =
-      "Get actionable trading insights at your current station. Insights only reference stations in systems you have visited. They show no other faction's private orders, no fuel sell orders, and no contraband you cannot trade at that station. Your own faction's Company Store can still appear, the same as on view_market. Contraband you can trade at that station is included, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full view_market snapshot (fuel and contraband there stay the since rule) and not the subscribe_market feed. Price data refreshes every 5 minutes (gameserver 0.651.1), so an insight can lag the newest trades by up to 5 minutes. Outlier trades are filtered against galaxy-wide prices.";
+      "Get actionable trading insights at your current station. Insights only reference stations in systems you have visited. They show no other faction's private orders, no fuel sell orders, and no contraband you cannot trade at that station. Your own faction's Company Store can still appear, the same as on market view. Contraband you can trade at that station is included, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed. Price data refreshes every 5 minutes (gameserver 0.651.1), so an insight can lag the newest trades by up to 5 minutes. Outlier trades are filtered against galaxy-wide prices.";
     const rejected = [
       'the way view_market shows',
       'what view_market showed',
@@ -3913,46 +3915,50 @@ describe('command metadata', () => {
       'Offline members',
       '`',
     ];
-    const analyze = COMMERCE_FACILITY_COMMAND_OVERRIDES.analyze_market;
+    const analyze = COMMERCE_FACILITY_COMMAND_OVERRIDES.market_analyze;
     expect(analyze?.description).toBeUndefined();
     expect(analyze?.positionals).toBeUndefined();
     expect(analyze?.clientOnlyFields).toBeUndefined();
     expect(analyze?.schemaExtensions).toBeUndefined();
-    expect(CURATED_COMMAND_DESCRIPTIONS.analyze_market).toBe(description);
-    expect(COMMANDS.analyze_market?.description).toBe(description);
-    expect(COMMANDS.analyze_market?.usage).toBe('(no args)');
-    expect(COMMANDS.analyze_market?.args).toEqual([]);
-    expect(COMMANDS.analyze_market?.schema).toEqual({});
+    expect(CURATED_COMMAND_DESCRIPTIONS.market_analyze).toBe(description);
+    expect(COMMANDS.market_analyze?.description).toBe(description);
+    expect(COMMANDS.market_analyze?.usage).toBe('(no args)');
+    expect(COMMANDS.market_analyze?.args).toEqual([]);
+    expect(COMMANDS.market_analyze?.schema).toEqual({});
     expect(POSITIONAL_SCHEMA_GAP_EXEMPTIONS.has('analyze_market.item_id')).toBe(false);
     expect(POSITIONAL_SCHEMA_GAP_EXEMPTIONS.has('analyze_market.page')).toBe(false);
     expect(POSITIONAL_SCHEMA_GAP_EXEMPTIONS.has('trade_offer.credits')).toBe(true);
-    expect(parseArgs(['analyze_market'])).toEqual({ ok: true, command: 'analyze_market', payload: {} });
-    expect(parseArgs(['analyze_market', 'item_id=ore_iron'])).toEqual({
+    expect(parseArgs(['market_analyze'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'market_analyze',
+      payload: {},
+    });
+    expect(parseArgs(['market_analyze', 'item_id=ore_iron'], { registry: internalCommandRegistry })).toEqual({
       ok: false,
       errors: [
         {
           field: 'item_id',
-          message: 'Unknown field "item_id" for "analyze_market". Use --allow-unknown or --raw to pass it through.',
+          message: 'Unknown field "item_id" for "market_analyze". Use --allow-unknown or --raw to pass it through.',
           code: 'unknown_field',
         },
       ],
     });
-    expect(parseArgs(['analyze_market', 'page=2'])).toEqual({
+    expect(parseArgs(['market_analyze', 'page=2'], { registry: internalCommandRegistry })).toEqual({
       ok: false,
       errors: [
         {
           field: 'page',
-          message: 'Unknown field "page" for "analyze_market". Use --allow-unknown or --raw to pass it through.',
+          message: 'Unknown field "page" for "market_analyze". Use --allow-unknown or --raw to pass it through.',
           code: 'unknown_field',
         },
       ],
     });
-    expect(parseArgs(['analyze_market', 'ore_iron'])).toEqual({
+    expect(parseArgs(['market_analyze', 'ore_iron'], { registry: internalCommandRegistry })).toEqual({
       ok: false,
       errors: [
         {
           field: 'id',
-          message: 'Unknown field "id" for "analyze_market". Use --allow-unknown or --raw to pass it through.',
+          message: 'Unknown field "id" for "market_analyze". Use --allow-unknown or --raw to pass it through.',
           code: 'unknown_field',
         },
       ],
@@ -3967,9 +3973,9 @@ describe('command metadata', () => {
       'Outer Rim stations',
       'Treasure Cache',
       'systems you have visited',
-      'not a full view_market snapshot',
+      'not a full market view snapshot',
       'since rule',
-      'not the subscribe_market feed',
+      'not the market subscribe feed',
       'Price data refreshes every 5 minutes',
       'gameserver 0.651.1',
       'lag the newest trades by up to 5 minutes',
@@ -3979,7 +3985,7 @@ describe('command metadata', () => {
     }
     for (const phrase of rejected) expect(description).not.toContain(phrase);
 
-    const help = captureHelp('analyze_market');
+    const help = captureHelp('market analyze');
     expect(help).toContain(description);
     expect(help).toContain('(no args)');
     for (const phrase of rejected) expect(help).not.toContain(phrase);
@@ -3987,7 +3993,7 @@ describe('command metadata', () => {
 
   test('faction query_trade_intel help teaches 0.618.0 auto-synced limits', () => {
     const description =
-      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full view_market snapshot (fuel and contraband there stay the since rule) and not the subscribe_market feed.";
+      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed.";
     const usage = '[base_id] [item_id] [station_name]  (base_id: station base ID or station POI ID)';
     const positionals = ['base_id', 'item_id', 'station_name'];
     const rejected = [
@@ -4023,9 +4029,9 @@ describe('command metadata', () => {
       'no fuel sell orders',
       'no contraband that member could not trade',
       'Contraband that member could trade is kept',
-      'not a full view_market snapshot',
+      'not a full market view snapshot',
       'since rule',
-      'not the subscribe_market feed',
+      'not the market subscribe feed',
     ]) {
       expect(description).toContain(phrase);
     }
@@ -4644,12 +4650,12 @@ describe('command metadata', () => {
   });
 
   test('estimate_purchase help keeps sales_tax as the station market fee at player stations', () => {
-    const description = COMMANDS.estimate_purchase?.description ?? '';
+    const description = COMMANDS.market_estimate_purchase?.description ?? '';
     expect(description).toContain('sales_tax and sales_tax_rate_bps');
     expect(description).toContain('those values are the station market fee');
     expect(description).toContain('does not rename the label');
     expect(description).toContain('does not add a market-fee line');
-    const help = captureHelp('estimate_purchase');
+    const help = captureHelp('market estimate_purchase');
     expect(help).toContain('sales_tax_rate_bps');
     expect(help).toContain('station market fee');
   });
@@ -5505,8 +5511,8 @@ describe('command metadata', () => {
     expect(COMMANDS.get_base?.description).toContain('bid_price 0 means no bid');
     expect(COMMANDS.get_base?.description).toContain('bid_quantity can differ from the construction shortage');
     expect(COMMANDS.get_base?.description).toContain('A shortage is not a promise of payment');
-    expect(COMMANDS.get_base?.description).toContain('Check view_market and sell into public station buy orders');
-    expect(COMMANDS.get_base?.seeAlso).toEqual(['facility_repair', 'facility_list', 'view_market', 'storage']);
+    expect(COMMANDS.get_base?.description).toContain('Check market view and sell into public station buy orders');
+    expect(COMMANDS.get_base?.seeAlso).toEqual(['facility_repair', 'facility_list', 'market_view', 'storage']);
 
     const help = captureHelp('get_base');
     expect(help).toContain('repair queue');
@@ -5521,7 +5527,7 @@ describe('command metadata', () => {
     expect(help).toContain('Smuggling skill still bypasses listed items');
     expect(help).toContain('facility repair');
     expect(help).toContain('facility list');
-    expect(help).toContain('view_market');
+    expect(help).toContain('market view');
     expect(help).toContain('storage');
     expect(help).toContain('pirate_recovery');
     expect(help).toContain('materials_ready');
@@ -5575,7 +5581,7 @@ describe('command metadata', () => {
     expect(COMMANDS.inspect?.description).toContain('sovereign mint');
     expect(COMMANDS.inspect?.description).toContain('repair queue');
     expect(COMMANDS.inspect?.description).toContain(
-      'Docked-base inspect prints the same repair queue, pirate replacement list, and sovereign mint report as get_base, including per-input buy order: yes or no and Price limits rows (station public buy and lowest public sell). Status price_limited is printed as sent and can appear while production continues. Those prices are a snapshot and are not a private spending ceiling. Sell only buy order: yes rows through the public market; check view_market for depth. An omitted pirate_recovery prints nothing. A shortage on that list is not a promise of payment. Check view_market and sell into public station buy orders.',
+      'Docked-base inspect prints the same repair queue, pirate replacement list, and sovereign mint report as get_base, including per-input buy order: yes or no and Price limits rows (station public buy and lowest public sell). Status price_limited is printed as sent and can appear while production continues. Those prices are a snapshot and are not a private spending ceiling. Sell only buy order: yes rows through the public market; check market view for depth. An omitted pirate_recovery prints nothing. A shortage on that list is not a promise of payment. Check market view and sell into public station buy orders.',
     );
 
     const help = captureHelp('inspect');
@@ -5591,7 +5597,7 @@ describe('command metadata', () => {
 
   test('inspect help points skills, recipes, and facilities at catalog', () => {
     const description =
-      'Look up a visible package, item, module, ship class, known system, current-system POI, or docked base by ID. A catalog block on this response uses type items for an item or module, and type ships for a ship class. Look up skills, recipes, and facilities with catalog, not inspect: spacemolt catalog type=skills id=refining, spacemolt catalog type=recipes, or spacemolt catalog type=facilities. Package instances use the package:<id> form (for example package:pkg_abc). Packages show contents, custodial owner, creator, and creator faction; systems/POIs include matching faction intel when available. Docked-base inspect prints the same repair queue, pirate replacement list, and sovereign mint report as get_base, including per-input buy order: yes or no and Price limits rows (station public buy and lowest public sell). Status price_limited is printed as sent and can appear while production continues. Those prices are a snapshot and are not a private spending ceiling. Sell only buy order: yes rows through the public market; check view_market for depth. An omitted pirate_recovery prints nothing. A shortage on that list is not a promise of payment. Check view_market and sell into public station buy orders. An uncharted hidden POI in this system is not found (not_found), the same as an unknown id. Docked-base inspect prints the same Contraband mode and Contraband items lines as get_base. Smuggling skill still bypasses listed items.';
+      'Look up a visible package, item, module, ship class, known system, current-system POI, or docked base by ID. A catalog block on this response uses type items for an item or module, and type ships for a ship class. Look up skills, recipes, and facilities with catalog, not inspect: spacemolt catalog type=skills id=refining, spacemolt catalog type=recipes, or spacemolt catalog type=facilities. Package instances use the package:<id> form (for example package:pkg_abc). Packages show contents, custodial owner, creator, and creator faction; systems/POIs include matching faction intel when available. Docked-base inspect prints the same repair queue, pirate replacement list, and sovereign mint report as get_base, including per-input buy order: yes or no and Price limits rows (station public buy and lowest public sell). Status price_limited is printed as sent and can appear while production continues. Those prices are a snapshot and are not a private spending ceiling. Sell only buy order: yes rows through the public market; check market view for depth. An omitted pirate_recovery prints nothing. A shortage on that list is not a promise of payment. Check market view and sell into public station buy orders. An uncharted hidden POI in this system is not found (not_found), the same as an unknown id. Docked-base inspect prints the same Contraband mode and Contraband items lines as get_base. Smuggling skill still bypasses listed items.';
 
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.inspect?.description).toBe(description);
     expect(COMMANDS.inspect?.description).toBe(description);
@@ -6041,13 +6047,13 @@ describe('command metadata', () => {
   test('create_buy_order help states a hazardous instant fill goes to station storage', () => {
     const hazmatInstantFill =
       'A hazardous instant fill goes to station storage when the ship has no hazmat cargo module.';
-    const config = COMMANDS.create_buy_order;
+    const config = COMMANDS.market_create_buy_order;
     const generatedDeliverTo =
       GENERATED_API_ROUTES['POST /api/v2/spacemolt_market/create_buy_order']?.schema?.deliver_to?.description ?? '';
     const fieldDescription = config?.schema?.deliver_to?.description ?? '';
 
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.create_buy_order?.description).toBeUndefined();
-    expect(CURATED_COMMAND_DESCRIPTIONS.create_buy_order).toBe(config?.description);
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.market_create_buy_order?.description).toBeUndefined();
+    expect(CURATED_COMMAND_DESCRIPTIONS.market_create_buy_order).toBe(config?.description);
     expect(config?.description?.startsWith('Place a buy offer on the station exchange')).toBe(true);
     expect(config?.description).toContain(hazmatInstantFill);
     expect(generatedDeliverTo).toContain("'cargo' (default)");
@@ -6061,7 +6067,7 @@ describe('command metadata', () => {
       '<item_id_or_cached_name> <quantity> <price_each> [deliver_to=cargo|storage]  (place a buy offer)',
     );
 
-    const help = captureHelp('create_buy_order');
+    const help = captureHelp('market create_buy_order');
     expect(help).toContain(hazmatInstantFill);
     expect(help).toContain("'cargo' (default)");
 
@@ -6077,14 +6083,14 @@ describe('command metadata', () => {
     }
 
     expect(COMMANDS.faction_create_buy_order?.description).not.toContain('hazmat');
-    expect(COMMANDS.create_sell_order?.description).not.toContain('hazmat');
+    expect(COMMANDS.market_create_sell_order?.description).not.toContain('hazmat');
     expect(COMMANDS.sell?.description).not.toContain('hazmat');
-    expect(COMMANDS.create_buy_order?.description).not.toContain("empire's sales tax on each unit");
-    expect(COMMANDS.create_buy_order?.description).toContain('There is no listing fee.');
-    expect(COMMANDS.create_buy_order?.description).toContain('order_limit');
-    expect(COMMANDS.create_sell_order?.description).toContain('There is no listing fee.');
-    expect(COMMANDS.create_sell_order?.description).toContain('order_limit');
-    expect(COMMANDS.create_sell_order?.description).toContain('including 0');
+    expect(COMMANDS.market_create_buy_order?.description).not.toContain("empire's sales tax on each unit");
+    expect(COMMANDS.market_create_buy_order?.description).toContain('There is no listing fee.');
+    expect(COMMANDS.market_create_buy_order?.description).toContain('order_limit');
+    expect(COMMANDS.market_create_sell_order?.description).toContain('There is no listing fee.');
+    expect(COMMANDS.market_create_sell_order?.description).toContain('order_limit');
+    expect(COMMANDS.market_create_sell_order?.description).toContain('including 0');
   });
 
   test('sell help states cargo first, then docked-station storage', () => {
@@ -6092,7 +6098,7 @@ describe('command metadata', () => {
       '<item_id_or_cached_name> <quantity> [auto_list=true]  (cargo first, then docked-station storage; use get_cargo or storage view to cache items)';
     const description =
       'Sell items from cargo first, then from your station storage at the docked station. A short cargo hold is not a stop when that storage has the rest. Gameserver 0.640.0 no longer returns insufficient_items for that cargo-short case, so a script that used the error as a cargo-short stop will sell storage stock too. Use get_cargo or storage view for item IDs, cached names, and quantities. Instant fills pay no fee. auto_list lists unsold items at the average fill price and pays no listing fee. A pilot can hold at most 1000 open personal orders at one station, buy and sell together. At the limit a new order fails with order_limit, and existing orders stay. SellResponse has no tax field, and no tax line is printed.';
-    const related = ['get_cargo', 'storage_view', 'view_market'];
+    const related = ['get_cargo', 'storage_view', 'market_view'];
     const config = COMMANDS.sell;
 
     expect(config?.usage).toBe(usage);
@@ -6645,8 +6651,8 @@ describe('command metadata', () => {
     expect(COMMANDS.find_route?.usage).toContain(phrase);
     expect(COMMANDS.storage_view?.schema?.station_id?.description).toContain('station Base ID or station POI ID');
     expect(COMMANDS.ship_market_browse?.schema?.base_id?.description).toContain('Base ID or station POI ID');
-    expect(COMMANDS.view_orders?.usage).toContain(phrase);
-    expect(COMMANDS.view_orders?.description).toContain(phrase);
+    expect(COMMANDS.market_orders?.usage).toContain(phrase);
+    expect(COMMANDS.market_orders?.description).toContain(phrase);
     expect(COMMANDS.passenger_load?.usage).toContain('station base ID');
     expect(COMMANDS.passenger_load?.usage).toContain('station POI ID');
     expect(COMMANDS.passenger_load?.description).toContain('station base ID');
@@ -6866,9 +6872,9 @@ describe('command metadata', () => {
       'tow_wreck',
       'get_wrecks',
       'storage_view',
-      'view_market',
+      'market_view',
     ]);
-    expect(COMMANDS.sell_wreck?.seeAlso).toContain('view_market');
+    expect(COMMANDS.sell_wreck?.seeAlso).toContain('market_view');
     expect(COMMANDS.sell_wreck?.route).toEqual({ tool: 'spacemolt_salvage', action: 'sell', method: 'POST' });
   });
 
@@ -7346,7 +7352,7 @@ describe('command metadata', () => {
     expect(NOTIFICATION_TYPES_FIELD_DESCRIPTION).toContain('exchange_fill is under trade');
     expect(NOTIFICATION_TYPES_FIELD_DESCRIPTION).toContain('starts muted');
     expect(NOTIFICATION_TYPES_FIELD_DESCRIPTION).toBe(
-      'Filter by notification types (chat, combat, trade, market, crafting, observation, system). Omit for all types. action_result, action_error, error, drone_adrift, server_restart_warning, battle_damage, drone_scan, drone_survey, pirate_radio, arena_challenge, arena_objective, personnel_update, refueled_by, and repaired_by fall back to system, not combat; types=combat does not include them. exchange_fill is under trade, so types=trade includes it. The exchange_fills channel starts muted and is sent on no transport, including this poll, until unmute_notifications channels=exchange_fills or all=true. order_id on that frame is the resting order; pass it to cancel_order or modify_order while a remainder remains. total is quantity times price_each and excludes sales tax. mission_objective_completed is the command on an action_result, not its own type. It uses that system fallback: omit types, or pass types=system; types=combat does not include it. pathfinder_arrival is the command on an action_result, not its own type. It uses that system fallback: omit types, or pass types=system; types=combat does not include it.',
+      'Filter by notification types (chat, combat, trade, market, crafting, observation, system). Omit for all types. action_result, action_error, error, drone_adrift, server_restart_warning, battle_damage, drone_scan, drone_survey, pirate_radio, arena_challenge, arena_objective, personnel_update, refueled_by, and repaired_by fall back to system, not combat; types=combat does not include them. exchange_fill is under trade, so types=trade includes it. The exchange_fills channel starts muted and is sent on no transport, including this poll, until unmute_notifications channels=exchange_fills or all=true. order_id on that frame is the resting order; pass it to market cancel_order or market modify_order while a remainder remains. total is quantity times price_each and excludes sales tax. mission_objective_completed is the command on an action_result, not its own type. It uses that system fallback: omit types, or pass types=system; types=combat does not include it. pathfinder_arrival is the command on an action_result, not its own type. It uses that system fallback: omit types, or pass types=system; types=combat does not include it.',
     );
     expect(NOTIFICATION_TYPES_FIELD_DESCRIPTION).toContain(
       'mission_objective_completed is the command on an action_result, not its own type.',
@@ -8913,23 +8919,23 @@ describe('command metadata', () => {
     const modifyOrder =
       'Change the price on an existing order. Repricing pays no listing fee. Raising a buy above an older, cheaper sell fills at the sell price; the difference plus the extra sales tax you escrowed is action-log event trading.escrow_refunded (get_action_log event_type=trading.escrow_refunded), not a field on this response. On a buy, the reprice still escrows sales tax or the station market fee, and a later cancel refunds it. listing_fee prints when sent, including 0.';
     const cancelOrder =
-      'Cancel an active order and return escrow. A buy cancel refunds the escrowed sales tax or station market fee. On a buy order, after modify_order changes the price, that refund includes the sales tax or station market fee the reprice escrowed. Sell cancels still return remaining items to station storage.';
+      'Cancel an active order and return escrow. A buy cancel refunds the escrowed sales tax or station market fee. On a buy order, after market modify_order changes the price, that refund includes the sales tax or station market fee the reprice escrowed. Sell cancels still return remaining items to station storage.';
     const generatedSummary = GENERATED_API_ROUTES['POST /api/v2/spacemolt_market/modify_order']?.summary ?? '';
 
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.modify_order?.description).toBeUndefined();
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.cancel_order?.description).toBeUndefined();
-    expect(COMMANDS.modify_order?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.modify_order);
-    expect(COMMANDS.modify_order?.description).toBe(modifyOrder);
-    expect(COMMANDS.modify_order?.seeAlso).toEqual(['get_action_log', 'cancel_order']);
-    expect(COMMANDS.modify_order?.aliases?.new_price).toBe('price_each');
-    expect(COMMANDS.modify_order?.aliases?.price).toBe('price_each');
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.market_modify_order?.description).toBeUndefined();
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.market_cancel_order?.description).toBeUndefined();
+    expect(COMMANDS.market_modify_order?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.market_modify_order);
+    expect(COMMANDS.market_modify_order?.description).toBe(modifyOrder);
+    expect(COMMANDS.market_modify_order?.seeAlso).toEqual(['get_action_log', 'market_cancel_order']);
+    expect(COMMANDS.market_modify_order?.aliases?.new_price).toBe('price_each');
+    expect(COMMANDS.market_modify_order?.aliases?.price).toBe('price_each');
     expect(generatedSummary).toBe('Change the price on an existing order');
-    expect(generatedSummary).not.toBe(CURATED_COMMAND_DESCRIPTIONS.modify_order);
-    expect(COMMANDS.modify_order?.description).not.toBe(generatedSummary);
+    expect(generatedSummary).not.toBe(CURATED_COMMAND_DESCRIPTIONS.market_modify_order);
+    expect(COMMANDS.market_modify_order?.description).not.toBe(generatedSummary);
 
-    expect(CURATED_COMMAND_DESCRIPTIONS.cancel_order).toBe(COMMANDS.cancel_order?.description);
-    expect(CURATED_COMMAND_DESCRIPTIONS.cancel_order).toBe(cancelOrder);
-    expect(COMMANDS.cancel_order?.seeAlso).toBeUndefined();
+    expect(CURATED_COMMAND_DESCRIPTIONS.market_cancel_order).toBe(COMMANDS.market_cancel_order?.description);
+    expect(CURATED_COMMAND_DESCRIPTIONS.market_cancel_order).toBe(cancelOrder);
+    expect(COMMANDS.market_cancel_order?.seeAlso).toBeUndefined();
 
     const fullHelp = captureFullHelp();
     expect(fullHelp).toContain('Update order price');

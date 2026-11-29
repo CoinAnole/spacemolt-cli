@@ -373,7 +373,7 @@ describe('help output branches', () => {
 
   test('renderProgressiveHelp writes docked, asteroid, escape pod, and space states', () => {
     const cases: Array<{ state: PlayerState; expected: string[] }> = [
-      { state: { authenticated: true, docked: true }, expected: ['[DOCKED]', 'spacemolt view_market'] },
+      { state: { authenticated: true, docked: true }, expected: ['[DOCKED]', 'spacemolt market view'] },
       {
         state: { authenticated: true, atAsteroidBelt: true },
         expected: ['[ASTEROID BELT]', 'spacemolt mine', 'spacemolt travel <station>'],
@@ -600,12 +600,14 @@ describe('help output branches', () => {
     const output = capture.stdout.join('\n');
     expect(output).toContain('faction build company_store');
     expect(output).toContain('Company Store -> Company Outlet -> Company Exchange');
-    expect(output).toContain('view_market [item_id] [category] [company_store=true] [base_id=...]');
+    expect(output).toContain('market view [item_id] [category] [company_store=true] [base_id=...]');
     expect(output).toContain("company_store=true narrows to only your faction's Company Store");
     expect(output).not.toContain('company_store shows private faction listings');
     expect(output).toContain('faction create_sell_order <item> <qty> <price> [private=true]');
     expect(output).toContain('faction create_buy_order <item> <qty> <price> [private=true]');
-    expect(output).toContain('Members fill private orders with normal buy/create_buy_order/create_sell_order');
+    expect(output).toContain(
+      'Members fill private orders with normal buy/market create_buy_order/market create_sell_order',
+    );
   });
 
   test('full help advertises nested command forms for grouped commands', () => {
@@ -1030,11 +1032,11 @@ describe('help output branches', () => {
   test('showCommandHelp documents view_orders filters', () => {
     const capture = captureWriter();
 
-    expect(showCommandHelp('view_orders', capture.writer)).toBe(true);
+    expect(showCommandHelp('market orders', capture.writer)).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('Show your market orders');
-    expect(output).toContain('spacemolt view_orders --item iron_ore');
+    expect(output).toContain('spacemolt market orders --item iron_ore');
     expect(output).toContain('item -> item_id');
     expect(output).toContain('item_id');
     expect(output).toContain('order_type');
@@ -1222,32 +1224,36 @@ describe('help output branches', () => {
 
   test('showCommandHelp documents modify_order crossing-buy refunds', () => {
     const capture = captureWriter();
-    expect(showCommandHelp('modify_order', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('market modify_order', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(
+      true,
+    );
     const output = capture.stdout.join('\n');
 
     expect(output).toContain('<order_id>');
     expect(output).toContain('<price_each>');
     expect(output).toContain('new_price');
-    expect(output).toContain('See also: get_action_log, cancel_order');
+    expect(output).toContain('See also: get_action_log, market cancel_order');
     expect(output).toContain('trading.escrow_refunded');
     expect(output).toContain('not a field on this response');
     expect(output).toContain('On a buy, the reprice still escrows sales tax or the station market fee');
-    expect(COMMANDS.modify_order?.description).not.toContain('`');
+    expect(COMMANDS.market_modify_order?.description).not.toContain('`');
   });
 
   test('showCommandHelp documents cancel_order sales-tax refunds after a buy reprice', () => {
     const capture = captureWriter();
-    expect(showCommandHelp('cancel_order', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('market cancel_order', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(
+      true,
+    );
     const output = capture.stdout.join('\n');
-    const description = COMMANDS.cancel_order?.description ?? '';
+    const description = COMMANDS.market_cancel_order?.description ?? '';
 
     expect(description).toContain('On a buy order');
-    expect(description).toContain('after modify_order changes the price');
+    expect(description).toContain('after market modify_order changes the price');
     expect(description).toContain('Sell cancels still return remaining items');
     expect(description).toContain('escrowed sales tax or station market fee');
     expect(description).not.toContain('create_buy_order is unchanged');
     expect(output).toContain('On a buy order');
-    expect(output).toContain('after modify_order changes the price');
+    expect(output).toContain('after market modify_order changes the price');
     expect(output).toContain('Sell cancels still return remaining items');
     expect(output).toContain('escrowed sales tax or station market fee');
     expect(output).not.toContain('create_buy_order is unchanged');
@@ -1258,7 +1264,7 @@ describe('help output branches', () => {
   test('showCommandHelp documents view_market filters', () => {
     const capture = captureWriter();
 
-    expect(showCommandHelp('view_market', capture.writer)).toBe(true);
+    expect(showCommandHelp('market view', capture.writer)).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('[--item item_id]');
@@ -2649,7 +2655,7 @@ describe('help output branches', () => {
     expect(output).toContain('Modules still aboard the wreck are deposited to your storage at this station.');
     expect(output).toContain('wreck_not_here');
     expect(output).toContain('release_tow');
-    expect(output).toContain('See also: scrap_wreck, tow_wreck, get_wrecks, storage view, view_market');
+    expect(output).toContain('See also: scrap_wreck, tow_wreck, get_wrecks, storage view, market view');
     expect(output).not.toContain('storage_view');
   });
 
@@ -2839,20 +2845,20 @@ describe('help output branches', () => {
     showFullHelp(capture.writer);
 
     const output = capture.stdout.join('\n');
-    expect(output).toContain('subscribe_market');
-    expect(output).toContain('unsubscribe_market');
+    expect(output).toContain('market subscribe');
+    expect(output).toContain('market unsubscribe');
     expect(output).toContain('market_update');
     expect(output).toContain('public liquidity');
   });
 
   test('analyze_market and faction query_trade_intel help state 0.618.0 book limits', () => {
     const analyzeDescription =
-      "Get actionable trading insights at your current station. Insights only reference stations in systems you have visited. They show no other faction's private orders, no fuel sell orders, and no contraband you cannot trade at that station. Your own faction's Company Store can still appear, the same as on view_market. Contraband you can trade at that station is included, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full view_market snapshot (fuel and contraband there stay the since rule) and not the subscribe_market feed. Price data refreshes every 5 minutes (gameserver 0.651.1), so an insight can lag the newest trades by up to 5 minutes. Outlier trades are filtered against galaxy-wide prices.";
+      "Get actionable trading insights at your current station. Insights only reference stations in systems you have visited. They show no other faction's private orders, no fuel sell orders, and no contraband you cannot trade at that station. Your own faction's Company Store can still appear, the same as on market view. Contraband you can trade at that station is included, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed. Price data refreshes every 5 minutes (gameserver 0.651.1), so an insight can lag the newest trades by up to 5 minutes. Outlier trades are filtered against galaxy-wide prices.";
     const queryDescription =
-      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full view_market snapshot (fuel and contraband there stay the since rule) and not the subscribe_market feed.";
+      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed.";
 
     const analyze = captureWriter();
-    expect(showCommandHelp('analyze_market', analyze.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('market analyze', analyze.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     const analyzeHelp = analyze.stdout.join('\n');
     expect(analyzeHelp).toContain(analyzeDescription);
     expect(analyzeHelp).toContain('(no args)');
@@ -2872,7 +2878,7 @@ describe('help output branches', () => {
     expect(queryHelp).toContain('Offline members do not refresh');
     expect(queryHelp).toContain('source_faction_id');
     expect(queryHelp).toContain('station base ID or station POI ID');
-    expect(queryHelp).toContain('not a full view_market snapshot');
+    expect(queryHelp).toContain('not a full market view snapshot');
     expect(queryHelp).not.toContain('what view_market showed');
     expect(queryHelp).not.toContain('Private Company Store orders are excluded');
     expect(queryHelp).toMatch(/Arguments:\n {2}base_id, item_id, station_name\n/);
@@ -2895,7 +2901,7 @@ describe('help output branches', () => {
     const full = captureWriter();
     showFullHelp(full.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
     const fullHelp = full.stdout.join('\n');
-    expect(fullHelp).toContain(`analyze_market${' '.repeat(21)}Trading insights at current station`);
+    expect(fullHelp).toContain(`market analyze${' '.repeat(21)}Trading insights at current station`);
     expect(fullHelp).toContain('faction query_trade_intel [base_id=.. item_id=.. station_name=..]');
     expect(fullHelp).not.toContain('no fuel sell orders');
     expect(fullHelp).not.toContain('Offline members do not refresh');
@@ -4516,7 +4522,7 @@ describe('help output branches', () => {
     expect(output).not.toContain('Suggestion:');
     expect(output).toContain('This error may be retryable.');
     expect(nextLine?.trim()).toBe(
-      'Next: run "spacemolt get_cargo" or "spacemolt storage view" or "spacemolt view_market".',
+      'Next: run "spacemolt get_cargo" or "spacemolt storage view" or "spacemolt market view".',
     );
     expect(nextLine).toContain('"spacemolt storage view"');
     expect(nextLine).not.toContain('storage_view');
@@ -4530,7 +4536,7 @@ describe('help output branches', () => {
 
     const nextLine = capture.stderr.find((line) => line.includes('Next:'));
     expect(nextLine?.trim()).toBe(
-      'Next: run "spacemolt get_cargo" or "spacemolt storage view" or "spacemolt view_market" to find a valid item_id.',
+      'Next: run "spacemolt get_cargo" or "spacemolt storage view" or "spacemolt market view" to find a valid item_id.',
     );
     expect(nextLine).toContain('"spacemolt storage view"');
     expect(nextLine).not.toContain('storage_view');

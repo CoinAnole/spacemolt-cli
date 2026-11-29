@@ -39,8 +39,9 @@ describe('nested command groups', () => {
       'drone',
       'mission',
       'ship_market',
+      'market',
     ]);
-    expect(GROUPED_COMMANDS.slice(-5)).toEqual(['passenger', 'note', 'drone', 'mission', 'ship_market']);
+    expect(GROUPED_COMMANDS.slice(-6)).toEqual(['passenger', 'note', 'drone', 'mission', 'ship_market', 'market']);
     expect(groupedCommandParts('faction_info')).toEqual({ group: 'faction', action: 'info' });
     expect(groupedCommandParts('storage_view')).toEqual({ group: 'storage', action: 'view' });
     expect(groupedCommandParts('arena_status')).toEqual({ group: 'arena', action: 'status' });
@@ -114,6 +115,22 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('sell_ship_to_order')).toBeUndefined();
     expect(groupedCommandParts('cancel_ship_listing')).toBeUndefined();
     expect(groupedCommandParts('ship_browse_ships')).toBeUndefined();
+    expect(groupedCommandParts('market_view')).toEqual({ group: 'market', action: 'view' });
+    expect(groupedCommandParts('market_subscribe')).toEqual({ group: 'market', action: 'subscribe' });
+    expect(groupedCommandParts('market_orders')).toEqual({ group: 'market', action: 'orders' });
+    expect(groupedCommandParts('market_create_buy_order')).toEqual({ group: 'market', action: 'create_buy_order' });
+    expect(groupedCommandParts('market_create_sell_order')).toEqual({ group: 'market', action: 'create_sell_order' });
+    expect(groupedCommandParts('view_market')).toBeUndefined();
+    expect(groupedCommandParts('subscribe_market')).toBeUndefined();
+    expect(groupedCommandParts('unsubscribe_market')).toBeUndefined();
+    expect(groupedCommandParts('analyze_market')).toBeUndefined();
+    expect(groupedCommandParts('view_orders')).toBeUndefined();
+    expect(groupedCommandParts('estimate_purchase')).toBeUndefined();
+    expect(groupedCommandParts('create_buy_order')).toBeUndefined();
+    expect(groupedCommandParts('create_sell_order')).toBeUndefined();
+    expect(groupedCommandParts('cancel_order')).toBeUndefined();
+    expect(groupedCommandParts('modify_order')).toBeUndefined();
+    expect(groupedCommandParts('subscribe_observation')).toBeUndefined();
     expect(groupedCommandParts('ship_new_action')).toBeUndefined();
     expect(groupedCommandParts('cancel_commission')).toBeUndefined();
     expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
@@ -319,6 +336,13 @@ describe('nested command groups', () => {
         schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
         required: ['target_id'],
       },
+      'POST /api/v2/spacemolt_market/new_action': {
+        operationId: 'spacemolt_market_new_action',
+        summary: 'Generated market action',
+        route: { tool: 'spacemolt_market', action: 'new_action', method: 'POST' as const },
+        schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
+        required: ['target_id'],
+      },
     };
     const registry = buildCommandRegistrySnapshot({
       generatedRoutes: {
@@ -349,6 +373,10 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('ship_new_action')).toBeUndefined();
     expect(commandGroup(registry.commandGroups, 'ship_market')?.actions.new_action).toBeUndefined();
     expect(commandGroup(registry.commandGroups, 'ship_market')?.actions.ship_new_action).toBeUndefined();
+    expect(registry.commands.market_new_action).toBeUndefined();
+    expect(registry.allCommands.market_new_action).toBeUndefined();
+    expect(commandGroup(registry.commandGroups, 'market')?.actions.new_action?.command).toBe('market_new_action');
+    expect(commandGroup(registry.commandGroups, 'market')?.actions.new_action?.displayName).toBe('market new_action');
   });
 
   test('shipping, battle, captains_log, and personal_facility are one-level groups', () => {
@@ -808,5 +836,140 @@ describe('nested command groups', () => {
       .filter(([, config]) => routeSignature(config.route) === 'POST /api/v2/spacemolt_ship/buy_listed_ship')
       .map(([command]) => command);
     expect(buyOwners).toEqual(['ship_market_buy']);
+  });
+
+  test('market is one item-exchange group and generated long names stay out', () => {
+    const market = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'market');
+    expect(Object.keys(market?.actions ?? {}).sort()).toEqual([
+      'analyze',
+      'cancel_order',
+      'create_buy_order',
+      'create_sell_order',
+      'estimate_purchase',
+      'modify_order',
+      'orders',
+      'subscribe',
+      'unsubscribe',
+      'view',
+    ]);
+    const view = market?.actions.view;
+    const orders = market?.actions.orders;
+    expect(view?.command).toBe('market_view');
+    expect(view?.displayName).toBe('market view');
+    expect(market?.actions.subscribe?.command).toBe('market_subscribe');
+    expect(market?.actions.subscribe?.displayName).toBe('market subscribe');
+    expect(market?.actions.unsubscribe?.command).toBe('market_unsubscribe');
+    expect(market?.actions.unsubscribe?.displayName).toBe('market unsubscribe');
+    expect(market?.actions.analyze?.command).toBe('market_analyze');
+    expect(market?.actions.analyze?.displayName).toBe('market analyze');
+    expect(orders?.command).toBe('market_orders');
+    expect(orders?.displayName).toBe('market orders');
+    expect(market?.actions.estimate_purchase?.command).toBe('market_estimate_purchase');
+    expect(market?.actions.estimate_purchase?.displayName).toBe('market estimate_purchase');
+    expect(market?.actions.create_buy_order?.command).toBe('market_create_buy_order');
+    expect(market?.actions.create_buy_order?.displayName).toBe('market create_buy_order');
+    expect(market?.actions.create_sell_order?.command).toBe('market_create_sell_order');
+    expect(market?.actions.create_sell_order?.displayName).toBe('market create_sell_order');
+    expect(market?.actions.cancel_order?.command).toBe('market_cancel_order');
+    expect(market?.actions.cancel_order?.displayName).toBe('market cancel_order');
+    expect(market?.actions.modify_order?.command).toBe('market_modify_order');
+    expect(market?.actions.modify_order?.displayName).toBe('market modify_order');
+    expect(market?.actions.buy).toBeUndefined();
+    expect(market?.actions.sell).toBeUndefined();
+    if (!view || !orders || !market?.actions.create_buy_order || !market.actions.subscribe) return;
+    expect(routeSignature(view.config.route)).toBe('POST /api/v2/spacemolt_market/view_market');
+    expect(routeSignature(market.actions.subscribe.config.route)).toBe(
+      'POST /api/v2/spacemolt_market/subscribe_market',
+    );
+    expect(routeSignature(market.actions.unsubscribe?.config.route ?? view.config.route)).toBe(
+      'POST /api/v2/spacemolt_market/unsubscribe_market',
+    );
+    expect(routeSignature(market.actions.analyze?.config.route ?? view.config.route)).toBe(
+      'POST /api/v2/spacemolt_market/analyze_market',
+    );
+    expect(routeSignature(orders.config.route)).toBe('POST /api/v2/spacemolt_market/view_orders');
+    expect(routeSignature(market.actions.estimate_purchase?.config.route ?? view.config.route)).toBe(
+      'POST /api/v2/spacemolt_market/estimate_purchase',
+    );
+    expect(routeSignature(market.actions.create_buy_order.config.route)).toBe(
+      'POST /api/v2/spacemolt_market/create_buy_order',
+    );
+    expect(routeSignature(market.actions.create_sell_order?.config.route ?? view.config.route)).toBe(
+      'POST /api/v2/spacemolt_market/create_sell_order',
+    );
+    expect(routeSignature(market.actions.cancel_order?.config.route ?? view.config.route)).toBe(
+      'POST /api/v2/spacemolt_market/cancel_order',
+    );
+    expect(routeSignature(market.actions.modify_order?.config.route ?? view.config.route)).toBe(
+      'POST /api/v2/spacemolt_market/modify_order',
+    );
+    expect(BUNDLED_COMMAND_REGISTRY.commands.market).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.market).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.market?.description).toBe('Run station item-exchange actions.');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.buy).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.sell).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.subscribe_observation).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.unsubscribe_observation).toBeDefined();
+    expect(Object.keys(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'trade')?.actions ?? {}).sort()).toEqual([
+      'accept',
+      'cancel',
+      'decline',
+      'offer',
+    ]);
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'station')?.actions.set_market_fee?.command).toBe(
+      'station_set_market_fee',
+    );
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction')?.actions.create_buy_order?.command).toBe(
+      'faction_create_buy_order',
+    );
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction')?.actions.create_sell_order?.command).toBe(
+      'faction_create_sell_order',
+    );
+    for (const hidden of [
+      'view_market',
+      'subscribe_market',
+      'unsubscribe_market',
+      'analyze_market',
+      'view_orders',
+      'estimate_purchase',
+      'create_buy_order',
+      'create_sell_order',
+      'cancel_order',
+      'modify_order',
+      'market_view',
+      'market_subscribe',
+      'market_unsubscribe',
+      'market_analyze',
+      'market_orders',
+      'market_estimate_purchase',
+      'market_create_buy_order',
+      'market_create_sell_order',
+      'market_cancel_order',
+      'market_modify_order',
+      'market_view_market',
+      'market_subscribe_market',
+      'market_unsubscribe_market',
+      'market_analyze_market',
+      'market_view_orders',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[hidden], hidden).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[hidden], hidden).toBeUndefined();
+    }
+    expect(market.actions.view_market).toBeUndefined();
+    expect(market.actions.view_orders).toBeUndefined();
+    expect(COMMANDS.view_market).toBeUndefined();
+    expect(COMMANDS.subscribe_market).toBeUndefined();
+    expect(COMMANDS.market_view).toBeDefined();
+    expect(COMMANDS.market_orders).toBeDefined();
+    expect(COMMANDS.buy).toBeDefined();
+    expect(COMMANDS.sell).toBeDefined();
+    const viewOwners = Object.entries(COMMANDS)
+      .filter(([, config]) => routeSignature(config.route) === 'POST /api/v2/spacemolt_market/view_market')
+      .map(([command]) => command);
+    expect(viewOwners).toEqual(['market_view']);
+    const orderOwners = Object.entries(COMMANDS)
+      .filter(([, config]) => routeSignature(config.route) === 'POST /api/v2/spacemolt_market/view_orders')
+      .map(([command]) => command);
+    expect(orderOwners).toEqual(['market_orders']);
   });
 });

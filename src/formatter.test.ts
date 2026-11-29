@@ -178,11 +178,11 @@ const namedFormatterFixtureCases = {
     fixture: factionCreateBuyOrderBulkFixture,
   },
   player_bulk_sell_orders: {
-    command: 'create_sell_order',
+    command: 'market_create_sell_order',
     fixture: createSellOrderBulkFixture,
   },
   player_bulk_buy_orders: {
-    command: 'create_buy_order',
+    command: 'market_create_buy_order',
     fixture: createBuyOrderBulkFixture,
   },
   faction_scan_poi: {
@@ -753,7 +753,7 @@ describe('structuredContent output mode precedence', () => {
   });
 
   test('--jq supports array index bracket notation', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_market', outputModeFixture, {
+    const { stdout, stderr } = captureStructuredOutput('market_view', outputModeFixture, {
       jq: '.items[0].quantity',
     });
 
@@ -985,7 +985,7 @@ describe('structuredContent output mode precedence', () => {
 
   test('--jq length produces bare number under json output', () => {
     const { stdout, stderr } = captureStructuredOutput(
-      'view_market',
+      'market_view',
       { items: [1, 2] },
       {
         format: 'json',
@@ -3000,7 +3000,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats market order books before generic item table formatters', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_market', viewMarketFixture);
+    const { stdout, stderr } = captureStructuredOutput('market_view', viewMarketFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toMatchInlineSnapshot(`
@@ -3016,16 +3016,16 @@ describe('structuredContent formatters', () => {
         Fuel Cell | fuel_cell | fuel     |          |           |           |           
 
       Depth columns show quantity / orders at the best price.
-      Use spacemolt view_market <item_id> for full order depth."
+      Use spacemolt market view <item_id> for full order depth."
     `);
     expect(stdout).toContain('Depth columns show quantity / orders at the best price.');
-    expect(stdout).toContain('Use spacemolt view_market <item_id> for full order depth.');
+    expect(stdout).toContain('Use spacemolt market view <item_id> for full order depth.');
     expect(stdout).toContain('Category');
     expect(stdout).not.toContain('unknown');
   });
 
   test('formats view_orders with context and fill progress', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_orders', {
+    const { stdout, stderr } = captureStructuredOutput('market_orders', {
       action: 'view_orders',
       base: 'Earth Station',
       scope: 'personal',
@@ -3064,7 +3064,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats empty view_orders with context and no rows', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_orders', {
+    const { stdout, stderr } = captureStructuredOutput('market_orders', {
       action: 'view_orders',
       base: 'Earth Station',
       scope: 'faction',
@@ -3087,7 +3087,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats view_orders fallbacks without NaN', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_orders', {
+    const { stdout, stderr } = captureStructuredOutput('market_orders', {
       orders: [
         {
           id: 'fallback-order',
@@ -3111,7 +3111,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats view_orders missing numeric fields as blanks instead of zeroes', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_orders', {
+    const { stdout, stderr } = captureStructuredOutput('market_orders', {
       base: 'Earth Station',
       scope: 'personal',
       sort_by: 'newest',
@@ -3145,7 +3145,7 @@ describe('structuredContent formatters', () => {
   test('formats view_orders out-of-range numeric timestamps as raw values', () => {
     const createdAt = 1e20;
 
-    const { stdout, stderr } = captureStructuredOutput('view_orders', {
+    const { stdout, stderr } = captureStructuredOutput('market_orders', {
       orders: [
         {
           id: 'far-future-order',
@@ -3164,7 +3164,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats single-item market lookups with full order depth', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_market', viewMarketSingleItemFixture);
+    const { stdout, stderr } = captureStructuredOutput('market_view', viewMarketSingleItemFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toMatchInlineSnapshot(`
@@ -3185,7 +3185,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats subscribe_market snapshots with market depth', () => {
-    const { stdout, stderr } = captureStructuredOutput('subscribe_market', subscribeMarketFixture);
+    const { stdout, stderr } = captureStructuredOutput('market_subscribe', subscribeMarketFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Market at haven_exchange ===');
@@ -3198,7 +3198,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats a mixed subscribe_market summary with a blank category cell', () => {
-    const { stdout, stderr } = captureStructuredOutput('subscribe_market', {
+    const { stdout, stderr } = captureStructuredOutput('market_subscribe', {
       action: 'subscribe_market',
       base_id: 'haven_exchange',
       items: [
@@ -3233,11 +3233,11 @@ describe('structuredContent formatters', () => {
     expect(cells(second ?? '')[categoryIndex]).toBe('');
     expect(stdout).not.toContain('unknown');
     expect(stdout).toContain('Depth columns show quantity / orders at the best price.');
-    expect(stdout).toContain('Use spacemolt view_market <item_id> for full order depth.');
+    expect(stdout).toContain('Use spacemolt market view <item_id> for full order depth.');
   });
 
   test('omits the Category column when no subscribe_market summary row has one', () => {
-    const { stdout, stderr } = captureStructuredOutput('subscribe_market', {
+    const { stdout, stderr } = captureStructuredOutput('market_subscribe', {
       action: 'subscribe_market',
       base_id: 'haven_exchange',
       items: [
@@ -3266,7 +3266,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('omits a missing category on a one-item subscribe book', () => {
-    const { stdout, stderr } = captureStructuredOutput('subscribe_market', {
+    const { stdout, stderr } = captureStructuredOutput('market_subscribe', {
       action: 'subscribe_market',
       base_id: 'haven_exchange',
       items: [
@@ -3290,7 +3290,7 @@ describe('structuredContent formatters', () => {
     ['blank', '  '],
     ['non-string', 1],
   ])('omits a %s category on a one-item subscribe book', (_label, category) => {
-    const { stdout, stderr } = captureStructuredOutput('subscribe_market', {
+    const { stdout, stderr } = captureStructuredOutput('market_subscribe', {
       action: 'subscribe_market',
       base_id: 'haven_exchange',
       items: [
@@ -3312,7 +3312,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('trims a one-item subscribe category before printing it', () => {
-    const { stdout, stderr } = captureStructuredOutput('subscribe_market', {
+    const { stdout, stderr } = captureStructuredOutput('market_subscribe', {
       action: 'subscribe_market',
       base_id: 'haven_exchange',
       items: [
@@ -3334,7 +3334,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('omits malformed single-item market depth numbers instead of printing NaN', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_market', {
+    const { stdout, stderr } = captureStructuredOutput('market_view', {
       action: 'view_market',
       base_id: 'earth_station',
       items: [
@@ -3356,7 +3356,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats created sell order with listing fee', () => {
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', createSellOrderFixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', createSellOrderFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Sell Order Created ===');
@@ -3368,7 +3368,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats created sell order with partial instant fills', () => {
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', {
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', {
       action: 'create_sell_order',
       item: 'Contained Enriched Uranium Rod',
       item_id: 'contained_enriched_uranium_rod',
@@ -3390,7 +3390,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats created sell order with full instant fill without treating requested quantity as listed', () => {
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', {
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', {
       action: 'create_sell_order',
       item: 'Contained Enriched Uranium Rod',
       item_id: 'contained_enriched_uranium_rod',
@@ -3410,7 +3410,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats created buy order with buy-specific instant fill output', () => {
-    const { stdout, stderr } = captureStructuredOutput('create_buy_order', {
+    const { stdout, stderr } = captureStructuredOutput('market_create_buy_order', {
       action: 'create_buy_order',
       item: 'Iron Ore',
       item_id: 'iron_ore',
@@ -3446,7 +3446,7 @@ describe('structuredContent formatters', () => {
 
   test('prints create_buy_order storage delivery counts and drops the server message', () => {
     const message = 'A hazardous instant fill went to station storage.';
-    const { stdout, stderr } = captureStructuredOutput('create_buy_order', {
+    const { stdout, stderr } = captureStructuredOutput('market_create_buy_order', {
       action: 'create_buy_order',
       item: 'Iron Ore',
       item_id: 'iron_ore',
@@ -3672,7 +3672,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats player bulk sell orders with summary, smuggling, and mixed outcomes', () => {
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', createSellOrderBulkFixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', createSellOrderBulkFixture);
     const headerLine = stdout.split('\n').find((line) => line.includes('Smuggling XP') && line.includes('Level up'));
     const headers = headerLine?.split('|').map((cell) => cell.trim()) ?? [];
     const xpIndex = headers.indexOf('Smuggling XP');
@@ -3731,7 +3731,7 @@ describe('structuredContent formatters', () => {
     fixture.details.results = [iron];
     fixture.details.summary = { total: 1, succeeded: 1, failed: 0 };
 
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', fixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', fixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Sell Orders ===');
@@ -3753,7 +3753,7 @@ describe('structuredContent formatters', () => {
     fixture.details.results = [];
     fixture.details.summary = { total: 0, succeeded: 0, failed: 0 };
 
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', fixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', fixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Sell Orders ===');
@@ -3771,7 +3771,7 @@ describe('structuredContent formatters', () => {
     if (!firstResult) throw new Error('Expected a player bulk sell fixture result.');
     firstResult.success = 'yes';
 
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', fixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', fixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Response ===');
@@ -3791,7 +3791,7 @@ describe('structuredContent formatters', () => {
     details.order_id = 'single-order-bait';
     details.listing_fee = 1;
 
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', fixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', fixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Response ===');
@@ -3801,7 +3801,9 @@ describe('structuredContent formatters', () => {
   });
 
   test('player bulk sell --json deep-equals smuggling fields', () => {
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', createSellOrderBulkFixture, { json: true });
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', createSellOrderBulkFixture, {
+      json: true,
+    });
     const parsed = JSON.parse(stdout) as {
       details?: {
         results?: Array<Record<string, unknown>>;
@@ -3821,8 +3823,8 @@ describe('structuredContent formatters', () => {
 
   test('player bulk sell --quiet matches the table and omits the auto-dock banner', () => {
     const fixture = { ...structuredClone(createSellOrderBulkFixture), auto_docked: true };
-    const quiet = captureStructuredOutput('create_sell_order', fixture, { quiet: true });
-    const loud = captureStructuredOutput('create_sell_order', fixture);
+    const quiet = captureStructuredOutput('market_create_sell_order', fixture, { quiet: true });
+    const loud = captureStructuredOutput('market_create_sell_order', fixture);
 
     expect(quiet.stderr).toBe('');
     expect(loud.stderr).toBe('');
@@ -3833,8 +3835,8 @@ describe('structuredContent formatters', () => {
   });
 
   test('player bulk sell --format text matches the table lines', () => {
-    const text = captureStructuredOutput('create_sell_order', createSellOrderBulkFixture, { format: 'text' });
-    const table = captureStructuredOutput('create_sell_order', createSellOrderBulkFixture, { format: 'table' });
+    const text = captureStructuredOutput('market_create_sell_order', createSellOrderBulkFixture, { format: 'text' });
+    const table = captureStructuredOutput('market_create_sell_order', createSellOrderBulkFixture, { format: 'table' });
 
     expect(text.stderr).toBe('');
     expect(text.stdout).toBe(table.stdout);
@@ -3843,7 +3845,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('v2_create_sell_order renders the player bulk sell table', () => {
-    const { stdout, stderr } = captureStructuredOutput('v2_create_sell_order', createSellOrderBulkFixture);
+    const { stdout, stderr } = captureStructuredOutput('v2_market_create_sell_order', createSellOrderBulkFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Sell Orders ===');
@@ -3895,7 +3897,7 @@ describe('structuredContent formatters', () => {
     const source = structuredClone(createSellOrderBulkFixture);
     const { summary: _summary, ...details } = source.details;
     const fixture = { ...source, details };
-    const onCommand = captureStructuredOutput('create_sell_order', fixture);
+    const onCommand = captureStructuredOutput('market_create_sell_order', fixture);
     const onIntel = captureStructuredOutput('faction_query_trade_intel', fixture);
 
     expect(onCommand.stderr).toBe('');
@@ -3911,7 +3913,7 @@ describe('structuredContent formatters', () => {
     const fixture = structuredClone(createSellOrderBulkFixture);
     (fixture.details.summary as { total: number | bigint }).total = 3n;
 
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', fixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', fixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Response ===');
@@ -3920,7 +3922,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('player bulk sell formats explicit, zero, and non-integer smuggling XP', () => {
-    const { stdout, stderr } = captureStructuredOutput('create_sell_order', {
+    const { stdout, stderr } = captureStructuredOutput('market_create_sell_order', {
       details: {
         action: 'create_sell_order',
         kind: 'bulk',
@@ -4055,7 +4057,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats player bulk buy orders with spent, escrow, refund, and fee', () => {
-    const { stdout, stderr } = captureStructuredOutput('create_buy_order', createBuyOrderBulkFixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_buy_order', createBuyOrderBulkFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Buy Orders ===');
@@ -4080,7 +4082,7 @@ describe('structuredContent formatters', () => {
     fixture.details.results = [];
     fixture.details.summary = { total: 0, succeeded: 0, failed: 0 };
 
-    const { stdout, stderr } = captureStructuredOutput('create_buy_order', fixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_buy_order', fixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Buy Orders ===');
@@ -4098,7 +4100,7 @@ describe('structuredContent formatters', () => {
     if (!firstResult) throw new Error('Expected a player bulk buy fixture result.');
     firstResult.success = 'yes';
 
-    const { stdout } = captureStructuredOutput('create_buy_order', fixture);
+    const { stdout } = captureStructuredOutput('market_create_buy_order', fixture);
 
     expect(stdout).toContain('=== Response ===');
     expect(stdout).not.toContain('=== Intel ===');
@@ -4117,7 +4119,7 @@ describe('structuredContent formatters', () => {
     details.order_id = 'single-order-bait';
     details.listing_fee = 1;
 
-    const { stdout } = captureStructuredOutput('create_buy_order', fixture);
+    const { stdout } = captureStructuredOutput('market_create_buy_order', fixture);
 
     expect(stdout).toContain('=== Response ===');
     expect(stdout).not.toContain('=== Intel ===');
@@ -4126,7 +4128,9 @@ describe('structuredContent formatters', () => {
   });
 
   test('player bulk buy --json deep-equals the body and keeps remaining_escrowed', () => {
-    const { stdout, stderr } = captureStructuredOutput('create_buy_order', createBuyOrderBulkFixture, { json: true });
+    const { stdout, stderr } = captureStructuredOutput('market_create_buy_order', createBuyOrderBulkFixture, {
+      json: true,
+    });
     const parsed = JSON.parse(stdout) as {
       details: { results: Array<{ remaining_escrowed?: number; message?: string; escrow_refunded?: number }> };
     };
@@ -4141,8 +4145,8 @@ describe('structuredContent formatters', () => {
 
   test('player bulk buy --quiet matches the table and omits the auto-dock banner', () => {
     const fixture = { ...structuredClone(createBuyOrderBulkFixture), auto_docked: true };
-    const quiet = captureStructuredOutput('create_buy_order', fixture, { quiet: true });
-    const loud = captureStructuredOutput('create_buy_order', fixture);
+    const quiet = captureStructuredOutput('market_create_buy_order', fixture, { quiet: true });
+    const loud = captureStructuredOutput('market_create_buy_order', fixture);
 
     expect(quiet.stderr).toBe('');
     expect(loud.stderr).toBe('');
@@ -4161,7 +4165,7 @@ describe('structuredContent formatters', () => {
     firstResult.smuggling_xp = 50;
     firstResult.smuggling_level_up = true;
 
-    const { stdout, stderr } = captureStructuredOutput('create_buy_order', fixture);
+    const { stdout, stderr } = captureStructuredOutput('market_create_buy_order', fixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Buy Orders ===');
@@ -4187,7 +4191,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('v2_create_buy_order renders the player bulk buy table', () => {
-    const { stdout, stderr } = captureStructuredOutput('v2_create_buy_order', createBuyOrderBulkFixture);
+    const { stdout, stderr } = captureStructuredOutput('v2_market_create_buy_order', createBuyOrderBulkFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Buy Orders ===');
@@ -4203,7 +4207,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats analyze_market insights as a table instead of a scalar dump', () => {
-    const { stdout, stderr } = captureStructuredOutput('analyze_market', analyzeMarketFixture);
+    const { stdout, stderr } = captureStructuredOutput('market_analyze', analyzeMarketFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Market Analysis: Earth Station ===');
@@ -4218,7 +4222,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats empty analyze_market insights as (None)', () => {
-    const { stdout, stderr } = captureStructuredOutput('analyze_market', emptyAnalyzeMarketFixture);
+    const { stdout, stderr } = captureStructuredOutput('market_analyze', emptyAnalyzeMarketFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Market Analysis: Earth Station ===');
@@ -4232,7 +4236,7 @@ describe('structuredContent formatters', () => {
     ['string insights', { ...analyzeMarketFixture, insights: 'not-an-array' }],
     ['numeric insight rows', { ...analyzeMarketFixture, insights: [1, 2] }],
   ])('declines malformed analyze_market %s to raw fallback', (_label, fixture) => {
-    const { stdout, stderr } = captureStructuredOutput('analyze_market', fixture);
+    const { stdout, stderr } = captureStructuredOutput('market_analyze', fixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Response ===');
@@ -4240,14 +4244,14 @@ describe('structuredContent formatters', () => {
   });
 
   test('analyze_market --json equals the fixture object', () => {
-    const { stdout, stderr } = captureStructuredOutput('analyze_market', analyzeMarketFixture, { json: true });
+    const { stdout, stderr } = captureStructuredOutput('market_analyze', analyzeMarketFixture, { json: true });
 
     expect(stderr).toBe('');
     expect(JSON.parse(stdout)).toEqual(analyzeMarketFixture);
   });
 
   test('analyze_market keeps server insight order when priorities are unsorted', () => {
-    const { stdout, stderr } = captureStructuredOutput('analyze_market', {
+    const { stdout, stderr } = captureStructuredOutput('market_analyze', {
       ...analyzeMarketFixture,
       insights: [
         {
@@ -4273,7 +4277,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('analyze_market auto_docked uses the envelope banner, not a table field', () => {
-    const { stdout, stderr } = captureStructuredOutput('analyze_market', {
+    const { stdout, stderr } = captureStructuredOutput('market_analyze', {
       ...analyzeMarketFixture,
       auto_docked: true,
     });
@@ -4286,7 +4290,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('analyze_market omits skill and uses a generic title when header fields are absent', () => {
-    const { stdout, stderr } = captureStructuredOutput('analyze_market', {
+    const { stdout, stderr } = captureStructuredOutput('market_analyze', {
       insights: analyzeMarketFixture.insights,
       message: '',
     });
@@ -4326,7 +4330,7 @@ describe('structuredContent formatters', () => {
       'Instant fills: 1 (earned: 25 cr) from AetherWraith',
     ],
     [
-      'create_buy_order',
+      'market_create_buy_order',
       {
         action: 'create_buy_order',
         item: 'Liquid Hydrogen',
@@ -4343,7 +4347,7 @@ describe('structuredContent formatters', () => {
       'Instant fills: 1 (spent: 25 cr) from AetherWraith',
     ],
     [
-      'create_sell_order',
+      'market_create_sell_order',
       {
         action: 'create_sell_order',
         item: 'Liquid Hydrogen',
@@ -6476,7 +6480,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('prints split delivery counts for create_buy_order and buy without a hazmat label', () => {
-    const created = captureStructuredOutput('create_buy_order', {
+    const created = captureStructuredOutput('market_create_buy_order', {
       action: 'create_buy_order',
       item: 'Iron Ore',
       item_id: 'iron_ore',
@@ -6523,7 +6527,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('does not format cancelled orders as created sell orders', () => {
-    const { stdout, stderr } = captureStructuredOutput('cancel_order', {
+    const { stdout, stderr } = captureStructuredOutput('market_cancel_order', {
       action: 'cancel_order',
       order_id: 'order-sell-1',
       message: 'Order cancelled.',
@@ -9690,13 +9694,13 @@ describe('structuredContent formatters', () => {
         unexpected: 'Items (1):',
       },
       {
-        command: 'view_market',
+        command: 'market_view',
         fixture: viewMarketFixture,
         expected: '=== Items ===',
         unexpected: '=== Market Summary ===',
       },
       {
-        command: 'view_orders',
+        command: 'market_orders',
         fixture: { orders: [{ order_id: 'order-1', item_id: 'ore_iron', side: 'buy', quantity: 5 }] },
         expected: '=== Orders ===',
         unexpected: '=== Market Orders ===',
@@ -12864,7 +12868,7 @@ describe('structuredContent formatters', () => {
         Fuel Cell | fuel_cell | fuel     |          |           |           |
 
       Depth columns show quantity / orders at the best price.
-      Use spacemolt view_market <item_id> for full order depth."
+      Use spacemolt market view <item_id> for full order depth."
       ,
       }
     `);

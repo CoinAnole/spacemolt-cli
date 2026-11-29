@@ -178,12 +178,12 @@ baseline snapshot, then return. Add `--follow` to keep the process active with a
 updates from 10-second HTTP notification polling:
 
 ```bash
-spacemolt subscribe_market --follow
+spacemolt market subscribe --follow
 spacemolt subscribe_observation active_scan=true --follow
 ```
 
 Press Ctrl+C to stop; the CLI makes one best-effort unsubscribe request. If cleanup cannot finish,
-run `spacemolt unsubscribe_market` or `spacemolt unsubscribe_observation` manually. If you subscribed
+run `spacemolt market unsubscribe` or `spacemolt unsubscribe_observation` manually. If you subscribed
 with `active_scan=true`, watch follow output for `active scan: false` before re-subscribing; that is
 the sweep shutting down, not a prompt to re-arm. Observation follow polls `get_notifications` with
 `types=observation`, the same pattern as market follow (`types=market`). Machine-readable streaming
@@ -523,6 +523,43 @@ Human dry-run text is the new argv (`Dry run: ship_market buy`). JSON, YAML, and
 There is no compatibility shim. Flat internal names remain registry keys only.
 
 **Docs submodule lag:** `spacemolt-docs` may still show `browse_ships` until a separate docs submodule update. Trust `spacemolt help ship_market` and this README.
+
+### Market command group
+
+Station item-exchange commands are a grouped multi-command. `buy` and `sell` stay top-level. `trade` stays `offer`, `accept`, `decline`, and `cancel`. `subscribe_observation` stays flat. Faction Company Store orders stay `faction create_buy_order` and `faction create_sell_order`. There is no `market buy` or `market sell`. There is no `action=` field.
+
+```bash
+spacemolt market view
+spacemolt market subscribe --follow
+spacemolt market unsubscribe
+spacemolt market analyze
+spacemolt market orders
+spacemolt market estimate_purchase <item> <qty>
+spacemolt market create_buy_order <item> <qty> <price>
+spacemolt market create_sell_order <item> <qty> <price>
+spacemolt market cancel_order <order_id>
+spacemolt market modify_order <order_id> <price>
+spacemolt help market
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `view_market` | `market view` | `market_view` | `POST /api/v2/spacemolt_market/view_market` |
+| `subscribe_market` | `market subscribe` | `market_subscribe` | `POST /api/v2/spacemolt_market/subscribe_market` |
+| `unsubscribe_market` | `market unsubscribe` | `market_unsubscribe` | `POST /api/v2/spacemolt_market/unsubscribe_market` |
+| `analyze_market` | `market analyze` | `market_analyze` | `POST /api/v2/spacemolt_market/analyze_market` |
+| `view_orders` | `market orders` | `market_orders` | `POST /api/v2/spacemolt_market/view_orders` |
+| `estimate_purchase <item> <qty>` | `market estimate_purchase <item> <qty>` | `market_estimate_purchase` | `POST /api/v2/spacemolt_market/estimate_purchase` |
+| `create_buy_order <item> <qty> <price>` | `market create_buy_order <item> <qty> <price>` | `market_create_buy_order` | `POST /api/v2/spacemolt_market/create_buy_order` |
+| `create_sell_order <item> <qty> <price>` | `market create_sell_order <item> <qty> <price>` | `market_create_sell_order` | `POST /api/v2/spacemolt_market/create_sell_order` |
+| `cancel_order <order_id>` | `market cancel_order <order_id>` | `market_cancel_order` | `POST /api/v2/spacemolt_market/cancel_order` |
+| `modify_order <order_id> <price>` | `market modify_order <order_id> <price>` | `market_modify_order` | `POST /api/v2/spacemolt_market/modify_order` |
+
+Human dry-run text is the new argv (`Dry run: market view`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`. `market subscribe --follow` polls `types=market` and cleans up with `market unsubscribe`.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `view_market` until a separate docs submodule update. Trust `spacemolt help market` and this README.
 
 ### Faction, fleet, and facility command renames
 

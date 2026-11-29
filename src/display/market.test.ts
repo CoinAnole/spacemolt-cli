@@ -192,7 +192,7 @@ test('buy with unfilled 0 prints Unfilled: 0', () => {
 
 test('create_sell_order prints bigint quantity_filled and total_earned', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     {
       action: 'create_sell_order',
       item: 'Iron Ore',
@@ -221,7 +221,7 @@ test('create_sell_order prints bigint quantity_filled and total_earned', () => {
 
 test('create_sell_order with an empty order_id prints Sell Order Created and omits Order ID', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     {
       action: 'create_sell_order',
       item: 'Iron Ore',
@@ -238,7 +238,7 @@ test('create_sell_order with an empty order_id prints Sell Order Created and omi
 
 test('create_sell_order bigint quantity_filled without quantity_listed omits Remaining listed', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     {
       action: 'create_sell_order',
       item: 'Iron Ore',
@@ -257,7 +257,7 @@ test('create_sell_order bigint quantity_filled without quantity_listed omits Rem
 
 test('create_sell_order prints a bigint quantity_listed instead of a zero remainder', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     {
       action: 'create_sell_order',
       item: 'Iron Ore',
@@ -279,7 +279,7 @@ test('create_sell_order prints a bigint quantity_listed instead of a zero remain
 
 test('create_sell_order prints not-listed and self-clear lines including 0', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     {
       action: 'create_sell_order',
       item: 'Iron Ore',
@@ -302,7 +302,7 @@ test('create_sell_order prints not-listed and self-clear lines including 0', () 
 
 test('create_sell_order escrow_refunded 0 prints Escrow refunded: 0 cr', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     {
       action: 'create_sell_order',
       item: 'Iron Ore',
@@ -319,7 +319,7 @@ test('create_sell_order escrow_refunded 0 prints Escrow refunded: 0 cr', () => {
 
 test('create_sell_order listing_fee 0 prints Listing fee: 0 cr', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     {
       action: 'create_sell_order',
       item: 'Iron Ore',
@@ -336,7 +336,7 @@ test('create_sell_order listing_fee 0 prints Listing fee: 0 cr', () => {
 
 test('modify_order prints listing_fee 0 and omits an absent listing_fee', () => {
   const zero = renderStructuredResult(
-    'modify_order',
+    'market_modify_order',
     {
       action: 'modify_order',
       kind: 'single',
@@ -353,7 +353,7 @@ test('modify_order prints listing_fee 0 and omits an absent listing_fee', () => 
   expect(zero).not.toContain('Market fee');
 
   const omitted = renderStructuredResult(
-    'modify_order',
+    'market_modify_order',
     {
       action: 'modify_order',
       kind: 'single',
@@ -370,7 +370,7 @@ test('modify_order prints listing_fee 0 and omits an absent listing_fee', () => 
 
 test('estimate_purchase keeps the Sales tax label for a station market fee', () => {
   const stdout = renderStructuredResult(
-    'estimate_purchase',
+    'market_estimate_purchase',
     {
       action: 'estimate_purchase',
       item: 'Iron Ore',
@@ -409,7 +409,7 @@ const singleSellBody = {
 
 test('create_sell_order prints smuggling XP and level-up when present', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     { ...singleSellBody, smuggling_xp: 50, smuggling_level_up: true },
     options,
     context,
@@ -422,7 +422,7 @@ test('create_sell_order prints smuggling XP and level-up when present', () => {
 });
 
 test('create_sell_order omits smuggling lines when both fields are absent', () => {
-  const stdout = renderStructuredResult('create_sell_order', singleSellBody, options, context).stdout.join('\n');
+  const stdout = renderStructuredResult('market_create_sell_order', singleSellBody, options, context).stdout.join('\n');
 
   expect(stdout).toContain('=== Sell Order Created ===');
   expect(stdout.endsWith('Order ID: order-salt-1')).toBe(true);
@@ -431,7 +431,7 @@ test('create_sell_order omits smuggling lines when both fields are absent', () =
 
 test('create_sell_order prints explicit smuggling XP 0 and skips a false level-up', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     { ...singleSellBody, smuggling_xp: 0, smuggling_level_up: false },
     options,
     context,
@@ -443,7 +443,7 @@ test('create_sell_order prints explicit smuggling XP 0 and skips a false level-u
 
 test('create_sell_order prints a bigint smuggling_xp without rounding', () => {
   const stdout = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     {
       action: 'create_sell_order',
       item: 'Iron Ore',
@@ -781,13 +781,13 @@ test('sell does not format source counts without a sell receipt shape', () => {
 
 test('create_sell_order does not print direct sell source lines', () => {
   const withSmuggling = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     { ...singleSellBody, from_cargo: 20, from_storage: 1, smuggling_xp: 50, smuggling_level_up: true },
     options,
     context,
   ).stdout.join('\n');
   const orderOnly = renderStructuredResult(
-    'create_sell_order',
+    'market_create_sell_order',
     { ...singleSellBody, from_cargo: 20, from_storage: 1 },
     options,
     context,
@@ -831,7 +831,7 @@ test('faction_create_sell_order does not print player smuggling lines', () => {
 
 test('single create_buy_order still prints delivery lines and no smuggling', () => {
   const stdout = renderStructuredResult(
-    'create_buy_order',
+    'market_create_buy_order',
     {
       action: 'create_buy_order',
       item: 'Iron Ore',
@@ -1764,7 +1764,7 @@ test('supply_commission donated supplied of 0 prints x0', () => {
 
 test('one-item view_market book with no buy or sell orders prints (no orders)', () => {
   const stdout = renderStructuredResult(
-    'view_market',
+    'market_view',
     {
       action: 'view_market',
       base_id: 'earth_station',
@@ -1784,9 +1784,29 @@ test('one-item view_market book with no buy or sell orders prints (no orders)', 
   expect(stdout).toContain('(no orders)');
 });
 
+test('market view display name hits the same item-exchange book as market_view', () => {
+  const fixture = {
+    action: 'view_market',
+    base_id: 'earth_station',
+    items: [
+      {
+        item_id: 'ore_iron',
+        item_name: 'Iron Ore',
+        buy_orders: [],
+        sell_orders: [],
+      },
+    ],
+  };
+  const flat = renderStructuredResult('market_view', fixture, options, context).stdout.join('\n');
+  const spaced = renderStructuredResult('market view', fixture, options, context).stdout.join('\n');
+  expect(spaced).toBe(flat);
+  expect(spaced).toContain('(no orders)');
+  expect(spaced).not.toContain('=== Response ===');
+});
+
 test('two-item view_market summary blanks Best Buy and Buy Depth when best buy quantity is a bigint', () => {
   const stdout = renderStructuredResult(
-    'view_market',
+    'market_view',
     {
       action: 'view_market',
       base_id: 'earth_station',
@@ -1822,7 +1842,7 @@ test('two-item view_market summary blanks Best Buy and Buy Depth when best buy q
 
 test('view_market with action, base_id, and items [] prints (empty)', () => {
   const stdout = renderStructuredResult(
-    'view_market',
+    'market_view',
     {
       action: 'view_market',
       base_id: 'earth_station',
@@ -1839,7 +1859,7 @@ test('view_market with action, base_id, and items [] prints (empty)', () => {
 
 test('one-item view_market tags a non-player buy source', () => {
   const stdout = renderStructuredResult(
-    'view_market',
+    'market_view',
     {
       action: 'view_market',
       base_id: 'earth_station',
@@ -3042,7 +3062,7 @@ test('faction storage ignores a non-boolean deposits blocked value', () => {
 
 test('one-item view_market buy price 0 prints 0 cr', () => {
   const stdout = renderStructuredResult(
-    'view_market',
+    'market_view',
     {
       action: 'view_market',
       base_id: 'earth_station',
@@ -3064,7 +3084,7 @@ test('one-item view_market buy price 0 prints 0 cr', () => {
 
 test('two-item view_market summary prints buy depth 0 when quantity is 0', () => {
   const stdout = renderStructuredResult(
-    'view_market',
+    'market_view',
     {
       action: 'view_market',
       base_id: 'earth_station',
@@ -3092,7 +3112,7 @@ test('two-item view_market summary prints buy depth 0 when quantity is 0', () =>
 
 test('view_orders created_at unix seconds prints the UTC minute', () => {
   const stdout = renderStructuredResult(
-    'view_orders',
+    'market_orders',
     {
       orders: [
         {
@@ -3109,7 +3129,7 @@ test('view_orders created_at unix seconds prints the UTC minute', () => {
 
 test('view_orders created_at unix milliseconds prints the UTC minute', () => {
   const stdout = renderStructuredResult(
-    'view_orders',
+    'market_orders',
     {
       orders: [
         {
@@ -3126,7 +3146,7 @@ test('view_orders created_at unix milliseconds prints the UTC minute', () => {
 
 test('view_orders page 0 prints page 0/1', () => {
   const stdout = renderStructuredResult(
-    'view_orders',
+    'market_orders',
     {
       orders: [],
       page: 0,
@@ -3166,8 +3186,8 @@ test('view_orders empty-string hint matches the same orders payload with the hin
     has_more: false,
     sort_by: 'newest',
   };
-  const stdout = renderStructuredResult('view_orders', { ...orders, hint: '' }, options, context).stdout.join('\n');
-  const omitted = renderStructuredResult('view_orders', orders, options, context).stdout.join('\n');
+  const stdout = renderStructuredResult('market_orders', { ...orders, hint: '' }, options, context).stdout.join('\n');
+  const omitted = renderStructuredResult('market_orders', orders, options, context).stdout.join('\n');
 
   expect(stdout).toEqual(omitted);
 });
@@ -3175,7 +3195,7 @@ test('view_orders empty-string hint matches the same orders payload with the hin
 test('view_orders bigint total prints the exact order count', () => {
   const total = 9007199254740993n;
   const stdout = renderStructuredResult(
-    'view_orders',
+    'market_orders',
     {
       orders: [],
       total,
@@ -3190,7 +3210,7 @@ test('view_orders bigint total prints the exact order count', () => {
 
 test('view_orders total 1n prints 1 order', () => {
   const stdout = renderStructuredResult(
-    'view_orders',
+    'market_orders',
     {
       orders: [],
       total: 1n,
@@ -3205,7 +3225,7 @@ test('view_orders total 1n prints 1 order', () => {
 
 test('view_orders remaining 0 and quantity 100 prints 0/100', () => {
   const stdout = renderStructuredResult(
-    'view_orders',
+    'market_orders',
     {
       orders: [
         {
@@ -3223,7 +3243,7 @@ test('view_orders remaining 0 and quantity 100 prints 0/100', () => {
 
 test('view_orders filled_quantity 0 prints 0 in the Filled cell', () => {
   const stdout = renderStructuredResult(
-    'view_orders',
+    'market_orders',
     {
       orders: [
         {
@@ -3248,7 +3268,7 @@ test('view_orders filled_quantity 0 prints 0 in the Filled cell', () => {
 
 test('view_orders quantity without remaining prints the quantity alone', () => {
   const stdout = renderStructuredResult(
-    'view_orders',
+    'market_orders',
     {
       orders: [
         {
@@ -3268,7 +3288,7 @@ test('view_orders quantity without remaining prints the quantity alone', () => {
 
 test('view_orders listing_fee 0 prints 0 cr in the Fee cell', () => {
   const stdout = renderStructuredResult(
-    'view_orders',
+    'market_orders',
     {
       orders: [
         {
@@ -3611,7 +3631,7 @@ test('ship_market_browse leaves a non-numeric page key and an omitted listing st
 
 test('two-item view_market summary blanks Best Buy when price_each is an unsafe bigint', () => {
   const stdout = renderStructuredResult(
-    'view_market',
+    'market_view',
     {
       action: 'view_market',
       base_id: 'earth_station',
@@ -3642,7 +3662,7 @@ test('two-item view_market summary blanks Best Buy when price_each is an unsafe 
 
 test('two-item view_market summary treats a non-finite buy quantity string as depth 0', () => {
   const stdout = renderStructuredResult(
-    'view_market',
+    'market_view',
     {
       action: 'view_market',
       base_id: 'earth_station',
@@ -3836,7 +3856,7 @@ test('faction bulk buy bigint price_each prints the exact locale digits', () => 
 
 test('analyze_market with skill_level 0 prints Trading skill: 0', () => {
   const stdout = renderStructuredResult(
-    'analyze_market',
+    'market_analyze',
     {
       insights: [],
       skill_level: 0,
