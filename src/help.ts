@@ -1086,7 +1086,7 @@ ${c.bright}Information Commands (unlimited):${c.reset}
   get_battle_status   Current battle state
   get_battle_summary  Aggregate battle result by ID
   get_battle_log      Tick-by-tick battle replay by ID
-  list_drones         Drones in your ship bay and deployed nearby
+  drone list          Drones in your ship bay and deployed nearby
   fleet status        Current fleet membership and members
   facility list       Facilities at your current base
   catalog <type>      Browse ships/items/skills/recipes
@@ -1145,10 +1145,10 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     arena fight <id>          Start an unlocked NPC trial at this arena
 
   ${c.cyan}Drones:${c.reset}
-    load_drone <item_id>      Load a drone from cargo
-    deploy_drone <drone_id>   Deploy a loaded drone
-    recall_drone [drone_id]   Recall one drone, or all=true
-    upload_drone <id> <code>  Upload DroneLang (MOVE/at() take POI or base ID)
+    drone load <item_id>      Load a drone from cargo
+    drone deploy <drone_id>   Deploy a loaded drone
+    drone recall [drone_id]   Recall one drone, or all=true
+    drone upload <id> <code>  Upload DroneLang (MOVE/at() take POI or base ID)
 
   ${c.cyan}Salvage & Tow:${c.reset}
     tow_wreck <wreck_id>      Tow a wreck

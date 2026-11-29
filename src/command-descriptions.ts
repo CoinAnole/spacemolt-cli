@@ -53,9 +53,14 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   create_sell_order:
     'List items for sale on the station exchange. There is no listing fee. The buyer pays sales tax, or the station market fee at a pirate stronghold or a player station, on top of the price. A pilot can hold at most 1000 open personal orders at one station, buy and sell together. At the limit a new order fails with order_limit, and existing orders stay. Listing fee prints when listing_fee is sent, including 0. An omitted listing_fee prints nothing, and 0 is not treated as omitted.',
   decline_mission: 'Decline a mission and hear the NPC response.',
-  deploy_drone: 'Deploy a drone from your bay into space',
   distress_signal:
     'Broadcast a fuel, repair, or combat emergency and post one claimable rescue (gameserver 0.608.0). Nobody is assigned it. The response carries mission_id; the first pilot to call accept_mission with that id takes the rescue, docked or not. mission_id is empty when responders_reached is 0 (nobody in range heard you). responders_reached is how many online pilots within 5 jumps heard the call, not how many are coming. Cannot be used while docked. One active distress at a time; 1-hour cooldown. Unclaimed player-call rescues expire in 3 hours (expires_seconds 10800), or earlier if you travel away under your own power. Omit type to default to fuel. tow (gameserver 0.696.0) calls a Galactic Salvage Authority tug: no broadcast and no cooldown, and a tow does not block your other distress calls. The tug arrives in 5 minutes and docks you at the nearest public station, for the same fee as an idle-ship recovery: 500 credits, waived when you run low, higher from a hazard, plus a Pathfinder fee from the frontier. One tug can be on the way at a time. You cannot call a tow while held or in a battle. On arrival the tug turns back if you are docked, away from that POI, traveling, in a battle, or held by a warp scrambler. It is not available while held. Human output prints Tow arrives in from tow_arrives_seconds when that value is a finite number or bigint, including 0. An omitted key prints nothing. The response has no fee, hazard, or Pathfinder field, so no fee is printed.',
+  drone_deploy: 'Deploy a drone from your bay into space',
+  drone_get: 'Get full details for a specific drone, including script and memory.',
+  drone_load: 'Load a drone from cargo into your drone bay',
+  drone_name: 'Set or clear a display name for a drone.',
+  drone_recall: 'Recall a deployed drone back to your bay',
+  drone_unload: 'Return a drone from your bay back to cargo',
   estimate_purchase:
     'Preview what buying would cost without executing. The response returns sales_tax and sales_tax_rate_bps. At a pirate stronghold or a player station those values are the station market fee. The client does not rename the label and does not add a market-fee line.',
   faction_accept_invite: 'Accept a faction invitation.',
@@ -139,7 +144,6 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   get_battle_summary: 'View the aggregate result of a battle by ID',
   get_battle_log:
     'View the tick-by-tick combat replay of a battle by ID, including shield/hull split and compact per-weapon defense stages.',
-  get_drone: 'Get full details for a specific drone, including script and memory.',
   get_insurance_quote: 'Get a risk-based insurance quote for your current ship',
   get_map:
     "View the galaxy chart: all systems, or one system's coordinates, connections, visit state, and chart description. gate_connections lists player-built jump gates and their online state; an online gate is also in connections; an offline gate is not. The client does not decide that a cluster is public, does not hide an offline gate, and does not invent a toll.",
@@ -164,13 +168,11 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'List a stored ship for sale on the exchange. Charges a 1% listing fee (non-refundable). A docked market_fee_discount reduces it. The response field is fee. The client does not compute the discount. A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first. The server refuses a prestige hull. The client does not refuse it and does not keep a list of hull ids.',
   list_ships:
     'List every ship you own and where each is parked, including fitted module type ids. Works from anywhere. Use get_ship <id> for the full fit of a parked, garaged, or carried hull.',
-  load_drone: 'Load a drone from cargo into your drone bay',
   loot_wreck:
     'Loot wreck cargo into your hold, or loot a wreck module into cargo as unfitted with module_id= (fit later with install_mod). Omit item_id and module_id to take every cargo stack that fits and leave the rest in the wreck. A wreck at another POI returns not_found, the same as a wreck that is already gone.',
   mine: 'Mine one cycle at the current POI (asteroid, ice, or gas).',
   modify_order:
     'Change the price on an existing order. Repricing pays no listing fee. Raising a buy above an older, cheaper sell fills at the sell price; the difference plus the extra sales tax you escrowed is action-log event trading.escrow_refunded (get_action_log event_type=trading.escrow_refunded), not a field on this response. On a buy, the reprice still escrows sales tax or the station market fee, and a later cancel refunds it. listing_fee prints when sent, including 0.',
-  name_drone: 'Set or clear a display name for a drone.',
   name_ship: 'Set or clear a custom name for your active ship',
   note_create:
     'Create a new note document. Notes take no cargo space (gameserver 0.632.5). A full hold still accepts a new note, and note create does not return cargo_full.',
@@ -181,7 +183,6 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   note_write: 'Overwrite an existing note full content.',
   petition: 'Send a petition to an empire government.',
   recycle: "Queue lossy recycling that consumes a recipe's outputs from station storage.",
-  recall_drone: 'Recall a deployed drone back to your bay',
   refit_ship:
     'Dock at a shipyard and reset the active ship to the current class definition. Hull stats reset and the class default loadout is installed. Installed modules and all cargo go to station storage; they are not destroyed. Free. Irreversible. Your ship reports refit_available true when a refit would apply, so check it before you look for a shipyard. A response message of already_current means the ship already matches current class stats and the default-loadout version, and nothing is applied. To restore your own fit, withdraw a returned module from station storage, then install_mod.',
   release_tow: 'Clear a wreck tow without moving the wreck',
@@ -200,7 +201,6 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   service_prize:
     'Stop, resume, redirect, refuel, or repair a claimed intact prize. Both ships must be out of combat at the same POI. Stop, resume, and redirect are claimant-only. Refuel and repair also accept a faction-mate of the claimant once that faction runs an operational Prize Recovery Yard at any station; a yard under construction or damaged does not unlock it. Refuel spends fuel from your own ship. Repair spends any repair item from your cargo. Omit item_id to use the cheapest repair item in your cargo; pass item_id=<id> to choose one. On refuel, omit quantity or pass 0 to transfer the safe maximum fuel. On repair, omit quantity or pass 0 to spend one repair item.',
   set_colors: 'Set your ship colors',
-  set_drone_name: 'Set or clear a display name for a drone.',
   place_ship_buy_order: 'Place a standing buy order for a ship class at this station',
   sell_ship_to_order:
     'Sell a stored ship directly into a buy order at this station. A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first. The server refuses a prestige hull. The client does not refuse it and does not keep a list of hull ids.',
@@ -232,7 +232,6 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   trade_offer: 'Offer a trade or faction station sale to another player',
   uninstall_mod:
     'Uninstall a module from your ship. You must be docked, have a Ship Maintenance Bay fitted, or be at the same POI as an undocked faction-mate whose ship has one. In space the module must fit in cargo, measured against the hold after the module is off. A module that grants CPU, power, or cargo is refused with cpu_exceeded, power_exceeded, or cargo_capacity_exceeded while the rest of the fit still needs that capacity. A module that costs capacity is not refused for that reason. A stored ship is still uninstalled only while you are docked at its station. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
-  unload_drone: 'Return a drone from your bay back to cargo',
   use_item:
     'Use a consumable from cargo. Works in battle and mid-flight. While a boarding party is attached or still withdrawing, on your ship or on the ship you are boarding, emergency_warp_device (emergency jump device) refuses with boarding_locked. The emergency warp stabilizer and emergency cloak modules are skipped silently and do not report that lock. Flee makes no progress until the latch clears. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
   view_completed_mission: 'View full details of a completed mission.',

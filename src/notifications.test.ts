@@ -374,8 +374,8 @@ describe('notification formatting', () => {
         '[DRONE]',
         'survey drone is adrift at earth in sol',
         'ID: drone_1',
-        'get_drone drone_id=drone_1',
-        'recall_drone drone_id=drone_1',
+        'drone get drone_id=drone_1',
+        'drone recall drone_id=drone_1',
       ],
     },
     {
@@ -397,7 +397,7 @@ describe('notification formatting', () => {
         '[DRONE]',
         'Scout scan at sol_cloudbank',
         'Ada (72% hull) · Wisp (40% hull)',
-        'Use: get_drone drone_id=drone-1',
+        'Use: drone get drone_id=drone-1',
       ],
     },
     {
@@ -417,7 +417,7 @@ describe('notification formatting', () => {
         'Survey of Cloudbank (sol_cloudbank) in sol',
         'ore_iron richness 42, 750 left',
         'ice richness 10, unlimited',
-        'Use: get_drone drone_id=drone-1',
+        'Use: drone get drone_id=drone-1',
       ],
     },
     {
@@ -4917,8 +4917,8 @@ describe('notification formatting', () => {
         expect(preview.tag).toBe('DRONE');
         expect(preview.severity).toBe('info');
         expect(preview.headline).toBe('Scout scan at sol_cloudbank');
-        expect(preview.details).toEqual(['Ada (72% hull) · Wisp (40% hull)', 'Use: get_drone drone_id=drone-1']);
-        expect(preview.details[preview.details.length - 1]).toBe('Use: get_drone drone_id=drone-1');
+        expect(preview.details).toEqual(['Ada (72% hull) · Wisp (40% hull)', 'Use: drone get drone_id=drone-1']);
+        expect(preview.details[preview.details.length - 1]).toBe('Use: drone get drone_id=drone-1');
         const joined = previewText(preview);
         expect(joined).not.toContain('fac_wardens');
         expect(joined).not.toContain('faction');
@@ -4936,7 +4936,7 @@ describe('notification formatting', () => {
       test('missing poi_id is Scout scan complete', () => {
         const preview = formatNotificationPreview(note('drone_scan', { drone_id: 'drone-1' }));
         expect(preview.headline).toBe('Scout scan complete');
-        expect(preview.details).toEqual(['no ships detected', 'Use: get_drone drone_id=drone-1']);
+        expect(preview.details).toEqual(['no ships detected', 'Use: drone get drone_id=drone-1']);
       });
 
       test('empty or missing players is no ships detected', () => {
@@ -4984,7 +4984,7 @@ describe('notification formatting', () => {
         expect(preview.details[0]).toBe(
           'Ada (90% hull) · Wisp (80% hull) · Rex (70% hull) · Ibis (60% hull) · Knurl (50% hull) · Marlowe (40% hull)',
         );
-        expect(preview.details[1]).toBe('Use: get_drone drone_id=drone-1');
+        expect(preview.details[1]).toBe('Use: drone get drone_id=drone-1');
         expect(preview.details[0]).not.toContain('+');
       });
 
@@ -4999,7 +4999,7 @@ describe('notification formatting', () => {
         expect(preview.details).toHaveLength(2);
         expect(preview.details[0]).toContain(', +1 more');
         expect(preview.details[0]).not.toContain('Ghost');
-        expect(preview.details[1]).toBe('Use: get_drone drone_id=drone-1');
+        expect(preview.details[1]).toBe('Use: drone get drone_id=drone-1');
       });
 
       test('drone_scan with only a players array still prints the digest', () => {
@@ -5027,7 +5027,7 @@ describe('notification formatting', () => {
         expect(preview.headline).toBe('Survey of Cloudbank (sol_cloudbank) in sol');
         expect(preview.details).toEqual([
           'ore_iron richness 42, 750 left · ice richness 10, unlimited',
-          'Use: get_drone drone_id=drone-1',
+          'Use: drone get drone_id=drone-1',
         ]);
         expect(formatNotificationMessage(notification)).toBe(
           'Survey of Cloudbank (sol_cloudbank) in sol; ore_iron richness 42, 750 left · ice richness 10, unlimited',
@@ -5067,7 +5067,7 @@ describe('notification formatting', () => {
         expect(preview.details[0]).toBe('ice richness 10, unlimited · gas, depleted · ore_iron, 750 left · dust');
         expect(preview.details[0]).not.toContain('-1');
         expect(preview.details[0]).not.toContain('NaN');
-        expect(preview.details[1]).toBe('Use: get_drone drone_id=drone-1');
+        expect(preview.details[1]).toBe('Use: drone get drone_id=drone-1');
         expectNoDiagnosticTokens(previewText(preview));
       });
 
@@ -5081,7 +5081,7 @@ describe('notification formatting', () => {
           note('drone_survey', { drone_id: 'drone-1', poi_id: 'sol_cloudbank', resources: [] }),
         );
         expect(empty.details[0]).toBe('no deposits');
-        expect(empty.details[1]).toBe('Use: get_drone drone_id=drone-1');
+        expect(empty.details[1]).toBe('Use: drone get drone_id=drone-1');
       });
 
       test('skips rows without resource_id and does not emit one detail per resource', () => {
@@ -10334,7 +10334,7 @@ describe('notification formatting', () => {
         data: { drone_id: 'drone_1' },
       });
       expect(preview.headline).toBe('Your drone drone is adrift at unknown POI in unknown system (ID: drone_1)');
-      expect(preview.details).toEqual(['Use: get_drone drone_id=drone_1', 'Use: recall_drone drone_id=drone_1']);
+      expect(preview.details).toEqual(['Use: drone get drone_id=drone_1', 'Use: drone recall drone_id=drone_1']);
     });
 
     test('drone location sentence omits (ID: ) when drone_id is missing', () => {
@@ -10350,7 +10350,7 @@ describe('notification formatting', () => {
       expect(preview.severity).toBe('warning');
     });
 
-    test('drone recovery hints list get_drone first and recall_drone second', () => {
+    test('drone recovery hints list drone get first and drone recall second', () => {
       const preview = formatNotificationPreview({
         type: 'system',
         msg_type: 'drone_adrift',
@@ -10364,11 +10364,11 @@ describe('notification formatting', () => {
       });
       expect(preview.headline).toBe('Your survey drone is adrift at earth in sol (ID: drone_1)');
       expect(preview.headline).not.toContain('player_1');
-      expect(preview.details).toEqual(['Use: get_drone drone_id=drone_1', 'Use: recall_drone drone_id=drone_1']);
+      expect(preview.details).toEqual(['Use: drone get drone_id=drone_1', 'Use: drone recall drone_id=drone_1']);
       expect(preview.severity).toBe('warning');
       const tableMessage = tableMessageFromPreview(preview);
-      expect(tableMessage).toContain('get_drone drone_id=drone_1');
-      expect(tableMessage).not.toContain('recall_drone');
+      expect(tableMessage).toContain('drone get drone_id=drone_1');
+      expect(tableMessage).not.toContain('drone recall');
     });
   });
 

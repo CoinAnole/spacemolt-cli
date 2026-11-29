@@ -578,14 +578,14 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/analyze_market',
   },
-  list_drones: {
+  drone_list: {
     description: 'List loaded and deployed drones.',
-    example: 'spacemolt list_drones',
-    seeAlso: ['get_drone', 'load_drone', 'deploy_drone'],
+    example: 'spacemolt drone list',
+    seeAlso: ['drone_get', 'drone_load', 'drone_deploy'],
     category: 'Drones',
     apiRoute: 'POST /api/v2/spacemolt_drone/list',
   },
-  get_drone: {
+  drone_get: {
     usage: '<drone_id>',
     category: 'Drones',
     apiRoute: 'POST /api/v2/spacemolt_drone/get',
@@ -594,7 +594,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       drone_id: 'id',
     },
   },
-  deploy_drone: {
+  drone_deploy: {
     usage: '[drone_id] [all=true]',
     category: 'Drones',
     apiRoute: 'POST /api/v2/spacemolt_drone/deploy',
@@ -603,7 +603,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       drone_id: 'id',
     },
   },
-  load_drone: {
+  drone_load: {
     usage: '<drone_item_id>',
     category: 'Drones',
     apiRoute: 'POST /api/v2/spacemolt_drone/load',
@@ -612,12 +612,12 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       drone_item_id: 'id',
     },
   },
-  name_drone: {
+  drone_name: {
     usage: '<drone_id> <name>',
     description: 'Set or clear a display name for a drone.',
-    example: 'spacemolt name_drone <drone_id> "Scout One"',
-    discoverWith: ['list_drones', 'get_drone'],
-    seeAlso: ['get_drone', 'upload_drone'],
+    example: 'spacemolt drone name <drone_id> "Scout One"',
+    discoverWith: ['drone_list', 'drone_get'],
+    seeAlso: ['drone_get', 'drone_upload'],
     category: 'Drones',
     apiRoute: 'POST /api/v2/spacemolt_drone/name',
     positionals: ['drone_id', 'name'],
@@ -626,21 +626,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       name: 'text',
     },
   },
-  set_drone_name: {
-    usage: '<drone_id> <name>',
-    description: 'Set or clear a display name for a drone.',
-    example: 'spacemolt set_drone_name <drone_id> "Scout One"',
-    discoverWith: ['list_drones', 'get_drone'],
-    seeAlso: ['get_drone', 'upload_drone'],
-    category: 'Drones',
-    apiRoute: 'POST /api/v2/spacemolt_drone/name',
-    positionals: ['drone_id', 'name'],
-    aliases: {
-      drone_id: 'id',
-      name: 'text',
-    },
-  },
-  unload_drone: {
+  drone_unload: {
     usage: '<drone_id>',
     category: 'Drones',
     apiRoute: 'POST /api/v2/spacemolt_drone/unload',
@@ -649,7 +635,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       drone_id: 'id',
     },
   },
-  recall_drone: {
+  drone_recall: {
     usage: '[drone_id] [all=true]',
     category: 'Drones',
     apiRoute: 'POST /api/v2/spacemolt_drone/recall',
@@ -658,13 +644,13 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       drone_id: 'id',
     },
   },
-  upload_drone: {
+  drone_upload: {
     usage: '<drone_id> <script>',
     description:
       "Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station's base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it.",
-    example: 'spacemolt upload_drone <drone_id> "IF enemy_nearby() THEN MOVE"',
-    discoverWith: ['list_drones', 'get_drone'],
-    seeAlso: ['get_drone', 'deploy_drone'],
+    example: 'spacemolt drone upload <drone_id> "IF enemy_nearby() THEN MOVE"',
+    discoverWith: ['drone_list', 'drone_get'],
+    seeAlso: ['drone_get', 'drone_deploy'],
     category: 'Drones',
     apiRoute: 'POST /api/v2/spacemolt_drone/upload',
     positionals: [

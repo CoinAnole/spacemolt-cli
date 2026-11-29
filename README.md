@@ -424,6 +424,40 @@ There is no compatibility shim. Flat internal names remain registry keys only.
 
 **Docs submodule lag:** `spacemolt-docs` may still show `create_note` until a separate docs submodule update. Trust `spacemolt help note` and this README.
 
+### Drone command group
+
+Drone bay, deploy, and script commands are a grouped multi-command. `set_drone_name` is removed; `drone name` is the only rename. There is no `action=` field.
+
+```bash
+spacemolt drone list
+spacemolt drone get <drone_id>
+spacemolt drone deploy [drone_id]
+spacemolt drone load <drone_item_id>
+spacemolt drone unload <drone_id>
+spacemolt drone recall [drone_id]
+spacemolt drone upload <drone_id> <script>
+spacemolt drone name <drone_id> <name>
+spacemolt help drone
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `list_drones` | `drone list` | `drone_list` | `POST /api/v2/spacemolt_drone/list` |
+| `get_drone <drone_id>` | `drone get <drone_id>` | `drone_get` | `POST /api/v2/spacemolt_drone/get` |
+| `deploy_drone [drone_id]` | `drone deploy [drone_id]` | `drone_deploy` | `POST /api/v2/spacemolt_drone/deploy` |
+| `load_drone <drone_item_id>` | `drone load <drone_item_id>` | `drone_load` | `POST /api/v2/spacemolt_drone/load` |
+| `unload_drone <drone_id>` | `drone unload <drone_id>` | `drone_unload` | `POST /api/v2/spacemolt_drone/unload` |
+| `recall_drone [drone_id]` | `drone recall [drone_id]` | `drone_recall` | `POST /api/v2/spacemolt_drone/recall` |
+| `upload_drone <drone_id> <script>` | `drone upload <drone_id> <script>` | `drone_upload` | `POST /api/v2/spacemolt_drone/upload` |
+| `name_drone <drone_id> <name>` | `drone name <drone_id> <name>` | `drone_name` | `POST /api/v2/spacemolt_drone/name` |
+| `set_drone_name <drone_id> <name>` | removed | — | same `/name` route; no second command |
+
+Human dry-run text is the new argv (`Dry run: drone name`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`.
+
+There is no compatibility shim. Flat internal names remain registry keys only. `set_drone_name` and `name_drone` are unknown commands.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `list_drones` until a separate docs submodule update. Trust `spacemolt help drone` and this README.
+
 ### Faction, fleet, and facility command renames
 
 | Old argv | New argv | Machine `command` | URL |
