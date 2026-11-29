@@ -15,8 +15,8 @@ function formatCredits(value: unknown): string | undefined {
 }
 
 function formatTicks(value: unknown): string | undefined {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
-  return `${value.toLocaleString()} ticks`;
+  const grouped = formatGroupedInteger(value);
+  return grouped === undefined ? undefined : `${grouped} ticks`;
 }
 
 function formatBoolean(value: unknown): string | undefined {

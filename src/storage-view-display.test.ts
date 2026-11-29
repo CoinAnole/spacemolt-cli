@@ -156,6 +156,19 @@ describe('rewriteStorageViewHint', () => {
     expect(rewritten.hint).toBe('40 items in storage at alpha (100 total across 2 stations)');
   });
 
+  test('prefers base_id over a different requested station id', () => {
+    const rewritten = rewriteStorageViewHint(
+      {
+        base_id: 'alpha',
+        hint: '100 items in storage at alpha, beta',
+        items: [{ item_id: 'ore', quantity: 40 }],
+      },
+      { requestedStationId: 'beta' },
+    );
+
+    expect(rewritten.hint).toBe('40 items in storage at alpha (100 total across 2 stations)');
+  });
+
   test('rewrites a multi-station hint for an empty base_id using the requested station id', () => {
     const rewritten = rewriteStorageViewHint(
       {

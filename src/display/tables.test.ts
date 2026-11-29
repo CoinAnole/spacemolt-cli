@@ -65,6 +65,13 @@ describe('formatItemTable', () => {
     expect(row).toBe('  Fuel Cell | fuel_cell |     |         1');
   });
 
+  test('formatItemTable treats an omitted item quantity as a blank qty cell', () => {
+    const lines = formatItemTable([{ item_id: 'fuel_cell', name: 'Fuel Cell', size: 1 }]);
+    const row = lines.find((line) => line.includes('fuel_cell'));
+    expect(row).toBe('  Fuel Cell | fuel_cell |     |         1');
+    expect(row).not.toContain('undefined');
+  });
+
   test('formatItemTable uses item_name when name is an empty string', () => {
     const lines = formatItemTable([{ item_id: 'ore_iron', name: '', item_name: 'Iron Ore', quantity: 3, size: 2 }]);
     const row = lines.find((line) => line.includes('ore_iron'));

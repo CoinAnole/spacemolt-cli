@@ -796,7 +796,7 @@ function formatZoneCount(value: unknown): string | undefined {
 function facilityBaseName(row: Record<string, unknown>): string | undefined {
   for (const field of ['name', 'type_name', 'facility_type', 'type']) {
     const value = row[field];
-    if (typeof value === 'string' && value.trim()) return value;
+    if (typeof value === 'string' && nonBlankSent(value)) return value;
   }
   return undefined;
 }

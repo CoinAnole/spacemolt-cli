@@ -3139,6 +3139,39 @@ test('view_orders page 0 prints page 0/1', () => {
   expect(stdout).toContain('page 0/1');
 });
 
+test('view_orders empty-string hint matches the same orders payload with the hint omitted', () => {
+  const orders = {
+    action: 'view_orders',
+    base: 'Earth Station',
+    scope: 'personal',
+    orders: [
+      {
+        order_id: 'order-1',
+        order_type: 'limit',
+        side: 'buy',
+        item_id: 'ore_iron',
+        item_name: 'Iron Ore',
+        quantity: 100,
+        remaining: 75,
+        filled_quantity: 25,
+        price_each: 12,
+        listing_fee: 25,
+        created_at: '2026-05-29T00:00:00Z',
+      },
+    ],
+    total: 1,
+    page: 1,
+    page_size: 20,
+    total_pages: 1,
+    has_more: false,
+    sort_by: 'newest',
+  };
+  const stdout = renderStructuredResult('view_orders', { ...orders, hint: '' }, options, context).stdout.join('\n');
+  const omitted = renderStructuredResult('view_orders', orders, options, context).stdout.join('\n');
+
+  expect(stdout).toEqual(omitted);
+});
+
 test('view_orders bigint total prints the exact order count', () => {
   const total = 9007199254740993n;
   const stdout = renderStructuredResult(

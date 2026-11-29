@@ -1739,6 +1739,13 @@ test('does not peel a record fixer on storage_withdraw', () => {
   expect(stdout).not.toContain('=== Withdraw Items ===');
 });
 
+test('scalar action dump prints OK when action is the only entry', () => {
+  const stdout = renderStructuredResult('storage_withdraw', { action: 'withdraw' }, options, context).stdout.join('\n');
+  const lines = stdout.split('\n');
+  const actionAt = lines.indexOf('Action: withdraw');
+  expect(lines[actionAt + 1]).toBe('OK');
+});
+
 test.each(['accept_mission', 'abandon_mission'])('does not peel a record fixer on a flat %s body', (command) => {
   const stdout = renderStructuredResult(
     command,
@@ -5968,6 +5975,30 @@ test('renders packaged craft quote with gates, ready, and output package preview
   expect(stdout).not.toContain('Credits total');
   expect(stdout).not.toContain('credits_total');
   expect(stdout).not.toContain('=== Response ===');
+});
+
+test('renders a packaged craft quote omitting an absent known gate', () => {
+  const rendered = renderStructuredResult(
+    'craft',
+    {
+      details: {
+        action: 'craft',
+        kind: 'packaged_quote',
+        dry_run: true,
+        recipe: 'Iron Plates',
+        gates: {
+          inputs: { ok: true },
+        },
+      },
+    },
+    options,
+    context,
+  );
+
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(stdout).toContain('  inputs: ok');
+  expect(stdout).not.toContain('package_match');
 });
 
 test('packaged quote prints container consumed explicit 0', () => {

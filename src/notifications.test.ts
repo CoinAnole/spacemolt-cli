@@ -13124,6 +13124,17 @@ describe('notification formatting', () => {
       expect(preview.headline).not.toContain('-15');
     });
 
+    test('recovery-window 0 prints 0 ticks left and does not fall through to a positive deadline', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'shipment_overdue',
+        data: {
+          ticks_to_recovery_deadline: 0,
+          ticks_to_deadline: 15,
+        },
+      });
+      expect(preview.headline).toBe('Overdue: 0 ticks left');
+    });
+
     test('message-only bag uses server message when no structured scalars', () => {
       const preview = formatNotificationPreview({
         msg_type: 'shipment_overdue',
@@ -13133,6 +13144,18 @@ describe('notification formatting', () => {
       });
       expect(preview.tag).toBe('FREIGHT OVERDUE');
       expect(preview.headline).toBe('Delivery deadline passed; late fee applies until recovery window ends.');
+    });
+
+    test('message is ignored beside a shipment id', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'shipment_overdue',
+        data: {
+          shipment_id: 's1',
+          message: 'Delivery deadline passed; late fee applies until recovery window ends.',
+        },
+      });
+      expect(preview.headline).toBe('Overdue: shipment s1');
+      expect(preview.headline).not.toContain('Delivery deadline passed; late fee applies until recovery window ends.');
     });
 
     test('empty bag last-resort headline (typed, never Policy 5 null fallthrough)', () => {
@@ -13159,6 +13182,36 @@ describe('notification formatting', () => {
       expect(preview.headline).toContain('→ nova_central');
       expect(preview.headline).toContain('100 ticks left');
       expect(preview.headline).toContain('late fee 250 cr');
+    });
+
+    test('ticks_left alias prints 12 ticks left when it is the only tick field', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'shipment_overdue',
+        data: {
+          ticks_left: 12,
+        },
+      });
+      expect(preview.headline).toBe('Overdue: 12 ticks left');
+    });
+
+    test('shipment alias prints the shipment when it is the only id key', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'shipment_overdue',
+        data: {
+          shipment: 'ship-mid',
+        },
+      });
+      expect(preview.headline).toBe('Overdue: shipment ship-mid');
+    });
+
+    test('destination alias prints the destination when it is the only destination key', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'shipment_overdue',
+        data: {
+          destination: 'Deep Anchor',
+        },
+      });
+      expect(preview.headline).toBe('Overdue: → Deep Anchor');
     });
 
     test('table Message matches pure preview (Type stays raw msg_type)', () => {

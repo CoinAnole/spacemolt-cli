@@ -506,6 +506,21 @@ test('storage_carrier_load prints the carrier-load message', () => {
   expect(stdout).toContain('Bay clear.');
 });
 
+test('storage_carrier_load prints Bay Slots Remaining: 0', () => {
+  const stdout = renderStructuredResult(
+    'storage_carrier_load',
+    {
+      action: 'deposit',
+      item_id: 'ship-1',
+      bay_slots_remaining: 0,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('Bay Slots Remaining: 0');
+});
+
 function renderShip(fixture: Record<string, unknown>) {
   return renderStructuredResult('get_ship', structuredClone(fixture), options, context);
 }
@@ -1797,6 +1812,21 @@ test('refuel prints a zero fuel delta as (0) and not (+0)', () => {
 
   expect(stdout).toContain('Ship fuel: 20/100 (0)');
   expect(stdout).not.toContain('(+0)');
+});
+
+test('refuel prints Target fuel: 0/100 when target_fuel_now is 0', () => {
+  const stdout = renderStructuredResult(
+    'refuel',
+    {
+      action: 'refuel',
+      target_fuel_now: 0,
+      target_fuel_max: 100,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('Target fuel: 0/100');
 });
 
 test('refuel ship fuel with fuel omitted', () => {

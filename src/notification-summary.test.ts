@@ -844,6 +844,30 @@ describe('notification presentation', () => {
     });
   });
 
+  test('summarizes system warp progress into one system_progress_summary', () => {
+    const warpOnlyA = {
+      type: 'system',
+      msg_type: 'system',
+      timestamp: '2026-07-24T19:12:00.000Z',
+      data: { action: 'warp' },
+    };
+    const warpOnlyB = {
+      type: 'system',
+      msg_type: 'system',
+      timestamp: '2026-07-24T19:12:05.000Z',
+      data: { action: 'warp' },
+    };
+
+    const presented = presentNotifications([warpOnlyA, warpOnlyB]);
+
+    expect(presented.summarizedCount).toBe(2);
+    expect(presented.notifications).toHaveLength(1);
+    expect(presented.notifications.map((n) => n.msg_type)).toEqual(['system_progress_summary']);
+    expect(presented.notifications[0]).toMatchObject({
+      data: { actions: { warp: 2 } },
+    });
+  });
+
   test('summarizes a padded mixed-case system action', () => {
     const jumpOnlyA = {
       type: 'system',

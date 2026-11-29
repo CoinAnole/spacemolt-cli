@@ -8656,6 +8656,14 @@ test('view_completed_mission objective progress falls back to completed and targ
   expect(stdout).toContain('Haul (1/4)');
 });
 
+test('view_completed_mission objective progress falls back to amount and total', () => {
+  const stdout = renderStatusTable('view_completed_mission', {
+    title: 'Done',
+    objectives: [{ description: 'Haul', progress: { amount: 3, total: 9 } }],
+  });
+  expect(stdout).toContain('Haul (3/9)');
+});
+
 test('view_completed_mission empty objective fallback prints Objective', () => {
   const stdout = renderStatusTable('view_completed_mission', {
     title: 'Done',
@@ -8789,6 +8797,14 @@ test('view_completed_mission blank complete dialog key prints content', () => {
     dialog: { complete: '', content: 'Later.' },
   });
   expect(stdout).toContain('Dialog: Later.');
+});
+
+test('view_completed_mission dialog text key prints the text', () => {
+  const stdout = renderStatusTable('view_completed_mission', {
+    title: 'Done',
+    dialog: { text: 'Speak plainly.' },
+  });
+  expect(stdout).toContain('Dialog: Speak plainly.');
 });
 
 test('view_completed_mission string objective prints the objective text', () => {

@@ -143,3 +143,8 @@
 {"family":"test","file":"src/display/status.test.ts","line":8750,"quote":"expect(stdout).toContain('Giver: Dockmaster Vale (npc-vale)');"}
 {"family":"comment","file":"src/notification-format-shared.ts","line":3910,"quote":"// OpenAPI remainder (0.598.3 fallbacks)"}
 {"family":"test","file":"src/display/jettison.test.ts","line":528,"quote":"quantity: 0,"}
+{"family":"comment","file":"src/display/generic.ts","line":1815,"quote":"// Recipes firstArray treats recipes: [] as a hit."}
+{"family":"presence","file":"src/display/generic.ts","line":632,"quote":"return `${n.toLocaleString()} tick${n === 1 ? '' : 's'}`;"}
+{"family":"test","file":"src/display/helpers.resource-workability.test.ts","line":122,"quote":"test('omitted remaining_display and max_remaining prints the remaining count', () => {"}
+{"family":"test","file":"src/display/helpers.over-capacity.test.ts","line":549,"quote":"test('station power prints 0% efficiency', () => {"}
+{"family":"test","file":"src/notifications.test.ts","line":13104,"quote":"late_fee_if_delivered_now: 400,"}

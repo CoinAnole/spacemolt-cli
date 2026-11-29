@@ -726,6 +726,38 @@ test('a positive max crew cap prints solo duel and max crew', () => {
   expect(formatRuleDigest({ max_side_size: 1, max_crew: 4 })).toBe('solo duel · max crew 4');
 });
 
+test('no_drones true prints solo duel and no drones', () => {
+  expect(formatRuleDigest({ max_side_size: 1, no_drones: true })).toBe('solo duel · no drones');
+});
+
+test('a positive max_marines cap prints solo duel and max marines', () => {
+  expect(formatRuleDigest({ max_side_size: 1, max_marines: 4 })).toBe('solo duel · max marines 4');
+});
+
+test('a positive min_side_size cap prints solo duel and min side', () => {
+  expect(formatRuleDigest({ max_side_size: 1, min_side_size: 2 })).toBe('solo duel · min side 2');
+});
+
+test('no_boarding true prints solo duel and no boarding', () => {
+  expect(formatRuleDigest({ max_side_size: 1, no_boarding: true })).toBe('solo duel · no boarding');
+});
+
+test('no_tackle true prints solo duel and no tackle', () => {
+  expect(formatRuleDigest({ max_side_size: 1, no_tackle: true })).toBe('solo duel · no tackle');
+});
+
+test('no_consumables true prints solo duel and no consumables', () => {
+  expect(formatRuleDigest({ max_side_size: 1, no_consumables: true })).toBe('solo duel · no consumables');
+});
+
+test('no_ammo_weapons true prints solo duel and no ammo weapons', () => {
+  expect(formatRuleDigest({ max_side_size: 1, no_ammo_weapons: true })).toBe('solo duel · no ammo weapons');
+});
+
+test('require_empty_cargo true prints solo duel and empty cargo', () => {
+  expect(formatRuleDigest({ max_side_size: 1, require_empty_cargo: true })).toBe('solo duel · empty cargo');
+});
+
 test('formatRuleDigest drops an allowed damage type list that filters to no strings', () => {
   const digest = formatRuleDigest({ max_side_size: 1, allowed_damage_types: [''] });
   expect(digest).toBe('solo duel');

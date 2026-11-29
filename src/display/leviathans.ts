@@ -16,10 +16,6 @@ function trimmedIdentity(value: unknown): string | undefined {
   return trimmed === '' ? undefined : trimmed;
 }
 
-function hullSide(value: unknown): string {
-  return typeof value === 'number' && Number.isFinite(value) ? String(value) : '?';
-}
-
 function formatLeviathanContactLine(row: Record<string, unknown>): string {
   const id = trimmedIdentity(row.leviathan_id);
   const name = trimmedIdentity(row.name) ?? id ?? 'Unknown';
@@ -30,5 +26,5 @@ function formatLeviathanContactLine(row: Record<string, unknown>): string {
   else if (row.aggressive === false) aggressive = ' - not aggressive';
   const combat = row.in_combat === true ? ' - in combat' : '';
   const identity = `${name}${id ? ` [${id}]` : ''}${species ? ` (${species})` : ''}${stage ? ` - ${stage}` : ''}`;
-  return `${identity} - hull ${hullSide(row.hull)}/${hullSide(row.max_hull)}${aggressive}${combat}`;
+  return `${identity} - hull ${typeof row.hull === 'number' && Number.isFinite(row.hull) ? String(row.hull) : '?'}/${typeof row.max_hull === 'number' && Number.isFinite(row.max_hull) ? String(row.max_hull) : '?'}${aggressive}${combat}`;
 }

@@ -965,7 +965,7 @@ function emitBulkGiftGoodwill(result: Record<string, unknown>, results: Array<Re
     const nestedResult = isRecord(entry.result) ? entry.result : undefined;
     if (!nestedResult || !isRecord(nestedResult.goodwill)) continue;
     const itemId = entry.item_id;
-    const heading = typeof itemId === 'string' && itemId !== '' ? `Goodwill (${itemId}):` : 'Goodwill:';
+    const heading = missionPointerText(itemId) ? `Goodwill (${itemId}):` : 'Goodwill:';
     emitReceiptGoodwill(nestedResult.goodwill, heading);
   }
 }

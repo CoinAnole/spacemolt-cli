@@ -117,6 +117,16 @@ describe('emitStationFuelPricing', () => {
     withDisplayRenderBuffer(buffer, () => emitStationFuelPricing({ fuel_price_all_in: 0 }), { plain: true });
     expect(buffer.stdout.join('\n')).toContain('All-in Refuel Price: 0 credits/unit');
   });
+
+  test('omitted station fuel prices print nothing', () => {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    const printed = withDisplayRenderBuffer(buffer, () => emitStationFuelPricing({}), { plain: true });
+    expect(printed).toBe(false);
+    const stdout = buffer.stdout.join('\n');
+    expect(stdout).not.toContain('Fuel Price');
+    expect(stdout).not.toContain('Fuel Tax');
+    expect(stdout).not.toContain('All-in Refuel Price');
+  });
 });
 
 describe('emitStationDefences', () => {

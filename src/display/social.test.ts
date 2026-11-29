@@ -8410,6 +8410,33 @@ test('get_battle_status prints EM Disrupted 0 ticks when disruption_ticks is 0',
   expect(stdout).toContain('EM Disrupted: yes (0 ticks)');
 });
 
+test('get_battle_status prints an intercepting target on the Intercepting line', () => {
+  const stdout = renderBattleStatus({
+    battle_id: 'battle-1',
+    system_id: 'sol',
+    is_participant: true,
+    combat_state: {
+      intercepting: true,
+      intercepting_target_id: 'pirate-1',
+    },
+  });
+
+  expect(stdout).toContain('Intercepting: yes (pirate-1)');
+});
+
+test('get_battle_status prints zero weapon reach as 0 zones', () => {
+  const stdout = renderBattleStatus({
+    battle_id: 'battle-1',
+    system_id: 'sol',
+    is_participant: true,
+    combat_state: {
+      max_weapon_reach: 0,
+    },
+  });
+
+  expect(stdout).toContain('Weapon Reach: 0 zones');
+});
+
 function renderLatchStatus(latchStatus: unknown): string {
   const fixture = structuredClone(battleStatusLatchStatusFixture);
   const combatState = fixture.combat_state as Record<string, unknown>;
@@ -8605,6 +8632,26 @@ test('get_battle_status prints NPC yes/no after Kind and never a Boss column', (
   expect(tableCell(section, 'Pilot Whale', 'NPC')).toBe('yes');
   expect(tableCell(section, 'Earth Station', 'NPC')).toBe('yes');
   expect(stdout).not.toMatch(/\bfalse\b/);
+});
+
+test('get_battle_status prints the participant Faction column from faction_tag', () => {
+  const fixture = structuredClone(battleStatusFixture) as Record<string, unknown>;
+  const marlowe = battleParticipants(fixture).find((row) => row.player_id === 'player-1');
+  if (!marlowe) throw new Error('Marlowe participant is missing.');
+  marlowe.faction_tag = 'SMC';
+  const section = sectionAfter(renderBattleStatus(fixture), 'Participants');
+
+  expect(tableCell(section, 'Marlowe', 'Faction')).toBe('SMC');
+});
+
+test('get_battle_status prints a zero shield percent in the Shield cell', () => {
+  const fixture = structuredClone(battleStatusFixture) as Record<string, unknown>;
+  const pirate = battleParticipants(fixture).find((row) => row.player_id === 'pirate-1');
+  if (!pirate) throw new Error('Pirate participant is missing.');
+  pirate.shield_pct = 0;
+  const section = sectionAfter(renderBattleStatus(fixture), 'Participants');
+
+  expect(tableCell(section, 'Pirate Skiff', 'Shield')).toBe('0%');
 });
 
 test('get_battle_status ignores rogue is_boss on a participant', () => {

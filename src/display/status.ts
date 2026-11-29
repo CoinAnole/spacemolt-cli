@@ -605,7 +605,7 @@ function summarizeCompletionRewards(r: Record<string, unknown>): {
 
   if (isRecord(r.skill_xp_gained)) {
     const skills = Object.entries(r.skill_xp_gained)
-      .filter(([, xp]) => xp !== undefined && xp !== null && xp !== '')
+      .filter(([, xp]) => rowsHaveValue([{ xp }], ['xp']))
       .map(([skill, xp]) => `${skill} ${formatSignedNumber(xp)}`);
     if (skills.length) result.skillXpLine = `Skill XP: ${skills.join(', ')}`;
   }
