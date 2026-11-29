@@ -1145,10 +1145,11 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
 
   ${c.cyan}Shipyard:${c.reset}
     buy_ship_license <class>  License a hull for your faction's own stations
-    commission_ship <class>   Order a custom ship (fitted default; optional bare hull)
-    commission_quote <class>  Quote a build (bare hull / partial sourcing)
-    commission_status         Check build progress
-    cancel_commission <id>    Cancel active commission
+    commission quote <class>  Quote a build (bare hull / partial sourcing)
+    commission ship <class>   Order a custom ship (fitted default; optional bare hull)
+    commission status         Check build progress
+    commission supply <id> <item> <qty>  Donate materials to a stuck commission
+    commission cancel <id>    Cancel active commission
     scrap_ship <ship_id>      Permanently destroy a stored ship
 
   ${c.cyan}Ship Exchange:${c.reset}

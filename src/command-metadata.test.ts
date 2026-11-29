@@ -2474,7 +2474,7 @@ describe('command metadata', () => {
     expect(license?.description).toContain('Pirate boss flagships are capture-only');
     expect(license?.description).not.toContain('`');
 
-    const commission = BUNDLED_COMMAND_REGISTRY.commands.commission_ship;
+    const commission = BUNDLED_COMMAND_REGISTRY.commandGroups.commission?.actions.ship?.config;
     expect(commission?.usage).toContain('fund_from_faction');
     expect(commission?.description).toContain('fund_from_faction');
     expect(commission?.schema?.fund_from_faction?.type).toBe('boolean');
@@ -2527,7 +2527,7 @@ describe('command metadata', () => {
     expect(commission?.description).toContain('not a new route');
     expect(commission?.description).toContain('faction jump_mobile_base');
     expect(commission?.description).not.toContain('`');
-    expect(commission?.example).toBe('spacemolt commission_ship viper source_missing_materials=true');
+    expect(commission?.example).toBe('spacemolt commission ship viper source_missing_materials=true');
     expect(commission?.seeAlso).toEqual(['commission_quote', 'commission_status', 'catalog', 'buy_ship_license']);
     expect(commission?.args).toEqual(['ship_class', 'provide_materials']);
     expect(commission?.schema?.bare_hull?.type).toBe('boolean');
@@ -2563,7 +2563,7 @@ describe('command metadata', () => {
     expect(licenseHelp).toContain('not your crafting cost');
     expect(licenseHelp).toContain('capture-only');
 
-    const commissionHelp = captureHelp('commission_ship');
+    const commissionHelp = captureHelp('commission ship');
     expect(commissionHelp).toContain('fund_from_faction');
     expect(commissionHelp).toContain('bare_hull=true/false');
     expect(commissionHelp).toContain('source_missing_materials=true/false');
@@ -2573,7 +2573,7 @@ describe('command metadata', () => {
     expect(commissionHelp).not.toContain('royalty credit');
     expect(commissionHelp).toContain('If true, commission only the hull without its default module loadout.');
     expect(commissionHelp).toContain('Do not combine with provide_materials.');
-    expect(commissionHelp).toContain('spacemolt commission_ship viper source_missing_materials=true');
+    expect(commissionHelp).toContain('spacemolt commission ship viper source_missing_materials=true');
     expect(commissionHelp).toContain('Piloting still applies to flyable hulls when the catalog sends a level');
     expect(commissionHelp).toContain('a hull which omits piloting_required needs no Piloting skill');
     expect(commissionHelp).toContain('The client does not check Piloting, the achievement, or the five hull ids.');
@@ -2739,7 +2739,7 @@ describe('command metadata', () => {
   });
 
   test('commission_quote documents bare_hull and source_missing_materials', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.commands.commission_quote;
+    const config = BUNDLED_COMMAND_REGISTRY.commandGroups.commission?.actions.quote?.config;
     expect(config?.usage).toContain('<ship_class>');
     expect(config?.usage).toContain('bare_hull=true/false');
     expect(config?.usage).toContain('source_missing_materials=true/false');
@@ -2757,24 +2757,24 @@ describe('command metadata', () => {
     );
     expect(config?.description).not.toContain('`');
     expect(CURATED_COMMAND_DESCRIPTIONS.commission_quote).toBe(
-      "Get a cost estimate for commissioning a ship, including bare-hull and partial-sourcing previews. The same ship_class quotes a mobile-base blueprint; the quote is the construction bill, not the jump resource. A mobile-base quote at an empire capital also checks that the caller can reserve the faction's mobile-base slot. A quote for a ship you cannot fly yet still returns the full price, can_commission is false, and blockers names the Piloting level you need. commission_ship still requires that level. A hull which omits piloting_required needs no Piloting skill. Piloting still applies when the catalog sends a level.",
+      "Get a cost estimate for commissioning a ship, including bare-hull and partial-sourcing previews. The same ship_class quotes a mobile-base blueprint; the quote is the construction bill, not the jump resource. A mobile-base quote at an empire capital also checks that the caller can reserve the faction's mobile-base slot. A quote for a ship you cannot fly yet still returns the full price, can_commission is false, and blockers names the Piloting level you need. commission ship still requires that level. A hull which omits piloting_required needs no Piloting skill. Piloting still applies when the catalog sends a level.",
     );
     expect(config?.description).toContain("reserve the faction's mobile-base slot");
     expect(config?.description).toContain('A refusal is the error the server returns');
     expect(config?.description).not.toContain('mobile_base_slot');
     expect(CURATED_COMMAND_DESCRIPTIONS.commission_quote).not.toBe(config?.description);
-    expect(config?.example).toBe('spacemolt commission_quote viper source_missing_materials=true');
+    expect(config?.example).toBe('spacemolt commission quote viper source_missing_materials=true');
     expect(config?.seeAlso).toEqual(['commission_ship', 'commission_status']);
     expect(config?.args).toEqual(['ship_class']);
 
-    const help = captureHelp('commission_quote');
+    const help = captureHelp('commission quote');
     expect(help).toContain('<ship_class> [bare_hull=true/false] [source_missing_materials=true/false]');
     expect(help).toContain('bare_hull=true quotes the hull without its default module loadout');
     expect(help).toContain('If true, quote the hull without its default module loadout.');
     expect(help).toContain(
       'Preview the materials you can contribute, the remaining deficit, and partial-sourcing total.',
     );
-    expect(help).toContain('spacemolt commission_quote viper source_missing_materials=true');
+    expect(help).toContain('spacemolt commission quote viper source_missing_materials=true');
     expect(help).toContain('The same ship_class quotes a mobile-base blueprint');
     expect(help).toContain('it is not the jump resource');
     expect(help).toContain("reserve the faction's mobile-base slot");
@@ -2782,12 +2782,12 @@ describe('command metadata', () => {
     expect(config?.description).toContain(
       'A quote for a ship you cannot fly yet still returns the full price, can_commission is false, and blockers names the Piloting level you need.',
     );
-    expect(config?.description).toContain('commission_ship still requires that level');
+    expect(config?.description).toContain('commission ship still requires that level');
     expect(config?.schema?.blockers).toBeUndefined();
     expect(help).toContain(
       'A quote for a ship you cannot fly yet still returns the full price, can_commission is false, and blockers names the Piloting level you need.',
     );
-    expect(help).toContain('commission_ship still requires that level');
+    expect(help).toContain('commission ship still requires that level');
     expect(help).toContain('A hull which omits piloting_required needs no Piloting skill.');
     expect(help).toContain('Piloting still applies when the catalog sends a level.');
     expect(help).toContain('The client does not check Piloting, the achievement, or the five hull ids.');
@@ -2801,8 +2801,8 @@ describe('command metadata', () => {
     expect(help).not.toContain('provide_materials');
   });
 
-  test('cancel_commission help names a capital mobile-base cancel without error-registry details', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.commands.cancel_commission;
+  test('commission cancel help names a capital mobile-base cancel without error-registry details', () => {
+    const config = BUNDLED_COMMAND_REGISTRY.commandGroups.commission?.actions.cancel?.config;
     expect(config?.description).toContain('ManageBases member of the bound faction');
     expect(config?.description).toContain('refund still goes to the player who placed it');
     expect(config?.description).toContain('refunded_to names that player');
@@ -2817,19 +2817,55 @@ describe('command metadata', () => {
     expect(config?.args).toEqual(['commission_id']);
     expect(config?.schema?.id?.type).toBe('string');
     expect(Object.keys(config?.schema ?? {})).toEqual(['id']);
-    expect(CURATED_COMMAND_DESCRIPTIONS.cancel_commission).toBe(config?.description);
+    expect(CURATED_COMMAND_DESCRIPTIONS.commission_cancel).toBe(config?.description);
 
-    const help = captureHelp('cancel_commission');
+    const help = captureHelp('commission cancel');
     expect(help).toContain('not_cancellable');
     expect(help).toContain('not_yours');
     expect(help).toContain('<commission_id>');
     expect(help).not.toContain('`');
   });
 
+  test('commission descriptions do not keep flat sibling command tokens', () => {
+    const flatTokens = [
+      'commission_quote',
+      'commission_ship',
+      'commission_status',
+      'cancel_commission',
+      'supply_commission',
+      'commission_cancel',
+    ];
+    const actions = BUNDLED_COMMAND_REGISTRY.commandGroups.commission?.actions;
+    for (const action of ['quote', 'ship', 'status', 'cancel', 'supply']) {
+      const description = actions?.[action]?.config.description ?? '';
+      expect(description, action).not.toBe('');
+      for (const token of flatTokens) {
+        expect(description, `${action} description contains ${token}`).not.toContain(token);
+      }
+    }
+    expect(actions?.quote?.config.description).toContain('can_commission');
+    expect(actions?.cancel?.config.description).not.toContain('commission_id');
+    expect(actions?.cancel?.config.usage).toContain('commission_id');
+    expect(actions?.supply?.config.usage).toContain('commission_id');
+  });
+
   test('full help shipyard notes fitted default and partial sourcing', () => {
     const help = captureFullHelp();
     expect(help).toContain('Order a custom ship (fitted default; optional bare hull)');
     expect(help).toContain('Quote a build (bare hull / partial sourcing)');
+    expect(help).toContain('Donate materials to a stuck commission');
+    expect(help).toContain('commission quote <class>');
+    expect(help).toContain('commission ship <class>');
+    expect(help).toContain('commission status');
+    expect(help).toContain('commission supply <id> <item> <qty>');
+    expect(help).toContain('commission cancel <id>');
+    expect(help).not.toContain('commission_quote');
+    expect(help).not.toContain('commission_ship');
+    expect(help).not.toContain('commission_status');
+    expect(help).not.toContain('commission_cancel');
+    expect(help).not.toContain('commission_supply');
+    expect(help).not.toContain('cancel_commission');
+    expect(help).not.toContain('supply_commission');
     expect(help).toContain("buy_ship_license <class>  License a hull for your faction's own stations");
   });
 
@@ -8167,6 +8203,7 @@ describe('command metadata', () => {
             : fishTopLevelCommandWords(completion);
 
       expect(topLevel, shell).toContain('arena');
+      expect(topLevel, shell).toContain('commission');
       expect(topLevel, shell).toContain('faction');
       expect(topLevel, shell).toContain('facility');
       expect(topLevel, shell).toContain('trade');
@@ -8174,6 +8211,26 @@ describe('command metadata', () => {
       expect(topLevel, shell).not.toContain('faction_info');
       expect(topLevel, shell).not.toContain('facility_job_add');
       expect(topLevel, shell).not.toContain('trade_offer');
+      expect(topLevel, shell).not.toContain('commission_quote');
+      expect(topLevel, shell).not.toContain('commission_ship');
+      expect(topLevel, shell).not.toContain('commission_status');
+      expect(topLevel, shell).not.toContain('commission_cancel');
+      expect(topLevel, shell).not.toContain('commission_supply');
+      expect(topLevel, shell).not.toContain('cancel_commission');
+      expect(topLevel, shell).not.toContain('supply_commission');
+    }
+  });
+
+  test('shell completions include commission action values', () => {
+    const expected = ['cancel', 'quote', 'ship', 'status', 'supply'];
+    for (const shell of ['bash', 'zsh', 'fish']) {
+      const completion = generateCompletion(shell);
+      if (shell === 'zsh') {
+        expect(zshCommandCompletionPosition(completion, 'commission'), `${shell} commission action position`).toBe('2');
+      }
+      expect(commandCompletionWords(shell, completion, 'commission'), `${shell} commission actions`).toEqual(
+        expect.arrayContaining(expected),
+      );
     }
   });
 

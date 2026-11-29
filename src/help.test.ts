@@ -648,6 +648,40 @@ describe('help output branches', () => {
     expect(output).not.toContain('undocked at an arena');
   });
 
+  test('commission group lists curated shipyard actions and hides flat names', () => {
+    const capture = captureWriter();
+
+    expect(showCommandGroup('commission', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+
+    const output = capture.stdout.join('\n');
+    expect(output).toContain('commission Commands');
+    expect(output).toContain('commission cancel');
+    expect(output).toContain('commission quote');
+    expect(output).toContain('commission ship');
+    expect(output).toContain('commission status');
+    expect(output).toContain('commission supply');
+    expect(output).not.toContain('commission_quote');
+    expect(output).not.toContain('commission_ship');
+    expect(output).not.toContain('commission_status');
+    expect(output).not.toContain('commission_cancel');
+    expect(output).not.toContain('commission_supply');
+    expect(output).not.toContain('cancel_commission');
+    expect(output).not.toContain('supply_commission');
+
+    const full = captureWriter();
+    showFullHelp(full.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
+    const fullHelp = full.stdout.join('\n');
+    expect(fullHelp).toContain('commission quote <class>');
+    expect(fullHelp).toContain('commission ship <class>');
+    expect(fullHelp).toContain('commission status');
+    expect(fullHelp).toContain('commission supply <id> <item> <qty>');
+    expect(fullHelp).toContain('commission cancel <id>');
+    expect(fullHelp).not.toContain('commission_quote');
+    expect(fullHelp).not.toContain('commission_ship');
+    expect(fullHelp).not.toContain('cancel_commission');
+    expect(fullHelp).not.toContain('supply_commission');
+  });
+
   test('arena group lists curated actions and stays out of Generated API', () => {
     const capture = captureWriter();
 

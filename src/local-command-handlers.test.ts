@@ -97,6 +97,23 @@ function captureDefaultLikeContext(): { context: CliRuntimeContext; stdout: stri
   };
 }
 
+function searchResultCommands(output: string): string[] {
+  return output
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(
+      (line) =>
+        line.length > 0 &&
+        !line.startsWith('Commands matching') &&
+        !line.startsWith('For live') &&
+        !line.startsWith('Showing first'),
+    )
+    .map((line) => {
+      const separator = line.indexOf(' - ');
+      return separator === -1 ? line : line.slice(0, separator);
+    });
+}
+
 function fakeContext(stdout: string[], stderr: string[], env: CliEnv = process.env): CliRuntimeContext {
   return {
     env,
@@ -1017,8 +1034,103 @@ describe('local command handlers', () => {
     expect(exitCode).toBe(0);
     expect(stderr).toEqual([]);
     expect(stdout.join('\n')).toContain('Commands matching "shipyard"');
-    expect(stdout.join('\n')).toContain('commission_ship');
+    expect(stdout.join('\n')).toContain('commission ship');
+    expect(stdout.join('\n')).not.toContain('commission_ship');
     expect(stdout.join('\n')).not.toContain('All Commands');
+  });
+
+  test('commission cancel dry run uses the spaced human form and the cancel_commission path', async () => {
+    const humanStdout: string[] = [];
+    const humanStderr: string[] = [];
+    const humanExit = await runInvocation(
+      ['--dry-run', 'commission', 'cancel', 'comm_1'],
+      undefined,
+      fakeContext(humanStdout, humanStderr),
+    );
+    expect(humanExit).toBe(0);
+    expect(humanStderr).toEqual([]);
+    const human = humanStdout.join('\n');
+    expect(human).toContain('Dry run: commission cancel');
+    expect(human).not.toContain('Dry run: commission_cancel');
+    expect(human).not.toContain('Dry run: cancel_commission');
+
+    const cancelStdout: string[] = [];
+    const cancelStderr: string[] = [];
+    const cancelExit = await runInvocation(
+      ['--plain', '--no-timestamp', '--compact', '--dry-run', 'commission', 'cancel', 'comm_1'],
+      undefined,
+      fakeContext(cancelStdout, cancelStderr),
+    );
+    expect(cancelExit).toBe(0);
+    expect(cancelStderr).toEqual([]);
+    const cancel = JSON.parse(cancelStdout.join('\n')) as { command?: string; url?: string; payload?: unknown };
+    expect(cancel.command).toBe('commission_cancel');
+    expect(cancel.url).toMatch(/\/api\/v2\/spacemolt_ship\/cancel_commission$/);
+    expect(cancel.payload).toEqual({ id: 'comm_1' });
+    expect(cancel.payload).not.toHaveProperty('action');
+
+    const supplyStdout: string[] = [];
+    const supplyStderr: string[] = [];
+    const supplyExit = await runInvocation(
+      ['--plain', '--no-timestamp', '--compact', '--dry-run', 'commission', 'supply', 'comm_1', 'steel_plate', '10'],
+      undefined,
+      fakeContext(supplyStdout, supplyStderr),
+    );
+    expect(supplyExit).toBe(0);
+    expect(supplyStderr).toEqual([]);
+    const supply = JSON.parse(supplyStdout.join('\n')) as { url?: string; payload?: unknown };
+    expect(supply.url).toMatch(/\/api\/v2\/spacemolt_ship\/supply_commission$/);
+    expect(supply.payload).toEqual({ id: 'comm_1', item_id: 'steel_plate', quantity: 10 });
+    expect(supply.payload).not.toHaveProperty('action');
+  });
+
+  test('flat commission names are unknown commands', async () => {
+    for (const command of [
+      'cancel_commission',
+      'supply_commission',
+      'commission_quote',
+      'commission_cancel',
+      'commission_supply',
+    ]) {
+      expect(resolveHandler([command], options), command).toBeUndefined();
+      const capture = captureContext();
+      const exitCode = await runInvocation([command], undefined, capture.context);
+      expect(exitCode, command).not.toBe(0);
+      expect(capture.stderr.join('\n'), command).toContain(`Unknown command "${command}"`);
+    }
+  });
+
+  test('commands --search commission_quote lists commission quote and not commission ship', async () => {
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const exitCode = await runInvocation(
+      ['commands', '--search', 'commission_quote'],
+      undefined,
+      fakeContext(stdout, stderr, { HOME: '/tmp/spacemolt-test-home' }),
+    );
+    expect(exitCode).toBe(0);
+    expect(stderr).toEqual([]);
+    const listed = searchResultCommands(stdout.join('\n'));
+    expect(listed.some((line) => line.startsWith('commission quote'))).toBe(true);
+    expect(listed.some((line) => line.startsWith('commission ship'))).toBe(false);
+  });
+
+  test('commands --search cancel_commission lists commission cancel only among commission actions', async () => {
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const exitCode = await runInvocation(
+      ['commands', '--search', 'cancel_commission'],
+      undefined,
+      fakeContext(stdout, stderr, { HOME: '/tmp/spacemolt-test-home' }),
+    );
+    expect(exitCode).toBe(0);
+    expect(stderr).toEqual([]);
+    const listed = searchResultCommands(stdout.join('\n'));
+    expect(listed.some((line) => line.startsWith('commission cancel'))).toBe(true);
+    expect(listed.some((line) => line.startsWith('commission quote'))).toBe(false);
+    expect(listed.some((line) => line.startsWith('commission ship'))).toBe(false);
+    expect(listed.some((line) => line.startsWith('commission status'))).toBe(false);
+    expect(listed.some((line) => line.startsWith('commission supply'))).toBe(false);
   });
 
   test('commands --search preserves multi-word queries through runInvocation global parsing', async () => {

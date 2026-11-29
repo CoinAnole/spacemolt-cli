@@ -24,7 +24,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   buy_insurance: 'Purchase ship insurance',
   buy_listed_ship:
     "Purchase a ship from the exchange. Fitted CPU and power must fit your Engineering skill before payment or boarding. The seller must refit an incompatible listing. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. Buying a listed ship releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. A listed ship in a bay or under tow cannot be bought.",
-  cancel_commission:
+  commission_cancel:
     "Cancel a pending or in-progress ship commission. A ManageBases member of the bound faction can cancel a capital mobile-base order. The refund still goes to the player who placed it. refunded_to names that player, or, for a faction-funded commission, the faction name whose treasury received the refund. credits_total is the caller's own wallet after the cancel. It includes the refund only when refunded_to is the caller. A finished mobile base returns not_cancellable. Other players get not_yours.",
   cancel_order:
     'Cancel an active order and return escrow. A buy cancel refunds the escrowed sales tax or station market fee. On a buy order, after modify_order changes the price, that refund includes the sales tax or station market fee the reprice escrowed. Sell cancels still return remaining items to station storage.',
@@ -39,7 +39,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   cloak:
     'Toggle the cloaking device. You can toggle it mid-jump, mid-travel, and during a Pathfinder drift. An engaged cloak burns 1 fuel per tick. You cannot engage a cloak during a battle (in_battle). Attacking, engaging, or a fleet pull into a battle drops an active cloak.',
   commission_quote:
-    "Get a cost estimate for commissioning a ship, including bare-hull and partial-sourcing previews. The same ship_class quotes a mobile-base blueprint; the quote is the construction bill, not the jump resource. A mobile-base quote at an empire capital also checks that the caller can reserve the faction's mobile-base slot. A quote for a ship you cannot fly yet still returns the full price, can_commission is false, and blockers names the Piloting level you need. commission_ship still requires that level. A hull which omits piloting_required needs no Piloting skill. Piloting still applies when the catalog sends a level.",
+    "Get a cost estimate for commissioning a ship, including bare-hull and partial-sourcing previews. The same ship_class quotes a mobile-base blueprint; the quote is the construction bill, not the jump resource. A mobile-base quote at an empire capital also checks that the caller can reserve the faction's mobile-base slot. A quote for a ship you cannot fly yet still returns the full price, can_commission is false, and blockers names the Piloting level you need. commission ship still requires that level. A hull which omits piloting_required needs no Piloting skill. Piloting still applies when the catalog sends a level.",
   commission_ship:
     "Commission a ship at this shipyard. Default fitted; optional bare_hull. Empire/NPC: credits, provide_materials, or source_missing_materials (not both). Faction yards: fund_from_faction=true (ManageTreasury), no market sourcing. A faction license covers required_reputation at your faction's own station; Piloting still applies to flyable hulls when the catalog sends a level. A hull which omits piloting_required needs no Piloting skill. A mobile-base blueprint is a faction station: faction-funded at a tier-four faction yard with fund_from_faction=true, or player-funded at that empire's capital in any normal payment mode. The capital order needs faction membership and ManageBases and reserves the one mobile-base slot. bare_hull does not apply to mobile bases. Ship modules and piloting do not apply, and the arguments are unchanged.",
   commission_status: 'Check the status of your ship commissions',
@@ -214,7 +214,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'Loot wreck cargo into your hold, or loot a wreck module into cargo as unfitted with module_id= (fit later with install_mod), via spacemolt_storage/loot. A wreck at another POI returns not_found, the same as a wreck that is already gone.',
   storage_jettison:
     'Jettison items via spacemolt_storage/jettison. At a POI, water, nitrogen, ammonia, and methane convert at 4 to 3, oxygen at 4 to 2, and coolant at 3 to 1 water ice; a partial batch is lost. Output is conversion.output_item_id and conversion.output_quantity, including 0.',
-  supply_commission:
+  commission_supply:
     'Donate one material type to a stuck commission from cargo then station storage. Table output lists material names with needed/gathered progress.',
   survey_system: 'Read ore at charted POIs and scan the current system for hidden POIs',
   switch_ship:

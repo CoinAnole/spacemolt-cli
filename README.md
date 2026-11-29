@@ -255,6 +255,35 @@ spacemolt battle_stance <stance>
 
 **Breaking for early adopters:** the generated flat names (`arena_challenge`, `arena_status`, …) are replaced by the group. `arena_challenge Bob` becomes `arena challenge Bob`. There is no compatibility shim. Flat internal names remain registry keys only.
 
+### Commission command group
+
+Shipyard build orders are a grouped multi-command, like `facility` and `faction`. The action word is the command. There is no `action=` field and no implicit action.
+
+```bash
+spacemolt commission quote <ship_class> [bare_hull=true/false] [source_missing_materials=true/false]
+spacemolt commission ship <ship_class> [bare_hull=...] [provide_materials=...] [source_missing_materials=...] [fund_from_faction=...]
+spacemolt commission status [base_id]
+spacemolt commission supply <commission_id> <item_id> <quantity>
+spacemolt commission cancel <commission_id>
+spacemolt help commission
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `commission_quote <ship_class>` | `commission quote <ship_class>` | `commission_quote` | `POST /api/v2/spacemolt_ship/commission_quote` |
+| `commission_ship <ship_class>` | `commission ship <ship_class>` | `commission_ship` | `POST /api/v2/spacemolt_ship/commission_ship` |
+| `commission_status [base_id]` | `commission status [base_id]` | `commission_status` | `POST /api/v2/spacemolt_ship/commission_status` |
+| `cancel_commission <commission_id>` | `commission cancel <commission_id>` | `commission_cancel` | `POST /api/v2/spacemolt_ship/cancel_commission` |
+| `supply_commission <commission_id> <item_id> <quantity>` | `commission supply <commission_id> <item_id> <quantity>` | `commission_supply` | `POST /api/v2/spacemolt_ship/supply_commission` |
+
+Human dry-run text is the new argv (`Dry run: commission cancel`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`. `commission cancel` and `commission supply` still send `id` (the positional is `commission_id`).
+
+**Breaking for early adopters:** the flat names are replaced by the group. `commission_quote viper` becomes `commission quote viper`. `cancel_commission` and `supply_commission` become `commission cancel` and `commission supply`. There is no compatibility shim. Flat internal names remain registry keys only.
+
+`shipping_*`, `buy_ship_license`, `scrap_ship`, and the ship exchange commands stay flat. `faction decommission_mobile_base` stays on `faction`.
+
+**Docs submodule lag:** `spacemolt-docs` (for example `docs/shipyard.md`, `skill.md`, and `guides/base-builder.md`) may still show `commission_quote`, `cancel_commission`, or `ship action=commission_quote` until a separate docs submodule update. Trust `spacemolt help commission` and this README.
+
 ### Faction, fleet, and facility command renames
 
 | Old argv | New argv | Machine `command` | URL |

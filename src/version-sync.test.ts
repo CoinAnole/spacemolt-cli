@@ -48,7 +48,7 @@ describe('client.ts source integrity', () => {
       'distress_signal',
       'get_action_log',
       'session',
-      'supply_commission',
+      'commission_supply',
       'view_completed_mission',
     ];
     for (const cmd of newCommands) {

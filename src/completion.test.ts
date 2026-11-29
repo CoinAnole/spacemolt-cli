@@ -570,6 +570,25 @@ describe('shell completion generation', () => {
     ).toEqual([{ value: 'player_marlow', description: 'Marlow' }]);
   });
 
+  test('runtime completion offers commission actions and hides flat commission names', () => {
+    const actions = completeWords({ shell: 'fish', words: ['spacemolt', 'commission', ''], current: '' }).map(
+      (candidate) => candidate.value,
+    );
+    expect(actions).toEqual(expect.arrayContaining(['cancel', 'quote', 'ship', 'status', 'supply']));
+
+    const topLevel = completeWords({ shell: 'fish', words: ['spacemolt', ''], current: '' }).map(
+      (candidate) => candidate.value,
+    );
+    expect(topLevel).toContain('commission');
+    expect(topLevel).not.toContain('commission_quote');
+    expect(topLevel).not.toContain('commission_ship');
+    expect(topLevel).not.toContain('commission_status');
+    expect(topLevel).not.toContain('commission_cancel');
+    expect(topLevel).not.toContain('commission_supply');
+    expect(topLevel).not.toContain('cancel_commission');
+    expect(topLevel).not.toContain('supply_commission');
+  });
+
   test('runtime completion offers fleet create from the generated fleet summary', () => {
     expect(completeWords({ shell: 'fish', words: ['spacemolt', 'fleet', 'cr'], current: 'cr' })).toEqual([
       {

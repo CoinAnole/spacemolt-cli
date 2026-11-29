@@ -1453,10 +1453,10 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       ship_class: 'solarian_frigate',
     });
     expect(
-      convertPayloadTypes(
-        normalizeParsedPayload(
+      convertInternalPayloadTypes(
+        normalizeInternalPayload(
           'commission_ship',
-          parseOk(['commission_ship', 'prospector', 'fund_from_faction=true']).payload,
+          parseInternalOk(['commission_ship', 'prospector', 'fund_from_faction=true']).payload,
         ),
         'commission_ship',
       ),
@@ -1465,10 +1465,10 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       fund_from_faction: true,
     });
     expect(
-      convertPayloadTypes(
-        normalizeParsedPayload(
+      convertInternalPayloadTypes(
+        normalizeInternalPayload(
           'commission_quote',
-          parseOk(['commission_quote', 'viper', 'bare_hull=true', 'source_missing_materials=true']).payload,
+          parseInternalOk(['commission_quote', 'viper', 'bare_hull=true', 'source_missing_materials=true']).payload,
         ),
         'commission_quote',
       ),
@@ -1478,10 +1478,10 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       source_missing_materials: true,
     });
     expect(
-      convertPayloadTypes(
-        normalizeParsedPayload(
+      convertInternalPayloadTypes(
+        normalizeInternalPayload(
           'commission_quote',
-          parseOk(['commission_quote', 'viper', '--bare-hull', '--source-missing-materials']).payload,
+          parseInternalOk(['commission_quote', 'viper', '--bare-hull', '--source-missing-materials']).payload,
         ),
         'commission_quote',
       ),
@@ -1489,6 +1489,14 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       id: 'viper',
       bare_hull: true,
       source_missing_materials: true,
+    });
+    // Public registry has no flat key, so ship_class is not rewritten to id.
+    const publicQuote = parseArgs(['commission_quote', 'ship_class=viper', 'bare_hull=true']);
+    expect(publicQuote.ok).toBe(true);
+    if (!publicQuote.ok) throw new Error('expected raw public parse');
+    expect(normalizeParsedPayload('commission_quote', publicQuote.payload)).toEqual({
+      ship_class: 'viper',
+      bare_hull: 'true',
     });
 
     expect(parseInternalOk(['station_info']).payload).toEqual({});
@@ -1885,7 +1893,7 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
   });
 
   test('supply_commission - three positional args', () => {
-    const { payload } = parseOk(['supply_commission', 'comm_123', 'steel_plate', '10']);
+    const { payload } = parseInternalOk(['commission_supply', 'comm_123', 'steel_plate', '10']);
     expect(payload.commission_id).toBe('comm_123');
     expect(payload.item_id).toBe('steel_plate');
     expect(payload.quantity).toBe('10');
@@ -2647,11 +2655,13 @@ describe('validateRequiredArgs', () => {
   });
 
   test('supply_commission requires all three args', () => {
-    expect(validateRequiredArgs('supply_commission', {})).toBe('commission_id');
-    expect(validateRequiredArgs('supply_commission', { commission_id: 'c1' })).toBe('item_id');
-    expect(validateRequiredArgs('supply_commission', { commission_id: 'c1', item_id: 'iron' })).toBe('quantity');
+    expect(validateInternalRequiredArgs('commission_supply', {})).toBe('commission_id');
+    expect(validateInternalRequiredArgs('commission_supply', { commission_id: 'c1' })).toBe('item_id');
+    expect(validateInternalRequiredArgs('commission_supply', { commission_id: 'c1', item_id: 'iron' })).toBe(
+      'quantity',
+    );
     expect(
-      validateRequiredArgs('supply_commission', { commission_id: 'c1', item_id: 'iron', quantity: '10' }),
+      validateInternalRequiredArgs('commission_supply', { commission_id: 'c1', item_id: 'iron', quantity: '10' }),
     ).toBeNull();
   });
 

@@ -1673,7 +1673,7 @@ test('faction_query_intel keeps an internal newline and repeated spaces in a des
 });
 
 function renderSupplyCommission(fixture: Record<string, unknown>) {
-  return renderStructuredResult('supply_commission', structuredClone(fixture), options, context);
+  return renderStructuredResult('commission_supply', structuredClone(fixture), options, context);
 }
 
 test('supply_commission prints material names with needed and gathered progress', () => {

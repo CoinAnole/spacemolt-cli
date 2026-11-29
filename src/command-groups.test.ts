@@ -22,6 +22,7 @@ describe('nested command groups', () => {
     expect(GROUPED_COMMANDS).toEqual([
       'arena',
       'citizenship',
+      'commission',
       'facility',
       'faction',
       'fleet',
@@ -34,6 +35,11 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('storage_view')).toEqual({ group: 'storage', action: 'view' });
     expect(groupedCommandParts('arena_status')).toEqual({ group: 'arena', action: 'status' });
     expect(groupedCommandParts('arena_challenge')).toEqual({ group: 'arena', action: 'challenge' });
+    expect(groupedCommandParts('commission_cancel')).toEqual({ group: 'commission', action: 'cancel' });
+    expect(groupedCommandParts('commission_supply')).toEqual({ group: 'commission', action: 'supply' });
+    expect(groupedCommandParts('decommission_mobile_base')).toBeUndefined();
+    expect(groupedCommandParts('shipping_profile')).toBeUndefined();
+    expect(groupedCommandParts('cancel_commission')).toBeUndefined();
     expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
     expect(groupedCommandParts('faction')).toBeUndefined();
     expect(groupedCommandParts('faction_')).toBeUndefined();
@@ -91,6 +97,41 @@ describe('nested command groups', () => {
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.storage).toBeDefined();
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.arena).toBeDefined();
     expect(BUNDLED_COMMAND_REGISTRY.commands.get_faction_achievements).toBeDefined();
+  });
+
+  test('commission actions are one shipyard group', () => {
+    const commission = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'commission');
+    expect(commission?.actions.quote?.command).toBe('commission_quote');
+    expect(commission?.actions.quote?.displayName).toBe('commission quote');
+    expect(commission?.actions.ship?.command).toBe('commission_ship');
+    expect(commission?.actions.ship?.displayName).toBe('commission ship');
+    expect(commission?.actions.status?.command).toBe('commission_status');
+    expect(commission?.actions.status?.displayName).toBe('commission status');
+    expect(commission?.actions.cancel?.command).toBe('commission_cancel');
+    expect(commission?.actions.cancel?.displayName).toBe('commission cancel');
+    expect(commission?.actions.supply?.command).toBe('commission_supply');
+    expect(commission?.actions.supply?.displayName).toBe('commission supply');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.commission).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.commission).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.commission?.description).toBe('Run shipyard commission actions.');
+    for (const name of [
+      'commission_quote',
+      'commission_ship',
+      'commission_status',
+      'commission_cancel',
+      'commission_supply',
+      'cancel_commission',
+      'supply_commission',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[name], name).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[name], name).toBeUndefined();
+    }
+    expect(commission?.actions.decommission_mobile_base).toBeUndefined();
+    expect(commission?.actions.shipping_profile).toBeUndefined();
+    expect(
+      commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction')?.actions.decommission_mobile_base?.command,
+    ).toBe('faction_decommission_mobile_base');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_profile).toBeDefined();
   });
 
   test('fleet create is a fleet group action', () => {

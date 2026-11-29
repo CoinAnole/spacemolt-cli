@@ -1388,7 +1388,7 @@ function formatGetState(result: Record<string, unknown>, command: string | undef
       emitLine(`\n${c.yellow}WARNING: You are in an Escape Pod!${c.reset}`);
       emitLine(`  - No cargo capacity, no weapons, no defenses`);
       emitLine(`  - Infinite fuel - travel anywhere`);
-      emitLine(`  - Get to a station and commission or buy a ship with 'commission_ship' or 'browse_ships'`);
+      emitLine(`  - Get to a station and commission or buy a ship with 'commission ship' or 'browse_ships'`);
     }
   } else if (!riding) {
     emitLine(`\n${c.bright}Ship:${c.reset} (none)`);
@@ -1771,7 +1771,7 @@ export const statusFormatters = [
           emitLine(`\n${c.yellow}WARNING: You are in an Escape Pod!${c.reset}`);
           emitLine(`  - No cargo capacity, no weapons, no defenses`);
           emitLine(`  - Infinite fuel - travel anywhere`);
-          emitLine(`  - Get to a station and commission or buy a ship with 'commission_ship' or 'browse_ships'`);
+          emitLine(`  - Get to a station and commission or buy a ship with 'commission ship' or 'browse_ships'`);
         }
       } else {
         emitLine(`\n${c.bright}Ship:${c.reset} (none)`);

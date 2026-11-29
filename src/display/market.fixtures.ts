@@ -935,9 +935,9 @@ export const marketHighValueFixtures: Record<string, HighValueFixtureEntry> = {
     fixture: commissionShipCreditsOnlyFixture,
     schemaTarget: 'details',
   },
-  supply_commission: { command: 'supply_commission', fixture: supplyCommissionFixture, schemaTarget: 'details' },
+  supply_commission: { command: 'commission_supply', fixture: supplyCommissionFixture, schemaTarget: 'details' },
   cancel_commission: {
-    command: 'cancel_commission',
+    command: 'commission_cancel',
     fixture: cancelCommissionFixture,
     schemaTarget: 'details',
   },
