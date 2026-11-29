@@ -3,6 +3,7 @@ import type { CliRuntimeContext, CliWriter } from './cli-context.ts';
 import {
   type CommandGroupEntryConfig,
   commandGroup,
+  commandGroupAction,
   groupActionDisplayName,
   groupedCommandParts,
 } from './command-groups.ts';
@@ -586,35 +587,21 @@ export function showCommandHelp(
   return true;
 }
 
-function isCommandGroupEntry(
-  config: CommandConfig | LocalCommandConfig | CommandGroupEntryConfig,
-): config is CommandGroupEntryConfig {
-  return 'commandGroup' in config;
-}
-
-// First space only: "shipping list_all" → shipping_list_all, "personal_facility build" → personal_facility_build.
-function groupedActionConfigForDisplayName(command: string): CommandConfig | undefined {
-  const space = command.indexOf(' ');
-  if (space <= 0) return undefined;
-  const flat = `${command.slice(0, space)}_${command.slice(space + 1)}`;
-  const parts = groupedCommandParts(flat);
-  if (!parts) return undefined;
-  return commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, parts.group)?.actions[parts.action]?.config;
-}
-
-function nextStepCommandConfig(command: string): CommandConfig | LocalCommandConfig | undefined {
-  const direct = BUNDLED_COMMAND_REGISTRY.allCommands[command];
-  if (direct) {
-    if (isCommandGroupEntry(direct)) return undefined;
-    return direct;
-  }
-  return groupedActionConfigForDisplayName(command);
-}
-
 function printNextSteps(command: string, missingArg?: string, writer?: CliWriter, options?: HelpOutputOptions): void {
   const direct = BUNDLED_COMMAND_REGISTRY.allCommands[command];
-  if (direct && isCommandGroupEntry(direct)) return;
-  const config = direct ?? groupedActionConfigForDisplayName(command);
+  if (direct && 'commandGroup' in direct) return;
+
+  let config: CommandConfig | LocalCommandConfig | undefined = direct;
+  if (!config) {
+    const space = command.indexOf(' ');
+    // A second space must not join the flat key.
+    if (space > 0) {
+      const parts = groupedCommandParts(`${command.slice(0, space)}_${command.slice(space + 1)}`);
+      config = commandGroupAction(BUNDLED_COMMAND_REGISTRY.commandGroups, parts?.group, parts?.action)?.config;
+    }
+  }
+  if (!config && missingArg === undefined) return;
+
   const colors = colorsForPlain(Boolean(options?.plain));
   const steps: string[] = [];
   for (const related of config?.discoverWith || []) {
@@ -1464,9 +1451,7 @@ export function displayError(
     if (hasServerCode && isAuthError(code)) {
       err(`${colors.yellow}This is an authentication error. Run "spacemolt login" if retries fail.${colors.reset}`);
     }
-    if (nextStepCommandConfig(command)) {
-      printNextSteps(command, undefined, writer, { plain });
-    }
+    printNextSteps(command, undefined, writer, { plain });
   }
 }
 
