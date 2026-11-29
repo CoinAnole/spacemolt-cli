@@ -2547,43 +2547,46 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
   });
 
   test('passenger transport commands parse positional payloads and normalize API fields', () => {
-    expect(parseOk(['list_passengers']).payload).toEqual({});
-    expect(parseOk(['list_station_passengers']).payload).toEqual({});
-    const station = parseOk(['list_station_passengers', 'nova_central']);
+    expect(parseInternalOk(['passenger_list']).payload).toEqual({});
+    expect(parseInternalOk(['passenger_list_station']).payload).toEqual({});
+    const station = parseInternalOk(['passenger_list_station', 'nova_central']);
     expect(station.payload).toEqual({ id: 'nova_central' });
-    expect(normalizeParsedPayload('list_station_passengers', station.payload)).toEqual({ id: 'nova_central' });
-    expect(parseOk(['list_station_passengers', 'id=nova_central']).payload).toEqual({ id: 'nova_central' });
-    const remote = parseOk(['list_station_passengers', 'base_id=nova_central']);
+    expect(normalizeInternalPayload('passenger_list_station', station.payload)).toEqual({ id: 'nova_central' });
+    expect(parseInternalOk(['passenger_list_station', 'id=nova_central']).payload).toEqual({ id: 'nova_central' });
+    const remote = parseInternalOk(['passenger_list_station', 'base_id=nova_central']);
     expect(remote.payload).toEqual({ base_id: 'nova_central' });
-    expect(normalizeParsedPayload('list_station_passengers', remote.payload)).toEqual({ id: 'nova_central' });
+    expect(normalizeInternalPayload('passenger_list_station', remote.payload)).toEqual({ id: 'nova_central' });
 
-    const load = parseOk(['load_passenger', 'sol_central']);
+    const load = parseInternalOk(['passenger_load', 'sol_central']);
     expect(load.payload.destination).toBe('sol_central');
-    expect(normalizeParsedPayload('load_passenger', load.payload)).toEqual({ id: 'sol_central' });
+    expect(normalizeInternalPayload('passenger_load', load.payload)).toEqual({ id: 'sol_central' });
 
-    const unload = parseOk(['unload_passenger', 'Lyra Vale']);
+    const unload = parseInternalOk(['passenger_unload', 'Lyra Vale']);
     expect(unload.payload.id).toBe('Lyra Vale');
-    expect(normalizeParsedPayload('unload_passenger', unload.payload)).toEqual({ id: 'Lyra Vale' });
-    expect(normalizeParsedPayload('unload_passenger', parseOk(['unload_passenger', 'all']).payload)).toEqual({
+    expect(normalizeInternalPayload('passenger_unload', unload.payload)).toEqual({ id: 'Lyra Vale' });
+    expect(normalizeInternalPayload('passenger_unload', parseInternalOk(['passenger_unload', 'all']).payload)).toEqual({
       id: 'all',
     });
     expect(
-      normalizeParsedPayload('unload_passenger', parseOk(['unload_passenger', 'all', 'target=lounge']).payload),
+      normalizeInternalPayload(
+        'passenger_unload',
+        parseInternalOk(['passenger_unload', 'all', 'target=lounge']).payload,
+      ),
     ).toEqual({
       id: 'all',
       target: 'lounge',
     });
     expect(
-      normalizeParsedPayload(
-        'unload_passenger',
-        parseOk(['unload_passenger', 'Lyra Vale', 'target=Mate Runner']).payload,
+      normalizeInternalPayload(
+        'passenger_unload',
+        parseInternalOk(['passenger_unload', 'Lyra Vale', 'target=Mate Runner']).payload,
       ),
     ).toEqual({
       id: 'Lyra Vale',
       target: 'Mate Runner',
     });
-    expect(parseArgs(['unload_passenger', 'name=Lyra Vale']).ok).toBe(false);
-    expect(parseArgs(['unload_passenger', 'passenger=Lyra Vale']).ok).toBe(false);
+    expect(parseInternalArgs(['passenger_unload', 'name=Lyra Vale']).ok).toBe(false);
+    expect(parseInternalArgs(['passenger_unload', 'passenger=Lyra Vale']).ok).toBe(false);
   });
 
   test('citizenship commands parse current payloads', () => {

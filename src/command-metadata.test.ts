@@ -2411,47 +2411,63 @@ describe('command metadata', () => {
     }
   });
 
-  test('list_station_passengers help documents a remote charted station', () => {
+  test('passenger list_station help documents a remote charted station', () => {
     const description =
       'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight.';
-    const config = BUNDLED_COMMAND_REGISTRY.commands.list_station_passengers;
-    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.list_station_passengers?.usage).toBe('[id]');
-    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.list_station_passengers?.positionals).toEqual(['id']);
-    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.list_station_passengers?.aliases).toEqual({ base_id: 'id' });
+    const config = BUNDLED_COMMAND_REGISTRY.commandGroups.passenger?.actions.list_station?.config;
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.usage).toBe('[id]');
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.positionals).toEqual(['id']);
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.aliases).toEqual({ base_id: 'id' });
     expect(config?.usage).toBe('[id]');
     expect(config?.args).toEqual(['id']);
     expect(config?.aliases).toEqual({ base_id: 'id' });
     expect(config?.description).toBe(description);
     expect(config?.description).not.toContain('current docked station');
     expect(config?.example).toBe(
-      'spacemolt list_station_passengers nova_central; spacemolt list_station_passengers base_id=nova_central',
+      'spacemolt passenger list_station nova_central; spacemolt passenger list_station base_id=nova_central',
     );
     expect(config?.schema?.id?.description).toContain('Base ID or station POI ID');
     expect(config?.schema).not.toHaveProperty('base_id');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.list_station_passengers).toBeUndefined();
 
-    const help = captureHelp('list_station_passengers');
+    const help = captureHelp('passenger list_station');
     expect(help).toContain(description);
-    expect(help).toContain('spacemolt list_station_passengers [id]');
-    expect(help).toContain('spacemolt list_station_passengers nova_central');
-    expect(help).toContain('spacemolt list_station_passengers base_id=nova_central');
+    expect(help).toContain('spacemolt passenger list_station [id]');
+    expect(help).toContain('spacemolt passenger list_station nova_central');
+    expect(help).toContain('spacemolt passenger list_station base_id=nova_central');
     expect(help).toContain('base_id -> id');
     expect(help).not.toContain('<args...>');
     expect(help).not.toContain('current docked station');
+    expect(help).not.toContain('spacemolt list_station_passengers');
   });
 
-  test('unload_passenger help documents all-passenger bulk unload', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.commands.unload_passenger;
+  test('passenger unload help documents all-passenger bulk unload', () => {
+    const config = BUNDLED_COMMAND_REGISTRY.commandGroups.passenger?.actions.unload?.config;
     expect(config?.usage).toContain('all');
     expect(config?.usage).toContain('target=lounge');
     expect(config?.description).toContain('Pass "all" to put every passenger off at once');
     expect(config?.description).toContain('target=lounge');
     expect(config?.schema?.target?.type).toBe('string');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.unload_passenger).toBeUndefined();
 
-    const help = captureHelp('unload_passenger');
+    const help = captureHelp('passenger unload');
     expect(help).toContain('Pass "all" to put every passenger off at once');
     expect(help).toContain('or "all" to put every passenger off at once');
     expect(help).toContain('target');
     expect(help).toContain('Transit Lounge');
+    expect(help).toContain('spacemolt passenger unload');
+    expect(help).not.toContain('spacemolt unload_passenger');
+  });
+
+  test('fleet board seeAlso names passenger list', () => {
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.fleet_board?.seeAlso).toEqual([
+      'fleet_disembark',
+      'fleet_status',
+      'passenger_list',
+    ]);
+    const help = captureHelp('fleet board');
+    expect(help).toContain('See also: fleet disembark, fleet status, passenger list');
+    expect(help).not.toContain('list_passengers');
   });
 
   test('buy_ship_license and commission_ship document per-design licensing and faction funding', () => {
@@ -6596,10 +6612,10 @@ describe('command metadata', () => {
     expect(COMMANDS.browse_ships?.schema?.base_id?.description).toContain('Base ID or station POI ID');
     expect(COMMANDS.view_orders?.usage).toContain(phrase);
     expect(COMMANDS.view_orders?.description).toContain(phrase);
-    expect(COMMANDS.load_passenger?.usage).toContain('station base ID');
-    expect(COMMANDS.load_passenger?.usage).toContain('station POI ID');
-    expect(COMMANDS.load_passenger?.description).toContain('station base ID');
-    expect(COMMANDS.load_passenger?.description).toContain('station POI ID');
+    expect(COMMANDS.passenger_load?.usage).toContain('station base ID');
+    expect(COMMANDS.passenger_load?.usage).toContain('station POI ID');
+    expect(COMMANDS.passenger_load?.description).toContain('station base ID');
+    expect(COMMANDS.passenger_load?.description).toContain('station POI ID');
     expect(COMMANDS.faction_scan_poi?.usage).toContain(phrase);
     expect(COMMANDS.faction_scan_poi?.description).toContain(phrase);
     expect(COMMANDS.commission_status?.usage).toContain(phrase);

@@ -7,7 +7,7 @@ import {
   splitGroupedCommands,
 } from './command-groups';
 import { BUNDLED_COMMAND_REGISTRY, buildCommandRegistrySnapshot } from './command-registry';
-import type { CommandConfig } from './commands';
+import { type CommandConfig, routeSignature } from './commands';
 import { GENERATED_API_ROUTES } from './generated/api-commands';
 
 const command = (action: string): CommandConfig => ({
@@ -34,6 +34,7 @@ describe('nested command groups', () => {
       'station',
       'storage',
       'trade',
+      'passenger',
     ]);
     expect(groupedCommandParts('faction_info')).toEqual({ group: 'faction', action: 'info' });
     expect(groupedCommandParts('storage_view')).toEqual({ group: 'storage', action: 'view' });
@@ -50,6 +51,12 @@ describe('nested command groups', () => {
     });
     expect(groupedCommandParts('battle_self_destruct')).toEqual({ group: 'battle', action: 'self_destruct' });
     expect(groupedCommandParts('captains_log_add')).toEqual({ group: 'captains_log', action: 'add' });
+    expect(groupedCommandParts('passenger_list')).toEqual({ group: 'passenger', action: 'list' });
+    expect(groupedCommandParts('passenger_list_station')).toEqual({ group: 'passenger', action: 'list_station' });
+    expect(groupedCommandParts('list_passengers')).toBeUndefined();
+    expect(groupedCommandParts('list_station_passengers')).toBeUndefined();
+    expect(groupedCommandParts('load_passenger')).toBeUndefined();
+    expect(groupedCommandParts('unload_passenger')).toBeUndefined();
     expect(groupedCommandParts('cancel_commission')).toBeUndefined();
     expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
     expect(groupedCommandParts('faction')).toBeUndefined();
@@ -334,5 +341,43 @@ describe('nested command groups', () => {
 
   test('formats nested action display names', () => {
     expect(groupActionDisplayName('trade', 'offer')).toBe('trade offer');
+  });
+
+  test('passenger transport is one group and the old names stay hidden', () => {
+    const passenger = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'passenger');
+    expect(Object.keys(passenger?.actions ?? {}).sort()).toEqual(['list', 'list_station', 'load', 'unload']);
+    const list = passenger?.actions.list;
+    const listStation = passenger?.actions.list_station;
+    const load = passenger?.actions.load;
+    const unload = passenger?.actions.unload;
+    expect(list?.command).toBe('passenger_list');
+    expect(list?.displayName).toBe('passenger list');
+    expect(listStation?.command).toBe('passenger_list_station');
+    expect(listStation?.displayName).toBe('passenger list_station');
+    expect(load?.command).toBe('passenger_load');
+    expect(load?.displayName).toBe('passenger load');
+    expect(unload?.command).toBe('passenger_unload');
+    expect(unload?.displayName).toBe('passenger unload');
+    if (!list || !listStation || !load || !unload) return;
+    expect(routeSignature(list.config.route)).toBe('POST /api/v2/spacemolt/list_passengers');
+    expect(routeSignature(listStation.config.route)).toBe('POST /api/v2/spacemolt/list_station_passengers');
+    expect(routeSignature(load.config.route)).toBe('POST /api/v2/spacemolt/load_passenger');
+    expect(routeSignature(unload.config.route)).toBe('POST /api/v2/spacemolt/unload_passenger');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.passenger).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.passenger).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.passenger?.description).toBe('Run passenger transport actions.');
+    for (const name of [
+      'list_passengers',
+      'list_station_passengers',
+      'load_passenger',
+      'unload_passenger',
+      'passenger_list',
+      'passenger_list_station',
+      'passenger_load',
+      'passenger_unload',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[name], name).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[name], name).toBeUndefined();
+    }
   });
 });

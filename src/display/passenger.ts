@@ -174,7 +174,7 @@ export const passengerFormatters = [
       });
       return true;
     },
-    { commands: ['list_passengers'] },
+    { commands: ['passenger_list'] },
   ),
 
   formatter(
@@ -190,7 +190,7 @@ export const passengerFormatters = [
       printCompactTable('Loaded Passengers', rows, passengerTableColumns(rows), { maxCellWidth: 72 });
       return true;
     },
-    { commands: ['load_passenger'] },
+    { commands: ['passenger_load'] },
   ),
 
   formatter(
@@ -279,7 +279,7 @@ export const passengerFormatters = [
 
       return true;
     },
-    { commands: ['unload_passenger'] },
+    { commands: ['passenger_unload'] },
   ),
 
   formatter(
@@ -306,6 +306,6 @@ export const passengerFormatters = [
       if (lounge) renderTransitLounge(lounge);
       return true;
     },
-    { commands: ['list_station_passengers'] },
+    { commands: ['passenger_list_station'] },
   ),
 ];

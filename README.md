@@ -372,6 +372,31 @@ There is no compatibility shim. Flat internal names remain registry keys only.
 
 **Docs submodule lag:** `spacemolt-docs` may still show `personal_facility_build` until a separate docs submodule update. Trust `spacemolt help personal_facility` and this README.
 
+### Passenger command group
+
+Passenger transport is a grouped multi-command. The action word stays one token (`list_station`). There is no `action=` field.
+
+```bash
+spacemolt passenger list
+spacemolt passenger list_station [id]
+spacemolt passenger load <destination>
+spacemolt passenger unload <passenger_name_or_id_or_all>
+spacemolt help passenger
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `list_passengers` | `passenger list` | `passenger_list` | `POST /api/v2/spacemolt/list_passengers` |
+| `list_station_passengers [id]` | `passenger list_station [id]` | `passenger_list_station` | `POST /api/v2/spacemolt/list_station_passengers` |
+| `load_passenger <destination>` | `passenger load <destination>` | `passenger_load` | `POST /api/v2/spacemolt/load_passenger` |
+| `unload_passenger <id>` | `passenger unload <id>` | `passenger_unload` | `POST /api/v2/spacemolt/unload_passenger` |
+
+Human dry-run text is the new argv (`Dry run: passenger load`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `list_passengers` until a separate docs submodule update. Trust `spacemolt help passenger` and this README.
+
 ### Faction, fleet, and facility command renames
 
 | Old argv | New argv | Machine `command` | URL |
