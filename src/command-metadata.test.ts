@@ -4917,11 +4917,13 @@ describe('command metadata', () => {
     expect(foundHelp).toContain('eight-outpost cap');
     expect(foundHelp).toContain('dismantle_outpost at either end');
     expect(foundHelp).toContain('lane_anchor');
+    expect(foundHelp).toContain('facility set_gate_access');
+    expect(foundHelp).toContain('facility set_toll');
     expect(foundHelp).not.toContain('cannot be dismantled');
     expect(foundHelp).not.toContain('five-station');
     expect(foundHelp).not.toContain('`');
 
-    const access = COMMANDS.set_gate_access;
+    const access = COMMANDS.facility_set_gate_access;
     expect(access?.route).toEqual({
       tool: 'spacemolt_facility',
       action: 'set_gate_access',
@@ -4940,13 +4942,13 @@ describe('command metadata', () => {
     expect(access?.description).toContain('no station id argument');
     expect(access?.schema?.access?.description).toContain('operation text names public, allies, and faction');
     expect(access?.description).not.toContain('`');
-    const accessHelp = captureHelp('set_gate_access');
+    const accessHelp = captureHelp('facility set_gate_access');
     expect(accessHelp).toContain('access (public|allies|faction)');
     expect(accessHelp).toContain('operation text names public, allies, and faction');
     expect(accessHelp).toContain('allies pay the toll');
     expect(accessHelp).not.toContain('station_id');
 
-    const toll = COMMANDS.set_toll;
+    const toll = COMMANDS.facility_set_toll;
     expect(toll?.route).toEqual({
       tool: 'spacemolt_facility',
       action: 'set_toll',
@@ -4960,7 +4962,7 @@ describe('command metadata', () => {
     expect(toll?.description).toContain('1000000 is the maximum');
     expect(toll?.description).toContain('no station id argument');
     expect(toll?.description).not.toContain('`');
-    const tollHelp = captureHelp('set_toll');
+    const tollHelp = captureHelp('facility set_toll');
     expect(tollHelp).toContain('0 is free');
     expect(tollHelp).toContain('1000000 is the maximum');
     expect(tollHelp).not.toContain('station_id');

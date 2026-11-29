@@ -122,6 +122,18 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
   });
 
+  test('gate access and toll are facility group actions', () => {
+    const facility = BUNDLED_COMMAND_REGISTRY.commandGroups.facility;
+    expect(facility?.actions.set_gate_access?.command).toBe('facility_set_gate_access');
+    expect(facility?.actions.set_gate_access?.displayName).toBe('facility set_gate_access');
+    expect(facility?.actions.set_toll?.command).toBe('facility_set_toll');
+    expect(facility?.actions.set_access?.command).toBe('facility_set_access');
+    for (const name of ['set_gate_access', 'set_toll', 'facility_set_gate_access', 'facility_set_toll']) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[name]).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[name]).toBeUndefined();
+    }
+  });
+
   test('dynamic generated commands are grouped with curated commands', () => {
     const registry = buildCommandRegistrySnapshot({
       generatedRoutes: {

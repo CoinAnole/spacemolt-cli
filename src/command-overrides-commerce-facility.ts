@@ -717,7 +717,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       'Found one end of a jump gate at the current point of interest in lawless space. The site is a members-only faction base. Gate ends do not count toward the eight-outpost cap. It requires the gate method, membership with ManageBases, and an undocked ship at a point of interest that can host a station and has no base. Both ends must be lawless, far_system must be charted, no lane may already join the two systems, and they must be at most 1235 GU apart. The founding fee is 2,500,000 credits per end, taken from the faction treasury first, then the wallet. The faction may have one unfinished pair. Removal is dismantle_outpost at either end: both ends come down, and each fully built end returns its lane_anchor.',
     example: 'spacemolt found_gate_site "Long Reach" vega',
     discoverWith: ['get_poi', 'get_system'],
-    seeAlso: ['station_info', 'set_gate_access', 'set_toll'],
+    seeAlso: ['station_info', 'facility_set_gate_access', 'facility_set_toll'],
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/found_gate_site',
     positionals: ['name', 'far_system'],
@@ -1167,8 +1167,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       'build_base',
       'build_outpost',
       'found_gate_site',
-      'set_gate_access',
-      'set_toll',
+      'facility_set_gate_access',
+      'facility_set_toll',
       'station_set_name',
       'station_set_auto_buy_fuel',
       'station_set_contraband',
@@ -1279,13 +1279,13 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     apiRoute: 'POST /api/v2/spacemolt_facility/set_repair_price',
     positionals: ['price'],
   },
-  set_gate_access: {
+  facility_set_gate_access: {
     usage: '<access>',
     description:
       'Set who may cross the jump gate end you are docked at. Applies to both ends and needs ManageBases. There is no station id argument. The operation text names public, allies, and faction. public lets any pilot cross, paying the toll. allies admits your faction and its allies, and allies pay the toll. faction admits only your faction. Other pilots are refused. The server message prints as sent. The schema enum is public, allies, and faction.',
-    example: 'spacemolt set_gate_access public',
+    example: 'spacemolt facility set_gate_access public',
     discoverWith: ['station_info'],
-    seeAlso: ['station_info', 'set_toll', 'found_gate_site'],
+    seeAlso: ['station_info', 'facility_set_toll', 'found_gate_site'],
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/set_gate_access',
     positionals: ['access'],
@@ -1296,13 +1296,13 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       },
     },
   },
-  set_toll: {
+  facility_set_toll: {
     usage: '<price>',
     description:
       'Set the credits per ship charged to pilots outside the faction at the jump gate end you are docked at. 0 is free and 1000000 is the maximum. The toll is paid into the faction treasury and applies to both ends. Needs ManageBases. There is no station id argument.',
-    example: 'spacemolt set_toll 0',
+    example: 'spacemolt facility set_toll 0',
     discoverWith: ['station_info'],
-    seeAlso: ['station_info', 'set_gate_access', 'found_gate_site'],
+    seeAlso: ['station_info', 'facility_set_gate_access', 'found_gate_site'],
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/set_toll',
     positionals: ['price'],
