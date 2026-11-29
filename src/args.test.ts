@@ -500,11 +500,11 @@ describe('normalizeParsedPayload', () => {
       id: 'PlayerName',
     });
     // OpenAPI wire is id=tag, text=name; explicit aliases must not invert UX name/tag.
-    expect(normalizeParsedPayload('create_faction', { name: 'Surveyors', tag: 'SMC1' })).toEqual({
+    expect(normalizeInternalPayload('faction_create', { name: 'Surveyors', tag: 'SMC1' })).toEqual({
       text: 'Surveyors',
       id: 'SMC1',
     });
-    expect(normalizeParsedPayload('create_faction', { name: 'Surveyor Mining', tag: 'SMC1' })).toEqual({
+    expect(normalizeInternalPayload('faction_create', { name: 'Surveyor Mining', tag: 'SMC1' })).toEqual({
       text: 'Surveyor Mining',
       id: 'SMC1',
     });
@@ -2194,17 +2194,17 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
   });
 
   test('create_faction parses name/tag and normalizes to text/id wire fields (not inverted)', () => {
-    const single = parseOk(['create_faction', 'Surveyors', 'SMC1']);
+    const single = parseInternalOk(['faction_create', 'Surveyors', 'SMC1']);
     expect(single.payload).toEqual({ name: 'Surveyors', tag: 'SMC1' });
-    expect(normalizeParsedPayload('create_faction', single.payload)).toEqual({
+    expect(normalizeInternalPayload('faction_create', single.payload)).toEqual({
       text: 'Surveyors',
       id: 'SMC1',
     });
 
     // Multi-word name arrives as one argv token (shell quotes); still must not invert.
-    const multi = parseOk(['create_faction', 'Surveyor Mining', 'SMC1']);
+    const multi = parseInternalOk(['faction_create', 'Surveyor Mining', 'SMC1']);
     expect(multi.payload).toEqual({ name: 'Surveyor Mining', tag: 'SMC1' });
-    expect(normalizeParsedPayload('create_faction', multi.payload)).toEqual({
+    expect(normalizeInternalPayload('faction_create', multi.payload)).toEqual({
       text: 'Surveyor Mining',
       id: 'SMC1',
     });

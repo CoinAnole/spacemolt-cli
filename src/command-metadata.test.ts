@@ -1730,16 +1730,16 @@ describe('command metadata', () => {
   });
 
   test('join_faction help says to leave a battle against that faction station first', () => {
-    const description = CURATED_COMMAND_DESCRIPTIONS.join_faction;
-    expect(COMMANDS.join_faction?.description).toBe(description);
-    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.join_faction?.description).toBeUndefined();
+    const description = CURATED_COMMAND_DESCRIPTIONS.faction_join;
+    expect(COMMANDS.faction_join?.description).toBe(description);
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_join?.description).toBeUndefined();
 
-    const help = captureHelp('join_faction');
+    const help = captureHelp('faction join');
     for (const text of [description, help]) {
       expect(text).toContain('own_faction_station');
       expect(text).toContain('Leave the battle first');
-      expect(text).toContain('join_faction');
-      expect(text).not.toContain('faction join');
+      expect(text).toContain('faction join');
+      expect(text).not.toContain('join_faction');
       expect(text).not.toContain('rent-free');
       expect(text).not.toContain('`');
     }

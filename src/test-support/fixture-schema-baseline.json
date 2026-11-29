@@ -33,7 +33,7 @@
     "citizenship_list_stateless|citizenship_list|required-missing|empires[1].has_pending",
     "citizenship_list|citizenship_list|required-missing|empires[0].has_pending",
     "citizenship_list|citizenship_list|required-missing|empires[1].has_pending",
-    "create_faction|create_faction|required-missing|message",
+    "create_faction|faction_create|required-missing|message",
     "dismantle_outpost|dismantle_outpost|required-missing|details.items_returned",
     "dock_gifts|dock|required-missing|station_condition.satisfied_count",
     "dock_gifts|dock|required-missing|station_condition.total_service_infra",

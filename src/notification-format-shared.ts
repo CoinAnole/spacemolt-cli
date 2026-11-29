@@ -1953,7 +1953,7 @@ function previewFactionInvite(
   return detailPreview(
     'FACTION',
     `You've been invited to join ${scalarOr(data.faction_name, 'a faction')}`,
-    [`Use: join_faction faction_id=${factionId} or faction decline_invite faction_id=${factionId}`],
+    [`Use: faction join faction_id=${factionId} or faction decline_invite faction_id=${factionId}`],
     options,
   );
 }

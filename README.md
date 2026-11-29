@@ -262,6 +262,9 @@ spacemolt battle_stance <stance>
 | `create_fleet` | `fleet create` | `fleet_create` | `POST /api/v2/spacemolt_fleet/create` |
 | `set_gate_access <access>` | `facility set_gate_access <access>` | `facility_set_gate_access` | `POST /api/v2/spacemolt_facility/set_gate_access` |
 | `set_toll <price>` | `facility set_toll <price>` | `facility_set_toll` | `POST /api/v2/spacemolt_facility/set_toll` |
+| `create_faction <name> <tag>` | `faction create <name> <tag>` | `faction_create` | `POST /api/v2/spacemolt_faction/create` |
+| `join_faction <faction_id>` | `faction join <faction_id>` | `faction_join` | `POST /api/v2/spacemolt_faction/join` |
+| `leave_faction` | `faction leave` | `faction_leave` | `POST /api/v2/spacemolt_faction/leave` |
 
 Human dry-run text is the new argv (`Dry run: fleet create`); JSON, YAML, and compact dry-run keep the machine `command` column.
 

@@ -50,7 +50,6 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'List queued jobs (no recipe), or queue craft/package pack/unpack jobs (docked storage or faction; cargo for package recipes; undocked field workshop uses cargo).',
   create_buy_order:
     'Place a buy offer on the station exchange. There is no listing fee. The buyer pays sales tax, or the station market fee at a pirate stronghold or a player station, on top of the price. It is escrowed and refunded on cancel. A pilot can hold at most 1000 open personal orders at one station, buy and sell together. At the limit a new order fails with order_limit, and existing orders stay. Listing fee prints when listing_fee is sent, including 0. An omitted listing_fee prints nothing, and 0 is not treated as omitted. A hazardous instant fill goes to station storage when the ship has no hazmat cargo module.',
-  create_faction: 'Create a new faction',
   create_note:
     'Create a new note document. Notes take no cargo space (gameserver 0.632.5). A full hold still accepts a new note, and create_note does not return cargo_full.',
   create_sell_order:
@@ -66,6 +65,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   faction_accept_invite: 'Accept a faction invitation.',
   faction_accept_peace: 'Accept a peace proposal',
   faction_cancel_mission: 'Cancel a posted faction mission and refund escrowed rewards',
+  faction_create: 'Create a new faction',
   faction_create_buy_order: 'Create a buy order on behalf of your faction. There is no listing fee.',
   faction_create_role: 'Create a custom faction role',
   faction_create_sell_order: 'Create a sell order on behalf of your faction. There is no listing fee.',
@@ -85,7 +85,10 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'View faction details. When faction_rent is present, table output prints the treasury facility bill, and an explicit 0 prints 0cr/cycle; an omitted faction_rent prints nothing (a non-member, or a faction that owns no facilities — not an error and not zero rent). Per-facility rates are faction facility_owned. When mobile_base is present, table output prints the member snapshot after the rent lines; an omitted key prints nothing. An empty current_system_id prints System: (empty) and the departure system is the Origin line. Explicit 0 ticks and empty endpoints print as zero or empty. mobile_base_commission prints the commission id and archetype while a base is under construction and prints nothing when omitted. The two are mutually exclusive on the server. Escrow is not on this command; use faction get_mobile_base. offset and limit page the member list. members_offset, members_limit, and members_truncated describe that member-list page. members_limit is the page size, not the faction member cap. A full faction rejects joins with faction_full, and that error states the cap. Table output prints the member page (username, role, online, joined, last seen, and player id) when members is present. When members_truncated is true, the next page is offset = members_offset + members_limit, treating an omitted members_offset as 0. members_limit prints as the page size. An omitted pagination field prints nothing. The home-station fuel_bunkers row is the shared station tank. Nothing in the list marks that row, so table output prints each reserve and capacity as sent and does not relabel a row as the station tank. total_fuel_reserve and total_fuel_capacity print next to that table, including an explicit 0, and those totals include that shared tank. If one total is absent, the one that arrived prints and the other stays blank. An omitted total is not 0, and the rows are not added up in its place. When ship_licenses is a non-empty array, table output prints a Ship licenses table in array order: ship name, class id, empire, and acquired time as sent. An omitted or empty array prints nothing. Omission is not an empty table, and a royalty is not computed.',
   faction_intel_status: 'View faction intel coverage statistics',
   faction_invite: 'Invite a player to your faction',
+  faction_join:
+    "Join a faction via invitation. You must have a pending invite. While you fight in a battle against one of that faction's stations, faction join returns own_faction_station. Leave the battle first, then retry.",
   faction_kick: 'Kick a player from your faction',
+  faction_leave: 'Leave your faction',
   faction_list: 'List all factions',
   faction_list_missions: 'List your faction posted contracts at this station, including bounty targets.',
   faction_personnel: "View, recruit, or transfer personnel held in your faction's local reserve",
@@ -162,9 +165,6 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'Install a module on your ship. The module must be in cargo. You must be docked, have a Ship Maintenance Bay fitted, or be at the same POI as an undocked faction-mate whose ship has one. A module that reduces cargo capacity is refused with cargo_capacity_exceeded when the hold is over the reduced capacity. Skills do not gate fitting a module you own. Slots, CPU, power, and module-specific limits such as one boarding-contact defense decide the fit. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
   jettison:
     'Dump cargo into a lootable container. At a POI, water, nitrogen, ammonia, and methane convert at 4 to 3, oxygen at 4 to 2, and coolant at 3 to 1 water ice; a partial batch is lost. Output is conversion.output_item_id and conversion.output_quantity, including 0. Matching ore settles back into the belt when the container despawns.',
-  join_faction:
-    "Join a faction via invitation. You must have a pending invite. While you fight in a battle against one of that faction's stations, join_faction returns own_faction_station. Leave the battle first, then retry.",
-  leave_faction: 'Leave your faction',
   list_ship_for_sale:
     'List a stored ship for sale on the exchange. Charges a 1% listing fee (non-refundable). A docked market_fee_discount reduces it. The response field is fee. The client does not compute the discount. A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first. The server refuses a prestige hull. The client does not refuse it and does not keep a list of hull ids.',
   list_ships:

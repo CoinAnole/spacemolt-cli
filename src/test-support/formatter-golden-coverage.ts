@@ -11,7 +11,7 @@ const GOLDEN_COVERAGE_OPT_OUTS: Record<string, string> = {
 export const FRIENDLY_FORMATTING_TARGETS = [
   'attack',
   'captains_log_get',
-  'create_faction',
+  'faction_create',
   'faction_get_invites',
   'faction_intel_status',
   'faction_query_intel',

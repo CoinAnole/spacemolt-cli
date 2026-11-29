@@ -302,6 +302,7 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 - **Breaking:** `create_fleet` is now `fleet create`. The path stays `POST /api/v2/spacemolt_fleet/create`. There is no compatibility shim. Human dry-run text uses `fleet create`. Machine dry-run `command` is `fleet_create`.
 - **Breaking:** `set_gate_access` and `set_toll` are now `facility set_gate_access` and `facility set_toll`. The paths stay `POST /api/v2/spacemolt_facility/set_gate_access` and `POST /api/v2/spacemolt_facility/set_toll`. There is no compatibility shim. Human dry-run text uses the spaced form. Machine dry-run `command` is `facility_set_gate_access` or `facility_set_toll`. `found_gate_site`, `build_outpost`, and `dismantle_outpost` stay flat.
+- **Breaking:** `create_faction`, `join_faction`, and `leave_faction` are now `faction create`, `faction join`, and `faction leave`. The paths stay `POST /api/v2/spacemolt_faction/create`, `join`, and `leave`. There is no compatibility shim. Human dry-run text uses the spaced form. Machine dry-run `command` is `faction_create`, `faction_join`, or `faction_leave`. `get_faction_achievements` and `get_faction_tax_estimate` stay flat.
 
 ## 2.10.0 — 2026-10-24
 

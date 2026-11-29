@@ -112,7 +112,7 @@ const COMMAND_ID_RESOLVER_RULES: Record<string, Partial<Record<IdKind, string[]>
   citizenship_withdraw: {},
   petition: {},
   faction_info: { faction: ['faction_id', 'id'] },
-  join_faction: { faction: ['faction_id', 'id'] },
+  faction_join: { faction: ['faction_id', 'id'] },
   faction_accept_invite: { faction: ['faction_id', 'id'] },
   faction_decline_invite: { faction: ['faction_id', 'id'] },
   faction_propose_ally: { faction: ['target_faction_id', 'id'] },
