@@ -12117,7 +12117,7 @@ describe('structuredContent formatters', () => {
         1    | opponent | Rook          | player-13
         2    | yours    | Kestrel (you) | player-77
 
-      Next: get_battle_status · battle_target <pilot> · battle_stance <stance>"
+      Next: get_battle_status · battle target <pilot> · battle stance <stance>"
       ,
         "arena_action": 
       "
@@ -12179,7 +12179,7 @@ describe('structuredContent formatters', () => {
         1    | enemy | Ring Cleaver 2 | npc-rc-2
         2    | yours | Coin (you)     | player-12
 
-      Next: get_battle_status · battle_target <pilot> · battle_stance <stance>"
+      Next: get_battle_status · battle target <pilot> · battle stance <stance>"
       ,
         "arena_status": 
       "

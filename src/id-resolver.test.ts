@@ -543,7 +543,7 @@ describe('cached ID payload resolver', () => {
       })}\n`,
     );
 
-    const prepared = preparePayload('battle_target', { target_id: 'raider' }, options(), sessionPath);
+    const prepared = prepareInternalPayload('battle_target', { target_id: 'raider' }, options(), sessionPath);
 
     expect(prepared).toEqual({ type: 'payload', payload: { id: 'player-raider' } });
   });

@@ -354,7 +354,7 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     code: 'own_faction_station',
     message: 'You cannot fight a station your own faction owns.',
     suggestion:
-      'You cannot fight a station your own faction owns. Do not attack that station. On battle_engage, omit side_id to join your station\'s side. On faction join, leave the battle first, then retry. Run "spacemolt get_battle_status" to see the fight.',
+      'You cannot fight a station your own faction owns. Do not attack that station. On battle engage, omit side_id to join your station\'s side. On faction join, leave the battle first, then retry. Run "spacemolt get_battle_status" to see the fight.',
     retryable: false,
     auth: false,
     relatedCommands: ['get_battle_status'],
@@ -362,7 +362,7 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
       attack:
         'A station owned by your own faction cannot be attacked. Do not retry "spacemolt attack" on that station. Run "spacemolt get_battle_status" if a fight is already running.',
       battle_engage:
-        'That side_id opposes a station your own faction owns. Omit side_id so "spacemolt battle_engage" joins your station\'s side. Do not pass a side that fights it.',
+        'That side_id opposes a station your own faction owns. Omit side_id so "spacemolt battle engage" joins your station\'s side. Do not pass a side that fights it.',
       faction_join:
         'You are fighting a station this faction owns. Leave the battle first, then retry "spacemolt faction join". Run "spacemolt get_battle_status" to see the fight.',
     },
@@ -551,7 +551,7 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     code: 'boarding_locked',
     message: 'Boarding party attached; emergency jump refused.',
     suggestion:
-      'Marines are attached to your ship or to the ship you are boarding. emergency_warp_device cannot jump until the latch clears. Flee makes no progress; the emergency warp stabilizer and emergency cloak are skipped silently. Run "spacemolt get_battle_status" to inspect boarding. If you are the boarder, "spacemolt battle_stance fire" starts a non-instant withdrawal. Retry "spacemolt use_item" after the latch clears.',
+      'Marines are attached to your ship or to the ship you are boarding. emergency_warp_device cannot jump until the latch clears. Flee makes no progress; the emergency warp stabilizer and emergency cloak are skipped silently. Run "spacemolt get_battle_status" to inspect boarding. If you are the boarder, "spacemolt battle stance fire" starts a non-instant withdrawal. Retry "spacemolt use_item" after the latch clears.',
     retryable: true,
     auth: false,
     relatedCommands: ['get_battle_status', 'battle_stance', 'use_item'],

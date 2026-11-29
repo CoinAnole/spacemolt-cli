@@ -521,7 +521,7 @@ describe('help output branches', () => {
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('attack <target_id>        Start/join persistent system battle');
-    expect(output).toContain('battle_engage [side_id]   Join an existing battle only (no tick)');
+    expect(output).toContain('battle engage [side_id]   Join an existing battle only (no tick)');
     expect(output).toContain('reload <weapon> <ammo>    Reload a weapon or mining gun, or weapons=JSON (costs a tick)');
     expect(output).not.toContain('Join or start a battle');
   });
@@ -706,6 +706,69 @@ describe('help output branches', () => {
     expect(output).not.toContain('arena_status');
     expect(output).not.toContain('arena_challenge');
     expect(output).not.toContain('Consequence-free combat at an arena POI: challenge a pilot');
+  });
+
+  test('help battle lists the seven battle actions and not the combat index', () => {
+    const capture = captureWriter();
+
+    expect(showCommandGroup('battle', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+
+    const output = capture.stdout.join('\n');
+    expect(output).toContain('battle Commands');
+    expect(output).not.toContain('Combat / Battle');
+    for (const action of ['advance', 'default_stance', 'engage', 'retreat', 'self_destruct', 'stance', 'target']) {
+      expect(output).toContain(`battle ${action}`);
+    }
+    expect(output).not.toContain('battle_engage');
+    expect(output).not.toMatch(/^ {2}attack /m);
+  });
+
+  test('help combat lists battle actions but not in-battle self_destruct', () => {
+    const capture = captureWriter();
+
+    expect(showCommandGroup('combat', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+
+    const output = capture.stdout.join('\n');
+    expect(output).toContain('battle engage');
+    expect(output).toContain('battle target');
+    expect(output).not.toContain('battle self_destruct');
+    expect(output).not.toContain('battle_engage');
+  });
+
+  test('help facility lists personal quarters beside facility build', () => {
+    const capture = captureWriter();
+
+    expect(showCommandGroup('facility', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+
+    const output = capture.stdout.join('\n');
+    expect(output).toContain('facility build');
+    expect(output).toContain('personal_facility build');
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.build?.command).toBe('facility_build');
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.personal_build).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.personal_facility?.actions.build?.command).toBe(
+      'personal_facility_build',
+    );
+  });
+
+  test('flat search hits captains_log actions and misses shipping, battle, and personal_facility', () => {
+    const captains = captureWriter();
+    showCommandSearch('captains_log_add', captains.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
+    expect(captains.stdout.join('\n')).toContain('captains_log add');
+
+    for (const [query, display] of [
+      ['shipping_post', 'shipping post'],
+      ['battle_engage', 'battle engage'],
+      ['personal_facility_build', 'personal_facility build'],
+    ] as const) {
+      const capture = captureWriter();
+      showCommandSearch(query, capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
+      const output = capture.stdout.join('\n');
+      expect(output, query).not.toMatch(new RegExp(`^\\s*${display}\\b`, 'm'));
+    }
+
+    const quote = captureWriter();
+    showCommandSearch('shipping quote', quote.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
+    expect(quote.stdout.join('\n')).toContain('shipping quote');
   });
 
   test('help combat lists arena actions under Battle', () => {
@@ -1339,7 +1402,7 @@ describe('help output branches', () => {
     expect(output).toMatch(/^ {2}get_nearby -/m);
     expect(output).toMatch(/^ {2}scan /m);
     expect(output).toMatch(/^ {2}claim_prize /m);
-    expect(output).toMatch(/^ {2}battle_target /m);
+    expect(output).toMatch(/^ {2}battle target /m);
   });
 
   test('command search maps send_gift to storage deposit without a send_gift command', () => {
@@ -1789,27 +1852,30 @@ describe('help output branches', () => {
     const search = captureWriter();
 
     showFullHelp(full.writer, BUNDLED_COMMAND_REGISTRY);
-    expect(showCommandHelp('shipping_quote', command.writer, BUNDLED_COMMAND_REGISTRY)).toBe(true);
+    expect(showCommandHelp('shipping quote', command.writer, BUNDLED_COMMAND_REGISTRY)).toBe(true);
     expect(
-      showCommandExplanation('shipping_quote', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
+      showCommandExplanation('shipping quote', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
     ).toBe(true);
     showCommandSearch('shipping quote', search.writer, BUNDLED_COMMAND_REGISTRY);
 
     expect(full.stdout.join('\n')).toContain('Generated API Commands');
-    expect(full.stdout.join('\n')).toContain('shipping_accept');
+    expect(full.stdout.join('\n')).toContain('shipping accept');
+    expect(full.stdout.join('\n')).not.toContain('shipping_accept');
     expect(full.stdout.join('\n')).not.toContain('shipping_quote');
-    expect(command.stdout.join('\n')).toContain('spacemolt shipping_quote');
+    expect(command.stdout.join('\n')).toContain('spacemolt shipping quote');
+    expect(command.stdout.join('\n')).not.toContain('shipping_quote');
     expect(explanation.stdout.join('\n')).toContain('Category: Missions');
     expect(explanation.stdout.join('\n')).toContain('API route: POST /api/v2/spacemolt_shipping/quote');
-    expect(search.stdout.join('\n')).toContain('shipping_quote');
+    expect(search.stdout.join('\n')).toContain('shipping quote');
+    expect(search.stdout.join('\n')).not.toContain('shipping_quote');
   });
 
   test('shipping_list help explains the docked current-station board and canonical filters', () => {
     const capture = captureWriter();
     const explanation = captureWriter();
 
-    expect(showCommandHelp('shipping_list', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
-    expect(showCommandExplanation('shipping_list', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(
+    expect(showCommandHelp('shipping list', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandExplanation('shipping list', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(
       true,
     );
 
@@ -1821,21 +1887,21 @@ describe('help output branches', () => {
     expect(output).toContain('include_ineligible=true also shows runs that carrier cannot accept yet.');
     expect(output).not.toContain('filter_origin');
     expect(output).toContain(
-      'spacemolt shipping_list [eligible_as=player|faction] [filter_destination=...] [filter_service_level=standard|priority] [filter_shipper=...] [include_ineligible=true/false] [sort=reward|distance|age] [page=...] [per_page=...]',
+      'spacemolt shipping list [eligible_as=player|faction] [filter_destination=...] [filter_service_level=standard|priority] [filter_shipper=...] [include_ineligible=true/false] [sort=reward|distance|age] [page=...] [per_page=...]',
     );
     expect(output).toContain(
-      'spacemolt shipping_list filter_destination=sirius_observatory_station filter_service_level=priority sort=distance',
+      'spacemolt shipping list filter_destination=sirius_observatory_station filter_service_level=priority sort=distance',
     );
     expect(output).toContain('eligible_as (player|faction)');
     expect(output).toContain('filter_service_level (standard|priority)');
     expect(output).toContain('sort (reward|distance|age)');
-    expect(output).toContain('Server help:');
-    expect(output).toContain('spacemolt server-help shipping_list');
+    expect(output).not.toContain('Server help:');
+    expect(output).not.toContain('spacemolt server-help');
     expect(output).toContain('spacemolt get_status');
     expect(output).toContain(
-      'See also: shipping_list_all, shipping_active, shipping_quote, shipping_accept, shipping_profile',
+      'See also: shipping list_all, shipping active, shipping quote, shipping accept, shipping profile',
     );
-    expect(output).toContain('shipping_active');
+    expect(output).not.toContain('shipping_active');
     expect(explanation.stdout.join('\n')).toContain('Category: Missions');
     expect(explanation.stdout.join('\n')).toContain('API route: POST /api/v2/spacemolt_shipping/list');
   });
@@ -1844,9 +1910,9 @@ describe('help output branches', () => {
     const capture = captureWriter();
     const explanation = captureWriter();
 
-    expect(showCommandHelp('shipping_list_all', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping list_all', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     expect(
-      showCommandExplanation('shipping_list_all', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
+      showCommandExplanation('shipping list_all', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
     ).toBe(true);
 
     const output = capture.stdout.join('\n');
@@ -1859,17 +1925,17 @@ describe('help output branches', () => {
     expect(output).toContain('does not filter rows');
     expect(output).toContain('does not travel');
     expect(output).toContain(
-      'spacemolt shipping_list_all [eligible_as=player|faction] [filter_destination=...] [filter_origin=...] [filter_service_level=standard|priority] [filter_shipper=...] [include_ineligible=true/false] [sort=reward|distance|age] [page=...] [per_page=...]',
+      'spacemolt shipping list_all [eligible_as=player|faction] [filter_destination=...] [filter_origin=...] [filter_service_level=standard|priority] [filter_shipper=...] [include_ineligible=true/false] [sort=reward|distance|age] [page=...] [per_page=...]',
     );
     expect(output).toContain(
-      'spacemolt shipping_list_all filter_origin=sirius_observatory_station include_ineligible=true',
+      'spacemolt shipping list_all filter_origin=sirius_observatory_station include_ineligible=true',
     );
     expect(output).toContain('filter_origin');
     expect(output).toContain('include_ineligible');
-    expect(output).toContain('Server help:');
-    expect(output).toContain('spacemolt server-help shipping_list_all');
+    expect(output).not.toContain('Server help:');
+    expect(output).not.toContain('spacemolt server-help');
     expect(output).toContain('spacemolt get_status');
-    expect(output).toContain('See also: shipping_list, shipping_accept');
+    expect(output).toContain('See also: shipping list, shipping accept');
     expect(explanation.stdout.join('\n')).toContain('Category: Missions');
     expect(explanation.stdout.join('\n')).toContain('API route: POST /api/v2/spacemolt_shipping/list_all');
   });
@@ -1878,9 +1944,9 @@ describe('help output branches', () => {
     const capture = captureWriter();
     const explanation = captureWriter();
 
-    expect(showCommandHelp('shipping_active', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping active', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     expect(
-      showCommandExplanation('shipping_active', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
+      showCommandExplanation('shipping active', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
     ).toBe(true);
 
     const output = capture.stdout.join('\n');
@@ -1889,15 +1955,16 @@ describe('help output branches', () => {
     expect(output).toContain('sealed package you can still reclaim');
     expect(output).toContain('last_known_location');
     expect(output).not.toContain('live freight contract');
-    expect(output).toContain('spacemolt shipping_active');
-    expect(output).toContain('Server help:');
-    expect(output).toContain('spacemolt server-help shipping_active');
+    expect(output).toContain('spacemolt shipping active');
+    expect(output).not.toContain('Server help:');
+    expect(output).not.toContain('spacemolt server-help');
     expect(output).toContain('spacemolt get_status');
     expect(output).toContain('spacemolt get_cargo');
     expect(output).toContain('See also:');
-    expect(output).toContain('shipping_list');
-    expect(output).toContain('shipping_deliver');
-    expect(output).toContain('shipping_return');
+    expect(output).toContain('shipping list');
+    expect(output).toContain('shipping deliver');
+    expect(output).toContain('shipping return');
+    expect(output).not.toContain('shipping_list');
     expect(explanation.stdout.join('\n')).toContain('Category: Missions');
     expect(explanation.stdout.join('\n')).toContain('API route: POST /api/v2/spacemolt_shipping/active');
   });
@@ -1905,8 +1972,8 @@ describe('help output branches', () => {
   test('shipping_get and shipping_track find a visible contract including a closed one', () => {
     const got = captureWriter();
     const tracked = captureWriter();
-    expect(showCommandHelp('shipping_get', got.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
-    expect(showCommandHelp('shipping_track', tracked.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping get', got.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping track', tracked.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
 
     for (const output of [got.stdout.join('\n'), tracked.stdout.join('\n')]) {
       expect(output).toContain('including a closed one');
@@ -1927,15 +1994,15 @@ describe('help output branches', () => {
     const capture = captureWriter();
     const explanation = captureWriter();
 
-    expect(showCommandHelp('shipping_post', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
-    expect(showCommandExplanation('shipping_post', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(
+    expect(showCommandHelp('shipping post', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandExplanation('shipping post', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(
       true,
     );
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('package:<id>');
     expect(output).toContain('POI');
-    expect(output).toContain('spacemolt shipping_post package:package-1');
+    expect(output).toContain('spacemolt shipping post package:package-1');
     expect(output).toContain('open claim');
     expect(output).toContain('does not refuse the call');
     expect(output).toContain('does not add an error-registry entry');
@@ -1955,15 +2022,15 @@ describe('help output branches', () => {
     const capture = captureWriter();
     const explanation = captureWriter();
 
-    expect(showCommandHelp('shipping_quote', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping quote', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     expect(
-      showCommandExplanation('shipping_quote', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
+      showCommandExplanation('shipping quote', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
     ).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('package:<id>');
     expect(output).toContain('POI');
-    expect(output).toContain('spacemolt shipping_quote package:package-1');
+    expect(output).toContain('spacemolt shipping quote package:package-1');
     expect(output).toContain('[max_recent_defaults=...]');
     expect(output).toContain('0 accepts only a carrier with a clean week');
     expect(output).toContain('Omit it for no limit');
@@ -1978,28 +2045,29 @@ describe('help output branches', () => {
 
     const group = captureWriter();
     expect(showCommandGroup('misc', group.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
-    expect(group.stdout.join('\n')).toContain('shipping_quote');
+    expect(group.stdout.join('\n')).toContain('shipping quote');
+    expect(group.stdout.join('\n')).not.toContain('shipping accept');
   });
 
   test('shipping_deliver help documents package_id dual identifier usage', () => {
     const capture = captureWriter();
     const explanation = captureWriter();
 
-    expect(showCommandHelp('shipping_deliver', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping deliver', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     expect(
-      showCommandExplanation('shipping_deliver', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
+      showCommandExplanation('shipping deliver', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
     ).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('package_id');
-    expect(output).toContain('spacemolt shipping_deliver [package_id=...] [shipment_id=...]  (provide exactly one)');
-    expect(output).toContain('spacemolt shipping_deliver package_id=package-relief-1');
+    expect(output).toContain('spacemolt shipping deliver [package_id=...] [shipment_id=...]  (provide exactly one)');
+    expect(output).toContain('spacemolt shipping deliver package_id=package-relief-1');
     expect(output).toContain('(20 + 20 × contract.route_hops)');
     expect(output).toContain(
       'Return, cancel, and a self-shipment (contract.reputation_eligible false) omit piloting_xp',
     );
-    expect(output).toContain('Server help:');
-    expect(output).toContain('spacemolt server-help shipping_deliver');
+    expect(output).not.toContain('Server help:');
+    expect(output).not.toContain('spacemolt server-help');
     expect(explanation.stdout.join('\n')).toContain('Category: Missions');
     expect(explanation.stdout.join('\n')).toContain('API route: POST /api/v2/spacemolt_shipping/deliver');
   });
@@ -2007,9 +2075,9 @@ describe('help output branches', () => {
   test('shipping_profile help names tier recovery, the acceptance cooldown, and contract caps', () => {
     const command = captureWriter();
     const explanation = captureWriter();
-    expect(showCommandHelp('shipping_profile', command.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping profile', command.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     expect(
-      showCommandExplanation('shipping_profile', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
+      showCommandExplanation('shipping profile', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
     ).toBe(true);
 
     const output = command.stdout.join('\n');
@@ -2030,40 +2098,44 @@ describe('help output branches', () => {
     expect(output).not.toContain('does not refuse shipping_accept');
     expect(output).toContain('No error-registry entry is added');
     expect(output).toContain('The server message prints as sent');
-    expect(output).toContain('spacemolt shipping_profile [carrier=player|faction]');
-    expect(output).toContain('spacemolt shipping_profile');
+    expect(output).toContain('spacemolt shipping profile [carrier=player|faction]');
+    expect(output).toContain('spacemolt shipping profile');
     expect(output).toContain('carrier (player|faction)');
-    expect(output).toContain('Server help:');
-    expect(output).toContain('spacemolt server-help shipping_profile');
-    expect(output).toContain('See also: shipping_accept, shipping_active, shipping_pay_debt');
+    expect(output).not.toContain('Server help:');
+    expect(output).not.toContain('spacemolt server-help');
+    expect(output).toContain('See also: shipping accept, shipping active, shipping pay_debt');
     expect(explanation.stdout.join('\n')).toContain('Category: Missions');
     expect(explanation.stdout.join('\n')).toContain('API route: POST /api/v2/spacemolt_shipping/profile');
 
     const misc = captureWriter();
     expect(showCommandGroup('misc', misc.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
-    expect(misc.stdout.join('\n')).toContain('shipping_profile');
+    expect(misc.stdout.join('\n')).toContain('shipping profile');
+    expect(misc.stdout.join('\n')).not.toContain('shipping accept');
 
     const accept = captureWriter();
-    expect(showCommandHelp('shipping_accept', accept.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping accept', accept.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     expect(accept.stdout.join('\n')).not.toContain('No error-registry entry is added');
   });
 
   test('shipping carrier block help states the block rules and keeps generated usage', () => {
-    for (const [name, usage, example] of [
+    for (const [name, action, usage, example] of [
       [
-        'shipping_block_carrier',
-        'spacemolt shipping_block_carrier <blocked_carrier_type> <blocked_carrier_id> [shipper=player|faction]',
-        'spacemolt shipping_block_carrier player carrier-vale',
+        'shipping block_carrier',
+        'block_carrier',
+        'spacemolt shipping block_carrier <blocked_carrier_type> <blocked_carrier_id> [shipper=player|faction]',
+        'spacemolt shipping block_carrier player carrier-vale',
       ],
       [
-        'shipping_unblock_carrier',
-        'spacemolt shipping_unblock_carrier <blocked_carrier_type> <blocked_carrier_id> [shipper=player|faction]',
-        'spacemolt shipping_unblock_carrier faction haulers-guild',
+        'shipping unblock_carrier',
+        'unblock_carrier',
+        'spacemolt shipping unblock_carrier <blocked_carrier_type> <blocked_carrier_id> [shipper=player|faction]',
+        'spacemolt shipping unblock_carrier faction haulers-guild',
       ],
       [
-        'shipping_list_blocked',
-        'spacemolt shipping_list_blocked [shipper=player|faction]',
-        'spacemolt shipping_list_blocked',
+        'shipping list_blocked',
+        'list_blocked',
+        'spacemolt shipping list_blocked [shipper=player|faction]',
+        'spacemolt shipping list_blocked',
       ],
     ] as const) {
       const command = captureWriter();
@@ -2082,20 +2154,19 @@ describe('help output branches', () => {
       expect(output).toContain('does not add an error-registry entry');
       expect(output).toContain('The server message prints as sent');
       expect(output).toContain('does not expand a faction into member rows');
-      expect(output).toContain('Server help:');
-      expect(output).toContain(`spacemolt server-help ${name}`);
+      expect(output).not.toContain('Server help:');
+      expect(output).not.toContain('spacemolt server-help');
       expect(explanation.stdout.join('\n')).toContain('Category: Missions');
-      expect(explanation.stdout.join('\n')).toContain(
-        `API route: POST /api/v2/spacemolt_shipping/${name.slice('shipping_'.length)}`,
-      );
+      expect(explanation.stdout.join('\n')).toContain(`API route: POST /api/v2/spacemolt_shipping/${action}`);
     }
 
     const misc = captureWriter();
     expect(showCommandGroup('misc', misc.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     const miscOutput = misc.stdout.join('\n');
-    expect(miscOutput).toContain('shipping_block_carrier');
-    expect(miscOutput).toContain('shipping_unblock_carrier');
-    expect(miscOutput).toContain('shipping_list_blocked');
+    expect(miscOutput).toContain('shipping block_carrier');
+    expect(miscOutput).toContain('shipping unblock_carrier');
+    expect(miscOutput).toContain('shipping list_blocked');
+    expect(miscOutput).not.toContain('shipping accept');
   });
 
   test('shipping_reclaim help is curated Missions and shipping_return covers a defaulted package', () => {
@@ -2103,10 +2174,10 @@ describe('help output branches', () => {
     const returned = captureWriter();
     const explanation = captureWriter();
 
-    expect(showCommandHelp('shipping_reclaim', reclaim.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
-    expect(showCommandHelp('shipping_return', returned.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping reclaim', reclaim.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('shipping return', returned.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     expect(
-      showCommandExplanation('shipping_reclaim', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
+      showCommandExplanation('shipping reclaim', explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
     ).toBe(true);
 
     const reclaimOutput = reclaim.stdout.join('\n');
@@ -2114,7 +2185,8 @@ describe('help output branches', () => {
     expect(reclaimOutput).toContain('package:<id>');
     expect(reclaimOutput).toContain('package_in_cargo');
     expect(reclaimOutput).toContain('package_not_here');
-    expect(reclaimOutput).toContain('shipping_track');
+    expect(reclaimOutput).toContain('shipping track');
+    expect(reclaimOutput).not.toContain('shipping_track');
     expect(reclaimOutput).toContain('defaulted');
     expect(reclaimOutput).toContain('claim:<shipment_id>');
     expect(reclaimOutput).toContain('pay_debt');
@@ -2131,11 +2203,11 @@ describe('help output branches', () => {
     expect(reclaimOutput).toContain('does not check docking');
     expect(reclaimOutput).toContain('does not add an error-registry entry');
     expect(reclaimOutput).toContain(
-      'spacemolt shipping_reclaim [package_id=...] [shipment_id=...]  (provide exactly one)',
+      'spacemolt shipping reclaim [package_id=...] [shipment_id=...]  (provide exactly one)',
     );
-    expect(reclaimOutput).toContain('spacemolt shipping_reclaim package_id=package-relief-1');
-    expect(reclaimOutput).toContain('Server help:');
-    expect(reclaimOutput).toContain('spacemolt server-help shipping_reclaim');
+    expect(reclaimOutput).toContain('spacemolt shipping reclaim package_id=package-relief-1');
+    expect(reclaimOutput).not.toContain('Server help:');
+    expect(reclaimOutput).not.toContain('spacemolt server-help');
     expect(explanation.stdout.join('\n')).toContain('Category: Missions');
     expect(explanation.stdout.join('\n')).toContain('API route: POST /api/v2/spacemolt_shipping/reclaim');
 
@@ -2149,7 +2221,7 @@ describe('help output branches', () => {
 
     const misc = captureWriter();
     expect(showCommandGroup('misc', misc.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
-    expect(misc.stdout.join('\n')).toContain('shipping_reclaim');
+    expect(misc.stdout.join('\n')).toContain('shipping reclaim');
   });
 
   test('pay_bounty is curated Taxes help under misc, not Generated API or info', () => {
@@ -2709,7 +2781,8 @@ describe('help output branches', () => {
     expect(generatedSection).not.toContain('arena_status');
     expect(generatedSection).not.toContain('arena_challenge');
     expect(generatedSection).not.toContain('arena status');
-    expect(generatedSection).toContain('shipping_accept');
+    expect(generatedSection).toContain('shipping accept');
+    expect(generatedSection).not.toContain('shipping_accept');
     expect(generatedSection).not.toContain('shipping_list_all');
     expect(generatedSection).not.toMatch(/\n {2}shipping_list(?:\s|\[)/);
     expect(generatedSection).not.toContain('shipping_reclaim');
@@ -2717,7 +2790,8 @@ describe('help output branches', () => {
     expect(generatedSection).not.toContain('shipping_block_carrier');
     expect(generatedSection).not.toContain('shipping_unblock_carrier');
     expect(generatedSection).not.toContain('shipping_list_blocked');
-    expect(generatedSection).toContain('battle_self_destruct');
+    expect(generatedSection).toContain('battle self_destruct');
+    expect(generatedSection).not.toContain('battle_self_destruct');
     expect(generatedSection).not.toContain('ship_fit_preview');
     expect(generatedSection).not.toContain('ship_recruit_personnel');
     expect(generatedSection).not.toContain('ship_treat_personnel');
@@ -3330,7 +3404,9 @@ describe('help output branches', () => {
       { context: { ...context, writer: grouped.writer } },
     );
     expect(grouped.stderr.join('\n')).toContain('Suggestion:');
-    expect(grouped.stderr.join('\n')).not.toContain('Next:');
+    expect(grouped.stderr.join('\n')).toContain(
+      'Next: run "spacemolt get_status" or "spacemolt get_cargo" or "spacemolt list_ships".',
+    );
   });
 
   test('displayError gives station_in_battle a wait-until-the-battle-ends suggestion', () => {
@@ -3808,7 +3884,7 @@ describe('help output branches', () => {
     expect(output).toContain('fixture-not-a-server-quote');
     expect(output).toContain('Suggestion:');
     expect(output).toContain('On faction join');
-    expect(output).toContain('On battle_engage, omit side_id');
+    expect(output).toContain('On battle engage, omit side_id');
     expect(output).not.toContain('spacemolt faction join');
     expect(output).not.toContain('spacemolt join_faction');
     expect(output).not.toContain('This error may be retryable.');
@@ -3826,7 +3902,7 @@ describe('help output branches', () => {
     expect(output).toContain('Error [own_faction_station]');
     expect(output).toContain('fixture-not-a-server-quote');
     expect(output).toContain('Suggestion:');
-    expect(output).toContain('On battle_engage, omit side_id');
+    expect(output).toContain('On battle engage, omit side_id');
     expect(output).not.toContain('Do not retry "spacemolt attack"');
     expect(output).not.toContain('This error may be retryable.');
   });
@@ -4082,10 +4158,10 @@ describe('help output branches', () => {
     expect(capture.stderr.join('\n')).toContain('Optical Fiber Bundle');
     expect(capture.stderr.join('\n')).toContain('optical_fiber_bundle');
     expect(capture.stderr.join('\n')).toContain('This error may be retryable.');
-    expect(capture.stderr.join('\n')).not.toContain('Next:');
+    expect(capture.stderr.join('\n')).toContain('Next: run "spacemolt get_status" or "spacemolt get_commands".');
   });
 
-  test('displayError prints the same table for missing_faction_materials without Next', () => {
+  test('displayError prints the same table for missing_faction_materials', () => {
     const capture = captureWriter();
     const context = missingMaterialsContext(capture.writer);
 
@@ -4097,7 +4173,7 @@ describe('help output branches', () => {
     );
     expect(capture.stderr.join('\n')).toContain('=== Missing materials ===');
     expect(capture.stderr.join('\n')).toContain('Circuit Board');
-    expect(capture.stderr.join('\n')).not.toContain('Next:');
+    expect(capture.stderr.join('\n')).toContain('Next: run "spacemolt get_status" or "spacemolt get_commands".');
   });
 
   test('displayError still prints the missing-materials table in quiet mode', () => {
@@ -4132,7 +4208,7 @@ describe('help output branches', () => {
     expect(capture.stderr[3]).toBe('=== Missing materials ===');
     expect(capture.stderr.join('\n')).toContain('Optical Fiber Bundle');
     expect(capture.stderr.join('\n')).not.toContain('This error may be retryable.');
-    expect(capture.stderr.join('\n')).not.toContain('Next:');
+    expect(capture.stderr.join('\n')).toContain('Next: run "spacemolt get_status" or "spacemolt get_commands".');
   });
 
   test('displayError wraps only the missing-materials title when not plain', () => {
@@ -4364,7 +4440,7 @@ describe('help output branches', () => {
     expect(output).toContain('Suggestion:');
     expect(output).toContain('emergency_warp_device');
     expect(output).toContain('spacemolt get_battle_status');
-    expect(output).toContain('spacemolt battle_stance fire');
+    expect(output).toContain('spacemolt battle stance fire');
     expect(output).toContain('This error may be retryable.');
     expect(output).not.toContain('This is an authentication error.');
     expect(output).not.toContain('spacemolt flee');
@@ -4533,7 +4609,7 @@ describe('help output branches', () => {
     expect(groupedOutput).not.toContain('If the server message names the faction treasury');
     expect(groupedOutput).not.toContain('dry_run');
     expect(groupedOutput).not.toContain('labor');
-    expect(groupedOutput).not.toContain('Next:');
+    expect(groupedOutput).toContain('Next: run "spacemolt get_status" or "spacemolt get_commands".');
 
     const flat = captureWriter();
     displayError(
@@ -4565,7 +4641,7 @@ describe('help output branches', () => {
     expect(groupedOutput).not.toContain('dry_run');
     expect(groupedOutput).not.toContain('labor');
     expect(groupedOutput).not.toContain('50,000');
-    expect(groupedOutput).not.toContain('Next:');
+    expect(groupedOutput).toContain('Next: run "spacemolt get_status" or "spacemolt get_commands".');
 
     const flat = captureWriter();
     displayError(
@@ -5260,11 +5336,11 @@ describe('help output branches', () => {
       expect(output).not.toContain('This error may be retryable.');
       expect(output).not.toContain('This is an authentication error.');
       expect(output).not.toContain('seconds before retrying');
-      if (command === 'mine') {
+      if (command === 'faction_deposit_credits') {
+        expect(output).not.toContain('Next:');
+      } else {
         expect(output).toContain('Next:');
         expect(output).toContain('get_status');
-      } else {
-        expect(output).not.toContain('Next:');
       }
       const suggestion = output.split('\n').find((line) => line.includes('Suggestion:'));
       expect(suggestion).toContain('may already be committed');
@@ -5301,11 +5377,11 @@ describe('help output branches', () => {
       expect(output).not.toContain('This error may be retryable.');
       expect(output).not.toContain('This is an authentication error.');
       expect(output).not.toContain('seconds before retrying');
-      if (command === 'mine') {
+      if (command === 'faction_deposit_credits') {
+        expect(output).not.toContain('Next:');
+      } else {
         expect(output).toContain('Next:');
         expect(output).toContain('get_status');
-      } else {
-        expect(output).not.toContain('Next:');
       }
       const suggestion = output.split('\n').find((line) => line.includes('Suggestion:'));
       expect(suggestion).toContain('Gameplay mutations are paused');

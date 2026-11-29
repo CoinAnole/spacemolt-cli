@@ -188,7 +188,7 @@ describe('runInvocation option isolation', () => {
 
     try {
       const exitCode = await runInvocation(
-        ['--json', 'shipping_quote', 'package_id=package-1', 'destination_base_id=earth-station', 'insured=true'],
+        ['--json', 'shipping', 'quote', 'package_id=package-1', 'destination_base_id=earth-station', 'insured=true'],
         client,
         fakeContext(stdout, stderr, {
           HOME: tempDir,
@@ -231,7 +231,7 @@ describe('runInvocation option isolation', () => {
 
     try {
       const exitCode = await runInvocation(
-        ['--json', '--dry-run', 'shipping_post', 'package-1', 'nova-station', '0'],
+        ['--json', '--dry-run', 'shipping', 'post', 'package-1', 'nova-station', '0'],
         client,
         fakeContext(stdout, stderr, {
           HOME: tempDir,
@@ -265,14 +265,16 @@ describe('runInvocation option isolation', () => {
     };
 
     try {
-      const help = await captureInvocation(['--plain', 'help', 'shipping_quote'], env);
+      const help = await captureInvocation(['--plain', 'help', 'shipping', 'quote'], env);
       const search = await captureInvocation(['--plain', 'commands', '--search', 'shipping quote'], env);
 
       expect(help.exitCode).toBe(0);
       expect(help.stderr).toBe('');
-      expect(help.stdout).toContain('spacemolt shipping_quote');
+      expect(help.stdout).toContain('spacemolt shipping quote');
+      expect(help.stdout).not.toContain('shipping_quote');
       expect(search.exitCode).toBe(0);
-      expect(search.stdout).toContain('shipping_quote');
+      expect(search.stdout).toContain('shipping quote');
+      expect(search.stdout).not.toContain('shipping_quote');
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
@@ -288,7 +290,7 @@ describe('runInvocation option isolation', () => {
 
     try {
       const result = await captureInvocation(
-        ['--json', '--dry-run', 'shipping_quote', 'package_id=package-1', 'destination_base_id=earth-station'],
+        ['--json', '--dry-run', 'shipping', 'quote', 'package_id=package-1', 'destination_base_id=earth-station'],
         env,
       );
       const body = JSON.parse(result.stdout);
@@ -305,6 +307,73 @@ describe('runInvocation option isolation', () => {
         server_request_sent: false,
       });
       expect(body.structuredContent.url).toContain('/api/v2/spacemolt_shipping/quote');
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test('grouped dry runs use spaced human text and flat machine command', async () => {
+    const cases = [
+      {
+        argv: ['shipping', 'post', 'package-1', 'nova-station', '5000'],
+        display: 'shipping post',
+        command: 'shipping_post',
+        url: '/api/v2/spacemolt_shipping/post',
+      },
+      {
+        argv: ['battle', 'engage'],
+        display: 'battle engage',
+        command: 'battle_engage',
+        url: '/api/v2/spacemolt_battle/engage',
+      },
+      {
+        argv: ['battle', 'self_destruct'],
+        display: 'battle self_destruct',
+        command: 'battle_self_destruct',
+        url: '/api/v2/spacemolt_battle/self_destruct',
+      },
+      {
+        argv: ['captains_log', 'add', 'note'],
+        display: 'captains_log add',
+        command: 'captains_log_add',
+        url: '/api/v2/spacemolt_social/captains_log_add',
+      },
+      {
+        argv: ['personal_facility', 'build', 'quarters'],
+        display: 'personal_facility build',
+        command: 'personal_facility_build',
+        url: '/api/v2/spacemolt_facility/personal_build',
+      },
+    ];
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-runner-grouped-dry-run-'));
+    const env = {
+      HOME: tempDir,
+      XDG_CONFIG_HOME: path.join(tempDir, 'config'),
+      SPACEMOLT_NO_UPDATE_CHECK: 'true',
+    };
+    try {
+      for (const entry of cases) {
+        const human = await captureInvocation(['--plain', '--no-timestamp', '--dry-run', ...entry.argv], env);
+        expect(human.exitCode, entry.display).toBe(0);
+        expect(human.stderr, entry.display).toBe('');
+        expect(human.stdout, entry.display).toContain(`Dry run: ${entry.display}`);
+        expect(human.stdout, entry.display).not.toContain(`Dry run: ${entry.command}`);
+
+        const machine = await captureInvocation(
+          ['--plain', '--no-timestamp', '--compact', '--dry-run', ...entry.argv],
+          env,
+        );
+        expect(machine.exitCode, entry.command).toBe(0);
+        const body = JSON.parse(machine.stdout) as {
+          command?: string;
+          url?: string;
+          payload?: Record<string, unknown>;
+        };
+        expect(body.command, entry.command).toBe(entry.command);
+        expect(body.url, entry.command).toContain(entry.url);
+        expect(body.url, entry.command).not.toContain('/api/v2/spacemolt/self_destruct');
+        expect(body.payload, entry.command).not.toHaveProperty('action');
+      }
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
@@ -412,7 +481,7 @@ describe('runInvocation option isolation', () => {
 
     try {
       const exitCode = await runInvocation(
-        ['--json', 'shipping_accept', 'cache_only=accepted'],
+        ['--json', 'shipping', 'accept', 'cache_only=accepted'],
         client,
         fakeContext(stdout, stderr, {
           HOME: tempDir,
@@ -627,7 +696,7 @@ describe('runInvocation option isolation', () => {
     const bundledStdout: string[] = [];
     const bundledStderr: string[] = [];
     const bundledExitCode = await runInvocation(
-      ['--plain', 'commands', '--search', 'shipping_quote'],
+      ['--plain', 'commands', '--search', 'shipping quote'],
       undefined,
       fakeContext(bundledStdout, bundledStderr, {
         HOME: tempDir,
@@ -638,7 +707,8 @@ describe('runInvocation option isolation', () => {
 
     expect(bundledExitCode).toBe(0);
     expect(bundledStderr).toEqual([]);
-    expect(bundledStdout.join('\n')).toContain('shipping_quote');
+    expect(bundledStdout.join('\n')).toContain('shipping quote');
+    expect(bundledStdout.join('\n')).not.toContain('shipping_quote');
   });
 
   test('an invalid cache falls back to bundled generated routes', async () => {
@@ -659,7 +729,7 @@ describe('runInvocation option isolation', () => {
     );
 
     try {
-      const result = await captureInvocation(['--plain', 'help', 'shipping_quote'], {
+      const result = await captureInvocation(['--plain', 'help', 'shipping', 'quote'], {
         HOME: tempDir,
         XDG_CONFIG_HOME: configHome,
         SPACEMOLT_NO_UPDATE_CHECK: 'true',
@@ -667,7 +737,8 @@ describe('runInvocation option isolation', () => {
 
       expect(result.exitCode).toBe(0);
       expect(result.stderr).toBe('');
-      expect(result.stdout).toContain('spacemolt shipping_quote');
+      expect(result.stdout).toContain('spacemolt shipping quote');
+      expect(result.stdout).not.toContain('shipping_quote');
       expect(result.stdout).not.toContain('claim_commission');
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });

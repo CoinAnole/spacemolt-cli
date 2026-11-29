@@ -10,4 +10,4 @@ Your side: 2   Opponent side: 1
   1    | opponent | Rook          | player-13
   2    | yours    | Kestrel (you) | player-77
 
-Next: get_battle_status · battle_target <pilot> · battle_stance <stance>
+Next: get_battle_status · battle target <pilot> · battle stance <stance>

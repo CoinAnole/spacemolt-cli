@@ -71,6 +71,17 @@ function bashCommandCaseBody(completion: string, command: string): string {
   );
 }
 
+function bashNestedActionBody(completion: string, group: string, action: string): string {
+  const escapedGroup = group.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const start = completion.search(new RegExp(`^    ${escapedGroup}\\)\\n`, 'm'));
+  if (start < 0) return '';
+  const rest = completion.slice(start);
+  const end = rest.search(/^ {4};;/m);
+  const groupBody = end < 0 ? rest : rest.slice(0, end);
+  const escapedAction = action.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return groupBody.match(new RegExp(`^ {8}${escapedAction}\\)\\n(?<body>[\\s\\S]*?)^ {10};;`, 'm'))?.groups?.body ?? '';
+}
+
 function fishCommandLines(completion: string, command: string): string[] {
   return completion.split('\n').filter((line) => line.includes(`__fish_seen_subcommand_from ${command}`));
 }
@@ -451,15 +462,24 @@ describe('shell completion generation', () => {
   });
 
   test('bundled generated commands appear in runtime and static completion', () => {
-    const values = completeWords({ shell: 'fish', words: ['spacemolt', 'shipping_q'], current: 'shipping_q' }).map(
+    const values = completeWords({ shell: 'fish', words: ['spacemolt', 'shipping'], current: 'shipping' }).map(
+      (candidate) => candidate.value,
+    );
+    const quote = completeWords({ shell: 'fish', words: ['spacemolt', 'shipping', 'q'], current: 'q' }).map(
       (candidate) => candidate.value,
     );
     const bash = generateCompletion('bash');
     const fish = generateCompletion('fish');
 
-    expect(values).toContain('shipping_quote');
-    expect(bash).toContain('shipping_quote');
+    expect(values).toContain('shipping');
+    expect(values).not.toContain('shipping_quote');
+    expect(quote).toContain('quote');
+    expect(bash).toContain('shipping');
+    expect(bash).not.toContain('shipping_quote');
     expect(fish).toContain(
+      'complete -c spacemolt -n "__spacemolt_no_dynamic_complete; and __fish_use_subcommand" -a shipping',
+    );
+    expect(fish).not.toContain(
       'complete -c spacemolt -n "__spacemolt_no_dynamic_complete; and __fish_use_subcommand" -a shipping_quote',
     );
   });
@@ -493,16 +513,22 @@ describe('shell completion generation', () => {
     expect(fish).not.toContain('salvage_service_prize');
   });
 
-  test('curated shipping_list remains available in runtime and static completion', () => {
-    const values = completeWords({ shell: 'fish', words: ['spacemolt', 'shipping_l'], current: 'shipping_l' }).map(
+  test('curated shipping list remains available in runtime and static completion', () => {
+    const values = completeWords({ shell: 'fish', words: ['spacemolt', 'shi'], current: 'shi' }).map(
+      (candidate) => candidate.value,
+    );
+    const actions = completeWords({ shell: 'fish', words: ['spacemolt', 'shipping', 'l'], current: 'l' }).map(
       (candidate) => candidate.value,
     );
     const bash = generateCompletion('bash');
     const fish = generateCompletion('fish');
 
-    expect(values).toContain('shipping_list');
-    expect(bash).toContain('shipping_list');
-    expect(fish).toContain(
+    expect(values).toContain('shipping');
+    expect(values).not.toContain('shipping_list');
+    expect(actions).toEqual(expect.arrayContaining(['list', 'list_all', 'list_blocked']));
+    expect(bash).not.toContain('shipping_list)');
+    expect(fish).toContain('__spacemolt_seen_group_without_action shipping');
+    expect(fish).not.toContain(
       'complete -c spacemolt -n "__spacemolt_no_dynamic_complete; and __fish_use_subcommand" -a shipping_list',
     );
   });
@@ -892,7 +918,7 @@ describe('shell completion generation', () => {
     const stdout: string[] = [];
     const stderr: string[] = [];
 
-    const exitCode = await runInvocation(['__complete', 'fish', '--', 'spacemolt', 'shipping_q'], undefined, {
+    const exitCode = await runInvocation(['__complete', 'fish', '--', 'spacemolt', 'shipping', 'q'], undefined, {
       env: {
         HOME: home,
         XDG_CONFIG_HOME: path.join(home, '.config'),
@@ -915,7 +941,8 @@ describe('shell completion generation', () => {
 
     expect(exitCode).toBe(0);
     expect(stderr).toEqual([]);
-    expect(stdout.join('')).toContain('shipping_quote\t');
+    expect(stdout.join('')).toContain('quote\t');
+    expect(stdout.join('')).not.toContain('shipping_quote\t');
   });
 
   test('hidden __complete uses the profile typed in completion words before the command', async () => {
@@ -1173,8 +1200,11 @@ describe('shell completion generation', () => {
   test('shipping_list completion keeps generated filter fields and sort values', () => {
     const fish = generateCompletion('fish');
     const bash = generateCompletion('bash');
-    const bashBody = bashCommandCaseBody(bash, 'shipping_list');
-    const fishLines = fishCommandLines(fish, 'shipping_list').join('\n');
+    const bashBody = bashNestedActionBody(bash, 'shipping', 'list');
+    const fishLines = fish
+      .split('\n')
+      .filter((line) => line.includes('__spacemolt_seen_nested_command shipping list'))
+      .join('\n');
 
     expect(bashBody).toContain('filter_destination=');
     expect(bashBody).toContain('filter_shipper=');

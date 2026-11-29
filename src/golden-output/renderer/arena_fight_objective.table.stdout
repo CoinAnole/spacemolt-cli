@@ -15,4 +15,4 @@ Waves: Second Wind @ tick 20 and when 2 left (2× Crimson Skirmisher (Fighter))
   1    | enemy | Crimson Skirmisher 3 | npc-cs-3 
   2    | yours | Coin (you)           | player-12
 
-Next: get_battle_status · battle_target <pilot> · battle_stance <stance>
+Next: get_battle_status · battle target <pilot> · battle stance <stance>

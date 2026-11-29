@@ -436,6 +436,39 @@ test('renders direct and mutation contract responses with action-specific headin
   }
 });
 
+test('display names keep the same freight contract and settlement titles', () => {
+  const posted = output('shipping post', {
+    details: { action: 'post', contract },
+    player: { credits: 10 },
+    ship: {},
+    cargo: [],
+  });
+  const accepted = output('shipping accept', {
+    details: { action: 'accept', contract },
+    player: { credits: 10 },
+    ship: {},
+    cargo: [],
+  });
+  expect(posted).toContain('=== Posted Freight Contract ===');
+  expect(accepted).toContain('=== Accepted Freight Contract ===');
+
+  const settlements: Array<[string, string]> = [
+    ['shipping deliver', 'Freight Delivered'],
+    ['shipping return', 'Freight Returned'],
+    ['shipping reclaim', 'Freight Reclaimed'],
+    ['shipping cancel', 'Freight Contract Canceled'],
+  ];
+  for (const [command, heading] of settlements) {
+    const stdout = output(command, {
+      details: { action: command.slice('shipping '.length), contract },
+      player: { credits: 10 },
+      ship: {},
+      cargo: [],
+    });
+    expect(stdout).toContain(`=== ${heading} ===`);
+  }
+});
+
 test('renders the shipping_get delivered_at branch', () => {
   const stdout = output('shipping_get', {
     action: 'get',

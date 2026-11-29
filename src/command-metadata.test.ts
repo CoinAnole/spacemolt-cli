@@ -1653,7 +1653,7 @@ describe('command metadata', () => {
   });
 
   test('battle_engage help only offers joining an existing battle', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.allCommands.battle_engage;
+    const config = COMMANDS.battle_engage;
     expect(config?.required ?? []).toEqual([]);
     expect(config?.usage).toContain('[side_id]');
     expect(config?.usage).toContain('numeric');
@@ -1661,12 +1661,12 @@ describe('command metadata', () => {
     expect(config?.description).toContain('cannot start a battle');
     expect(config?.description).toContain('faction-based auto-assignment');
     expect(config?.description).toContain('Does not cost a tick');
-    expect(config?.example).toBe('spacemolt battle_engage 1');
+    expect(config?.example).toBe('spacemolt battle engage 1');
     expect(config?.seeAlso).toEqual(
       expect.arrayContaining(['attack', 'get_battle_status', 'battle_target', 'battle_stance']),
     );
     expect(COMMANDS.battle_engage?.schema?.side_id?.type).toBe('integer');
-    expect(convertPayloadTypes({ side_id: '2' }, 'battle_engage')).toEqual({ side_id: 2 });
+    expect(convertPayloadTypes({ side_id: '2' }, 'battle_engage', internalCommandRegistry)).toEqual({ side_id: 2 });
 
     const sideId = COMMANDS.battle_engage?.schema?.side_id;
     expect(sideId?.description).toContain('own_faction_station');
@@ -1676,7 +1676,7 @@ describe('command metadata', () => {
     expect(sideId?.description).not.toContain('a war joins');
     expect(sideId?.description).not.toContain('and your drones, no longer open a side');
 
-    const help = captureHelp('battle_engage');
+    const help = captureHelp('battle engage');
     expect(help).toContain('[side_id]');
     expect(help).toContain('cannot start a battle');
     expect(help).toContain('faction-based auto-assignment');
@@ -1705,7 +1705,7 @@ describe('command metadata', () => {
         'Engaging calls your fleet, faction and mutual allies undocked in the system to your side.',
       );
       expect(text).toContain(
-        'Allies that set ally_battle_opt_out stay out, and they can still join with battle_engage.',
+        'Allies that set ally_battle_opt_out stay out, and they can still join with battle engage.',
       );
       expect(text).toContain('A pilot who has left a battle is not called back.');
       expect(text).toContain(PIRATE_SUPPORT_SHIP_HELP);
@@ -1747,9 +1747,9 @@ describe('command metadata', () => {
 
   test('tactical battle commands document that only reload costs a tick', () => {
     for (const command of ['battle_advance', 'battle_retreat', 'battle_stance', 'battle_target', 'battle_engage']) {
-      const config = BUNDLED_COMMAND_REGISTRY.allCommands[command];
+      const config = COMMANDS[command];
       expect(config?.description).toContain('Does not cost a tick');
-      expect(captureHelp(command)).toContain('Does not cost a tick');
+      expect(captureHelp(command.replace('battle_', 'battle '))).toContain('Does not cost a tick');
     }
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.reload?.description).toContain('only battle command that costs a tick');
     expect(captureHelp('reload')).toContain('only battle command that costs a tick');
@@ -2009,7 +2009,7 @@ describe('command metadata', () => {
   });
 
   test('battle_stance documents board, optional target, and server-required marines', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.commands.battle_stance;
+    const config = COMMANDS.battle_stance;
     expect(config?.usage).toContain('[target]');
     expect(config?.usage).toContain('[marines=N]');
     expect(config?.usage).toContain('intent=capture|plunder');
@@ -2020,7 +2020,7 @@ describe('command metadata', () => {
     expect(config?.description).toContain('board');
     expect(config?.description).toContain('marines');
     expect(config?.description).toContain('Does not cost a tick');
-    expect(config?.example).toBe('spacemolt battle_stance board pirate-1 marines=8');
+    expect(config?.example).toBe('spacemolt battle stance board pirate-1 marines=8');
     expect(config?.discoverWith).toEqual(expect.arrayContaining(['get_battle_status']));
     expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.battle_stance?.positionals).toEqual(['stance', 'target']);
     expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.battle_stance?.aliases).toEqual({
@@ -2058,7 +2058,7 @@ describe('command metadata', () => {
     expect(config?.schema?.target?.description?.startsWith(generatedTarget ?? '')).toBe(true);
 
     const description = config?.description ?? '';
-    const help = captureHelp('battle_stance');
+    const help = captureHelp('battle stance');
     for (const text of [description, help]) {
       expect(text).toContain(WILDLIFE_FLEE_WINDOW_HELP);
       expect(text.indexOf('Set your battle stance')).toBeLessThan(text.indexOf(WILDLIFE_FLEE_WINDOW_HELP));
@@ -2097,14 +2097,14 @@ describe('command metadata', () => {
   });
 
   test('battle_default_stance documents the opening stance and does not add board', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.commands.battle_default_stance;
+    const config = COMMANDS.battle_default_stance;
     expect(config).toBeDefined();
     if (!config) throw new Error('battle_default_stance command is missing');
 
     expect(config.usage).toBe('<stance>');
     expect(config.args).toEqual(['stance']);
     expect(config.required).toEqual(['stance']);
-    expect(config.example).toBe('spacemolt battle_default_stance auto');
+    expect(config.example).toBe('spacemolt battle default_stance auto');
     expect(config.seeAlso).toEqual(['get_ship', 'battle_stance']);
     expect(config.category).toBe('Battle');
     expect(config.category).not.toBe('Generated API');
@@ -2119,7 +2119,7 @@ describe('command metadata', () => {
     expect(config.description).not.toBe(GENERATED_API_ROUTES['POST /api/v2/spacemolt_battle/default_stance']?.summary);
 
     const description = config.description ?? '';
-    const help = captureHelp('battle_default_stance');
+    const help = captureHelp('battle default_stance');
     for (const text of [description, help]) {
       expect(text).toContain('auto, fire, evade, brace, or flee');
       expect(text).toContain('auto is fire when the ship has a weapon or a remote repairer, and flee otherwise');
@@ -2135,11 +2135,11 @@ describe('command metadata', () => {
     expect(help).toContain('<stance>');
     expect(help).toContain('stance -> id');
     expect(help).toContain('See also:');
-    expect(help).toContain('get_ship, battle_stance');
-    expect(help).toContain('spacemolt battle_default_stance auto');
+    expect(help).toContain('get_ship, battle stance');
+    expect(help).toContain('spacemolt battle default_stance auto');
 
     expect(captureFullHelp()).toContain(
-      'battle_default_stance <stance>  Opening stance when pulled in (auto/fire/evade/brace/flee)',
+      'battle default_stance <stance>  Opening stance when pulled in (auto/fire/evade/brace/flee)',
     );
 
     const completionArgs = completionArgsForCommand('battle_default_stance', config);
@@ -2154,7 +2154,7 @@ describe('command metadata', () => {
       expect(text).toContain(
         'An omitted default_stance key means auto: fire with a weapon or remote repairer, else flee.',
       );
-      expect(text).toContain('battle_default_stance sets it');
+      expect(text).toContain('battle default_stance sets it');
       expect(text).not.toContain('`');
     }
     for (const command of ['get_status', 'get_state'] as const) {
@@ -2165,12 +2165,12 @@ describe('command metadata', () => {
   });
 
   test('battle_target help documents ID or name targeting for any combatant', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.commands.battle_target;
+    const config = COMMANDS.battle_target;
     expect(config?.usage).toContain('target_id_or_name');
     expect(config?.description).toContain('intact prizes');
     expect(config?.description).toContain('A target whose grant of safe passage binds you returns safe_passage.');
     expect(config?.description).not.toContain('grantor_id');
-    expect(config?.example).toBe('spacemolt battle_target "Pirate Skiff"');
+    expect(config?.example).toBe('spacemolt battle target "Pirate Skiff"');
     expect(config?.seeAlso).toEqual(expect.arrayContaining(['get_battle_status']));
     // Positional stays target_id (wire alias → id); not exposed on assembled CommandConfig
     expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.battle_target?.positionals).toEqual(['target_id']);
@@ -2185,7 +2185,7 @@ describe('command metadata', () => {
       'Underscore aliases resolve hyphenated IDs on the server (pirate_1 matches pirate-1).',
     );
 
-    const help = captureHelp('battle_target');
+    const help = captureHelp('battle target');
     expect(help).toContain('target_id_or_name');
     expect(help).toContain('intact prizes');
     expect(help).toContain('A target whose grant of safe passage binds you returns safe_passage.');
@@ -6218,18 +6218,22 @@ describe('command metadata', () => {
       // MCP-only auth helpers remain generated fallbacks (not curated CLI commands).
       'auth_login_link',
       'auth_login_link_poll',
-      'battle_self_destruct',
       'ship_generator',
-      'shipping_accept',
-      'shipping_cancel',
-      'shipping_pay_debt',
     ]);
-    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_accept?.category).toBe('Generated API');
-    const shippingProfile = BUNDLED_COMMAND_REGISTRY.commands.shipping_profile;
+    for (const [group, action] of [
+      ['shipping', 'accept'],
+      ['shipping', 'cancel'],
+      ['shipping', 'pay_debt'],
+      ['battle', 'self_destruct'],
+    ] as const) {
+      expect(BUNDLED_COMMAND_REGISTRY.commandGroups[group]?.actions[action]?.config.category).toBe('Generated API');
+      expect(BUNDLED_COMMAND_REGISTRY.commands[`${group}_${action}`]).toBeUndefined();
+    }
+    const shippingProfile = COMMANDS.shipping_profile;
     if (!shippingProfile) throw new Error('shipping_profile command missing');
     expect(shippingProfile.category).toBe('Missions');
     expect(shippingProfile.usage).toBe('[carrier=player|faction]');
-    expect(shippingProfile.example).toBe('spacemolt shipping_profile');
+    expect(shippingProfile.example).toBe('spacemolt shipping profile');
     expect(shippingProfile.route).toEqual({ tool: 'spacemolt_shipping', action: 'profile', method: 'POST' });
     expect(shippingProfile.schema?.carrier?.enum).toEqual(['player', 'faction']);
     expect(shippingProfile.description).toContain('recovery_deliveries_remaining');
@@ -6320,7 +6324,7 @@ describe('command metadata', () => {
     expect(COMMANDS.faction_personnel).toBeDefined();
     expect(BUNDLED_COMMAND_REGISTRY.commands.faction_personnel).toBeUndefined();
     expect(BUNDLED_COMMAND_REGISTRY.commands.pay_bounty?.category).not.toBe('Generated API');
-    const shippingList = BUNDLED_COMMAND_REGISTRY.commands.shipping_list;
+    const shippingList = COMMANDS.shipping_list;
     if (!shippingList) throw new Error('shipping_list command missing');
     expect(shippingList).toMatchObject({
       args: [
@@ -6338,7 +6342,7 @@ describe('command metadata', () => {
       usage:
         '[eligible_as=player|faction] [filter_destination=...] [filter_service_level=standard|priority] [filter_shipper=...] [include_ineligible=true/false] [sort=reward|distance|age] [page=...] [per_page=...]',
       example:
-        'spacemolt shipping_list filter_destination=sirius_observatory_station filter_service_level=priority sort=distance',
+        'spacemolt shipping list filter_destination=sirius_observatory_station filter_service_level=priority sort=distance',
       category: 'Missions',
       discoverWith: ['get_status'],
       seeAlso: ['shipping_list_all', 'shipping_active', 'shipping_quote', 'shipping_accept', 'shipping_profile'],
@@ -6356,7 +6360,7 @@ describe('command metadata', () => {
     });
     expect(shippingList.schema?.filter_origin).toBeUndefined();
     expect(shippingList.description).not.toContain('filter_origin');
-    const shippingListAll = BUNDLED_COMMAND_REGISTRY.commands.shipping_list_all;
+    const shippingListAll = COMMANDS.shipping_list_all;
     if (!shippingListAll) throw new Error('shipping_list_all command missing');
     expect(shippingListAll).toMatchObject({
       args: [
@@ -6374,7 +6378,7 @@ describe('command metadata', () => {
         'List posted freight contracts at charted stations. You must be docked at a station with a mission service. filter_origin limits that board to one origin station, a station base ID or station POI ID. Accepting a contract still means flying to its origin. include_ineligible=true also shows runs the eligible_as carrier cannot accept yet. The client does not check the mission service, does not decide which stations are charted, does not filter rows, and does not travel.',
       usage:
         '[eligible_as=player|faction] [filter_destination=...] [filter_origin=...] [filter_service_level=standard|priority] [filter_shipper=...] [include_ineligible=true/false] [sort=reward|distance|age] [page=...] [per_page=...]',
-      example: 'spacemolt shipping_list_all filter_origin=sirius_observatory_station include_ineligible=true',
+      example: 'spacemolt shipping list_all filter_origin=sirius_observatory_station include_ineligible=true',
       category: 'Missions',
       discoverWith: ['get_status'],
       seeAlso: ['shipping_list', 'shipping_accept'],
@@ -6386,7 +6390,7 @@ describe('command metadata', () => {
       },
     });
     expect(shippingListAll.route.defaults).toBeUndefined();
-    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_list_all?.category).not.toBe('Generated API');
+    expect(COMMANDS.shipping_list_all?.category).not.toBe('Generated API');
     expect(Object.keys(shippingList.aliases ?? {})).toHaveLength(0);
     expect(shippingList.route.defaults).toBeUndefined();
     expect(
@@ -6396,8 +6400,14 @@ describe('command metadata', () => {
           commandConfig.route.tool === 'spacemolt_shipping' &&
           commandConfig.route.action === 'list',
       ),
-    ).toHaveLength(1);
-    const shippingActive = BUNDLED_COMMAND_REGISTRY.commands.shipping_active;
+    ).toHaveLength(0);
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.shipping?.actions.list?.config.route).toEqual({
+      tool: 'spacemolt_shipping',
+      action: 'list',
+      method: 'POST',
+    });
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.shipping?.actions.list?.config.category).toBe('Missions');
+    const shippingActive = COMMANDS.shipping_active;
     if (!shippingActive) throw new Error('shipping_active command missing');
     // Avoid expect.arrayContaining / stringContaining inside toMatchObject on registry
     // objects — bun:test can replace matched properties with matcher instances.
@@ -6405,7 +6415,7 @@ describe('command metadata', () => {
     expect(shippingActive.description).toContain('defaulted contract you shipped');
     expect(shippingActive.description).toContain('last_known_location');
     expect(shippingActive.description).not.toContain('live freight');
-    expect(shippingActive.example).toBe('spacemolt shipping_active');
+    expect(shippingActive.example).toBe('spacemolt shipping active');
     expect(shippingActive.category).toBe('Missions');
     expect(shippingActive.discoverWith).toEqual(['get_status', 'get_cargo', 'shipping_list']);
     expect(shippingActive.seeAlso).toEqual([
@@ -6431,7 +6441,7 @@ describe('command metadata', () => {
       ['shipping_deliver', '[package_id=...] [shipment_id=...]  (provide exactly one)', 'deliver'],
       ['shipping_return', '[package_id=...] [shipment_id=...]  (provide exactly one)', 'return'],
     ] as const) {
-      const cmd = BUNDLED_COMMAND_REGISTRY.commands[name];
+      const cmd = COMMANDS[name];
       if (!cmd) throw new Error(`${name} command missing`);
       expect(cmd.usage).toBe(usage);
       expect(cmd.category).toBe('Missions');
@@ -6443,7 +6453,7 @@ describe('command metadata', () => {
       expect(cmd.schema?.package_id?.type).toBe('string');
       expect(cmd.schema?.shipment_id?.type).toBe('string');
     }
-    const shippingReclaim = BUNDLED_COMMAND_REGISTRY.commands.shipping_reclaim;
+    const shippingReclaim = COMMANDS.shipping_reclaim;
     if (!shippingReclaim) throw new Error('shipping_reclaim command missing');
     expect(shippingReclaim.usage).toBe('[package_id=...] [shipment_id=...]  (provide exactly one)');
     expect(shippingReclaim.category).toBe('Missions');
@@ -6452,7 +6462,8 @@ describe('command metadata', () => {
     expect(shippingReclaim.description).toContain('Manage Treasury');
     expect(shippingReclaim.description).toContain('package_in_cargo');
     expect(shippingReclaim.description).toContain('package_not_here');
-    expect(shippingReclaim.description).toContain('shipping_track');
+    expect(shippingReclaim.description).toContain('shipping track');
+    expect(shippingReclaim.description).not.toContain('shipping_track');
     expect(shippingReclaim.description).toContain('defaulted');
     expect(shippingReclaim.description).toContain('claim:<shipment_id>');
     expect(shippingReclaim.description).toContain('pay_debt');
@@ -6475,13 +6486,11 @@ describe('command metadata', () => {
     expect(shippingReclaim.schema?.package_id?.type).toBe('string');
     expect(shippingReclaim.schema?.package_id?.description).toContain('package:<id>');
     expect(shippingReclaim.schema?.shipment_id?.type).toBe('string');
-    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_return?.description).toContain('defaulted sealed package');
-    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_return?.description).toContain('debt_cleared');
-    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_return?.description).toContain(
-      'does not decide who holds the package',
-    );
-    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_track?.schema?.limit?.type).toBe('integer');
-    const deliverHelp = BUNDLED_COMMAND_REGISTRY.commands.shipping_deliver?.description ?? '';
+    expect(COMMANDS.shipping_return?.description).toContain('defaulted sealed package');
+    expect(COMMANDS.shipping_return?.description).toContain('debt_cleared');
+    expect(COMMANDS.shipping_return?.description).toContain('does not decide who holds the package');
+    expect(COMMANDS.shipping_track?.schema?.limit?.type).toBe('integer');
+    const deliverHelp = COMMANDS.shipping_deliver?.description ?? '';
     expect(deliverHelp).toContain('(20 + 20 × contract.route_hops)');
     expect(deliverHelp).toContain('tier 1: 1, tier 2: 2, tier 3: 4, tier 4: 7, tier 5: 12');
     expect(deliverHelp).toContain('paid on time or late');
@@ -6490,7 +6499,7 @@ describe('command metadata', () => {
     );
     expect(deliverHelp).toContain('piloting already at its maximum');
     expect(deliverHelp).toContain('An omitted key is not a sent 0');
-    const shippingQuote = BUNDLED_COMMAND_REGISTRY.commands.shipping_quote;
+    const shippingQuote = COMMANDS.shipping_quote;
     if (!shippingQuote) throw new Error('shipping_quote command missing');
     expect(shippingQuote).toMatchObject({
       required: ['package_id', 'destination_base_id'],
@@ -6512,7 +6521,7 @@ describe('command metadata', () => {
     expect(shippingQuote.schema?.max_recent_defaults).toMatchObject({ type: 'integer' });
     expect(shippingQuote.schema?.max_recent_defaults).not.toHaveProperty('minimum');
     expect(shippingQuote.schema?.max_recent_defaults).not.toHaveProperty('maximum');
-    const shippingPost = BUNDLED_COMMAND_REGISTRY.commands.shipping_post;
+    const shippingPost = COMMANDS.shipping_post;
     if (!shippingPost) throw new Error('shipping_post command missing');
     expect(shippingPost).toMatchObject({
       args: ['package_id', 'destination_base_id', 'base_reward'],
@@ -6539,8 +6548,8 @@ describe('command metadata', () => {
     expect(shippingPost.schema?.max_recent_defaults).toMatchObject({ type: 'integer' });
     expect(shippingPost.schema?.max_recent_defaults).not.toHaveProperty('minimum');
     expect(shippingPost.schema?.max_recent_defaults).not.toHaveProperty('maximum');
-    const shippingGet = BUNDLED_COMMAND_REGISTRY.commands.shipping_get;
-    const shippingTrack = BUNDLED_COMMAND_REGISTRY.commands.shipping_track;
+    const shippingGet = COMMANDS.shipping_get;
+    const shippingTrack = COMMANDS.shipping_track;
     for (const description of [shippingGet?.description, shippingTrack?.description]) {
       expect(description).toContain('including a closed one');
       expect(description).toContain('package:<id>');
@@ -6560,14 +6569,14 @@ describe('command metadata', () => {
       type: 'integer',
     });
     expect(shippingQuote.schema?.base_reward).not.toHaveProperty('minimum');
-    const postHelp = captureHelp('shipping_post');
-    const quoteHelp = captureHelp('shipping_quote');
+    const postHelp = captureHelp('shipping post');
+    const quoteHelp = captureHelp('shipping quote');
     expect(postHelp).toContain('package:<id>');
     expect(postHelp).toContain('POI');
-    expect(postHelp).toContain('spacemolt shipping_post package:package-1');
+    expect(postHelp).toContain('spacemolt shipping post package:package-1');
     expect(quoteHelp).toContain('package:<id>');
     expect(quoteHelp).toContain('POI');
-    expect(quoteHelp).toContain('spacemolt shipping_quote package:package-1');
+    expect(quoteHelp).toContain('spacemolt shipping quote package:package-1');
     expect(postHelp).toContain('[max_recent_defaults=...]');
     expect(quoteHelp).toContain('[max_recent_defaults=...]');
     expect(postHelp).toContain('0 accepts only a carrier with a clean week');
@@ -6612,7 +6621,7 @@ describe('command metadata', () => {
       ['shipping_list_blocked', 'POST /api/v2/spacemolt_shipping/list_blocked', 'list_blocked'],
     ] as const;
     for (const [name, route, action] of cases) {
-      const command = BUNDLED_COMMAND_REGISTRY.commands[name];
+      const command = COMMANDS[name];
       const generatedRoute = GENERATED_API_ROUTES[route];
       if (!command) throw new Error(`${name} command missing`);
       if (!generatedRoute) throw new Error(`${route} missing`);
@@ -6640,9 +6649,9 @@ describe('command metadata', () => {
       expect(command.discoverWith).toEqual(['shipping_active']);
     }
 
-    const block = BUNDLED_COMMAND_REGISTRY.commands.shipping_block_carrier;
-    const unblock = BUNDLED_COMMAND_REGISTRY.commands.shipping_unblock_carrier;
-    const listed = BUNDLED_COMMAND_REGISTRY.commands.shipping_list_blocked;
+    const block = COMMANDS.shipping_block_carrier;
+    const unblock = COMMANDS.shipping_unblock_carrier;
+    const listed = COMMANDS.shipping_list_blocked;
     expect(block?.usage).toBe('<blocked_carrier_type> <blocked_carrier_id> [shipper=player|faction]');
     expect(unblock?.usage).toBe(block?.usage);
     expect(listed?.usage).toBe('[shipper=player|faction]');
@@ -6652,14 +6661,16 @@ describe('command metadata', () => {
     expect(block?.schema?.shipper?.enum).toEqual(['player', 'faction']);
     expect(listed?.args).toEqual(['shipper']);
     expect(listed?.required).toBeUndefined();
-    expect(block?.example).toBe('spacemolt shipping_block_carrier player carrier-vale');
-    expect(unblock?.example).toBe('spacemolt shipping_unblock_carrier faction haulers-guild');
-    expect(listed?.example).toBe('spacemolt shipping_list_blocked');
+    expect(block?.example).toBe('spacemolt shipping block_carrier player carrier-vale');
+    expect(unblock?.example).toBe('spacemolt shipping unblock_carrier faction haulers-guild');
+    expect(listed?.example).toBe('spacemolt shipping list_blocked');
     expect(block?.seeAlso).toEqual(['shipping_unblock_carrier', 'shipping_list_blocked', 'shipping_post']);
     expect(unblock?.seeAlso).toEqual(['shipping_block_carrier', 'shipping_list_blocked', 'shipping_post']);
     expect(listed?.seeAlso).toEqual(['shipping_block_carrier', 'shipping_unblock_carrier', 'shipping_post']);
 
-    const parsed = parseArgs(['shipping_block_carrier', 'faction', 'haulers-guild', 'shipper=player']);
+    const parsed = parseArgs(['shipping_block_carrier', 'faction', 'haulers-guild', 'shipper=player'], {
+      registry: internalCommandRegistry,
+    });
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
     expect(parsed.payload).toEqual({
@@ -7844,7 +7855,7 @@ describe('command metadata', () => {
     expect(
       routes.some((route) => route.tool === 'spacemolt_storage' && ['jettison', 'loot', 'view'].includes(route.action)),
     ).toBe(false);
-    expect(BUNDLED_COMMAND_REGISTRY.commands.shipping_help).toBeUndefined();
+    expect(COMMANDS.shipping_help).toBeUndefined();
   });
 
   test('command registry can limit fallback commands to dynamic generated routes', () => {
@@ -8203,11 +8214,21 @@ describe('command metadata', () => {
             : fishTopLevelCommandWords(completion);
 
       expect(topLevel, shell).toContain('arena');
+      expect(topLevel, shell).toContain('battle');
+      expect(topLevel, shell).toContain('captains_log');
       expect(topLevel, shell).toContain('commission');
       expect(topLevel, shell).toContain('faction');
       expect(topLevel, shell).toContain('facility');
+      expect(topLevel, shell).toContain('personal_facility');
+      expect(topLevel, shell).toContain('shipping');
       expect(topLevel, shell).toContain('trade');
       expect(topLevel, shell).not.toContain('arena_challenge');
+      expect(topLevel, shell).not.toContain('shipping_post');
+      expect(topLevel, shell).not.toContain('shipping_quote');
+      expect(topLevel, shell).not.toContain('battle_engage');
+      expect(topLevel, shell).not.toContain('battle_self_destruct');
+      expect(topLevel, shell).not.toContain('captains_log_add');
+      expect(topLevel, shell).not.toContain('personal_facility_build');
       expect(topLevel, shell).not.toContain('faction_info');
       expect(topLevel, shell).not.toContain('facility_job_add');
       expect(topLevel, shell).not.toContain('trade_offer');
@@ -8231,6 +8252,26 @@ describe('command metadata', () => {
       expect(commandCompletionWords(shell, completion, 'commission'), `${shell} commission actions`).toEqual(
         expect.arrayContaining(expected),
       );
+    }
+  });
+
+  test('shell completions include shipping, battle, captains_log, and personal_facility actions', () => {
+    const cases = {
+      shipping: ['accept', 'list', 'list_all', 'post', 'quote'],
+      battle: ['engage', 'self_destruct', 'stance', 'target'],
+      captains_log: ['add', 'delete', 'get', 'list'],
+      personal_facility: ['build', 'decorate', 'visit'],
+    };
+    for (const shell of ['bash', 'zsh', 'fish']) {
+      const completion = generateCompletion(shell);
+      for (const [group, expected] of Object.entries(cases)) {
+        if (shell === 'zsh') {
+          expect(zshCommandCompletionPosition(completion, group), `${shell} ${group} action position`).toBe('2');
+        }
+        expect(commandCompletionWords(shell, completion, group), `${shell} ${group} actions`).toEqual(
+          expect.arrayContaining(expected),
+        );
+      }
     }
   });
 
@@ -8519,7 +8560,7 @@ describe('command metadata', () => {
     expect(help).toContain('emergency_warp_device');
     expect(help).toContain('emergency jump');
     expect(help).toContain('get_battle_status');
-    expect(help).toContain('battle_stance');
+    expect(help).toContain('battle stance');
     expect(help).not.toContain('`');
   });
 

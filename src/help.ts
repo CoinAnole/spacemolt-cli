@@ -39,7 +39,7 @@ const COMMAND_GROUPS: CommandGroup[] = [
     categories: ['Trading', 'Exchange'],
   },
   { key: 'storage', label: 'Storage', aliases: ['cargo', 'station'], categories: ['Cargo', 'Station storage'] },
-  { key: 'combat', label: 'Combat / Battle', aliases: ['battle'], categories: ['Combat', 'Battle'] },
+  { key: 'combat', label: 'Combat / Battle', aliases: [], categories: ['Combat', 'Battle'] },
   {
     key: 'ship',
     label: 'Ships',
@@ -586,8 +586,35 @@ export function showCommandHelp(
   return true;
 }
 
+function isCommandGroupEntry(
+  config: CommandConfig | LocalCommandConfig | CommandGroupEntryConfig,
+): config is CommandGroupEntryConfig {
+  return 'commandGroup' in config;
+}
+
+// First space only: "shipping list_all" → shipping_list_all, "personal_facility build" → personal_facility_build.
+function groupedActionConfigForDisplayName(command: string): CommandConfig | undefined {
+  const space = command.indexOf(' ');
+  if (space <= 0) return undefined;
+  const flat = `${command.slice(0, space)}_${command.slice(space + 1)}`;
+  const parts = groupedCommandParts(flat);
+  if (!parts) return undefined;
+  return commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, parts.group)?.actions[parts.action]?.config;
+}
+
+function nextStepCommandConfig(command: string): CommandConfig | LocalCommandConfig | undefined {
+  const direct = BUNDLED_COMMAND_REGISTRY.allCommands[command];
+  if (direct) {
+    if (isCommandGroupEntry(direct)) return undefined;
+    return direct;
+  }
+  return groupedActionConfigForDisplayName(command);
+}
+
 function printNextSteps(command: string, missingArg?: string, writer?: CliWriter, options?: HelpOutputOptions): void {
-  const config = BUNDLED_COMMAND_REGISTRY.allCommands[command];
+  const direct = BUNDLED_COMMAND_REGISTRY.allCommands[command];
+  if (direct && isCommandGroupEntry(direct)) return;
+  const config = direct ?? groupedActionConfigForDisplayName(command);
   const colors = colorsForPlain(Boolean(options?.plain));
   const steps: string[] = [];
   for (const related of config?.discoverWith || []) {
@@ -1113,12 +1140,13 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     transfer_personnel <ally>            Move personnel to an allied ship
 
   ${c.cyan}Battle:${c.reset}
-    battle_engage [side_id]   Join an existing battle only (no tick)
-    battle_advance            Advance battle range (no tick)
-    battle_retreat            Retreat from battle (no tick)
-    battle_stance <stance>    Set stance (fire/evade/brace/flee/board; no tick)
-    battle_default_stance <stance>  Opening stance when pulled in (auto/fire/evade/brace/flee)
-    battle_target <target>    Focus by ID or name (any combatant; no tick)
+    battle engage [side_id]   Join an existing battle only (no tick)
+    battle advance            Advance battle range (no tick)
+    battle retreat            Retreat from battle (no tick)
+    battle stance <stance>    Set stance (fire/evade/brace/flee/board; no tick)
+    battle default_stance <stance>  Opening stance when pulled in (auto/fire/evade/brace/flee)
+    battle target <target>    Focus by ID or name (any combatant; no tick)
+    battle self_destruct      In-battle self-destruct (not ship scuttle)
     get_battle_summary <id>   Aggregate battle result by ID
     get_battle_log <id>       Tick-by-tick battle replay by ID
     reload <weapon> <ammo>    Reload a weapon or mining gun, or weapons=JSON (costs a tick)
@@ -1281,10 +1309,10 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
   ${c.cyan}Social:${c.reset}
     chat <channel> <message>  Send chat (local/system/faction)
     petition <empire_id> <message>  Send message to empire leadership (1/hr rate limit)
-    captains_log_list               View journal entries
-    captains_log_add <entry>        Add journal entry
-    captains_log_get <index>        Read entry (0=newest)
-    captains_log_delete <index>     Delete entry
+    captains_log list               View journal entries
+    captains_log add <entry>        Add journal entry
+    captains_log get <index>        Read entry (0=newest)
+    captains_log delete <index>     Delete entry
 
 ${c.bright}Empires:${c.reset} solarian, voidborn, crimson, nebula, outerrim
 
@@ -1436,7 +1464,7 @@ export function displayError(
     if (hasServerCode && isAuthError(code)) {
       err(`${colors.yellow}This is an authentication error. Run "spacemolt login" if retries fail.${colors.reset}`);
     }
-    if (BUNDLED_COMMAND_REGISTRY.allCommands[command]) {
+    if (nextStepCommandConfig(command)) {
       printNextSteps(command, undefined, writer, { plain });
     }
   }
