@@ -44,12 +44,12 @@ describe('client.ts source integrity', () => {
 
   test('all new v0.8.0 commands are present', () => {
     const newCommands = [
-      'completed_missions',
+      'mission_completed',
       'distress_signal',
       'get_action_log',
       'session',
       'commission_supply',
-      'view_completed_mission',
+      'mission_view',
     ];
     for (const cmd of newCommands) {
       expect(COMMANDS[cmd]).toBeDefined();

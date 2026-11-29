@@ -1178,6 +1178,54 @@ describe('local command handlers', () => {
     }
   });
 
+  test('mission accept dry run uses the spaced form and the accept_mission path', async () => {
+    const humanStdout: string[] = [];
+    const humanStderr: string[] = [];
+    const humanExit = await runInvocation(
+      ['--dry-run', 'mission', 'accept', 'a3f9c21e8b04'],
+      undefined,
+      fakeContext(humanStdout, humanStderr),
+    );
+    expect(humanExit).toBe(0);
+    expect(humanStderr).toEqual([]);
+    const human = humanStdout.join('\n');
+    expect(human).toContain('Dry run: mission accept');
+    expect(human).not.toContain('Dry run: mission_accept');
+    expect(human).not.toContain('Dry run: accept_mission');
+
+    const machineStdout: string[] = [];
+    const machineStderr: string[] = [];
+    const machineExit = await runInvocation(
+      ['--plain', '--no-timestamp', '--compact', '--dry-run', 'mission', 'accept', 'a3f9c21e8b04'],
+      undefined,
+      fakeContext(machineStdout, machineStderr),
+    );
+    expect(machineExit).toBe(0);
+    expect(machineStderr).toEqual([]);
+    const body = JSON.parse(machineStdout.join('\n')) as { command?: string; url?: string; payload?: unknown };
+    expect(body.command).toBe('mission_accept');
+    expect(body.url).toMatch(/\/api\/v2\/spacemolt\/accept_mission$/);
+    expect(body.payload).toEqual({ id: 'a3f9c21e8b04' });
+    expect(body.payload).not.toHaveProperty('action');
+
+    for (const command of [
+      'get_missions',
+      'get_active_missions',
+      'accept_mission',
+      'complete_mission',
+      'decline_mission',
+      'abandon_mission',
+      'completed_missions',
+      'view_completed_mission',
+    ]) {
+      expect(resolveHandler([command], options), command).toBeUndefined();
+      const capture = captureContext();
+      const exitCode = await runInvocation([command], undefined, capture.context);
+      expect(exitCode, command).not.toBe(0);
+      expect(capture.stderr.join('\n'), command).toContain(`Unknown command "${command}"`);
+    }
+  });
+
   test('commands --search commission_quote lists commission quote and not commission ship', async () => {
     const stdout: string[] = [];
     const stderr: string[] = [];

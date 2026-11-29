@@ -1693,7 +1693,7 @@ function previewChatMessage(
   if (missionId !== undefined) identity.push(`mission_id=${missionId}`);
 
   const headline = identity.length > 0 ? `${identity.join(' · ')} — ${body}` : body;
-  const details = missionId !== undefined ? [`Use: accept_mission id=${missionId}`] : [];
+  const details = missionId !== undefined ? [`Use: mission accept id=${missionId}`] : [];
   return details.length > 0 ? detailPreview(tag, headline, details, options) : headlinePreview(tag, headline, options);
 }
 

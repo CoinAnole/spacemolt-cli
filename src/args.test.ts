@@ -1860,9 +1860,9 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(validateRequiredArgs('hunt', {})).toBe('creature_id');
   });
 
-  test('completed_missions - no args', () => {
-    const { command, payload } = parseOk(['completed_missions']);
-    expect(command).toBe('completed_missions');
+  test('mission_completed - no args', () => {
+    const { command, payload } = parseInternalOk(['mission_completed']);
+    expect(command).toBe('mission_completed');
     expect(payload).toEqual({});
   });
 
@@ -1899,8 +1899,8 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(payload.quantity).toBe('10');
   });
 
-  test('view_completed_mission - positional', () => {
-    const { payload } = parseOk(['view_completed_mission', 'tmpl_456']);
+  test('mission_view - positional', () => {
+    const { payload } = parseInternalOk(['mission_view', 'tmpl_456']);
     expect(payload.template_id).toBe('tmpl_456');
   });
 

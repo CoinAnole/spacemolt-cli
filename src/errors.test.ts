@@ -647,8 +647,10 @@ describe('mission_already_settled', () => {
   test('has no client handler, detail parser, or retry rule', () => {
     expect(ERROR_REGISTRY.mission_already_settled).toBeUndefined();
     expect(getErrorSuggestion('mission_already_settled')).toBeUndefined();
-    expect(getErrorSuggestion('mission_already_settled', 'complete_mission')).toBeUndefined();
-    expect(getErrorSuggestion('mission_already_settled', 'accept_mission')).toBeUndefined();
+    expect(getErrorSuggestion('mission_already_settled', 'mission_complete')).toBeUndefined();
+    expect(getErrorSuggestion('mission_already_settled', 'mission complete')).toBeUndefined();
+    expect(getErrorSuggestion('mission_already_settled', 'mission_accept')).toBeUndefined();
+    expect(getErrorSuggestion('mission_already_settled', 'mission accept')).toBeUndefined();
     expect(isKnownErrorCode('mission_already_settled')).toBe(false);
     expect(ERROR_CODES).not.toContain('mission_already_settled');
     expect(isRetryableError('mission_already_settled')).toBe(true);
@@ -920,7 +922,8 @@ describe('wreck_not_here', () => {
     expect(suggestion).not.toContain('action=');
     expect(getErrorSuggestion('wreck_not_here', 'sell_wreck')).toBe(suggestion);
     expect(getErrorSuggestion('wreck_not_here', 'scrap_wreck')).toBe(suggestion);
-    expect(getErrorSuggestion('wreck_not_here', 'complete_mission')).toBe(suggestion);
+    expect(getErrorSuggestion('wreck_not_here', 'mission_complete')).toBe(suggestion);
+    expect(getErrorSuggestion('wreck_not_here', 'mission complete')).toBe(suggestion);
     expect(getErrorSuggestion('wreck_not_here', 'jump')).toBe(suggestion);
     expect(getRelatedCommands('wreck_not_here')).toEqual(['release_tow', 'tow_wreck', 'get_wrecks']);
   });

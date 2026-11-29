@@ -255,7 +255,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   tow_wreck: {
     usage: '<wreck_id>  (use get_wrecks to see wrecks)',
     description:
-      'Attach a tow line to a wreck (tow rig required). You can tow only one thing at a time — a wreck or one of your own ships of equal or smaller class scale, never both. To tow an owned ship instead, use storage deposit <ship_id> target=self while docked at the same station. The wreck must be at your POI; a wreck elsewhere returns wreck_not_found. wreck_not_found is only this miss. A stale tow on sell_wreck, scrap_wreck, or a complete_mission wreck turn-in is wreck_not_here, not this code.',
+      'Attach a tow line to a wreck (tow rig required). You can tow only one thing at a time — a wreck or one of your own ships of equal or smaller class scale, never both. To tow an owned ship instead, use storage deposit <ship_id> target=self while docked at the same station. The wreck must be at your POI; a wreck elsewhere returns wreck_not_found. wreck_not_found is only this miss. A stale tow on sell_wreck, scrap_wreck, or a mission complete wreck turn-in is wreck_not_here, not this code.',
     example: 'spacemolt tow_wreck wreck-1',
     discoverWith: ['get_wrecks', 'get_status'],
     seeAlso: ['release_tow', 'storage_deposit', 'storage_withdraw', 'get_wrecks', 'get_status'],

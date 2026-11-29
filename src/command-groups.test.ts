@@ -37,8 +37,9 @@ describe('nested command groups', () => {
       'passenger',
       'note',
       'drone',
+      'mission',
     ]);
-    expect(GROUPED_COMMANDS.slice(-3)).toEqual(['passenger', 'note', 'drone']);
+    expect(GROUPED_COMMANDS.slice(-4)).toEqual(['passenger', 'note', 'drone', 'mission']);
     expect(groupedCommandParts('faction_info')).toEqual({ group: 'faction', action: 'info' });
     expect(groupedCommandParts('storage_view')).toEqual({ group: 'storage', action: 'view' });
     expect(groupedCommandParts('arena_status')).toEqual({ group: 'arena', action: 'status' });
@@ -83,6 +84,19 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('upload_drone')).toBeUndefined();
     expect(groupedCommandParts('name_drone')).toBeUndefined();
     expect(groupedCommandParts('set_drone_name')).toBeUndefined();
+    expect(groupedCommandParts('mission_list')).toEqual({ group: 'mission', action: 'list' });
+    expect(groupedCommandParts('mission_accept')).toEqual({ group: 'mission', action: 'accept' });
+    expect(groupedCommandParts('mission_view')).toEqual({ group: 'mission', action: 'view' });
+    expect(groupedCommandParts('get_missions')).toBeUndefined();
+    expect(groupedCommandParts('get_active_missions')).toBeUndefined();
+    expect(groupedCommandParts('accept_mission')).toBeUndefined();
+    expect(groupedCommandParts('complete_mission')).toBeUndefined();
+    expect(groupedCommandParts('decline_mission')).toBeUndefined();
+    expect(groupedCommandParts('abandon_mission')).toBeUndefined();
+    expect(groupedCommandParts('completed_missions')).toBeUndefined();
+    expect(groupedCommandParts('view_completed_mission')).toBeUndefined();
+    expect(groupedCommandParts('interact_poi')).toBeUndefined();
+    expect(groupedCommandParts('distress_signal')).toBeUndefined();
     expect(groupedCommandParts('cancel_commission')).toBeUndefined();
     expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
     expect(groupedCommandParts('faction')).toBeUndefined();
@@ -273,6 +287,13 @@ describe('nested command groups', () => {
         schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
         required: ['target_id'],
       },
+      'POST /api/v2/spacemolt/mission_extra': {
+        operationId: 'spacemolt_mission_extra',
+        summary: 'Generated personal mission action',
+        route: { tool: 'spacemolt', action: 'mission_extra', method: 'POST' as const },
+        schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
+        required: ['target_id'],
+      },
     };
     const registry = buildCommandRegistrySnapshot({
       generatedRoutes: {
@@ -294,6 +315,10 @@ describe('nested command groups', () => {
     expect(registry.allCommands.drone_new_action).toBeUndefined();
     expect(commandGroup(registry.commandGroups, 'drone')?.actions.new_action?.command).toBe('drone_new_action');
     expect(commandGroup(registry.commandGroups, 'drone')?.actions.new_action?.displayName).toBe('drone new_action');
+    expect(registry.commands.mission_extra).toBeUndefined();
+    expect(registry.allCommands.mission_extra).toBeUndefined();
+    expect(commandGroup(registry.commandGroups, 'mission')?.actions.extra?.command).toBe('mission_extra');
+    expect(commandGroup(registry.commandGroups, 'mission')?.actions.extra?.displayName).toBe('mission extra');
   });
 
   test('shipping, battle, captains_log, and personal_facility are one-level groups', () => {
@@ -560,5 +585,94 @@ describe('nested command groups', () => {
       .filter(([, config]) => routeSignature(config.route) === 'POST /api/v2/spacemolt_drone/name')
       .map(([command]) => command);
     expect(nameOwners).toEqual(['drone_name']);
+  });
+
+  test('mission is one group and personal mission names stay hidden', () => {
+    const mission = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'mission');
+    expect(Object.keys(mission?.actions ?? {}).sort()).toEqual([
+      'abandon',
+      'accept',
+      'active',
+      'complete',
+      'completed',
+      'decline',
+      'list',
+      'view',
+    ]);
+    const list = mission?.actions.list;
+    const accept = mission?.actions.accept;
+    expect(list?.command).toBe('mission_list');
+    expect(list?.displayName).toBe('mission list');
+    expect(accept?.command).toBe('mission_accept');
+    expect(accept?.displayName).toBe('mission accept');
+    expect(mission?.actions.active?.command).toBe('mission_active');
+    expect(mission?.actions.active?.displayName).toBe('mission active');
+    expect(mission?.actions.complete?.command).toBe('mission_complete');
+    expect(mission?.actions.decline?.command).toBe('mission_decline');
+    expect(mission?.actions.abandon?.command).toBe('mission_abandon');
+    expect(mission?.actions.completed?.command).toBe('mission_completed');
+    expect(mission?.actions.view?.command).toBe('mission_view');
+    expect(mission?.actions.view?.displayName).toBe('mission view');
+    if (!list || !accept || !mission?.actions.view || !mission.actions.complete) return;
+    expect(routeSignature(list.config.route)).toBe('POST /api/v2/spacemolt/get_missions');
+    expect(routeSignature(accept.config.route)).toBe('POST /api/v2/spacemolt/accept_mission');
+    expect(routeSignature(mission.actions.active?.config.route ?? list.config.route)).toBe(
+      'POST /api/v2/spacemolt/get_active_missions',
+    );
+    expect(routeSignature(mission.actions.complete.config.route)).toBe('POST /api/v2/spacemolt/complete_mission');
+    expect(routeSignature(mission.actions.decline?.config.route ?? list.config.route)).toBe(
+      'POST /api/v2/spacemolt/decline_mission',
+    );
+    expect(routeSignature(mission.actions.abandon?.config.route ?? list.config.route)).toBe(
+      'POST /api/v2/spacemolt/abandon_mission',
+    );
+    expect(routeSignature(mission.actions.completed?.config.route ?? list.config.route)).toBe(
+      'POST /api/v2/spacemolt/completed_missions',
+    );
+    expect(routeSignature(mission.actions.view.config.route)).toBe('POST /api/v2/spacemolt/view_completed_mission');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.mission).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.mission).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.mission?.description).toBe('Run personal mission board actions.');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.interact_poi).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.distress_signal).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.interact_poi).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.distress_signal).toBeDefined();
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction')?.actions.list_missions?.command).toBe(
+      'faction_list_missions',
+    );
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction')?.actions.post_mission?.command).toBe(
+      'faction_post_mission',
+    );
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction')?.actions.cancel_mission?.command).toBe(
+      'faction_cancel_mission',
+    );
+    for (const hidden of [
+      'get_missions',
+      'get_active_missions',
+      'accept_mission',
+      'complete_mission',
+      'decline_mission',
+      'abandon_mission',
+      'completed_missions',
+      'view_completed_mission',
+      'mission_list',
+      'mission_active',
+      'mission_accept',
+      'mission_complete',
+      'mission_decline',
+      'mission_abandon',
+      'mission_completed',
+      'mission_view',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[hidden], hidden).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[hidden], hidden).toBeUndefined();
+    }
+    expect(COMMANDS.get_missions).toBeUndefined();
+    expect(COMMANDS.mission_list).toBeDefined();
+    expect(COMMANDS.mission_accept).toBeDefined();
+    const listOwners = Object.entries(COMMANDS)
+      .filter(([, config]) => routeSignature(config.route) === 'POST /api/v2/spacemolt/get_missions')
+      .map(([command]) => command);
+    expect(listOwners).toEqual(['mission_list']);
   });
 });

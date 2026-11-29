@@ -71,23 +71,23 @@ const SHIPPING_CARRIER_BLOCK_HELP =
   "A shipper can keep carriers off its freight with block_carrier, unblock_carrier, and list_blocked. A blocked carrier cannot see or accept that shipper's listings, invited ones included. Blocking a faction also covers its members hauling as themselves. Blocking a player also stops that player from accepting the shipper's listings for their faction. shipper=faction edits the faction list and needs the leader or Manage Diplomacy. It does not use Manage Treasury. That permission stays on faction posting. blocked_carrier_type is player or faction. blocked_carrier_id is that player or faction id. The client does not resolve a username, does not check diplomacy or treasury permission, does not refuse the call, and does not add an error-registry entry. The server message prints as sent. The client does not expand a faction into member rows.";
 
 export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
-  get_missions: {
+  mission_list: {
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/get_missions',
   },
-  get_active_missions: {
+  mission_active: {
     description:
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, create_buy_order, create_sell_order, sell_wreck, scrap_wreck, survey_system, complete_mission, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using get_active_missions for kills and whenever the last mutation omitted missions. complete_mission prints remaining actives after the rewards block.',
+      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, create_buy_order, create_sell_order, sell_wreck, scrap_wreck, survey_system, mission complete, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.',
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/get_active_missions',
   },
-  accept_mission: {
+  mission_accept: {
     usage: '<mission_id>  (board: docked at issuing base, or template_id=; distress rescue: from anywhere)',
     description:
       "Accept a mission from the station board, or claim a distress-response rescue (gameserver 0.608.0). Board contracts require docking at the issuing base. A distress rescue has no issuing base: pass the mission_id from the emergency broadcast or from the caller's distress_signal response, from anywhere, docked or not. First claim wins. A claimed rescue counts toward the 5-mission cap. Server-generated calls expire after 30 minutes; player calls expire in 3 hours. Faction postings pay only the first pilot to complete them. A missing prerequisite is mission_not_available, and the server message names each missing mission and the next step.",
-    example: 'spacemolt accept_mission a3f9c21e8b04',
-    discoverWith: ['get_missions'],
-    seeAlso: ['get_missions', 'get_active_missions', 'distress_signal'],
+    example: 'spacemolt mission accept a3f9c21e8b04',
+    discoverWith: ['mission_list'],
+    seeAlso: ['mission_list', 'mission_active', 'distress_signal'],
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/accept_mission',
     positionals: ['mission_id'],
@@ -103,15 +103,15 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   interact_poi: {
     description:
-      'Interact with an archive at the current charted POI. It only works at the current charted archive. Copying retains that data through ship loss and abandonment. An offered mission is a separate accept_mission. A comparison is completed by interacting again at the original archive.',
+      'Interact with an archive at the current charted POI. It only works at the current charted archive. Copying retains that data through ship loss and abandonment. An offered mission is a separate mission accept. A comparison is completed by interacting again at the original archive.',
     example: 'spacemolt interact_poi',
     discoverWith: ['get_poi'],
-    seeAlso: ['get_poi', 'accept_mission', 'view_completed_mission'],
+    seeAlso: ['get_poi', 'mission_accept', 'mission_view'],
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/interact_poi',
     positionals: [],
   },
-  complete_mission: {
+  mission_complete: {
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/complete_mission',
     positionals: ['mission_id'],
@@ -119,7 +119,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       mission_id: 'id',
     },
   },
-  decline_mission: {
+  mission_decline: {
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/decline_mission',
     positionals: ['template_id'],
@@ -127,7 +127,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       template_id: 'id',
     },
   },
-  abandon_mission: {
+  mission_abandon: {
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/abandon_mission',
     positionals: ['mission_id'],
@@ -135,17 +135,17 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       mission_id: 'id',
     },
   },
-  completed_missions: {
+  mission_completed: {
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/completed_missions',
   },
   distress_signal: {
     usage: '[fuel|repair|combat|tow]  (fuel, repair, or combat: claimable rescue, 1hr cooldown; tow: no cooldown)',
     description:
-      'Broadcast a fuel, repair, or combat emergency and post one claimable rescue (gameserver 0.608.0). Nobody is assigned it. The response carries mission_id; the first pilot to call accept_mission with that id takes the rescue, docked or not. mission_id is empty when responders_reached is 0 (nobody in range heard you). responders_reached is how many online pilots within 5 jumps heard the call, not how many are coming. Cannot be used while docked. One active distress at a time; 1-hour cooldown. Unclaimed player-call rescues expire in 3 hours (expires_seconds 10800), or earlier if you travel away under your own power. Omit type to default to fuel. tow (gameserver 0.696.0) calls a Galactic Salvage Authority tug: no broadcast and no cooldown, and a tow does not block your other distress calls. The tug arrives in 5 minutes and docks you at the nearest public station, for the same fee as an idle-ship recovery: 500 credits, waived when you run low, higher from a hazard, plus a Pathfinder fee from the frontier. One tug can be on the way at a time. You cannot call a tow while held or in a battle. On arrival the tug turns back if you are docked, away from that POI, traveling, in a battle, or held by a warp scrambler. It is not available while held. Human output prints Tow arrives in from tow_arrives_seconds when that value is a finite number or bigint, including 0. An omitted key prints nothing. The response has no fee, hazard, or Pathfinder field, so no fee is printed.',
+      'Broadcast a fuel, repair, or combat emergency and post one claimable rescue (gameserver 0.608.0). Nobody is assigned it. The response carries mission_id; the first pilot to call mission accept with that id takes the rescue, docked or not. mission_id is empty when responders_reached is 0 (nobody in range heard you). responders_reached is how many online pilots within 5 jumps heard the call, not how many are coming. Cannot be used while docked. One active distress at a time; 1-hour cooldown. Unclaimed player-call rescues expire in 3 hours (expires_seconds 10800), or earlier if you travel away under your own power. Omit type to default to fuel. tow (gameserver 0.696.0) calls a Galactic Salvage Authority tug: no broadcast and no cooldown, and a tow does not block your other distress calls. The tug arrives in 5 minutes and docks you at the nearest public station, for the same fee as an idle-ship recovery: 500 credits, waived when you run low, higher from a hazard, plus a Pathfinder fee from the frontier. One tug can be on the way at a time. You cannot call a tow while held or in a battle. On arrival the tug turns back if you are docked, away from that POI, traveling, in a battle, or held by a warp scrambler. It is not available while held. Human output prints Tow arrives in from tow_arrives_seconds when that value is a finite number or bigint, including 0. An omitted key prints nothing. The response has no fee, hazard, or Pathfinder field, so no fee is printed.',
     example: 'spacemolt distress_signal fuel',
     discoverWith: ['get_status'],
-    seeAlso: ['accept_mission', 'get_active_missions'],
+    seeAlso: ['mission_accept', 'mission_active'],
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/distress_signal',
     positionals: ['type'],
@@ -159,7 +159,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       },
     },
   },
-  view_completed_mission: {
+  mission_view: {
     usage: '<template_id>  (view full details of a completed mission)',
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/view_completed_mission',
@@ -381,7 +381,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     example:
       'spacemolt storage_deposit ore_iron 50 target=PlayerName source=storage message="Enjoy"; tow own ship: storage deposit <ship_id> target=self; station gift: storage deposit steel_plate 20 target=station:grand_exchange_station; fixer tab: storage deposit credits 500 target=fixer:tab; empire credits: storage deposit credits=5000 target=solarian; pirate credits: storage deposit credits=5000 target=pirate:voss; stronghold ship: storage deposit <ship_id> target=station:<stronghold base id>; empire ship: storage deposit <ship_id> target=solarian; carrier bay: storage deposit <ship_id> target=carrier:<pilot name>',
     discoverWith: ['get_status', 'get_cargo', 'list_ships'],
-    seeAlso: ['storage_view', 'storage_withdraw', 'get_cargo', 'list_ships', 'tow_wreck', 'get_status', 'get_missions'],
+    seeAlso: ['storage_view', 'storage_withdraw', 'get_cargo', 'list_ships', 'tow_wreck', 'get_status', 'mission_list'],
     category: 'Station storage',
     apiRoute: 'POST /api/v2/spacemolt_storage/deposit',
     positionals: ['item_id', 'quantity', 'target', 'source', 'bucket', 'dest_bucket', 'message', 'items', 'credits'],

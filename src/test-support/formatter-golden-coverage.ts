@@ -30,7 +30,7 @@ export const FRIENDLY_FORMATTING_TARGETS = [
   'set_colors',
   'set_status',
   'undock',
-  'view_completed_mission',
+  'mission_view',
 ] as const;
 
 const REQUIRED_HIGH_VALUE_FIXTURE_LABELS: Record<string, string> = {
@@ -61,15 +61,15 @@ const REQUIRED_HIGH_VALUE_FIXTURE_LABELS: Record<string, string> = {
   get_battle_summary_captures_kind: 'get_battle_summary',
   get_battle_summary_captures_prize: 'get_battle_summary',
   get_battle_summary_interrupted: 'get_battle_summary',
-  get_active_missions_bounty: 'get_active_missions',
-  get_active_missions_community: 'get_active_missions',
-  get_active_missions_exchange: 'get_active_missions',
+  get_active_missions_bounty: 'mission_active',
+  get_active_missions_community: 'mission_active',
+  get_active_missions_exchange: 'mission_active',
   jump_missions: 'jump',
   dock_missions_cargo: 'dock',
   survey_system_missions: 'survey_system',
-  get_missions_bounty: 'get_missions',
-  get_missions_community: 'get_missions',
-  get_missions_exchange: 'get_missions',
+  get_missions_bounty: 'mission_list',
+  get_missions_community: 'mission_list',
+  get_missions_exchange: 'mission_list',
   get_player_arena: 'get_player',
   get_poi_arena: 'get_poi',
   get_map_system: 'get_map',
@@ -84,7 +84,7 @@ const REQUIRED_HIGH_VALUE_FIXTURE_LABELS: Record<string, string> = {
   scan_creature: 'scan',
   scan_poi: 'scan',
   scan_poi_empty: 'scan',
-  view_completed_mission_bounty: 'view_completed_mission',
+  view_completed_mission_bounty: 'mission_view',
   citizenship_list_stateless: 'citizenship_list',
 };
 

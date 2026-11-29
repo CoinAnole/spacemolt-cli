@@ -4496,7 +4496,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats post-action accept mission envelopes from returned mission state', () => {
-    const { stdout, stderr } = captureStructuredOutput('accept_mission', acceptMissionPostActionFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_accept', acceptMissionPostActionFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Active Missions ===');
@@ -4508,7 +4508,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('formats post-action abandon mission envelopes from returned mission state', () => {
-    const { stdout, stderr } = captureStructuredOutput('abandon_mission', abandonMissionPostActionFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_abandon', abandonMissionPostActionFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Active Missions ===');
@@ -4521,7 +4521,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission formats reward envelope without active-missions re-list', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-delivery-1',
         title: 'Food Delivery',
@@ -4553,7 +4553,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission formats community partial reward fields when present', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-community-1',
         title: 'Community Ore Drive',
@@ -4577,7 +4577,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission omits empty reputation changes', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-no-reputation',
         title: 'Routine Delivery',
@@ -4593,7 +4593,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission shows promised and shortfall when the treasury underpays', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-empire-1',
         title: 'Empire Escort',
@@ -4616,7 +4616,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission keeps zero earned visible with promised and shortfall', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-zero-pay',
         title: 'Empty Treasury',
@@ -4633,7 +4633,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission appends only finite promised without shortfall', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-promised-only',
         title: 'Partial Fields',
@@ -4650,7 +4650,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission appends only finite shortfall without promised', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-shortfall-only',
         title: 'Partial Fields',
@@ -4667,7 +4667,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission shows finite shortfall of zero', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-zero-shortfall',
         title: 'Exact Pay',
@@ -4684,7 +4684,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission ignores malformed promised and shortfall values', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-malformed-credits',
         title: 'Malformed Credits',
@@ -4706,7 +4706,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission ignores NaN and Infinity promised and shortfall', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-nan-credits',
         title: 'Non-finite Credits',
@@ -4728,7 +4728,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission omits credits line when earned is missing', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-no-earned',
         title: 'No Earned',
@@ -4835,7 +4835,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('accept_mission envelope prints one Active Missions table and no cargo hold', () => {
-    const { stdout, stderr } = captureStructuredOutput('accept_mission', acceptMissionPostActionFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_accept', acceptMissionPostActionFixture);
 
     expect(stderr).toBe('');
     expect(stdout.split('=== Active Missions ===').length - 1).toBe(1);
@@ -4844,7 +4844,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('abandon_mission envelope prints one Active Missions table', () => {
-    const { stdout, stderr } = captureStructuredOutput('abandon_mission', abandonMissionPostActionFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_abandon', abandonMissionPostActionFixture);
 
     expect(stderr).toBe('');
     expect(stdout.split('=== Active Missions ===').length - 1).toBe(1);
@@ -4854,7 +4854,7 @@ describe('structuredContent formatters', () => {
 
   test('faction_list_missions and get_missions keep board tables without Active Missions', () => {
     const faction = captureStructuredOutput('faction_list_missions', factionListMissionsFixture);
-    const board = captureStructuredOutput('get_missions', missionsFixture);
+    const board = captureStructuredOutput('mission_list', missionsFixture);
 
     expect(faction.stderr).toBe('');
     expect(board.stderr).toBe('');
@@ -4921,7 +4921,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission remaining V2Missions prints after Mission Complete', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       ...completeMissionFixture,
       missions: {
         active: [
@@ -6631,7 +6631,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('generic list fallback formats list-shaped responses', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_missions', missionsFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_list', missionsFixture);
     const cells = (line: string) => line.split('|').map((cell) => cell.trim());
     const header = stdout.split('\n').find((line) => line.includes('|') && line.includes('Title'));
 
@@ -6860,7 +6860,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('view_completed_mission includes pirate_faction on pirate rep rewards', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_completed_mission', completedMissionDetailFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_view', completedMissionDetailFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain(
@@ -6870,17 +6870,17 @@ describe('structuredContent formatters', () => {
   });
 
   test('view_completed_mission omits pirate_faction parenthetical when empty or missing', () => {
-    const missing = captureStructuredOutput('view_completed_mission', {
+    const missing = captureStructuredOutput('mission_view', {
       template_id: 'mission-ore-run',
       title: 'Ore Run',
       rewards: { pirate_rep: 1 },
     });
-    const empty = captureStructuredOutput('view_completed_mission', {
+    const empty = captureStructuredOutput('mission_view', {
       template_id: 'mission-ore-run',
       title: 'Ore Run',
       rewards: { pirate_rep: 2, pirate_faction: '' },
     });
-    const whitespace = captureStructuredOutput('view_completed_mission', {
+    const whitespace = captureStructuredOutput('mission_view', {
       template_id: 'mission-ore-run',
       title: 'Ore Run',
       rewards: { pirate_rep: 3, pirate_faction: '  ' },
@@ -6896,7 +6896,7 @@ describe('structuredContent formatters', () => {
 
   // KD-11: prove summarizeRewards pirate_faction via get_active_missions (maxCellWidth 64), not the 32-wide missions list.
   test('get_active_missions summarizeRewards includes pirate_faction parenthetical', () => {
-    const withFaction = captureStructuredOutput('get_active_missions', {
+    const withFaction = captureStructuredOutput('mission_active', {
       message: 'Active missions',
       missions: {
         active: [
@@ -6911,7 +6911,7 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const missingFaction = captureStructuredOutput('get_active_missions', {
+    const missingFaction = captureStructuredOutput('mission_active', {
       message: 'Active missions',
       missions: {
         active: [
@@ -6926,7 +6926,7 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const emptyFaction = captureStructuredOutput('get_active_missions', {
+    const emptyFaction = captureStructuredOutput('mission_active', {
       message: 'Active missions',
       missions: {
         active: [
@@ -6951,7 +6951,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission prints unlocks and recipes unlocked without choosing a next mission', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-archive',
         title: 'The Archive',
@@ -7042,7 +7042,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission prints notes received in order and leaves recipes unlocked', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-docs',
         title: 'Documents',
@@ -7081,7 +7081,7 @@ describe('structuredContent formatters', () => {
   test('complete_mission omits an empty or missing notes_received array', () => {
     const extras = [{}, { notes_received: [] }, { notes_received: 'note-1' }, { notes_received: [null, 'nope', {}] }];
     for (const extra of extras) {
-      const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+      const { stdout, stderr } = captureStructuredOutput('mission_complete', {
         details: {
           mission_id: 'mission-plain',
           title: 'Plain',
@@ -7106,7 +7106,7 @@ describe('structuredContent formatters', () => {
       { unlocks: [null, 'nope'], recipes_unlocked: [1, null] },
     ];
     for (const extra of extras) {
-      const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+      const { stdout, stderr } = captureStructuredOutput('mission_complete', {
         details: {
           mission_id: 'mission-plain',
           title: 'Plain',
@@ -7126,7 +7126,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('view_completed_mission prints unlocks and appends unlock_recipes on the reward summary', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_completed_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_view', {
       ...completedMissionDetailFixture,
       rewards: {
         ...completedMissionDetailFixture.rewards,
@@ -7139,12 +7139,12 @@ describe('structuredContent formatters', () => {
         },
       ],
     });
-    const empty = captureStructuredOutput('view_completed_mission', {
+    const empty = captureStructuredOutput('mission_view', {
       ...completedMissionDetailFixture,
       rewards: { ...completedMissionDetailFixture.rewards, unlock_recipes: [] },
       unlocks: [],
     });
-    const onlyRecipes = captureStructuredOutput('view_completed_mission', {
+    const onlyRecipes = captureStructuredOutput('mission_view', {
       template_id: 'mission-recipes',
       title: 'Recipe Lesson',
       rewards: { unlock_recipes: ['alloy_plate'] },
@@ -7171,7 +7171,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('mission reward summaries append unlock_recipes and omit an empty or missing list', () => {
-    const withRecipes = captureStructuredOutput('get_active_missions', {
+    const withRecipes = captureStructuredOutput('mission_active', {
       message: 'Active missions',
       missions: {
         active: [
@@ -7184,21 +7184,21 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const omitted = captureStructuredOutput('get_active_missions', {
+    const omitted = captureStructuredOutput('mission_active', {
       message: 'Active missions',
       missions: {
         active: [{ mission_id: 'mission-plain', title: 'Plain', rewards: { credits: 10 } }],
         max_missions: 5,
       },
     });
-    const empty = captureStructuredOutput('get_active_missions', {
+    const empty = captureStructuredOutput('mission_active', {
       message: 'Active missions',
       missions: {
         active: [{ mission_id: 'mission-empty', title: 'Empty', rewards: { credits: 10, unlock_recipes: [] } }],
         max_missions: 5,
       },
     });
-    const onlyRecipes = captureStructuredOutput('get_active_missions', {
+    const onlyRecipes = captureStructuredOutput('mission_active', {
       message: 'Active missions',
       missions: {
         active: [{ mission_id: 'mission-only', title: 'Only', rewards: { unlock_recipes: ['alloy_plate'] } }],
@@ -7233,7 +7233,7 @@ describe('structuredContent formatters', () => {
     expect(activeRewards.length).toBeLessThanOrEqual(64);
     expect(activeRewards.length + '; Piloting XP: 40'.length).toBeGreaterThan(64);
 
-    const board = captureStructuredOutput('get_missions', {
+    const board = captureStructuredOutput('mission_list', {
       missions: [
         {
           mission_id: 'mission-route',
@@ -7242,7 +7242,7 @@ describe('structuredContent formatters', () => {
         },
       ],
     });
-    const active = captureStructuredOutput('get_active_missions', {
+    const active = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7261,7 +7261,7 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const accepted = captureStructuredOutput('accept_mission', {
+    const accepted = captureStructuredOutput('mission_accept', {
       missions: {
         active: [
           {
@@ -7280,7 +7280,7 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const abandoned = captureStructuredOutput('abandon_mission', {
+    const abandoned = captureStructuredOutput('mission_abandon', {
       missions: {
         active: [
           { mission_id: 'mission-abandon', title: 'Left', rewards: { skill_xp: { hauling: 4 }, piloting_xp: 0 } },
@@ -7288,28 +7288,28 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const zeroOnly = captureStructuredOutput('get_missions', {
+    const zeroOnly = captureStructuredOutput('mission_list', {
       missions: [{ mission_id: 'mission-zero', title: 'Zero', rewards: { credits: 0, piloting_xp: 0 } }],
     });
-    const negativeZero = captureStructuredOutput('get_active_missions', {
+    const negativeZero = captureStructuredOutput('mission_active', {
       missions: {
         active: [{ mission_id: 'mission-neg', title: 'Neg', rewards: { piloting_xp: -0 } }],
         max_missions: 5,
       },
     });
-    const fraction = captureStructuredOutput('get_active_missions', {
+    const fraction = captureStructuredOutput('mission_active', {
       missions: {
         active: [{ mission_id: 'mission-frac', title: 'Frac', rewards: { piloting_xp: 1.5 } }],
         max_missions: 5,
       },
     });
-    const big = captureStructuredOutput('get_active_missions', {
+    const big = captureStructuredOutput('mission_active', {
       missions: {
         active: [{ mission_id: 'mission-big', title: 'Big', rewards: { piloting_xp: 9007199254740993n } }],
         max_missions: 5,
       },
     });
-    const omitted = captureStructuredOutput('get_missions', {
+    const omitted = captureStructuredOutput('mission_list', {
       missions: [
         {
           mission_id: 'mission-omit',
@@ -7319,17 +7319,17 @@ describe('structuredContent formatters', () => {
         },
       ],
     });
-    const completed = captureStructuredOutput('view_completed_mission', {
+    const completed = captureStructuredOutput('mission_view', {
       ...completedMissionDetailFixture,
       rewards: { ...completedMissionDetailFixture.rewards, piloting_xp: 12 },
     });
-    const completedZero = captureStructuredOutput('view_completed_mission', {
+    const completedZero = captureStructuredOutput('mission_view', {
       template_id: 'mission-zero',
       title: 'Zero',
       rewards: { piloting_xp: 0, skill_xp: { piloting: 25 } },
     });
-    const completedOmitted = captureStructuredOutput('view_completed_mission', completedMissionDetailFixture);
-    const completedRecipes = captureStructuredOutput('view_completed_mission', {
+    const completedOmitted = captureStructuredOutput('mission_view', completedMissionDetailFixture);
+    const completedRecipes = captureStructuredOutput('mission_view', {
       template_id: 'mission-recipes',
       title: 'Recipe Lesson',
       rewards: { unlock_recipes: ['alloy_plate'], piloting_xp: 3, skill_xp: { piloting: 1 } },
@@ -7380,13 +7380,13 @@ describe('structuredContent formatters', () => {
     expect(completedRecipes.stdout).toContain('Rewards: piloting +1 XP; Piloting XP: 3; unlock recipes alloy_plate');
 
     for (const piloting_xp of [Number.NaN, Number.POSITIVE_INFINITY, '40', null, true] as const) {
-      const listed = captureStructuredOutput('get_active_missions', {
+      const listed = captureStructuredOutput('mission_active', {
         missions: {
           active: [{ mission_id: 'mission-bad', title: 'Bad', rewards: { credits: 10, piloting_xp } }],
           max_missions: 5,
         },
       });
-      const viewed = captureStructuredOutput('view_completed_mission', {
+      const viewed = captureStructuredOutput('mission_view', {
         template_id: 'mission-bad',
         title: 'Bad',
         rewards: { credits: 10, piloting_xp },
@@ -7399,7 +7399,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('complete_mission receipt has no piloting line and remaining missions keep the column', () => {
-    const { stdout, stderr } = captureStructuredOutput('complete_mission', {
+    const { stdout, stderr } = captureStructuredOutput('mission_complete', {
       details: {
         mission_id: 'mission-delivery-1',
         title: 'Food Delivery',
@@ -7450,7 +7450,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions formats nested active mission state instead of generic OK', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', activeMissionsFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_active', activeMissionsFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Active Missions ===');
@@ -7508,7 +7508,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions prints a counting base name and a differing target_base', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7556,7 +7556,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions prints bounty target_player and falls back to target_player_id', () => {
-    const named = captureStructuredOutput('get_active_missions', {
+    const named = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7596,7 +7596,7 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const idOnly = captureStructuredOutput('get_active_missions', {
+    const idOnly = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7632,7 +7632,7 @@ describe('structuredContent formatters', () => {
   test('get_active_missions appends cargo and storage counts when present', () => {
     const cells = (line: string) => line.split('|').map((cell) => cell.trim());
     const capture = (objectives: Record<string, unknown>[]) =>
-      captureStructuredOutput('get_active_missions', {
+      captureStructuredOutput('mission_active', {
         missions: {
           active: [
             {
@@ -7705,7 +7705,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions omits cargo/storage tokens that are not finite numbers', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7746,7 +7746,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions reads inventory from the objective, including nested progress', () => {
-    const nested = captureStructuredOutput('get_active_missions', {
+    const nested = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7774,7 +7774,7 @@ describe('structuredContent formatters', () => {
     expect(nested.stdout).not.toContain('=== Response ===');
     expect(nested.stdout).not.toContain('[object Object]');
 
-    const scalar = captureStructuredOutput('get_active_missions', {
+    const scalar = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7796,7 +7796,7 @@ describe('structuredContent formatters', () => {
     });
     expect(scalar.stdout).toContain('Deliver cargo halfway storage:4');
 
-    const inventoryOnly = captureStructuredOutput('get_active_missions', {
+    const inventoryOnly = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7818,7 +7818,7 @@ describe('structuredContent formatters', () => {
     });
     expect(inventoryOnly.stdout).toContain('Deliver cargo cargo:2 storage:3');
 
-    const mixed = captureStructuredOutput('get_active_missions', {
+    const mixed = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7848,7 +7848,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions prefers item_name over item_id when no location target is present', () => {
-    const named = captureStructuredOutput('get_active_missions', {
+    const named = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7876,7 +7876,7 @@ describe('structuredContent formatters', () => {
     expect(named.stdout).not.toContain('=== Response ===');
     expect(named.stdout).not.toContain('[object Object]');
 
-    const withBase = captureStructuredOutput('get_active_missions', {
+    const withBase = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -7913,7 +7913,7 @@ describe('structuredContent formatters', () => {
       const index = cells(header ?? '').indexOf('Objectives');
       return { stdout, cell: cells(row ?? '')[index] };
     };
-    const active = (objectives: Record<string, unknown>[], command = 'get_active_missions') =>
+    const active = (objectives: Record<string, unknown>[], command = 'mission_active') =>
       objectiveCell(
         command,
         {
@@ -8047,13 +8047,13 @@ describe('structuredContent formatters', () => {
         required: 1,
       },
     ];
-    const accepted = active(objectives, 'accept_mission');
-    const abandoned = active(objectives, 'abandon_mission');
+    const accepted = active(objectives, 'mission_accept');
+    const abandoned = active(objectives, 'mission_abandon');
     expect(accepted.cell).toBe('Buy ore Ore Kepler Hub kepler_hub 0/1');
     expect(abandoned.cell).toBe(accepted.cell);
 
     const board = objectiveCell(
-      'get_missions',
+      'mission_list',
       {
         missions: [
           {
@@ -8081,7 +8081,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions shows community percent and progress in an optional Community column', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', activeMissionsCommunityFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_active', activeMissionsCommunityFixture);
     const cells = (line: string) => line.split('|').map((cell) => cell.trim());
     const header = stdout.split('\n').find((line) => line.includes('|') && line.includes('Community'));
     const row = stdout.split('\n').find((line) => line.includes('|') && line.includes('Community Ore Drive'));
@@ -8099,7 +8099,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions Community cell is yes when only the boolean is set', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8127,7 +8127,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions hides Community when every row is false or omitted', () => {
-    const omitted = captureStructuredOutput('get_active_missions', {
+    const omitted = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8140,7 +8140,7 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const falseOnly = captureStructuredOutput('get_active_missions', {
+    const falseOnly = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8163,7 +8163,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions hides Community when community is false even with percent and progress', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8189,7 +8189,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions shows Community when boolean is omitted but percent or progress is present', () => {
-    const both = captureStructuredOutput('get_active_missions', {
+    const both = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8204,7 +8204,7 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const zeroPercent = captureStructuredOutput('get_active_missions', {
+    const zeroPercent = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8233,7 +8233,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions mixed community and ordinary rows leave ordinary Community cells blank', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8279,7 +8279,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions no-community header stays Type | Difficulty | Issuing Base | Objectives', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', activeMissionsFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_active', activeMissionsFixture);
     const cells = (line: string) => line.split('|').map((cell) => cell.trim());
     const header = stdout.split('\n').find((line) => line.includes('|') && line.includes('Issuing Base'));
 
@@ -8296,7 +8296,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions prints bounty follow-on from mission description', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', activeMissionsBountyFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_active', activeMissionsBountyFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain("Hunt Kestrel (mission-bounty-kestrel-1): Destroy Kestrel's ship.");
@@ -8304,7 +8304,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions omits follow-on when description is missing', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [{ mission_id: 'mission-omit-1', title: 'Omit Mission', type: 'delivery' }],
         max_missions: 5,
@@ -8319,7 +8319,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions omits follow-on when description is empty', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [{ mission_id: 'mission-omit-empty', title: 'Empty Description', type: 'delivery', description: '' }],
         max_missions: 5,
@@ -8332,7 +8332,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions omits follow-on when description is whitespace', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8352,7 +8352,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions omits follow-on when description is a non-string', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8373,7 +8373,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions flattens issued description whitespace onto one follow-on', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8394,7 +8394,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions follow-on uses name when title is absent', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8413,7 +8413,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions_exchange keeps the full issued description past 64 characters', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', activeMissionsExchangeFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_active', activeMissionsExchangeFixture);
 
     expect(stderr).toBe('');
     expect(EXCHANGE_MISSION_DESCRIPTION.length).toBeGreaterThan(64);
@@ -8424,7 +8424,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions skips nested community_progress objects', () => {
-    const omitted = captureStructuredOutput('get_active_missions', {
+    const omitted = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8438,7 +8438,7 @@ describe('structuredContent formatters', () => {
         max_missions: 5,
       },
     });
-    const flagged = captureStructuredOutput('get_active_missions', {
+    const flagged = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8468,7 +8468,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_active_missions shows Community and inventory suffix together', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_active', {
       missions: {
         active: [
           {
@@ -8509,7 +8509,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_missions mixed board shows bounty objectives beside existing combat rows', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_missions', missionsBountyFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_list', missionsBountyFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('Pirate Sweep');
@@ -8522,7 +8522,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_missions community board shows Community between Type and Objectives', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_missions', missionsCommunityFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_list', missionsCommunityFixture);
     const cells = (line: string) => line.split('|').map((cell) => cell.trim());
     const header = stdout.split('\n').find((line) => line.includes('|') && line.includes('Community'));
     const row = stdout.split('\n').find((line) => line.includes('|') && line.includes('Community Ore Drive'));
@@ -8546,7 +8546,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_missions one-off community row keeps Type | Community | Objectives | Difficulty', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_list', {
       missions: [
         {
           mission_id: 'community_one_off',
@@ -8586,7 +8586,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_missions ordinary board omits Community', () => {
-    const ordinary = captureStructuredOutput('get_missions', missionsFixture);
+    const ordinary = captureStructuredOutput('mission_list', missionsFixture);
     const cells = (line: string) => line.split('|').map((cell) => cell.trim());
     const header = ordinary.stdout.split('\n').find((line) => line.includes('|') && line.includes('Title'));
 
@@ -8600,7 +8600,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_missions follow-on uses template_id when mission_id and id are absent', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_missions', {
+    const { stdout, stderr } = captureStructuredOutput('mission_list', {
       missions: [
         {
           template_id: 'template-board-1',
@@ -8616,7 +8616,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_missions_exchange keeps the full issued description past 64 characters', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_missions', missionsExchangeFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_list', missionsExchangeFixture);
     const cells = (line: string) => line.split('|').map((cell) => cell.trim());
     const header = stdout.split('\n').find((line) => line.includes('|') && line.includes('Title'));
 
@@ -8656,7 +8656,7 @@ describe('structuredContent formatters', () => {
   test('get_missions prints a poster line for a player-faction contract', () => {
     const factionId = 'fac_9c8913b2poster';
     const { stdout, stderr } = captureStructuredOutput(
-      'get_missions',
+      'mission_list',
       playerFactionBoard([
         playerFactionMission({
           faction_name: 'Iron Syndicate',
@@ -8681,7 +8681,7 @@ describe('structuredContent formatters', () => {
 
   test('get_missions prints the poster only on the player-faction row of a mixed board', () => {
     const { stdout, stderr } = captureStructuredOutput(
-      'get_missions',
+      'mission_list',
       playerFactionBoard([
         {
           mission_id: 'pirate_sweep',
@@ -8706,7 +8706,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('get_missions omits the poster when faction_name is absent', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_missions', playerFactionBoard([playerFactionMission()]));
+    const { stdout, stderr } = captureStructuredOutput('mission_list', playerFactionBoard([playerFactionMission()]));
 
     expect(stderr).toBe('');
     expect(stdout).toContain('Faction Haul (faction-haul-1): Deliver 50 iron ore to the issuer.');
@@ -8716,7 +8716,7 @@ describe('structuredContent formatters', () => {
 
   test.each(['', '   ', '\n'])('get_missions omits the poster for blank faction_name %j', (factionName) => {
     const { stdout, stderr } = captureStructuredOutput(
-      'get_missions',
+      'mission_list',
       playerFactionBoard([playerFactionMission({ faction_name: factionName })]),
     );
 
@@ -8734,7 +8734,7 @@ describe('structuredContent formatters', () => {
     ['null', null],
   ])('get_missions ignores non-string faction_name (%s)', (_label, factionName) => {
     const { stdout, stderr } = captureStructuredOutput(
-      'get_missions',
+      'mission_list',
       playerFactionBoard([playerFactionMission({ faction_name: factionName })]),
     );
 
@@ -8751,7 +8751,7 @@ describe('structuredContent formatters', () => {
   test('get_missions does not print a poster from faction_id alone', () => {
     const factionId = 'fac_9c8913b2poster';
     const { stdout, stderr } = captureStructuredOutput(
-      'get_missions',
+      'mission_list',
       playerFactionBoard([playerFactionMission({ faction_id: factionId })]),
     );
 
@@ -8795,7 +8795,7 @@ describe('structuredContent formatters', () => {
     ],
   ])('get_missions does not repeat a poster the description already contains (%s)', (_label, description, factionName, expectedLine) => {
     const { stdout, stderr } = captureStructuredOutput(
-      'get_missions',
+      'mission_list',
       playerFactionBoard([playerFactionMission({ description, faction_name: factionName })]),
     );
     const sentence = posterLine(String(factionName));
@@ -8833,7 +8833,7 @@ describe('structuredContent formatters', () => {
   ])('get_missions still prints the poster when the description does not post this faction (%s)', (_label, description, factionName, expectedLine) => {
     const name = String(factionName);
     const { stdout, stderr } = captureStructuredOutput(
-      'get_missions',
+      'mission_list',
       playerFactionBoard([playerFactionMission({ description, faction_name: name })]),
     );
     const lines = stdout.split('\n');
@@ -8848,7 +8848,7 @@ describe('structuredContent formatters', () => {
   test('get_missions prints the poster under a label when description is omitted', () => {
     const mission = playerFactionMission({ faction_name: 'Iron Syndicate' });
     delete mission.description;
-    const { stdout, stderr } = captureStructuredOutput('get_missions', playerFactionBoard([mission]));
+    const { stdout, stderr } = captureStructuredOutput('mission_list', playerFactionBoard([mission]));
     const lines = stdout.split('\n');
     const at = lines.indexOf('Faction Haul (faction-haul-1)');
 
@@ -8860,7 +8860,7 @@ describe('structuredContent formatters', () => {
 
   test('get_missions collapses whitespace in faction_name onto one poster line', () => {
     const { stdout, stderr } = captureStructuredOutput(
-      'get_missions',
+      'mission_list',
       playerFactionBoard([playerFactionMission({ faction_name: '  Iron\nSyndicate  ' })]),
     );
 
@@ -8872,7 +8872,7 @@ describe('structuredContent formatters', () => {
 
   test('get_missions skips a row with no description and no poster', () => {
     const { stdout, stderr } = captureStructuredOutput(
-      'get_missions',
+      'mission_list',
       playerFactionBoard([
         {
           mission_id: 'silent-1',
@@ -8903,7 +8903,7 @@ describe('structuredContent formatters', () => {
         active: [{ ...first, faction_name: 'Iron Syndicate', faction_id: 'fac_iron_syndicate' }, ...active.slice(1)],
       },
     };
-    const { stdout, stderr } = captureStructuredOutput('get_active_missions', fixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_active', fixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain(
@@ -8935,7 +8935,7 @@ describe('structuredContent formatters', () => {
         faction_id: 'fac_iron_syndicate',
       }),
     ]);
-    const { stdout, stderr } = captureStructuredOutput('get_missions', fixture, { json: true });
+    const { stdout, stderr } = captureStructuredOutput('mission_list', fixture, { json: true });
 
     expect(stderr).toBe('');
     expect(JSON.parse(stdout)).toEqual(fixture);
@@ -9177,8 +9177,8 @@ describe('structuredContent formatters', () => {
   });
 
   test('view_completed_mission prints bounty target without item or quantity', () => {
-    const both = captureStructuredOutput('view_completed_mission', completedMissionBountyFixture);
-    const idOnly = captureStructuredOutput('view_completed_mission', {
+    const both = captureStructuredOutput('mission_view', completedMissionBountyFixture);
+    const idOnly = captureStructuredOutput('mission_view', {
       template_id: 'faction-bounty-kestrel',
       title: 'Hunt Kestrel',
       type: 'bounty',
@@ -9202,7 +9202,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('completed_missions formats history table with giver and completion time', () => {
-    const { stdout, stderr } = captureStructuredOutput('completed_missions', completedMissionsFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_completed', completedMissionsFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Completed Missions ===');
@@ -9217,7 +9217,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('decline_mission formats dialog-style response with giver', () => {
-    const { stdout, stderr } = captureStructuredOutput('decline_mission', declineMissionFixture);
+    const { stdout, stderr } = captureStructuredOutput('mission_decline', declineMissionFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Mission Declined: Pirate Sweep ===');
@@ -9960,6 +9960,21 @@ describe('structuredContent formatters', () => {
       expect(stdout, command).toContain('POI');
       expect(stdout, command).toContain('sol');
       expect(stdout, command).toContain('earth_station');
+      expect(stdout, command).not.toContain('=== Response ===');
+    }
+  });
+
+  test('mission list and mission complete hit for the flat key and the spaced name', () => {
+    for (const command of ['mission_list', 'mission list']) {
+      const { stdout, stderr } = captureStructuredOutput(command, missionsFixture);
+      expect(stderr, command).toBe('');
+      expect(stdout, command).toContain('Title');
+      expect(stdout, command).not.toContain('=== Response ===');
+    }
+    for (const command of ['mission_complete', 'mission complete']) {
+      const { stdout, stderr } = captureStructuredOutput(command, completeMissionFixture);
+      expect(stderr, command).toBe('');
+      expect(stdout, command).toContain('Mission Complete');
       expect(stdout, command).not.toContain('=== Response ===');
     }
   });

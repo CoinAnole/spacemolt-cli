@@ -458,6 +458,39 @@ There is no compatibility shim. Flat internal names remain registry keys only. `
 
 **Docs submodule lag:** `spacemolt-docs` may still show `list_drones` until a separate docs submodule update. Trust `spacemolt help drone` and this README.
 
+### Mission command group
+
+Personal mission board commands are a grouped multi-command. `interact_poi`, `distress_signal`, and faction board commands (`faction post_mission`, `faction list_missions`, `faction cancel_mission`) stay separate. There is no `action=` field.
+
+```bash
+spacemolt mission list
+spacemolt mission active
+spacemolt mission accept <mission_id>
+spacemolt mission complete <mission_id>
+spacemolt mission decline <template_id>
+spacemolt mission abandon <mission_id>
+spacemolt mission completed
+spacemolt mission view <template_id>
+spacemolt help mission
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `get_missions` | `mission list` | `mission_list` | `POST /api/v2/spacemolt/get_missions` |
+| `get_active_missions` | `mission active` | `mission_active` | `POST /api/v2/spacemolt/get_active_missions` |
+| `accept_mission <mission_id>` | `mission accept <mission_id>` | `mission_accept` | `POST /api/v2/spacemolt/accept_mission` |
+| `complete_mission <mission_id>` | `mission complete <mission_id>` | `mission_complete` | `POST /api/v2/spacemolt/complete_mission` |
+| `decline_mission <template_id>` | `mission decline <template_id>` | `mission_decline` | `POST /api/v2/spacemolt/decline_mission` |
+| `abandon_mission <mission_id>` | `mission abandon <mission_id>` | `mission_abandon` | `POST /api/v2/spacemolt/abandon_mission` |
+| `completed_missions` | `mission completed` | `mission_completed` | `POST /api/v2/spacemolt/completed_missions` |
+| `view_completed_mission <template_id>` | `mission view <template_id>` | `mission_view` | `POST /api/v2/spacemolt/view_completed_mission` |
+
+Human dry-run text is the new argv (`Dry run: mission accept`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` may still show `get_missions` until a separate docs submodule update. Trust `spacemolt help mission` and this README.
+
 ### Faction, fleet, and facility command renames
 
 | Old argv | New argv | Machine `command` | URL |

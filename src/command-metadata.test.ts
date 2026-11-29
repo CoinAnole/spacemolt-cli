@@ -854,7 +854,7 @@ describe('command metadata', () => {
       'get_status',
       'view_market',
       'get_battle_status',
-      'get_active_missions',
+      'mission_active',
       'get_cargo',
       'get_chat_history',
     ]);
@@ -869,7 +869,7 @@ describe('command metadata', () => {
     expect(help).toContain('Active Missions');
     expect(help).toContain('mission cargo handed on arrival');
     expect(help).toContain('Absent missions or cargo means unchanged');
-    expect(help).toContain('get_active_missions');
+    expect(help).toContain('mission active');
     expect(help).toContain('get_cargo');
     expect(help).toContain('spacemolt dock');
     expect(help).not.toContain('spacemolt dock <args...>');
@@ -944,11 +944,11 @@ describe('command metadata', () => {
   test('jump help documents post-action missions, any-order survey stops, and parked-system jump-out', () => {
     const config = BUNDLED_COMMAND_REGISTRY.commands.jump;
     expect(config?.description).toContain('Active Missions');
-    expect(config?.description).toContain('no extra get_active_missions call');
+    expect(config?.description).toContain('no extra mission active call');
     expect(config?.description).toContain('Survey stops count in any order');
     expect(config?.description).toContain('jump out and back');
     expect(config?.description).toContain('no sweep of the system you are sitting in');
-    expect(config?.description).toContain('Kills still need get_active_missions.');
+    expect(config?.description).toContain('Kills still need mission active.');
     expect(config?.description).toContain(
       'craft and recycle reprint the Active Missions table when the response includes envelope missions.',
     );
@@ -1008,20 +1008,20 @@ describe('command metadata', () => {
     expect(config?.description).not.toContain('`');
     expect(config?.description).not.toMatch(/\btravel\b/);
     expect(config?.description).not.toContain('arrival distance');
-    expect(config?.seeAlso).toEqual(expect.arrayContaining(['get_active_missions']));
+    expect(config?.seeAlso).toEqual(expect.arrayContaining(['mission_active']));
 
     const help = captureHelp('jump');
     expect(help).toContain('Active Missions');
     expect(help).toContain('Survey stops count in any order');
     expect(help).toContain('jump out and back');
-    expect(help).toContain('Kills still need get_active_missions.');
+    expect(help).toContain('Kills still need mission active.');
     expect(help).toContain(
       'craft and recycle reprint the Active Missions table when the response includes envelope missions.',
     );
     expect(help).toContain('This CLI does not open a WebSocket.');
     expect(help).not.toContain('Kill and crafting still need get_active_missions');
     expect(help).not.toContain('next get_notifications poll');
-    expect(help).toContain('get_active_missions');
+    expect(help).toContain('mission active');
     expect(help).toContain('unknown_system');
     expect(help).toContain('survey_system');
     expect(help).toContain('faction intel');
@@ -1124,13 +1124,13 @@ describe('command metadata', () => {
     expect(config?.description).not.toContain('`');
     expect(config?.description).not.toMatch(/\btravel\b/);
     expect(config?.seeAlso).toEqual(
-      expect.arrayContaining(['get_nearby', 'hunt', 'get_system', 'get_poi', 'get_active_missions']),
+      expect.arrayContaining(['get_nearby', 'hunt', 'get_system', 'get_poi', 'mission_active']),
     );
 
     const help = captureHelp('survey_system');
     expect(help).toContain('Survey mission stops count in any order');
     expect(help).toContain('jump out and back');
-    expect(help).toContain('get_active_missions');
+    expect(help).toContain('mission active');
     expect(help).toContain('get_poi');
     expect(help).toContain('Estimate');
     expect(help).toContain('exact head count');
@@ -1179,10 +1179,10 @@ describe('command metadata', () => {
 
   test('get_active_missions help names post-action reprints including complete_mission', () => {
     const description =
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, create_buy_order, create_sell_order, sell_wreck, scrap_wreck, survey_system, complete_mission, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using get_active_missions for kills and whenever the last mutation omitted missions. complete_mission prints remaining actives after the rewards block.';
-    const config = BUNDLED_COMMAND_REGISTRY.commands.get_active_missions;
+      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, create_buy_order, create_sell_order, sell_wreck, scrap_wreck, survey_system, mission complete, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.';
+    const config = COMMANDS.mission_active;
     expect(config?.description).toBe(description);
-    expect(CURATED_COMMAND_DESCRIPTIONS.get_active_missions).toBe(description);
+    expect(CURATED_COMMAND_DESCRIPTIONS.mission_active).toBe(description);
     expect(config?.description).toContain('storage loot');
     expect(config?.description).toContain('storage jettison');
     expect(config?.description).toContain('loot_wreck');
@@ -1194,12 +1194,12 @@ describe('command metadata', () => {
     expect(config?.description).not.toContain('`');
     expect(config?.description).not.toMatch(/\btravel\b/);
 
-    const help = captureHelp('get_active_missions');
+    const help = captureHelp('mission active');
     expect(help).toContain('create_buy_order');
     expect(help).toContain('storage loot');
     expect(help).toContain('storage jettison');
-    expect(help).toContain('complete_mission prints remaining actives after the rewards block');
-    expect(help).toContain('Keep using get_active_missions for kills');
+    expect(help).toContain('mission complete prints remaining actives after the rewards block');
+    expect(help).toContain('Keep using mission active for kills');
     expect(help).toContain('This CLI does not open a WebSocket.');
     expect(help).not.toContain('deposit_items');
     expect(help).not.toContain('withdraw_items');
@@ -1267,7 +1267,7 @@ describe('command metadata', () => {
     expect(config.description).toContain('gameserver 0.608.0');
     expect(config.description).toContain('claimable');
     expect(config.description).toContain('mission_id');
-    expect(config.description).toContain('accept_mission');
+    expect(config.description).toContain('mission accept');
     expect(config.description).toContain('docked or not');
     expect(config.description).toContain('responders_reached');
     expect(config.description).toContain('0');
@@ -1312,7 +1312,7 @@ describe('command metadata', () => {
     expect(config.description).toContain('no fee is printed');
     expect(config.example).toBe('spacemolt distress_signal fuel');
     expect(config.discoverWith).toEqual(['get_status']);
-    expect(config.seeAlso).toEqual(['accept_mission', 'get_active_missions']);
+    expect(config.seeAlso).toEqual(['mission_accept', 'mission_active']);
     expect(config.schema?.distress_type?.description).toContain('Omit to default to fuel');
 
     for (const related of [...(config.discoverWith ?? []), ...(config.seeAlso ?? [])]) {
@@ -1323,7 +1323,7 @@ describe('command metadata', () => {
     expect(help).toContain('gameserver 0.608.0');
     expect(help).toContain('claimable');
     expect(help).toContain('mission_id');
-    expect(help).toContain('accept_mission');
+    expect(help).toContain('mission accept');
     expect(help).toContain('docked or not');
     expect(help).toContain('responders_reached');
     expect(help).toContain('within 5 jumps');
@@ -1344,7 +1344,7 @@ describe('command metadata', () => {
     expect(help).toContain('spacemolt distress_signal fuel');
     expect(help).toContain('Fields:');
     expect(help).toContain('Omit to default to fuel');
-    expect(help).toContain('See also: accept_mission');
+    expect(help).toContain('See also: mission accept');
     expect(help).not.toContain('`');
     expect(help).not.toContain('auto-assign');
     expect(help).not.toContain('missions_sent');
@@ -1356,18 +1356,18 @@ describe('command metadata', () => {
   });
 
   test('accept_mission help documents claiming a distress rescue from anywhere', () => {
-    const config = COMMANDS.accept_mission;
+    const config = COMMANDS.mission_accept;
     expect(config).toBeDefined();
-    if (!config) throw new Error('accept_mission command is missing from COMMANDS');
+    if (!config) throw new Error('mission_accept command is missing from COMMANDS');
 
     expect(config.args).toEqual(['mission_id']);
     expect(config.aliases).toEqual({ mission_id: 'id' });
     expect(config.route).toEqual({ tool: 'spacemolt', action: 'accept_mission', method: 'POST' });
     expect(config.required ?? []).toEqual([]);
     expect(Object.keys(config.schema ?? {}).sort()).toEqual(['id', 'template_id']);
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.accept_mission?.positionals).toEqual(['mission_id']);
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.accept_mission?.aliases).toEqual({ mission_id: 'id' });
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.accept_mission?.required).toBeUndefined();
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.mission_accept?.positionals).toEqual(['mission_id']);
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.mission_accept?.aliases).toEqual({ mission_id: 'id' });
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.mission_accept?.required).toBeUndefined();
 
     expect(config.description).toContain('gameserver 0.608.0');
     expect(config.description).toContain('issuing base');
@@ -1391,16 +1391,16 @@ describe('command metadata', () => {
     expect(config.description).not.toContain('must reach this POI');
     expect(config.description).not.toContain('travelling to any point of interest');
     expect(config.description).not.toContain('template_id');
-    expect(CURATED_COMMAND_DESCRIPTIONS.accept_mission).toBe(config.description);
+    expect(CURATED_COMMAND_DESCRIPTIONS.mission_accept).toBe(config.description);
 
     expect(config.usage).toBe(
       '<mission_id>  (board: docked at issuing base, or template_id=; distress rescue: from anywhere)',
     );
     expect(config.usage).toContain('<mission_id>');
     expect(config.usage).toContain('template_id=');
-    expect(config.example).toBe('spacemolt accept_mission a3f9c21e8b04');
-    expect(config.discoverWith).toEqual(['get_missions']);
-    expect(config.seeAlso).toEqual(['get_missions', 'get_active_missions', 'distress_signal']);
+    expect(config.example).toBe('spacemolt mission accept a3f9c21e8b04');
+    expect(config.discoverWith).toEqual(['mission_list']);
+    expect(config.seeAlso).toEqual(['mission_list', 'mission_active', 'distress_signal']);
     expect(config.seeAlso).not.toContain('travel');
     expect(config.schema?.id?.description).toContain('distress');
     expect(config.schema?.id?.description).toContain('mission_id from the emergency broadcast');
@@ -1411,10 +1411,10 @@ describe('command metadata', () => {
     expect(config.schema?.template_id?.description).not.toMatch(/distress/i);
 
     for (const related of [...(config.discoverWith ?? []), ...(config.seeAlso ?? [])]) {
-      expect(registryHasRelatedCommand(related), `accept_mission related command "${related}"`).toBe(true);
+      expect(registryHasRelatedCommand(related), `mission_accept related command "${related}"`).toBe(true);
     }
 
-    const help = captureHelp('accept_mission');
+    const help = captureHelp('mission accept');
     expect(help).toContain('gameserver 0.608.0');
     expect(help).toContain('issuing base');
     expect(help).toContain('distress');
@@ -1432,11 +1432,11 @@ describe('command metadata', () => {
     expect(help).toContain('3 hours');
     expect(help).toContain('<mission_id>');
     expect(help).toContain('template_id=');
-    expect(help).toContain('spacemolt accept_mission a3f9c21e8b04');
+    expect(help).toContain('spacemolt mission accept a3f9c21e8b04');
     expect(help).toContain('Fields:');
     expect(help).toContain('id - Mission ID or template ID to accept');
     expect(help).toContain('For a distress rescue');
-    expect(help).toContain('See also: get_missions, get_active_missions, distress_signal');
+    expect(help).toContain('See also: mission list, mission active, distress_signal');
     expect(help).not.toContain('`');
     expect(help).not.toContain('auto-assign');
     expect(help).not.toContain('get_chat_history');
@@ -1472,14 +1472,14 @@ describe('command metadata', () => {
     expect(CURATED_COMMAND_DESCRIPTIONS.get_chat_history).toBeUndefined();
 
     expect(config.description).toBe(
-      "Read recent chat messages from a local, system, faction, private, or emergency channel. emergency is read-only MAYDAY history for every system within 5 jumps, the same range as a live distress call; use it to reread distress text. The mission_id for accept_mission comes from the live emergency broadcast, not from this history (gameserver 0.608.0). Shipyard, Ship Exchange, and Station Authority notices are private DMs: ship deliveries, filled buy orders, and missed-rent warnings. Notices that were waiting in a station mailbox are in those DMs. Read them from anywhere with get_chat_history private; omit target_id; docking is not required (gameserver 0.626.0). DMs from the Interstellar Revenue Service and empire authorities open on the private channel by passing that message's sender_id as target_id (gameserver 0.679.0).",
+      "Read recent chat messages from a local, system, faction, private, or emergency channel. emergency is read-only MAYDAY history for every system within 5 jumps, the same range as a live distress call; use it to reread distress text. The mission_id for mission accept comes from the live emergency broadcast, not from this history (gameserver 0.608.0). Shipyard, Ship Exchange, and Station Authority notices are private DMs: ship deliveries, filled buy orders, and missed-rent warnings. Notices that were waiting in a station mailbox are in those DMs. Read them from anywhere with get_chat_history private; omit target_id; docking is not required (gameserver 0.626.0). DMs from the Interstellar Revenue Service and empire authorities open on the private channel by passing that message's sender_id as target_id (gameserver 0.679.0).",
     );
     expect(config.description).not.toContain('channel=private');
     expect(config.description).toContain('emergency');
     expect(config.description).toContain('read-only');
     expect(config.description).toContain('MAYDAY');
     expect(config.description).toContain('mission_id');
-    expect(config.description).toContain('accept_mission');
+    expect(config.description).toContain('mission accept');
     expect(config.description).toContain('live emergency broadcast');
     expect(config.description).toContain('not from this history');
     expect(config.description).toContain('gameserver 0.608.0');
@@ -1539,7 +1539,7 @@ describe('command metadata', () => {
     expect(help).toContain('read-only');
     expect(help).toContain('MAYDAY');
     expect(help).toContain('mission_id');
-    expect(help).toContain('accept_mission');
+    expect(help).toContain('mission accept');
     expect(help).toContain('live emergency broadcast');
     expect(help).toContain('not from this history');
     expect(help).toContain('gameserver 0.608.0');
@@ -5290,7 +5290,7 @@ describe('command metadata', () => {
       'list_ships',
       'tow_wreck',
       'get_status',
-      'get_missions',
+      'mission_list',
     ]);
     expect(CURATED_COMMAND_DESCRIPTIONS.storage_deposit).toContain(
       'Pay fixer debt with storage deposit credits 500 target=fixer:tab at an empire station with mission services.',
@@ -5310,7 +5310,7 @@ describe('command metadata', () => {
     expect(help).not.toContain('`');
     expect(help).toContain('Not valid for fixer:tab.');
     expect(help).toContain('See also:');
-    expect(help).toContain('get_missions');
+    expect(help).toContain('mission list');
   });
 
   test('claim_prize and service_prize are curated Salvage & Tow commands, not generated salvage_* names', () => {
@@ -5535,16 +5535,16 @@ describe('command metadata', () => {
     expect(config.schema).toEqual({});
     expect(config.description).toContain('current charted archive');
     expect(config.description).toContain('ship loss and abandonment');
-    expect(config.description).toContain('separate accept_mission');
+    expect(config.description).toContain('separate mission accept');
     expect(config.description).toContain('interacting again at the original archive');
     expect(config.description).not.toContain('`');
     expect(config.example).toBe('spacemolt interact_poi');
-    expect(config.seeAlso).toEqual(['get_poi', 'accept_mission', 'view_completed_mission']);
+    expect(config.seeAlso).toEqual(['get_poi', 'mission_accept', 'mission_view']);
 
     const help = captureHelp('interact_poi');
     expect(help).toContain('current charted archive');
     expect(help).toContain('ship loss and abandonment');
-    expect(help).toContain('accept_mission');
+    expect(help).toContain('mission accept');
     expect(help).toContain('original archive');
     expect(help).toContain('spacemolt interact_poi');
     expect(help).not.toContain('Arguments:');
@@ -5644,10 +5644,13 @@ describe('command metadata', () => {
   });
 
   test('get_active_missions and get_missions help mention server-issued description', () => {
-    expect(CURATED_COMMAND_DESCRIPTIONS.get_active_missions).toContain('description');
-    expect(CURATED_COMMAND_DESCRIPTIONS.get_missions).toContain('description');
+    expect(CURATED_COMMAND_DESCRIPTIONS.mission_active).toContain('description');
+    expect(CURATED_COMMAND_DESCRIPTIONS.mission_list).toContain('description');
 
-    for (const command of ['get_active_missions', 'get_missions'] as const) {
+    for (const [command, helpName] of [
+      ['mission_active', 'mission active'],
+      ['mission_list', 'mission list'],
+    ] as const) {
       const description = CURATED_COMMAND_DESCRIPTIONS[command];
       expect(description).not.toContain('escrow');
       expect(description).not.toContain('counterparty fills');
@@ -5655,7 +5658,7 @@ describe('command metadata', () => {
       expect(description).not.toContain('`');
       expect(COMMANDS[command]?.description).toBe(description);
 
-      const help = captureHelp(command);
+      const help = captureHelp(helpName);
       expect(help).toContain('description');
       expect(help).not.toContain('escrow');
       expect(help).not.toContain('counterparty fills');
@@ -6186,9 +6189,12 @@ describe('command metadata', () => {
       expect(snapshot.apiRoutes[command]).toBeUndefined();
     }
 
-    for (const command of ['get_cargo', 'get_missions', 'get_player', 'get_queue', 'get_ship', 'get_skills']) {
+    for (const command of ['get_cargo', 'get_player', 'get_queue', 'get_ship', 'get_skills']) {
       expect(snapshot.commands[command]).toBeDefined();
     }
+    expect(snapshot.commands.get_missions).toBeUndefined();
+    expect(snapshot.commands.mission_list).toBeUndefined();
+    expect(snapshot.allCommands.mission).toBeDefined();
   });
 
   test('command registry does not expose get_leaderboard when OpenAPI omits it', () => {
@@ -6865,7 +6871,7 @@ describe('command metadata', () => {
     const buyListed =
       "Purchase a ship from the exchange. Fitted CPU and power must fit your Engineering skill before payment or boarding. The seller must refit an incompatible listing. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. Buying a listed ship releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. A listed ship in a bay or under tow cannot be bought.";
     const completeMission =
-      'Complete a mission and claim rewards. A wreck turn-in needs your tow claim and the wreck at your POI. A stale tow returns wreck_not_here. Run release_tow, then tow the wreck again where it lies. Do not retry complete_mission until then. An empire mission can include piloting in skill_xp_gained. A faction-posted mission does not. Once your objectives are met, complete_mission returns mission_already_settled when another pilot completed that faction posting first, or when that faction disbanded. Use abandon_mission to clear your copy.';
+      'Complete a mission and claim rewards. A wreck turn-in needs your tow claim and the wreck at your POI. A stale tow returns wreck_not_here. Run release_tow, then tow the wreck again where it lies. Do not retry mission complete until then. An empire mission can include piloting in skill_xp_gained. A faction-posted mission does not. Once your objectives are met, mission complete returns mission_already_settled when another pilot completed that faction posting first, or when that faction disbanded. Use mission abandon to clear your copy.';
 
     expect(CORE_COMMAND_OVERRIDES.switch_ship?.description).toBeUndefined();
     expect(CURATED_COMMAND_DESCRIPTIONS.switch_ship).toBe(switchShip);
@@ -6883,22 +6889,22 @@ describe('command metadata', () => {
     );
     expect(buyListed).not.toContain('`');
 
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.complete_mission?.description).toBeUndefined();
-    expect(CURATED_COMMAND_DESCRIPTIONS.complete_mission).toBe(completeMission);
-    expect(COMMANDS.complete_mission?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.complete_mission);
-    expect(COMMANDS.complete_mission?.description).not.toBe(
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.mission_complete?.description).toBeUndefined();
+    expect(CURATED_COMMAND_DESCRIPTIONS.mission_complete).toBe(completeMission);
+    expect(COMMANDS.mission_complete?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.mission_complete);
+    expect(COMMANDS.mission_complete?.description).not.toBe(
       GENERATED_API_ROUTES['POST /api/v2/spacemolt/complete_mission']?.summary,
     );
     expect(completeMission).not.toContain('`');
 
     expect(completeMission).toContain(
-      'Once your objectives are met, complete_mission returns mission_already_settled when another pilot completed that faction posting first, or when that faction disbanded.',
+      'Once your objectives are met, mission complete returns mission_already_settled when another pilot completed that faction posting first, or when that faction disbanded.',
     );
-    expect(completeMission).toContain('Use abandon_mission to clear your copy.');
+    expect(completeMission).toContain('Use mission abandon to clear your copy.');
     expect(completeMission).not.toMatch(/empire mission[^.]*mission_already_settled/);
     expect(completeMission).not.toMatch(/community[^.]*mission_already_settled/);
-    expect(CURATED_COMMAND_DESCRIPTIONS.accept_mission).not.toContain('mission_already_settled');
-    expect(COMMANDS.accept_mission?.description).not.toContain('mission_already_settled');
+    expect(CURATED_COMMAND_DESCRIPTIONS.mission_accept).not.toContain('mission_already_settled');
+    expect(COMMANDS.mission_accept?.description).not.toContain('mission_already_settled');
 
     expect(CURATED_COMMAND_DESCRIPTIONS.release_tow).toBe('Clear a wreck tow without moving the wreck');
     expect(CURATED_COMMAND_DESCRIPTIONS.release_tow).not.toBe(COMMANDS.release_tow?.description);
@@ -6958,15 +6964,15 @@ describe('command metadata', () => {
     const description =
       'Abandon an active mission. Missing cargo becomes fixer debt only on a smuggling courier. Other missions charge the wallet, capped at the balance, with no debt.';
 
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.abandon_mission?.description).toBeUndefined();
-    expect(CURATED_COMMAND_DESCRIPTIONS.abandon_mission).toBe(description);
-    expect(COMMANDS.abandon_mission?.description).toBe(description);
-    expect(COMMANDS.abandon_mission?.description).not.toBe(
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.mission_abandon?.description).toBeUndefined();
+    expect(CURATED_COMMAND_DESCRIPTIONS.mission_abandon).toBe(description);
+    expect(COMMANDS.mission_abandon?.description).toBe(description);
+    expect(COMMANDS.mission_abandon?.description).not.toBe(
       GENERATED_API_ROUTES['POST /api/v2/spacemolt/abandon_mission']?.summary,
     );
     expect(description).not.toContain('`');
 
-    const help = captureHelp('abandon_mission');
+    const help = captureHelp('mission abandon');
     expect(help).toContain('fixer debt only on a smuggling courier');
     expect(help).toContain('capped at the balance, with no debt');
     expect(help).not.toContain('`');

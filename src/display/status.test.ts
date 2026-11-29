@@ -4484,7 +4484,7 @@ test('get_map systems list prints total_count 0', () => {
 
 test('completed_missions prints total 0', () => {
   const stdout = renderStructuredResult(
-    'completed_missions',
+    'mission_completed',
     {
       missions: [],
       total_count: 0,
@@ -6901,7 +6901,7 @@ test('a jump body that already matches arrival prints details.unknown_signature'
 });
 
 function renderCompleteMission(fixture: Record<string, unknown>): string {
-  return renderStructuredResult('complete_mission', fixture, options, context).stdout.join('\n');
+  return renderStructuredResult('mission_complete', fixture, options, context).stdout.join('\n');
 }
 
 test('complete_mission omits Debt repaid when debt_repaid is 0, 0n, or absent', () => {
@@ -8600,7 +8600,7 @@ test('get_skills prints the Other heading for a skill with no category', () => {
 });
 
 test('view_completed_mission participants objective branch prints joined names', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Meet', participants: ['Alice', 'Bob'] }],
   });
@@ -8608,7 +8608,7 @@ test('view_completed_mission participants objective branch prints joined names',
 });
 
 test('view_completed_mission matching target_player and target_player_id omits the id token', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Destroy', target_player: 'Kestrel', target_player_id: 'Kestrel' }],
   });
@@ -8617,7 +8617,7 @@ test('view_completed_mission matching target_player and target_player_id omits t
 });
 
 test('view_completed_mission objective title fallback prints the title', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ title: 'Meet the dockmaster' }],
   });
@@ -8625,7 +8625,7 @@ test('view_completed_mission objective title fallback prints the title', () => {
 });
 
 test('view_completed_mission objective type fallback prints the type', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ type: 'kill_player' }],
   });
@@ -8633,7 +8633,7 @@ test('view_completed_mission objective type fallback prints the type', () => {
 });
 
 test('view_completed_mission eligible players objective branch prints joined names', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Rally', eligible_players: ['Ada', 'Bo'] }],
   });
@@ -8641,7 +8641,7 @@ test('view_completed_mission eligible players objective branch prints joined nam
 });
 
 test('view_completed_mission objective progress branch prints explicit zero', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Haul', progress: { current: 0, required: 2 } }],
   });
@@ -8649,7 +8649,7 @@ test('view_completed_mission objective progress branch prints explicit zero', ()
 });
 
 test('view_completed_mission objective progress falls back to completed and target', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Haul', progress: { completed: 1, target: 4 } }],
   });
@@ -8657,7 +8657,7 @@ test('view_completed_mission objective progress falls back to completed and targ
 });
 
 test('view_completed_mission objective progress falls back to amount and total', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Haul', progress: { amount: 3, total: 9 } }],
   });
@@ -8665,7 +8665,7 @@ test('view_completed_mission objective progress falls back to amount and total',
 });
 
 test('view_completed_mission empty objective fallback prints Objective', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{}],
   });
@@ -8673,7 +8673,7 @@ test('view_completed_mission empty objective fallback prints Objective', () => {
 });
 
 test('view_completed_mission objective quantity branch prints quantity 0', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Haul', quantity: 0 }],
   });
@@ -8681,7 +8681,7 @@ test('view_completed_mission objective quantity branch prints quantity 0', () =>
 });
 
 test('view_completed_mission objective station branch prints target_base_name', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Deliver', target_base_name: 'Kepler Hub' }],
   });
@@ -8689,7 +8689,7 @@ test('view_completed_mission objective station branch prints target_base_name', 
 });
 
 test('view_completed_mission objective system branch prints system_name', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Visit', system_name: 'Sol' }],
   });
@@ -8726,7 +8726,7 @@ test('scan object revealed_info skips array values', () => {
 });
 
 test('view_completed_mission string dialog prints the dialog line', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     dialog: 'Come back anytime.',
   });
@@ -8734,7 +8734,7 @@ test('view_completed_mission string dialog prints the dialog line', () => {
 });
 
 test('decline_mission template-id header prints the template id when title is omitted', () => {
-  const stdout = renderStatusTable('decline_mission', {
+  const stdout = renderStatusTable('mission_decline', {
     template_id: 'pirate_sweep',
     message: 'Perhaps another time, captain.',
   });
@@ -8742,7 +8742,7 @@ test('decline_mission template-id header prints the template id when title is om
 });
 
 test('decline_mission empty message omits the Mission Declined banner', () => {
-  const stdout = renderStatusTable('decline_mission', {
+  const stdout = renderStatusTable('mission_decline', {
     template_id: 'pirate_sweep',
     title: 'Pirate Sweep',
     message: '',
@@ -8751,7 +8751,7 @@ test('decline_mission empty message omits the Mission Declined banner', () => {
 });
 
 test('view_completed_mission giver label and id prints title, name, and id', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     giver: { title: 'Dockmaster', name: 'Vale', id: 'npc-vale' },
   });
@@ -8759,7 +8759,7 @@ test('view_completed_mission giver label and id prints title, name, and id', () 
 });
 
 test('view_completed_mission giver id-only prints the id', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     giver: { id: 'npc-vale' },
   });
@@ -8768,7 +8768,7 @@ test('view_completed_mission giver id-only prints the id', () => {
 });
 
 test('view_completed_mission objective system_id fallback prints the system id', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Visit', system_id: 'sol' }],
   });
@@ -8776,7 +8776,7 @@ test('view_completed_mission objective system_id fallback prints the system id',
 });
 
 test('view_completed_mission difficulty zero branch prints Difficulty: 0', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     difficulty: 0,
   });
@@ -8784,7 +8784,7 @@ test('view_completed_mission difficulty zero branch prints Difficulty: 0', () =>
 });
 
 test('view_completed_mission objective target_base_id fallback prints the station id', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: [{ description: 'Deliver', target_base_id: 'earth_station' }],
   });
@@ -8792,7 +8792,7 @@ test('view_completed_mission objective target_base_id fallback prints the statio
 });
 
 test('view_completed_mission blank complete dialog key prints content', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     dialog: { complete: '', content: 'Later.' },
   });
@@ -8800,7 +8800,7 @@ test('view_completed_mission blank complete dialog key prints content', () => {
 });
 
 test('view_completed_mission dialog text key prints the text', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     dialog: { text: 'Speak plainly.' },
   });
@@ -8808,7 +8808,7 @@ test('view_completed_mission dialog text key prints the text', () => {
 });
 
 test('view_completed_mission string objective prints the objective text', () => {
-  const stdout = renderStatusTable('view_completed_mission', {
+  const stdout = renderStatusTable('mission_view', {
     title: 'Done',
     objectives: ['Scout the belt'],
   });
@@ -8849,7 +8849,7 @@ test('interact_poi prints the archive receipt, boarded passengers, offer, and co
   const itemsAt = stdout.indexOf('Items recovered: blank_slip x0, archive_shard x2');
   const passengersAt = stdout.indexOf('=== Passengers boarded ===');
   const offerAt = stdout.indexOf('Archive Comparison (mission-archive-1)');
-  const acceptAt = stdout.indexOf('Accept it with accept_mission.');
+  const acceptAt = stdout.indexOf('Accept it with mission accept.');
   const completeAt = stdout.indexOf('=== Mission Complete: Archive Comparison ===');
   const receivedAt = stdout.indexOf('Items received: navigation_chip x1');
 
@@ -8969,7 +8969,7 @@ test('poi mission offers print piloting_xp and skip the other rewards', () => {
   });
   expect(zero.indexOf('Archive Comparison (mission-archive-1)')).toBeGreaterThanOrEqual(0);
   expect(zero.indexOf('Piloting XP: 0')).toBeGreaterThan(zero.indexOf('Archive Comparison (mission-archive-1)'));
-  expect(zero.indexOf('Piloting XP: 0')).toBeLessThan(zero.indexOf('Accept it with accept_mission.'));
+  expect(zero.indexOf('Piloting XP: 0')).toBeLessThan(zero.indexOf('Accept it with mission accept.'));
 
   const negativeZero = renderPoi({
     ...poiInfoFixture,
@@ -8987,7 +8987,7 @@ test('poi mission offers print piloting_xp and skip the other rewards', () => {
     mission: { title: 'Big', mission_id: 'mission-big', rewards: { piloting_xp: 9007199254740993n } },
   });
   expect(big).toContain('Piloting XP: 9007199254740993');
-  expect(big.indexOf('Piloting XP: 9007199254740993')).toBeLessThan(big.indexOf('Accept it with accept_mission.'));
+  expect(big.indexOf('Piloting XP: 9007199254740993')).toBeLessThan(big.indexOf('Accept it with mission accept.'));
 
   const omitted = renderInteractPoi({
     message: 'Offer.',
@@ -8998,7 +8998,7 @@ test('poi mission offers print piloting_xp and skip the other rewards', () => {
     },
   });
   expect(omitted).toContain('Archive Comparison (mission-archive-1)');
-  expect(omitted).toContain('Accept it with accept_mission.');
+  expect(omitted).toContain('Accept it with mission accept.');
   expect(omitted).not.toContain('Piloting XP');
   expect(omitted).not.toContain('10 cr');
   expect(omitted).not.toContain('piloting');
@@ -9016,7 +9016,7 @@ test('poi mission offers print piloting_xp and skip the other rewards', () => {
       mission: { title: 'T', mission_id: 'm', rewards: { piloting_xp } },
     });
     expect(stdout).toContain('T (m)');
-    expect(stdout).toContain('Accept it with accept_mission.');
+    expect(stdout).toContain('Accept it with mission accept.');
     expect(stdout).not.toContain('Piloting XP');
   }
 
