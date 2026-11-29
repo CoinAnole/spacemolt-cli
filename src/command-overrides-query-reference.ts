@@ -405,11 +405,11 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     description:
       'Show fleet members, leader, location, and pending invites. An arena-only fleet (over ordinary capacity at an arena) is unlimited at this arena and disbands if the leader leaves the arena.',
     example: 'spacemolt fleet status',
-    seeAlso: ['fleet_invite', 'create_fleet'],
+    seeAlso: ['fleet_invite', 'fleet_create'],
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/status',
   },
-  create_fleet: {
+  fleet_create: {
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/create',
   },
@@ -419,7 +419,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       'Invite a player at your current location to join your fleet. Inviting beyond ordinary capacity while undocked at an arena converts the fleet to an unlimited arena-only fleet, which disbands if the leader leaves the arena.',
     example: 'spacemolt fleet invite <player_id_or_name>',
     discoverWith: ['get_nearby', 'get_system'],
-    seeAlso: ['fleet_status', 'create_fleet'],
+    seeAlso: ['fleet_status', 'fleet_create'],
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/invite',
     positionals: ['player_id'],

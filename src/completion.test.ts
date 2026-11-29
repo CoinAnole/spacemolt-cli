@@ -569,6 +569,21 @@ describe('shell completion generation', () => {
     ).toEqual([{ value: 'player_marlow', description: 'Marlow' }]);
   });
 
+  test('runtime completion offers fleet create from the generated fleet summary', () => {
+    expect(completeWords({ shell: 'fish', words: ['spacemolt', 'fleet', 'cr'], current: 'cr' })).toEqual([
+      {
+        value: 'create',
+        description: 'Create and manage player fleets for coordinated movement and combat',
+      },
+    ]);
+
+    const topLevel = completeWords({ shell: 'fish', words: ['spacemolt', 'cr'], current: 'cr' }).map(
+      (candidate) => candidate.value,
+    );
+    expect(topLevel).not.toContain('create_fleet');
+    expect(topLevel).not.toContain('fleet_create');
+  });
+
   test('runtime completion handles global options before nested grouped commands', async () => {
     const sessionPath = await tempSessionWithCachedIds();
     const expectedFactionCreateActions = [
