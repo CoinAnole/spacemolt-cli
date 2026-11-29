@@ -255,6 +255,14 @@ spacemolt battle_stance <stance>
 
 **Breaking for early adopters:** the generated flat names (`arena_challenge`, `arena_status`, …) are replaced by the group. `arena_challenge Bob` becomes `arena challenge Bob`. There is no compatibility shim. Flat internal names remain registry keys only.
 
+### Faction, fleet, and facility command renames
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `create_fleet` | `fleet create` | `fleet_create` | `POST /api/v2/spacemolt_fleet/create` |
+
+Human dry-run text is the new argv (`Dry run: fleet create`); JSON, YAML, and compact dry-run keep the machine `command` column.
+
 ### Storage command group
 
 Station storage is a **grouped multi-command**, like `facility` and `faction` — not a single multi-action command with an `action=` field. Nested forms with an explicit action word are the supported UX:

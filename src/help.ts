@@ -1167,7 +1167,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     view_insurance            View active policies
 
   ${c.cyan}Fleet & Facilities:${c.reset}
-    create_fleet              Create a fleet
+    fleet create              Create a fleet
     fleet invite <player>     Invite a player
     fleet accept              Accept a fleet invite
     fleet leave               Leave your fleet

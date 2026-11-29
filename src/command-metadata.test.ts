@@ -2331,11 +2331,15 @@ describe('command metadata', () => {
     expect(statusHelp).toContain('arena-only');
     expect(statusHelp).toContain('unlimited at this arena');
     expect(statusHelp).not.toContain('Create and manage player fleets');
+    expect(statusHelp).toContain('fleet create');
+    expect(statusHelp).not.toContain('create_fleet');
 
     const inviteHelp = captureHelp('fleet invite');
     expect(inviteHelp).toContain('undocked at an arena');
     expect(inviteHelp).toContain('ordinary capacity');
     expect(inviteHelp).not.toContain('spacemolt fleet_invite');
+    expect(inviteHelp).toContain('fleet create');
+    expect(inviteHelp).not.toContain('create_fleet');
 
     const fullHelp = captureFullHelp();
     expect(fullHelp).toContain('Current fleet membership and members');

@@ -93,6 +93,35 @@ describe('nested command groups', () => {
     expect(BUNDLED_COMMAND_REGISTRY.commands.get_faction_achievements).toBeDefined();
   });
 
+  test('fleet create is a fleet group action', () => {
+    const fleet = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'fleet');
+    expect(fleet?.actions.create?.command).toBe('fleet_create');
+    expect(fleet?.actions.create?.displayName).toBe('fleet create');
+    expect(fleet?.actions.leave?.command).toBe('fleet_leave');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.create_fleet).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.fleet_create).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.create_fleet).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.fleet_create).toBeUndefined();
+  });
+
+  test('construction and faction query commands stay flat', () => {
+    expect(BUNDLED_COMMAND_REGISTRY.commands.found_gate_site).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.build_outpost).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.dismantle_outpost).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.get_faction_achievements).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.get_faction_tax_estimate).toBeDefined();
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'facility')?.actions.found_gate_site).toBeUndefined();
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'facility')?.actions.build_outpost).toBeUndefined();
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'facility')?.actions.dismantle_outpost).toBeUndefined();
+    expect(
+      commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction')?.actions.get_faction_achievements,
+    ).toBeUndefined();
+    expect(
+      commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'faction')?.actions.get_faction_tax_estimate,
+    ).toBeUndefined();
+    expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
+  });
+
   test('dynamic generated commands are grouped with curated commands', () => {
     const registry = buildCommandRegistrySnapshot({
       generatedRoutes: {

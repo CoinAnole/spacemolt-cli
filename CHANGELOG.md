@@ -300,6 +300,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 - `faction info` prints `total_fuel_reserve` and `total_fuel_capacity` next to the `fuel_bunkers` table, including an explicit 0. Those galaxy-wide totals include the home station's shared tank. The home-station row is that shared station tank and is not relabeled. If one total is absent, the one that arrived prints and the other stays blank. An omitted total is not 0, and the rows are not added up (gameserver 0.654.1).
 - `get_base` prints `Fuel bunker: reserve / capacity` when `faction_fuel_reserve` or `faction_fuel_capacity` is present, including 0.
 
+- **Breaking:** `create_fleet` is now `fleet create`. The path stays `POST /api/v2/spacemolt_fleet/create`. There is no compatibility shim. Human dry-run text uses `fleet create`. Machine dry-run `command` is `fleet_create`.
+
 ## 2.10.0 — 2026-10-24
 
 Large release since **2.9.0** (2026-09-08). Bundled OpenAPI metadata tracks gameserver through **v0.647.1**.
