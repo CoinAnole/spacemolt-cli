@@ -24,7 +24,7 @@ export const FRIENDLY_FORMATTING_TARGETS = [
   'get_system_agents',
   'get_tax_estimate',
   'hunt',
-  'read_note',
+  'note_read',
   'reload',
   'scan',
   'set_colors',

@@ -50,13 +50,9 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'List queued jobs (no recipe), or queue craft/package pack/unpack jobs (docked storage or faction; cargo for package recipes; undocked field workshop uses cargo).',
   create_buy_order:
     'Place a buy offer on the station exchange. There is no listing fee. The buyer pays sales tax, or the station market fee at a pirate stronghold or a player station, on top of the price. It is escrowed and refunded on cancel. A pilot can hold at most 1000 open personal orders at one station, buy and sell together. At the limit a new order fails with order_limit, and existing orders stay. Listing fee prints when listing_fee is sent, including 0. An omitted listing_fee prints nothing, and 0 is not treated as omitted. A hazardous instant fill goes to station storage when the ship has no hazmat cargo module.',
-  create_note:
-    'Create a new note document. Notes take no cargo space (gameserver 0.632.5). A full hold still accepts a new note, and create_note does not return cargo_full.',
   create_sell_order:
     'List items for sale on the station exchange. There is no listing fee. The buyer pays sales tax, or the station market fee at a pirate stronghold or a player station, on top of the price. A pilot can hold at most 1000 open personal orders at one station, buy and sell together. At the limit a new order fails with order_limit, and existing orders stay. Listing fee prints when listing_fee is sent, including 0. An omitted listing_fee prints nothing, and 0 is not treated as omitted.',
   decline_mission: 'Decline a mission and hear the NPC response.',
-  delete_note:
-    'Permanently delete a note document you own. Deleting a note leaves cargo unchanged and does not free a cargo unit (gameserver 0.632.5).',
   deploy_drone: 'Deploy a drone from your bay into space',
   distress_signal:
     'Broadcast a fuel, repair, or combat emergency and post one claimable rescue (gameserver 0.608.0). Nobody is assigned it. The response carries mission_id; the first pilot to call accept_mission with that id takes the rescue, docked or not. mission_id is empty when responders_reached is 0 (nobody in range heard you). responders_reached is how many online pilots within 5 jumps heard the call, not how many are coming. Cannot be used while docked. One active distress at a time; 1-hour cooldown. Unclaimed player-call rescues expire in 3 hours (expires_seconds 10800), or earlier if you travel away under your own power. Omit type to default to fuel. tow (gameserver 0.696.0) calls a Galactic Salvage Authority tug: no broadcast and no cooldown, and a tow does not block your other distress calls. The tug arrives in 5 minutes and docks you at the nearest public station, for the same fee as an idle-ship recovery: 500 credits, waived when you run low, higher from a hazard, plus a Pathfinder fee from the frontier. One tug can be on the way at a time. You cannot call a tow while held or in a battle. On arrival the tug turns back if you are docked, away from that POI, traveling, in a battle, or held by a warp scrambler. It is not available while held. Human output prints Tow arrives in from tow_arrives_seconds when that value is a finite number or bigint, including 0. An omitted key prints nothing. The response has no fee, hazard, or Pathfinder field, so no fee is printed.',
@@ -149,7 +145,6 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     "View the galaxy chart: all systems, or one system's coordinates, connections, visit state, and chart description. gate_connections lists player-built jump gates and their online state; an online gate is also in connections; an offline gate is not. The client does not decide that a cluster is public, does not hide an offline gate, and does not invent a toll.",
   get_missions: 'Get available missions at your current station, including the server-issued description.',
   get_nearby: 'Show visible nearby players, NPCs, creatures, and intact prizes',
-  get_notes: 'List all your note documents',
   get_poi: 'Get your current POI details',
   get_skills: 'Get your skill progress.',
   get_system_agents:
@@ -177,8 +172,14 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'Change the price on an existing order. Repricing pays no listing fee. Raising a buy above an older, cheaper sell fills at the sell price; the difference plus the extra sales tax you escrowed is action-log event trading.escrow_refunded (get_action_log event_type=trading.escrow_refunded), not a field on this response. On a buy, the reprice still escrows sales tax or the station market fee, and a later cancel refunds it. listing_fee prints when sent, including 0.',
   name_drone: 'Set or clear a display name for a drone.',
   name_ship: 'Set or clear a custom name for your active ship',
+  note_create:
+    'Create a new note document. Notes take no cargo space (gameserver 0.632.5). A full hold still accepts a new note, and note create does not return cargo_full.',
+  note_delete:
+    'Permanently delete a note document you own. Deleting a note leaves cargo unchanged and does not free a cargo unit (gameserver 0.632.5).',
+  note_list: 'List all your note documents',
+  note_read: 'Read a note document contents.',
+  note_write: 'Overwrite an existing note full content.',
   petition: 'Send a petition to an empire government.',
-  read_note: 'Read a note document contents.',
   recycle: "Queue lossy recycling that consumes a recipe's outputs from station storage.",
   recall_drone: 'Recall a deployed drone back to your bay',
   refit_ship:
@@ -237,5 +238,4 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   view_completed_mission: 'View full details of a completed mission.',
   view_insurance: 'View your active insurance policies',
   view_ship_buy_orders: 'View your open ship buy orders across all stations',
-  write_note: 'Overwrite an existing note full content.',
 };

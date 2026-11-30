@@ -1261,6 +1261,15 @@ describe('id cache', () => {
     expect(idKindForCommandField('shipping_unblock_carrier', 'blocked_carrier_id')).toBeUndefined();
     expect(idKindForCommandField('shipping_block_carrier', 'shipper')).toBeUndefined();
     expect(idKindForCommandField('shipping_list_blocked', 'shipper')).toBeUndefined();
+    expect(commandResolverFields('note_write')).toEqual({});
+    expect(commandResolverFields('note_read')).toEqual({});
+    expect(commandResolverFields('note_delete')).toEqual({});
+    expect(commandResolverFields('write_note')).toBeUndefined();
+    expect(commandResolverFields('read_note')).toBeUndefined();
+    expect(commandResolverFields('delete_note')).toBeUndefined();
+    expect(idKindForCommandField('note_write', 'target')).toBeUndefined();
+    expect(idKindForCommandField('note_read', 'target')).toBeUndefined();
+    expect(idKindForCommandField('note_delete', 'target')).toBeUndefined();
   });
 
   test('resolver rules cover alias-normalized target fields for commands with friendly ID fields', () => {

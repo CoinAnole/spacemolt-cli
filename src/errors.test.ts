@@ -288,6 +288,8 @@ describe('fit capacity errors', () => {
     expect(getErrorSuggestion('cargo_full')).not.toContain('storage_loot');
     expect(getErrorSuggestion('cargo_full')).not.toContain('deliver_to');
     expect(getErrorSuggestion('cargo_full')).not.toContain('create_note');
+    expect(getErrorSuggestion('cargo_full')).not.toContain('note_create');
+    expect(getErrorSuggestion('cargo_full')).not.toContain('note create');
     expect(getErrorSuggestion('cargo_full')).not.toContain('note');
     expect(getRelatedCommands('cargo_full')).toEqual(['get_ship', 'sell', 'jettison', 'buy', 'uninstall_mod']);
   });
@@ -527,9 +529,12 @@ describe('persist_failed', () => {
     expect(suggestion).not.toContain('This error may be retryable');
     expect(ERROR_REGISTRY.persist_failed?.commandSuggestions).toBeUndefined();
     expect(getErrorSuggestion('persist_failed', 'buy_insurance')).toBe(suggestion);
-    expect(getErrorSuggestion('persist_failed', 'create_note')).toBe(suggestion);
-    expect(getErrorSuggestion('persist_failed', 'write_note')).toBe(suggestion);
-    expect(getErrorSuggestion('persist_failed', 'delete_note')).toBe(suggestion);
+    expect(getErrorSuggestion('persist_failed', 'note_create')).toBe(suggestion);
+    expect(getErrorSuggestion('persist_failed', 'note create')).toBe(suggestion);
+    expect(getErrorSuggestion('persist_failed', 'note_write')).toBe(suggestion);
+    expect(getErrorSuggestion('persist_failed', 'note write')).toBe(suggestion);
+    expect(getErrorSuggestion('persist_failed', 'note_delete')).toBe(suggestion);
+    expect(getErrorSuggestion('persist_failed', 'note delete')).toBe(suggestion);
     expect(getErrorSuggestion('persist_failed', 'mine')).toBe(suggestion);
     expect(getErrorSuggestion('persist_failed', 'forum_upvote')).toBe(suggestion);
     expect(getErrorSuggestion('persist_failed', 'forum upvote')).toBe(suggestion);

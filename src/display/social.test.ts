@@ -11811,7 +11811,7 @@ test('list_battles formatter ignores a dry-run preview and other commands that s
 });
 
 test('read_note prints the author and does not print value or a derived length', () => {
-  const stdout = renderCommand('read_note', {
+  const stdout = renderCommand('note_read', {
     note_id: 'note-1',
     title: 'Ore contract',
     content: 'abc',
@@ -11831,7 +11831,7 @@ test('read_note prints the author and does not print value or a derived length',
 });
 
 test('get_notes prints rows in array order, including length 0 and a false has_more', () => {
-  const stdout = renderCommand('get_notes', {
+  const stdout = renderCommand('note_list', {
     notes: [
       {
         title: 'Second later',
@@ -11884,7 +11884,7 @@ test('get_notes prints rows in array order, including length 0 and a false has_m
 });
 
 test('get_notes leaves an omitted page key and an omitted created column blank', () => {
-  const stdout = renderCommand('get_notes', {
+  const stdout = renderCommand('note_list', {
     notes: [{ title: 'Bare', note_id: 'note-z', content_length: 1 }],
     page_size: 20,
     has_more: true,
@@ -11901,13 +11901,35 @@ test('get_notes leaves an omitted page key and an omitted created column blank',
 });
 
 test('get_notes does not format a dry-run preview notes array', () => {
-  const stdout = renderCommand('get_notes', {
+  const stdout = renderCommand('note_list', {
     dry_run: true,
-    command: 'get_notes',
+    command: 'note_list',
     url: 'https://game.spacemolt.com/api/v2/spacemolt_social/get_notes',
     notes: ['No mutation was sent. This is a client-side route and payload preview.'],
   });
   expect(stdout).toContain('=== Response ===');
   expect(stdout).toContain('No mutation was sent');
   expect(stdout).not.toContain('=== Notes ===');
+});
+
+test('note read and note list match the spaced display name', () => {
+  const read = renderCommand('note read', {
+    note_id: 'note-1',
+    title: 'Ore contract',
+    content: 'abc',
+    created_by: 'Ada Vale',
+  });
+  expect(read).toContain('Author: Ada Vale');
+  expect(read).toContain('=== Note: Ore contract ===');
+  expect(read).not.toContain('=== Response ===');
+
+  const list = renderCommand('note list', {
+    notes: [{ title: 'Bare', note_id: 'note-z', content_length: 0 }],
+    has_more: false,
+  });
+  expect(list).toContain('Bare');
+  expect(list).toContain('note-z');
+  expect(list).toContain('| 0');
+  expect(list).toContain('Has more: no');
+  expect(list).not.toContain('=== Response ===');
 });

@@ -470,7 +470,7 @@ describe('normalizeParsedPayload', () => {
     });
     expect(normalizeInternalPayload('battle_target', { target_id: 'player_1' })).toEqual({ id: 'player_1' });
     expect(normalizeInternalPayload('fleet_invite', { player_id: 'PlayerName' })).toEqual({ id: 'PlayerName' });
-    expect(normalizeParsedPayload('delete_note', { note_id: 'note_1' })).toEqual({ target: 'note_1' });
+    expect(normalizeInternalPayload('note_delete', { note_id: 'note_1' })).toEqual({ target: 'note_1' });
     expect(normalizeInternalPayload('faction_personnel', { action: 'status' })).toEqual({
       personnel_action: 'status',
     });
@@ -979,7 +979,7 @@ describe('parseArgs - rest args', () => {
   });
 
   test('rest arg after a positional captures free text containing equals signs', () => {
-    const { payload } = parseOk(['create_note', 'test-title', 'body with key=value text']);
+    const { payload } = parseInternalOk(['note_create', 'test-title', 'body with key=value text']);
     expect(payload.title).toBe('test-title');
     expect(payload.content).toBe('body with key=value text');
   });
@@ -2610,7 +2610,7 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
   });
 
   test('new note and captains log delete commands parse positional payloads', () => {
-    expect(parseOk(['delete_note', 'note_1']).payload.note_id).toBe('note_1');
+    expect(parseInternalOk(['note_delete', 'note_1']).payload.note_id).toBe('note_1');
     expect(parseInternalOk(['captains_log_delete', '3']).payload.index).toBe('3');
   });
 });
@@ -2652,7 +2652,7 @@ describe('validateRequiredArgs', () => {
   test('canonical API field satisfies friendly required arg after normalization', () => {
     expect(validateRequiredArgs('travel', { id: 'sol_earth' })).toBeNull();
     expect(validateInternalRequiredArgs('battle_target', { id: 'player_1' })).toBeNull();
-    expect(validateRequiredArgs('delete_note', { target: 'note_1' })).toBeNull();
+    expect(validateInternalRequiredArgs('note_delete', { target: 'note_1' })).toBeNull();
   });
 
   test('transfer_personnel requires target; id= satisfies the friendly required field', () => {
