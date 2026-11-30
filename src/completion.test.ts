@@ -1139,9 +1139,11 @@ describe('shell completion generation', () => {
     const bash = generateCompletion('bash');
 
     expect(fish).toContain('__fish_seen_subcommand_from catalog" -a page=');
-    expect(fish).toContain('__fish_seen_subcommand_from view_market" -a category=');
+    expect(fish).toContain('__spacemolt_seen_nested_command market view" -a category=');
+    expect(fish).not.toContain('__fish_seen_subcommand_from view_market');
     expect(bashCommandCaseBody(bash, 'catalog')).toContain('page=');
-    expect(bashCommandCaseBody(bash, 'view_market')).toContain('category=');
+    expect(bashNestedActionBody(bash, 'market', 'view')).toContain('category=');
+    expect(bashCommandCaseBody(bash, 'view_market')).toBe('');
   });
 
   test('bash and fish suggest schema-backed rest fields as key-value inserts', () => {
@@ -1161,14 +1163,23 @@ describe('shell completion generation', () => {
     const fish = generateCompletion('fish');
     const bash = generateCompletion('bash');
 
-    const analyzeFish = fishCommandLines(fish, 'analyze_market').join('\n');
-    const analyzeBash = bashCommandCaseBody(bash, 'analyze_market');
+    const analyzeFish = fish
+      .split('\n')
+      .filter((line) => line.includes('market analyze'))
+      .join('\n');
+    const analyzeBash = bashNestedActionBody(bash, 'market', 'analyze');
     expect(analyzeFish).not.toContain('page=');
     expect(analyzeFish).not.toContain('item_id=');
     expect(analyzeBash).not.toContain('page=');
     expect(analyzeBash).not.toContain('item_id=');
     expect(fish).not.toContain('__fish_seen_subcommand_from analyze_market" -a page=');
     expect(fish).not.toContain('__fish_seen_subcommand_from analyze_market" -a item_id=');
+    const topLevel = completeWords({ shell: 'fish', words: ['spacemolt', 'mark'], current: 'mark' }).map(
+      (candidate) => candidate.value,
+    );
+    expect(topLevel).toContain('market');
+    expect(topLevel).not.toContain('view_market');
+    expect(topLevel).not.toContain('subscribe_market');
     // storage is a grouped command; nested deposit fields and action names come from group machinery
     const storageBody = bashCommandCaseBody(bash, 'storage');
     expect(storageBody.length).toBeGreaterThan(0);
@@ -1197,7 +1208,7 @@ describe('shell completion generation', () => {
   test('enum fields still suggest their concrete values', () => {
     const bash = generateCompletion('bash');
 
-    expect(bashCommandCaseBody(bash, 'buy')).toContain('cargo storage');
+    expect(bash).toMatch(/\n {4}buy\)\n[\s\S]*?cargo storage/);
   });
 
   test('shipping_list completion keeps generated filter fields and sort values', () => {

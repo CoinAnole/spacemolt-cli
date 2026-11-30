@@ -5,11 +5,13 @@ import { type RunnerDependencies, runInvocation } from './runner.ts';
 import { deduplicatedNotifications } from './subscription-follow.ts';
 import type { APIResponse } from './types.ts';
 
-type FollowCommand = 'subscribe_market' | 'subscribe_observation';
+type FollowKind = 'market' | 'observation';
 type SignalName = 'SIGINT' | 'SIGTERM';
 
 interface FollowHarnessOptions {
-  command?: FollowCommand;
+  kind?: FollowKind;
+  /** Observation tests still pass the flat command name. */
+  command?: 'subscribe_observation';
   argv?: string[];
   baseline?: APIResponse;
   poll?: (pollIndex: number) => APIResponse | Promise<APIResponse>;
@@ -23,7 +25,7 @@ interface FollowHarnessOptions {
 }
 
 async function runFollowHarness(options: FollowHarnessOptions = {}) {
-  const command = options.command ?? 'subscribe_market';
+  const kind: FollowKind = options.kind ?? (options.command === 'subscribe_observation' ? 'observation' : 'market');
   const stdout: string[] = [];
   const stderr: string[] = [];
   const calls: Array<{ command: string; payload: Record<string, unknown> }> = [];
@@ -43,8 +45,8 @@ async function runFollowHarness(options: FollowHarnessOptions = {}) {
       return structuredClone(
         options.baseline ?? {
           structuredContent: {
-            action: command,
-            message: command === 'subscribe_market' ? 'Subscribed baseline market.' : 'Observation baseline ready.',
+            action: kind === 'market' ? 'subscribe_market' : 'subscribe_observation',
+            message: kind === 'market' ? 'Subscribed baseline market.' : 'Observation baseline ready.',
           },
         },
       );
@@ -66,7 +68,7 @@ async function runFollowHarness(options: FollowHarnessOptions = {}) {
         events.push('poll-settled');
         return response;
       }
-      if (name === 'unsubscribe_market' || name === 'unsubscribe_observation') {
+      if (name === 'market_unsubscribe' || name === 'unsubscribe_observation') {
         events.push('unsubscribe');
         if (options.cleanup instanceof Error) throw options.cleanup;
         return options.cleanup ?? { structuredContent: { ok: true } };
@@ -130,7 +132,10 @@ async function runFollowHarness(options: FollowHarnessOptions = {}) {
   };
 
   const exitCode = await runInvocation(
-    options.argv ?? ['--plain', '--no-timestamp', command, '--follow'],
+    options.argv ??
+      (kind === 'market'
+        ? ['--plain', '--no-timestamp', 'market', 'subscribe', '--follow']
+        : ['--plain', '--no-timestamp', 'subscribe_observation', '--follow']),
     client,
     context,
     dependencies,
@@ -166,10 +171,11 @@ describe('subscription follow runner integration', () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.calls).toEqual([
-      { command: 'subscribe_market', payload: {} },
+      { command: 'market_subscribe', payload: {} },
       { command: 'get_notifications', payload: { clear: true, limit: 100, types: ['market'] } },
-      { command: 'unsubscribe_market', payload: {} },
+      { command: 'market_unsubscribe', payload: {} },
     ]);
+    expect(result.stdout.join('\n')).toContain('following market');
     expect(result.stdout.filter((line) => line.includes('Subscribed baseline market.'))).toHaveLength(1);
     expect(result.stdout.join('\n')).not.toContain('No new notifications');
     expect(result.sleeps).toEqual([10_000, 10_000]);
@@ -197,6 +203,8 @@ describe('subscription follow runner integration', () => {
       command: 'get_notifications',
       payload: { clear: true, limit: 100, types: ['observation'] },
     });
+    expect(result.calls.filter((call) => call.command === 'unsubscribe_observation')).toHaveLength(1);
+    expect(result.calls.filter((call) => call.command === 'market_unsubscribe')).toHaveLength(0);
     expect(result.stdout.join('\n')).toContain(
       'Observation at sol_earth in sol (tick 901501): 0 changed, 0 departed; active scan: true',
     );
@@ -380,7 +388,7 @@ describe('subscription follow runner integration', () => {
     expect(result.exitCode).toBe(0);
     expect(result.sleeps).toEqual([10_000, 2_000, 4_000, 8_000, 16_000, 30_000, 30_000]);
     expect(result.stderr.join('\n')).toContain('Retrying in 30s');
-    expect(result.calls.filter((call) => call.command === 'unsubscribe_market')).toHaveLength(1);
+    expect(result.calls.filter((call) => call.command === 'market_unsubscribe')).toHaveLength(1);
   });
 
   test('resets transient retry backoff after a successful poll', async () => {
@@ -401,7 +409,7 @@ describe('subscription follow runner integration', () => {
 
       expect(result.exitCode).toBe(0);
       expect(result.polls).toBe(0);
-      expect(result.calls.filter((call) => call.command === 'unsubscribe_market')).toHaveLength(1);
+      expect(result.calls.filter((call) => call.command === 'market_unsubscribe')).toHaveLength(1);
       expect(result.removed.SIGINT).toEqual(result.registered.SIGINT);
       expect(result.removed.SIGTERM).toEqual(result.registered.SIGTERM);
     });
@@ -422,7 +430,7 @@ describe('subscription follow runner integration', () => {
     expect(result.calls.filter((call) => call.command === 'get_notifications')).toHaveLength(1);
     expect(pollCompleted).toBe(true);
     expect(result.pollsCompleted).toBe(1);
-    expect(result.calls.filter((call) => call.command === 'unsubscribe_market')).toHaveLength(1);
+    expect(result.calls.filter((call) => call.command === 'market_unsubscribe')).toHaveLength(1);
     expect(result.events).toEqual(['signal', 'poll-settled', 'unsubscribe']);
   });
 
@@ -443,7 +451,7 @@ describe('subscription follow runner integration', () => {
     });
 
     expect(result.exitCode).toBe(1);
-    expect(result.calls).toEqual([{ command: 'subscribe_market', payload: {} }]);
+    expect(result.calls).toEqual([{ command: 'market_subscribe', payload: {} }]);
     expect(result.stderr.join('\n')).toContain('Login required');
   });
 
@@ -454,7 +462,7 @@ describe('subscription follow runner integration', () => {
 
     expect(result.exitCode).toBe(1);
     expect(result.stderr.join('\n')).toContain('Session expired');
-    expect(result.calls.filter((call) => call.command === 'unsubscribe_market')).toHaveLength(1);
+    expect(result.calls.filter((call) => call.command === 'market_unsubscribe')).toHaveLength(1);
   });
 
   test('failed signal cleanup still exits successfully and prints the manual command', async () => {
@@ -465,12 +473,12 @@ describe('subscription follow runner integration', () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stderr.join('\n')).toContain('automatic cleanup failed: connection closed');
-    expect(result.stderr.join('\n')).toContain('spacemolt unsubscribe_market');
+    expect(result.stderr.join('\n')).toContain('spacemolt market unsubscribe');
   });
 
   test('raw and timestamp controls are honored for followed notifications', async () => {
     const result = await runFollowHarness({
-      argv: ['--plain', '--no-timestamp', '--raw-notifications', 'subscribe_market', '--follow'],
+      argv: ['--plain', '--no-timestamp', '--raw-notifications', 'market', 'subscribe', '--follow'],
       poll: () => ({
         structuredContent: {
           notifications: [notification('market-1', 'market', 'market_follow_event', 'Ore prices changed')],
@@ -487,20 +495,21 @@ describe('subscription follow runner integration', () => {
 describe('subscription follow validation', () => {
   const rejectedArgv = [
     ['--follow', 'get_status'],
-    ['--follow', '--watch=10', 'subscribe_market'],
-    ['--follow', '--dry-run', 'subscribe_market'],
-    ['--follow', '--quiet', 'subscribe_market'],
-    ['--follow', '--json', 'subscribe_market'],
-    ['--follow', '--format=yaml', 'subscribe_market'],
-    ['--follow', '--structured', 'subscribe_market'],
-    ['--follow', '--field=message', 'subscribe_market'],
-    ['--follow', '--fields=message', 'subscribe_market'],
-    ['--follow', '--jq=.message', 'subscribe_market'],
-    ['--follow', '--keys', 'subscribe_market'],
-    ['--follow', '--search=message', 'subscribe_market'],
-    ['--follow', '--search-keys=message', 'subscribe_market'],
-    ['--follow', '--search-values=message', 'subscribe_market'],
-    ['--follow', '--search-regex=message', 'subscribe_market'],
+    ['--follow', 'subscribe_market'],
+    ['--follow', '--watch=10', 'market', 'subscribe'],
+    ['--follow', '--dry-run', 'market', 'subscribe'],
+    ['--follow', '--quiet', 'market', 'subscribe'],
+    ['--follow', '--json', 'market', 'subscribe'],
+    ['--follow', '--format=yaml', 'market', 'subscribe'],
+    ['--follow', '--structured', 'market', 'subscribe'],
+    ['--follow', '--field=message', 'market', 'subscribe'],
+    ['--follow', '--fields=message', 'market', 'subscribe'],
+    ['--follow', '--jq=.message', 'market', 'subscribe'],
+    ['--follow', '--keys', 'market', 'subscribe'],
+    ['--follow', '--search=message', 'market', 'subscribe'],
+    ['--follow', '--search-keys=message', 'market', 'subscribe'],
+    ['--follow', '--search-values=message', 'market', 'subscribe'],
+    ['--follow', '--search-regex=message', 'market', 'subscribe'],
   ];
 
   for (const argv of rejectedArgv) {
@@ -539,7 +548,7 @@ describe('subscription follow validation', () => {
   test('rejects SPACEMOLT_OUTPUT=json before network access', async () => {
     const result = await runFollowHarness({
       env: { SPACEMOLT_OUTPUT: 'json' },
-      argv: ['--plain', 'subscribe_market', '--follow'],
+      argv: ['--plain', 'market', 'subscribe', '--follow'],
     });
     expect(result.exitCode).toBe(1);
     expect(result.calls).toEqual([]);

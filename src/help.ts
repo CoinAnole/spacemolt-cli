@@ -765,7 +765,7 @@ function printStateSection(state: PlayerState, writer?: CliWriter, options?: Hel
 
   if (state.docked) {
     write(`  ${c.cyan}[DOCKED]${c.reset}`);
-    write(`    spacemolt view_market         # Check market prices`);
+    write(`    spacemolt market view         # Check market prices`);
     write(`    spacemolt refuel              # Refuel ship`);
     write(`    spacemolt repair              # Repair hull damage`);
     write(`    spacemolt storage view        # Access station storage`);
@@ -814,7 +814,7 @@ ${c.bright}Once logged in, try:${c.reset}`);
   write(`  get_status       Ship, player, location`);
   write(`  get_system       POIs and connected systems`);
   write(`  get_cargo        Cargo contents`);
-  write(`  view_market      Market/order book`);
+  write(`  market view      Market/order book`);
   write(`  facility list    Facilities at current base`);
   write(`  catalog <type>   Browse ships/items/skills/recipes`);
 
@@ -884,7 +884,7 @@ ${c.bright}Dynamic API Commands:${c.reset}
   Accepted cached routes replace the generated fallback catalog.
 
 ${c.bright}ID Cache:${c.reset}
-  Discovery commands like get_system, get_cargo, view_market, get_nearby, and list_ships save useful IDs.
+  Discovery commands like get_system, get_cargo, market view, get_nearby, and list_ships save useful IDs.
   Payload fields match exact id/name by default. Soft match needs --fuzzy-ids, SPACEMOLT_FUZZY_IDS, or config fuzzyIds.
   Under soft match, system/poi use unique prefix only (never substring). Completion, ids, and where-can-i stay fuzzy always.
   spacemolt ids <kind> [--search text]  Show or filter cached poi/system/item/player/ship/faction/drone/wreck/facility/listing/package IDs
@@ -916,7 +916,7 @@ ${c.bright}Useful Commands:${c.reset}
   get_status       Ship, player, location
   get_system       POIs and connected systems
   get_cargo        Cargo contents
-  view_market      Market/order book
+  market view      Market/order book
   facility list    Facilities at current base
   catalog <type>   Browse ships/items/skills/recipes
 
@@ -1233,19 +1233,19 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction withdraw_credits <amount> Faction treasury -> wallet (anywhere, including in space; never auto-docks; requires manage_treasury)
 
   ${c.cyan}Market / Exchange:${c.reset}
-    view_market [item_id] [category] [company_store=true] [base_id=...]  Order book at this station or another charted station; company_store=true narrows to only your faction's Company Store; prints each item's category
-    subscribe_market                  Subscribe once; --follow for live public liquidity market_update (not Company Store); snapshot and market_update include category
-    unsubscribe_market                Stop live market updates (manual fallback after interrupted follow)
-    view_orders [station_id]          Your orders at station
-    create_sell_order <item> <qty> <price>  List items for sale
-    create_buy_order <item> <qty> <price>   Place a buy offer
-    cancel_order <order_id|all>       Cancel order (or 'all')
-    modify_order <order_id> <price>   Update order price
-    estimate_purchase <item> <qty>     Preview buy cost without executing
-    analyze_market                     Trading insights at current station
+    market view [item_id] [category] [company_store=true] [base_id=...]  Order book at this station or another charted station; company_store=true narrows to only your faction's Company Store; prints each item's category
+    market subscribe                  Subscribe once; --follow for live public liquidity market_update (not Company Store); snapshot and market_update include category
+    market unsubscribe                Stop live market updates (manual fallback after interrupted follow)
+    market orders [station_id]        Your orders at station
+    market create_sell_order <item> <qty> <price>  List items for sale
+    market create_buy_order <item> <qty> <price>   Place a buy offer
+    market cancel_order <order_id|all>  Cancel order (or 'all')
+    market modify_order <order_id> <price>  Update order price
+    market estimate_purchase <item> <qty>  Preview buy cost without executing
+    market analyze                     Trading insights at current station
     faction create_sell_order <item> <qty> <price> [private=true]  Faction sell / Company Store listing
     faction create_buy_order <item> <qty> <price> [private=true]   Faction buy / Company Store listing
-    Members fill private orders with normal buy/create_buy_order/create_sell_order
+    Members fill private orders with normal buy/market create_buy_order/market create_sell_order
 
   ${c.cyan}Faction:${c.reset}
     faction info [faction_id]         Your faction (or specific faction)

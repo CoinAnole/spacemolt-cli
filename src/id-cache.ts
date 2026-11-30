@@ -132,8 +132,8 @@ const COMMAND_ID_RESOLVER_RULES: Record<string, Partial<Record<IdKind, string[]>
   storage_jettison: { item: ['item_id', 'id'] },
   jettison: { item: ['item_id', 'id'] },
   use_item: { item: ['item_id', 'id'] },
-  create_sell_order: { item: ['item_id', 'id'] },
-  create_buy_order: { item: ['item_id', 'id'] },
+  market_create_sell_order: { item: ['item_id', 'id'] },
+  market_create_buy_order: { item: ['item_id', 'id'] },
   drone_load: { item: ['drone_item_id', 'id'] },
   drone_deploy: { drone: ['drone_id', 'id'] },
   drone_recall: { drone: ['drone_id', 'id'] },
@@ -628,7 +628,7 @@ export function printWhereCanI(
   if (matches.length === 0) {
     out(`No cached item matches for "${query}".`);
     out(`Try: spacemolt catalog type=items search=${query}`);
-    out(`Try: spacemolt view_market ${query}`);
+    out(`Try: spacemolt market view ${query}`);
     return;
   }
 
@@ -777,7 +777,7 @@ function printDiscoveryCommands(kind: IdKind, writer?: CliWriter): void {
   const commandsByKind: Record<IdKind, string[]> = {
     poi: ['get_system', 'get_status'],
     system: ['get_system', 'get_map'],
-    item: ['get_cargo', 'view_market', 'catalog type=items'],
+    item: ['get_cargo', 'market view', 'catalog type=items'],
     player: ['get_nearby'],
     ship: ['list_ships', 'storage view'],
     faction: ['faction_list', 'faction_info'],

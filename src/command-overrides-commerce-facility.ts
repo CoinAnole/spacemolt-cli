@@ -77,7 +77,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   mission_active: {
     description:
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, create_buy_order, create_sell_order, sell_wreck, scrap_wreck, survey_system, mission complete, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.',
+      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, sell_wreck, scrap_wreck, survey_system, mission complete, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.',
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/get_active_missions',
   },
@@ -485,12 +485,12 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       item_id: 'credits',
     },
   },
-  create_sell_order: {
+  market_create_sell_order: {
     usage: '<item_id_or_cached_name> <quantity> <price_each>  (list items for sale)',
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/create_sell_order',
   },
-  create_buy_order: {
+  market_create_buy_order: {
     usage: '<item_id_or_cached_name> <quantity> <price_each> [deliver_to=cargo|storage]  (place a buy offer)',
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/create_buy_order',
@@ -501,14 +501,14 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       },
     },
   },
-  view_market: {
+  market_view: {
     usage:
       "[item_id] [category] [company_store=true] [since=...] [base_id=...] [--item item_id] [--search text]  (company_store=true narrows to only your faction's Company Store; since=<tick> polls changes)",
     description:
       "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. since=<tick> asks for an incremental diff. Fuel is excluded from incremental diffs, and so is contraband except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Summary rows and the one-item book print each item's category. The category argument remains a server-side summary filter. base_id is a station base ID or station POI ID for another charted station while docked anywhere. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their market access rules. The client does not check that the caller is docked, does not decide which stations are charted, does not hide a frontier station, and does not apply faction access.",
-    example: 'spacemolt view_market --item ore_iron; spacemolt view_market base_id=sirius_observatory_station',
+    example: 'spacemolt market view --item ore_iron; spacemolt market view base_id=sirius_observatory_station',
     discoverWith: ['get_status'],
-    seeAlso: ['buy', 'sell', 'create_buy_order', 'create_sell_order'],
+    seeAlso: ['buy', 'sell', 'market_create_buy_order', 'market_create_sell_order'],
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/view_market',
     positionals: ['item_id', 'category', 'company_store', 'since'],
@@ -524,27 +524,27 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     },
     clientOnlyFields: ['search'],
   },
-  subscribe_market: {
+  market_subscribe: {
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/subscribe_market',
     description:
-      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use view_market company_store=true for your Company Store. Snapshot items and each market_update include the same category string view_market returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.',
-    example: 'spacemolt subscribe_market --follow',
-    discoverWith: ['view_market'],
-    seeAlso: ['view_market', 'unsubscribe_market'],
+      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use market view company_store=true for your Company Store. Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.',
+    example: 'spacemolt market subscribe --follow',
+    discoverWith: ['market_view'],
+    seeAlso: ['market_view', 'market_unsubscribe'],
   },
-  unsubscribe_market: {
+  market_unsubscribe: {
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/unsubscribe_market',
-    discoverWith: ['view_market'],
-    seeAlso: ['view_market', 'subscribe_market'],
+    discoverWith: ['market_view'],
+    seeAlso: ['market_view', 'market_subscribe'],
   },
-  view_orders: {
+  market_orders: {
     usage:
       '[station_id] [--item item_id] [--search text] [order_type=buy|sell] [scope=personal|faction] [page=1] [page_size=20] [sort_by=newest|oldest|price_asc|price_desc]  (station_id: station base ID or station POI ID)',
     description:
       'Show your market orders at the current or selected station. station_id accepts a station base ID or station POI ID; omit it when docked.',
-    example: 'spacemolt view_orders --item iron_ore',
+    example: 'spacemolt market orders --item iron_ore',
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/view_orders',
     positionals: ['station_id'],
@@ -552,28 +552,28 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       item: 'item_id',
     },
   },
-  cancel_order: {
+  market_cancel_order: {
     usage: '[order_id]  (cancel and return escrow; or pass order_ids=... for batch cancel)',
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/cancel_order',
     positionals: ['order_id'],
   },
-  modify_order: {
+  market_modify_order: {
     usage:
       '<order_id> <price_each>  (change price; aliases new_price=... and price=... also accepted; a crossing buy fills at the sell price and the refund is get_action_log event_type=trading.escrow_refunded)',
-    seeAlso: ['get_action_log', 'cancel_order'],
+    seeAlso: ['get_action_log', 'market_cancel_order'],
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/modify_order',
     positionals: ['order_id', 'price_each'],
     aliases: { new_price: 'price_each', price: 'price_each' },
   },
-  estimate_purchase: {
+  market_estimate_purchase: {
     usage: '<item_id> <quantity>  (preview purchase cost)',
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/estimate_purchase',
     positionals: ['item_id', 'quantity'],
   },
-  analyze_market: {
+  market_analyze: {
     usage: '(no args)',
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/analyze_market',
@@ -1229,7 +1229,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       'Set the market fee outside buyers pay on top of the price at the faction station. fee_percent is 0-10 and flows to the treasury. 0 restores the default 1%. It requires manage bases and docking there. Outposts do not support it. The client does not check permission, docking, or outpost. The server message prints as sent. Pirate strongholds are not this command.',
     example: 'spacemolt station_set_market_fee 5',
     discoverWith: ['station_info'],
-    seeAlso: ['station_info', 'view_market'],
+    seeAlso: ['station_info', 'market_view'],
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/set_market_fee',
     positionals: ['fee_percent'],

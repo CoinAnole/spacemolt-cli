@@ -11,7 +11,6 @@ import type { APIResponse, GlobalOptions } from './types.ts';
 
 export const FOLLOW_POLL_INTERVAL_SECONDS = 10;
 const RETRY_DELAYS_SECONDS = [2, 4, 8, 16, 30] as const;
-const FOLLOW_COMMANDS = new Set(['subscribe_market', 'subscribe_observation']);
 
 export interface FollowInvocation {
   options: GlobalOptions;
@@ -28,11 +27,12 @@ export interface SubscriptionFollowDependencies {
 export function validateSubscriptionFollow(invocation: FollowInvocation): CommandError | undefined {
   if (!invocation.options.follow) return undefined;
 
-  const command = invocation.args[0];
-  if (!command || !FOLLOW_COMMANDS.has(command)) {
+  const [command, action] = invocation.args;
+  const supported = command === 'subscribe_observation' || (command === 'market' && action === 'subscribe');
+  if (!supported) {
     return {
       code: 'invalid_follow_mode',
-      message: '--follow is only supported with subscribe_market and subscribe_observation.',
+      message: '--follow is only supported with market subscribe and subscribe_observation.',
     };
   }
 
@@ -90,8 +90,8 @@ export async function runSubscriptionFollow(
     return dependencies.renderConnectionError(error);
   }
 
-  const command = invocation.args[0] as 'subscribe_market' | 'subscribe_observation';
-  const unsubscribeCommand = command === 'subscribe_market' ? 'unsubscribe_market' : 'unsubscribe_observation';
+  const marketSubscribe = invocation.args[0] === 'market' && invocation.args[1] === 'subscribe';
+  const unsubscribeCommand = marketSubscribe ? 'market_unsubscribe' : 'unsubscribe_observation';
   let running = true;
   let wake: (() => void) | undefined;
   let cleanupAttempted = false;
@@ -105,7 +105,7 @@ export async function runSubscriptionFollow(
 
   const colors = colorsForPlain(Boolean(invocation.options.plain));
   context.writer.out(
-    `${colors.dim}[following ${command === 'subscribe_market' ? 'market' : 'observation'} notifications every ${FOLLOW_POLL_INTERVAL_SECONDS}s — Ctrl+C to stop]${colors.reset}`,
+    `${colors.dim}[following ${marketSubscribe ? 'market' : 'observation'} notifications every ${FOLLOW_POLL_INTERVAL_SECONDS}s — Ctrl+C to stop]${colors.reset}`,
   );
 
   let retryIndex = 0;
@@ -130,7 +130,7 @@ export async function runSubscriptionFollow(
         response = await client.execute('get_notifications', {
           clear: true,
           limit: 100,
-          types: [command === 'subscribe_market' ? 'market' : 'observation'],
+          types: [marketSubscribe ? 'market' : 'observation'],
         });
       } catch (error) {
         if (!running) break;
@@ -253,7 +253,7 @@ function throttledRetryAfter(response: APIResponse): number | undefined {
 }
 
 async function bestEffortUnsubscribe(
-  command: 'unsubscribe_market' | 'unsubscribe_observation',
+  command: 'market_unsubscribe' | 'unsubscribe_observation',
   client: SpaceMoltClient,
   context: CliRuntimeContext,
   colors: ReturnType<typeof colorsForPlain>,
@@ -266,7 +266,8 @@ async function bestEffortUnsubscribe(
     failure = error instanceof Error ? error.message : String(error);
   }
   if (!failure) return;
+  const warningCommand = command === 'market_unsubscribe' ? 'market unsubscribe' : command;
   context.writer.err(
-    `${colors.yellow}Warning:${colors.reset} automatic cleanup failed: ${failure}. Run "spacemolt ${command}" manually.`,
+    `${colors.yellow}Warning:${colors.reset} automatic cleanup failed: ${failure}. Run "spacemolt ${warningCommand}" manually.`,
   );
 }

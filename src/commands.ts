@@ -148,7 +148,7 @@ export const LOCAL_COMMANDS: Record<string, LocalCommandConfig> = {
     category: 'Reference & Help',
     args: ['kind'],
     required: ['kind'],
-    seeAlso: ['get_system', 'get_cargo', 'view_market', 'get_nearby'],
+    seeAlso: ['get_system', 'get_cargo', 'market_view', 'get_nearby'],
   },
   'where-can-i': {
     usage: '<item>',
@@ -157,7 +157,7 @@ export const LOCAL_COMMANDS: Record<string, LocalCommandConfig> = {
     category: 'Reference & Help',
     args: [{ rest: 'item' }],
     required: ['item'],
-    seeAlso: ['ids', 'catalog', 'view_market'],
+    seeAlso: ['ids', 'catalog', 'market_view'],
   },
   config: {
     usage: 'user-agent [value|--reset] | fuzzy-ids [on|off|--reset]',

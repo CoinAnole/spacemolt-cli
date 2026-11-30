@@ -128,7 +128,7 @@ describe('runInvocation option isolation', () => {
     const stderr: string[] = [];
 
     const exitCode = await runInvocation(
-      ['view_market', '--search', 'iron'],
+      ['market', 'view', '--search', 'iron'],
       client,
       fakeContext(stdout, stderr, { XDG_CONFIG_HOME: configHome, SPACEMOLT_PROFILE: 'pilot' }),
     );
@@ -158,7 +158,7 @@ describe('runInvocation option isolation', () => {
     const stderr: string[] = [];
 
     const exitCode = await runInvocation(
-      ['--json', 'view_market', '--search', 'iron'],
+      ['--json', 'market', 'view', '--search', 'iron'],
       client,
       fakeContext(stdout, stderr, { XDG_CONFIG_HOME: configHome, SPACEMOLT_PROFILE: 'pilot' }),
     );

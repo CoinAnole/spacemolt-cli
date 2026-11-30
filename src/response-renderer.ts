@@ -391,7 +391,7 @@ function applyHumanDisplayFilters(
 }
 
 function shouldApplyItemDisplayFilters(command: string): boolean {
-  return command === 'storage_view' || command === 'view_market';
+  return command === 'storage_view' || command === 'market_view';
 }
 
 function parseItemIdFilter(value: unknown): Set<string> | undefined {

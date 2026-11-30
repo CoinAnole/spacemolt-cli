@@ -193,14 +193,14 @@ describe('response renderer', () => {
     } as unknown as SpaceMoltClient;
 
     await runCommand(
-      'view_market',
+      'market_view',
       { category: 'ore', search: 'iron' },
       baseOptions,
       client,
-      BUNDLED_COMMAND_REGISTRY.commands.view_market,
+      BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view?.config,
     );
 
-    expect(calls).toEqual([{ command: 'view_market', payload: { category: 'ore' } }]);
+    expect(calls).toEqual([{ command: 'market_view', payload: { category: 'ore' } }]);
   });
 
   test('runCommand routes every storage action through its action endpoint', async () => {
@@ -537,9 +537,9 @@ describe('response renderer', () => {
       client,
     );
 
-    expect(result.displayCommand).toBe('estimate_purchase');
+    expect(result.displayCommand).toBe('market_estimate_purchase');
     expect(result.response).toEqual({ structuredContent: { preview: true } });
-    expect(calls).toEqual([{ command: 'estimate_purchase', payload: { item_id: 'ore_iron', quantity: 2 } }]);
+    expect(calls).toEqual([{ command: 'market_estimate_purchase', payload: { item_id: 'ore_iron', quantity: 2 } }]);
   });
 
   test('renderResponse prints notifications before successful text output', async () => {
@@ -1828,8 +1828,8 @@ describe('response renderer', () => {
     const capture = fakeContext();
     const exitCode = await renderResponse(
       {
-        command: 'view_market',
-        displayCommand: 'view_market',
+        command: 'market_view',
+        displayCommand: 'market_view',
         payload: { item_id: 'fuel_cell' },
         response: {
           structuredContent: {

@@ -511,7 +511,7 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     suggestion: 'No mining laser installed. Buy one from a station market.',
     retryable: false,
     auth: false,
-    relatedCommands: ['get_ship', 'view_market'],
+    relatedCommands: ['get_ship', 'market_view'],
   },
   not_asteroid: {
     code: 'not_asteroid',

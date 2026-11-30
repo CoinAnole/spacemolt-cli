@@ -281,14 +281,14 @@ const rendererProjectionCases: RendererGoldenCase[] = [
   },
   {
     name: 'view_market.jq-first-item-id',
-    command: 'view_market',
+    command: 'market_view',
     fixture: viewMarketFixture,
     options: { jq: '.items[0].item_id' },
     stdoutFormat: 'text',
   },
   {
     name: 'view_market.jq-items-length',
-    command: 'view_market',
+    command: 'market_view',
     fixture: viewMarketFixture,
     options: { jq: '.items | length' },
     stdoutFormat: 'text',
@@ -460,10 +460,10 @@ const cliCases: CliGoldenCase[] = [
   },
   {
     name: 'subscribe-market-follow.table',
-    argv: ['--plain', '--no-timestamp', 'subscribe_market', '--follow'],
+    argv: ['--plain', '--no-timestamp', 'market', 'subscribe', '--follow'],
     stopFollowAfterPoll: true,
     responsesByCommand: {
-      subscribe_market: [{ structuredContent: subscribeMarketFixture }],
+      market_subscribe: [{ structuredContent: subscribeMarketFixture }],
       get_notifications: [
         {
           structuredContent: {
@@ -473,7 +473,7 @@ const cliCases: CliGoldenCase[] = [
           },
         },
       ],
-      unsubscribe_market: [{ structuredContent: { action: 'unsubscribe_market', message: 'Unsubscribed.' } }],
+      market_unsubscribe: [{ structuredContent: { action: 'unsubscribe_market', message: 'Unsubscribed.' } }],
     },
   },
   {

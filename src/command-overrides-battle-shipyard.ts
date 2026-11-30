@@ -325,7 +325,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       "Sell a towed wreck to an NPC salvage yard for credits. The yard pays a fraction of the hull materials and remaining cargo at local market value from the station manager's credits. A broke manager may pay less than the offer (the message says so). Player-owned yards refuse; use scrap_wreck there instead. Modules still aboard the wreck are deposited to your storage at this station. A stale tow returns wreck_not_here. Run release_tow, then tow the wreck again where it lies. Do not retry sell_wreck until then.",
     example: 'spacemolt sell_wreck',
     discoverWith: ['get_wrecks', 'get_status'],
-    seeAlso: ['scrap_wreck', 'tow_wreck', 'get_wrecks', 'storage_view', 'view_market'],
+    seeAlso: ['scrap_wreck', 'tow_wreck', 'get_wrecks', 'storage_view', 'market_view'],
     category: 'Salvage & Tow',
     apiRoute: 'POST /api/v2/spacemolt_salvage/sell',
   },
