@@ -2492,6 +2492,48 @@ describe('help output branches', () => {
     expect(showCommandHelp('tow_wreck', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(false);
   });
 
+  test('help insurance lists buy, quote, and view and does not list set_home_base', () => {
+    const capture = captureWriter();
+    expect(showCommandGroup('insurance', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    const output = capture.stdout.join('\n');
+    const actionLines = output.split('\n').filter((line) => /^\s+insurance /.test(line));
+    expect(actionLines.map((line) => line.trim().split(/\s+/)[1])).toEqual(['buy', 'quote', 'view']);
+    expect(output).not.toContain('set_home_base');
+    expect(output).not.toContain('claim_insurance');
+    expect(output).not.toContain('buy_insurance');
+    expect(output).not.toContain('get_insurance_quote');
+    expect(output).not.toContain('view_insurance');
+    expect(output).not.toContain('claim_prize');
+
+    const buy = captureWriter();
+    expect(showCommandHelp('insurance buy', buy.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    const buyHelp = buy.stdout.join('\n');
+    expect(buyHelp).toContain('spacemolt insurance buy');
+    expect(buyHelp).toContain('Use insurance quote first.');
+    expect(buyHelp).toContain('See also: insurance quote, insurance view');
+    expect(buyHelp).not.toContain('get_insurance_quote');
+    expect(buyHelp).not.toContain('insurance_buy');
+    expect(buyHelp).not.toContain('server-help');
+    expect(showCommandHelp('insurance quote', buy.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('insurance view', buy.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('buy_insurance', buy.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(false);
+    expect(showCommandHelp('get_insurance_quote', buy.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(false);
+    expect(showCommandHelp('view_insurance', buy.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(false);
+  });
+
+  test('full help insurance block keeps set_home_base as a flat respawn command', () => {
+    const capture = captureWriter();
+    showFullHelp(capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
+    const output = capture.stdout.join('\n');
+    expect(output).toContain('insurance buy             Purchase ship insurance at quote rate');
+    expect(output).toContain('insurance quote           Get insurance pricing');
+    expect(output).toContain('insurance view            View active policies');
+    expect(output).toContain('set_home_base <base_id>   Set respawn point; not an insurance action');
+    expect(output).not.toContain('buy_insurance');
+    expect(output).not.toContain('get_insurance_quote');
+    expect(output).not.toContain('view_insurance');
+  });
+
   test('help and explain salvage_claim_prize do not resolve as claim_prize', () => {
     const help = captureWriter();
     const explain = captureWriter();

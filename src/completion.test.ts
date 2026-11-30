@@ -808,6 +808,63 @@ describe('shell completion generation', () => {
     );
   });
 
+  test('runtime completion offers insurance actions and hides flat insurance names', () => {
+    const top = completeWords({ shell: 'fish', words: ['spacemolt', 'ins'], current: 'ins' }).map(
+      (candidate) => candidate.value,
+    );
+    expect(top).toContain('insurance');
+    for (const hidden of ['buy_insurance', 'get_insurance_quote', 'view_insurance', 'insurance_buy']) {
+      expect(top, hidden).not.toContain(hidden);
+    }
+
+    const actions = completeWords({ shell: 'fish', words: ['spacemolt', 'insurance', ''], current: '' }).map(
+      (candidate) => candidate.value,
+    );
+    expect(actions.sort()).toEqual(['buy', 'quote', 'view']);
+    expect(
+      completeWords({ shell: 'fish', words: ['spacemolt', 'insurance', 'b'], current: 'b' }).map(
+        (candidate) => candidate.value,
+      ),
+    ).toEqual(['buy']);
+    expect(
+      completeWords({ shell: 'fish', words: ['spacemolt', 'insurance', 'q'], current: 'q' }).map(
+        (candidate) => candidate.value,
+      ),
+    ).toEqual(['quote']);
+    expect(
+      completeWords({ shell: 'fish', words: ['spacemolt', 'insurance', 'v'], current: 'v' }).map(
+        (candidate) => candidate.value,
+      ),
+    ).toEqual(['view']);
+
+    const all = completeWords({ shell: 'fish', words: ['spacemolt', ''], current: '' }).map(
+      (candidate) => candidate.value,
+    );
+    for (const name of [
+      'claim_prize',
+      'service_prize',
+      'set_home_base',
+      'jettison',
+      'scrap_ship',
+      'buy',
+      'sell',
+      'insurance',
+    ]) {
+      expect(all, name).toContain(name);
+    }
+    expect(all).not.toContain('insurance_buy');
+    expect(all).not.toContain('set_home');
+
+    const bash = generateCompletion('bash');
+    const fish = generateCompletion('fish');
+    expect(bash).toContain('insurance)');
+    expect(bash).not.toContain('insurance_buy)');
+    expect(fish).toContain('__spacemolt_seen_group_without_action insurance');
+    expect(fish).not.toContain(
+      'complete -c spacemolt -n "__spacemolt_no_dynamic_complete; and __fish_use_subcommand" -a insurance_buy',
+    );
+  });
+
   test('runtime completion uses storage group nested positional fields', async () => {
     const sessionPath = await tempSessionWithCachedIds();
 

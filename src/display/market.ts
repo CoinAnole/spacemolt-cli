@@ -1652,13 +1652,12 @@ export const marketFormatters = [
       }
       return true;
     },
-    { commands: ['get_insurance_quote'] },
+    { commands: ['insurance_quote'] },
   ),
 
   formatter(
     (r, command) => {
-      const cmd = command?.replace(/^v2_/, '');
-      if (cmd !== 'view_insurance') return false;
+      if (!commandNameEquals(command, 'insurance_view')) return false;
       const policies = firstArray(r, ['policies']);
       if (!policies) return false;
 
@@ -1687,7 +1686,7 @@ export const marketFormatters = [
       }
       return true;
     },
-    { commands: ['view_insurance'] },
+    { commands: ['insurance_view'] },
   ),
 
   namedFormatter(

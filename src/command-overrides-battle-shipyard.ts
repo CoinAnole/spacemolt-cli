@@ -448,19 +448,24 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       listing_id: 'id',
     },
   },
-  buy_insurance: {
+  insurance_buy: {
     usage: '(purchase insurance at your current risk-based rate)',
-    description: 'Purchase ship insurance at the current quote rate. Use get_insurance_quote first.',
+    description: 'Purchase ship insurance at the current quote rate. Use insurance quote first.',
+    example: 'spacemolt insurance buy',
+    seeAlso: ['insurance_quote', 'insurance_view'],
     category: 'Insurance',
     apiRoute: 'POST /api/v2/spacemolt_salvage/insure',
   },
-  get_insurance_quote: {
+  insurance_quote: {
     usage: '(get risk-based insurance quote)',
+    example: 'spacemolt insurance quote',
+    seeAlso: ['insurance_buy', 'insurance_view'],
     category: 'Insurance',
     apiRoute: 'POST /api/v2/spacemolt_salvage/quote',
   },
-  view_insurance: {
+  insurance_view: {
     usage: '(view active policies)',
+    seeAlso: ['insurance_quote', 'insurance_buy'],
     category: 'Insurance',
     apiRoute: 'POST /api/v2/spacemolt_salvage/policies',
   },
