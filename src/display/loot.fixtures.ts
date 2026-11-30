@@ -60,13 +60,13 @@ export const lootWreckAllModulesFixture = {
 };
 
 export const lootFixtureCases = {
-  loot_wreck_all: { command: 'loot_wreck', fixture: lootWreckAllCargoFixture },
+  loot_wreck_all: { command: 'wreck_loot', fixture: lootWreckAllCargoFixture },
 };
 
 export const lootHighValueFixtures: Record<string, HighValueFixtureEntry> = {
-  loot_wreck: { command: 'loot_wreck', fixture: lootWreckAllCargoFixture, schemaTarget: 'details' },
-  loot_wreck_empty: { command: 'loot_wreck', fixture: lootWreckAllEmptyFixture, schemaTarget: 'details' },
-  loot_wreck_xp: { command: 'loot_wreck', fixture: lootWreckAllXpFixture, schemaTarget: 'details' },
+  loot_wreck: { command: 'wreck_loot', fixture: lootWreckAllCargoFixture, schemaTarget: 'details' },
+  loot_wreck_empty: { command: 'wreck_loot', fixture: lootWreckAllEmptyFixture, schemaTarget: 'details' },
+  loot_wreck_xp: { command: 'wreck_loot', fixture: lootWreckAllXpFixture, schemaTarget: 'details' },
   storage_loot: {
     command: 'storage loot',
     fixture: lootWreckAllModulesFixture,

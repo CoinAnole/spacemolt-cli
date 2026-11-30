@@ -840,7 +840,7 @@ describe('help output branches', () => {
     expect(output).toContain('storage jettison');
     expect(output).toContain('jettison [item_id] [quantity] [items=JSON]');
     expect(output).toContain('storage loot [wreck_id] [item_id] [quantity] [module_id=…]');
-    expect(output).toContain('loot_wreck [wreck_id] [item_id] [quantity] [module_id=…]');
+    expect(output).toContain('wreck loot [wreck_id] [item_id] [quantity] [module_id=…]');
     expect(output).toContain('omit wreck_id while towing');
     expect(output).not.toContain('salvage_wreck <wreck_id>');
     expect(output).not.toContain('onto your ship');
@@ -852,7 +852,7 @@ describe('help output branches', () => {
     expect(storageLootLine).toContain('install_mod');
     expect(storageLootLine).not.toContain('onto your ship');
 
-    const lootWreckLine = output.split('\n').find((line) => /^\s+loot_wreck /.test(line));
+    const lootWreckLine = output.split('\n').find((line) => /^\s+wreck loot /.test(line));
     expect(lootWreckLine).toBeDefined();
     expect(lootWreckLine).toContain('unfitted');
     expect(lootWreckLine).toContain('install_mod');
@@ -981,7 +981,7 @@ describe('help output branches', () => {
     expect(output).toContain('storage withdraw <item_id> <qty>  Personal storage -> cargo (omit source and target)');
     expect(output).toContain('jettison [item_id] [qty] [items=JSON]  Standalone cargo jettison');
     expect(output).toContain('storage loot [wreck_id] [item_id] [quantity] [module_id=…]');
-    expect(output).toContain('loot_wreck [wreck_id] [item_id] [quantity] [module_id=…]');
+    expect(output).toContain('wreck loot [wreck_id] [item_id] [quantity] [module_id=…]');
     expect(output).not.toContain('salvage_wreck <wreck_id>');
   });
 
@@ -2355,11 +2355,13 @@ describe('help output branches', () => {
   test('loot_wreck help documents named module_id= cargo loot', () => {
     const capture = captureWriter();
 
-    expect(showCommandHelp('loot_wreck', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('wreck loot', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('[module_id=…]');
-    expect(output).toContain('spacemolt loot_wreck wreck-1 module_id=module-1');
+    expect(output).toContain('spacemolt wreck loot wreck-1 module_id=module-1');
+    expect(output).toContain('wreck list');
+    expect(output).not.toContain('get_wrecks');
     expect(output).toContain('unfitted');
     expect(output).toContain('install_mod');
     expect(output).toContain('cargo hold');
@@ -2459,11 +2461,35 @@ describe('help output branches', () => {
     expect(output).not.toContain('onto your ship');
     expect(output).not.toContain('fit a module onto your ship');
 
-    const lootWreckLine = output.split('\n').find((line) => /^\s+loot_wreck /.test(line));
+    const lootWreckLine = output.split('\n').find((line) => /^\s+wreck loot /.test(line));
     expect(lootWreckLine).toBeDefined();
     expect(lootWreckLine).toContain('unfitted');
     expect(lootWreckLine).toContain('install_mod');
     expect(lootWreckLine).not.toContain('onto your ship');
+  });
+
+  test('help wreck lists the six salvage actions and old names do not resolve', () => {
+    const capture = captureWriter();
+    expect(showCommandGroup('wreck', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    const output = capture.stdout.join('\n');
+    const actionLines = output.split('\n').filter((line) => /^\s+wreck /.test(line));
+    expect(actionLines.map((line) => line.trim().split(/\s+/)[1])).toEqual([
+      'list',
+      'loot',
+      'release',
+      'scrap',
+      'sell',
+      'tow',
+    ]);
+    expect(output).not.toContain('claim_prize');
+    expect(output).not.toContain('set_home_base');
+    expect(output).not.toContain('get_wrecks');
+    expect(output).not.toContain('loot_wreck');
+
+    expect(showCommandHelp('wreck list', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('get_wrecks', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(false);
+    expect(showCommandHelp('loot_wreck', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(false);
+    expect(showCommandHelp('tow_wreck', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(false);
   });
 
   test('help and explain salvage_claim_prize do not resolve as claim_prize', () => {
@@ -2574,7 +2600,7 @@ describe('help output branches', () => {
   test('scrap_wreck help documents faction-station salvage unlocks', () => {
     const capture = captureWriter();
 
-    expect(showCommandHelp('scrap_wreck', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('wreck scrap', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('A Lucrative Sideline');
@@ -2587,7 +2613,8 @@ describe('help output branches', () => {
     expect(output).toContain('What does not fit is destroyed and listed in lost.');
     expect(output).not.toContain('deposited to station storage');
     expect(output).toContain('wreck_not_here');
-    expect(output).toContain('release_tow');
+    expect(output).toContain('wreck release');
+    expect(output).not.toContain('release_tow');
     expect(output).toContain('mode=field');
     expect(output).toContain('Outer Rim Salvage Array');
     expect(output).toContain('automatic docking');
@@ -2598,8 +2625,8 @@ describe('help output branches', () => {
     expect(output).toContain('invalid_payload');
     expect(output).toContain('another pilot is towing');
     expect(output).toContain('same unlock as yard scrap');
-    expect(output).toContain('spacemolt scrap_wreck mode=field id=wreck-1');
-    expect(output).toContain('See also: sell_wreck, tow_wreck, get_wrecks, storage view');
+    expect(output).toContain('spacemolt wreck scrap mode=field id=wreck-1');
+    expect(output).toContain('See also: wreck sell, wreck tow, wreck list, storage view');
     expect(output).not.toContain('storage_view');
   });
 
@@ -2630,7 +2657,7 @@ describe('help output branches', () => {
     showFullHelp(capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
 
     const output = capture.stdout.join('\n');
-    expect(output).toContain('sell_wreck                Sell towed wreck to NPC salvage yard for credits');
+    expect(output).toContain('wreck sell            Sell towed wreck to NPC salvage yard for credits');
   });
 
   test('showFullHelp sell line names cargo then docked-station storage', () => {
@@ -2646,23 +2673,25 @@ describe('help output branches', () => {
   test('sell_wreck help documents NPC yard and scrap_wreck for player-owned yards', () => {
     const capture = captureWriter();
 
-    expect(showCommandHelp('sell_wreck', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('wreck sell', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('NPC salvage yard');
     expect(output).toContain('Player-owned');
-    expect(output).toContain('scrap_wreck');
+    expect(output).toContain('wreck scrap');
+    expect(output).not.toContain('scrap_wreck');
     expect(output).toContain('Modules still aboard the wreck are deposited to your storage at this station.');
     expect(output).toContain('wreck_not_here');
-    expect(output).toContain('release_tow');
-    expect(output).toContain('See also: scrap_wreck, tow_wreck, get_wrecks, storage view, market view');
+    expect(output).toContain('wreck release');
+    expect(output).not.toContain('release_tow');
+    expect(output).toContain('See also: wreck scrap, wreck tow, wreck list, storage view, market view');
     expect(output).not.toContain('storage_view');
   });
 
   test('release_tow help clears a tow without moving the wreck', () => {
     const capture = captureWriter();
 
-    expect(showCommandHelp('release_tow', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('wreck release', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('without moving the wreck');
@@ -2678,7 +2707,7 @@ describe('help output branches', () => {
   test('tow_wreck help distinguishes wreck_not_found from wreck_not_here', () => {
     const capture = captureWriter();
 
-    expect(showCommandHelp('tow_wreck', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('wreck tow', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('wreck_not_found');
@@ -2727,7 +2756,9 @@ describe('help output branches', () => {
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('wreck_not_here');
-    expect(output).toContain('release_tow');
+    expect(output).toContain('wreck release');
+    expect(output).toContain('wreck tow');
+    expect(output).not.toContain('release_tow');
     expect(output).toContain('An empire mission can include piloting in skill_xp_gained');
     expect(output).toContain('A faction-posted mission does not');
     expect(output).toContain(
@@ -3688,6 +3719,7 @@ describe('help output branches', () => {
     expect(output).toContain('spacemolt uninstall_mod');
     expect(output).toContain('spacemolt install_mod');
     expect(output).not.toContain('spacemolt loot_wreck');
+    expect(output).not.toContain('spacemolt wreck loot');
     expect(output).not.toContain('storage_loot');
     expect(output).not.toContain('This error may be retryable.');
     expect(output).not.toContain('This is an authentication error.');
@@ -3703,7 +3735,7 @@ describe('help output branches', () => {
       output: { quiet: false, plain: true },
     };
 
-    displayError('loot_wreck', { code: 'no_space', message: 'No room in the hold.' }, { context });
+    displayError('wreck loot', { code: 'no_space', message: 'No room in the hold.' }, { context });
 
     const output = capture.stderr.join('\n');
     expect(output).toContain('Error [no_space]');
@@ -3711,7 +3743,8 @@ describe('help output branches', () => {
     expect(output).toContain('Suggestion:');
     expect(output).toContain('untouched');
     expect(output).toContain('spacemolt get_ship');
-    expect(output).toContain('spacemolt loot_wreck');
+    expect(output).toContain('spacemolt wreck loot');
+    expect(output).not.toContain('spacemolt loot_wreck');
     expect(output).toContain('spacemolt install_mod');
     expect(output).not.toContain('storage_loot');
     expect(output).not.toContain('delivery=storage');
@@ -4029,7 +4062,7 @@ describe('help output branches', () => {
   test('displayError gives tow_wreck wreck_not_found a get_wrecks suggestion', () => {
     const capture = captureWriter();
     displayError(
-      'tow_wreck',
+      'wreck tow',
       { code: 'wreck_not_found', message: 'Wreck not found.' },
       { context: displayErrorContext(capture.writer) },
     );
@@ -4037,34 +4070,37 @@ describe('help output branches', () => {
     const output = capture.stderr.join('\n');
     expect(output).toContain('Error [wreck_not_found]');
     expect(output).toContain('Suggestion:');
-    expect(output).toContain('get_wrecks');
+    expect(output).toContain('wreck list');
+    expect(output).not.toContain('get_wrecks');
     expect(output).not.toContain('This error may be retryable.');
   });
 
   test('displayError gives sell_wreck wreck_not_here a release_tow suggestion', () => {
     const error = { code: 'wreck_not_here', message: 'Wreck not here.' };
     const sell = captureWriter();
-    displayError('sell_wreck', error, { context: displayErrorContext(sell.writer) });
+    displayError('wreck sell', error, { context: displayErrorContext(sell.writer) });
     const sellOutput = sell.stderr.join('\n');
     expect(sellOutput).toContain('Error [wreck_not_here]');
     expect(sellOutput).toContain('Suggestion:');
-    expect(sellOutput).toContain('release_tow');
+    expect(sellOutput).toContain('wreck release');
+    expect(sellOutput).not.toContain('release_tow');
     expect(sellOutput).not.toContain('This error may be retryable.');
     const suggestion = sellOutput.split('\n').find((line) => line.includes('Suggestion:'));
 
-    for (const command of ['scrap_wreck', 'mission_complete', 'mission complete'] as const) {
+    for (const command of ['wreck scrap', 'wreck_sell', 'mission_complete', 'mission complete'] as const) {
       const capture = captureWriter();
       displayError(command, error, { context: displayErrorContext(capture.writer) });
       const output = capture.stderr.join('\n');
       expect(output).toContain('Error [wreck_not_here]');
       expect(output).toContain('Suggestion:');
-      expect(output).toContain('release_tow');
+      expect(output).toContain('wreck release');
+      expect(output).not.toContain('release_tow');
       expect(output).not.toContain('This error may be retryable.');
       expect(output.split('\n').find((line) => line.includes('Suggestion:'))).toBe(suggestion);
     }
 
     const quiet = captureWriter();
-    displayError('sell_wreck', error, {
+    displayError('wreck sell', error, {
       context: displayErrorContext(quiet.writer, { quiet: true, plain: true }),
     });
     const quietOutput = quiet.stderr.join('\n');
@@ -4076,7 +4112,7 @@ describe('help output branches', () => {
   test('displayError gives release_tow wreck_busy a next-tick suggestion', () => {
     const capture = captureWriter();
     displayError(
-      'release_tow',
+      'wreck release',
       { code: 'wreck_busy', message: 'Wreck busy.' },
       { context: displayErrorContext(capture.writer) },
     );
@@ -4089,7 +4125,7 @@ describe('help output branches', () => {
 
     const quiet = captureWriter();
     displayError(
-      'release_tow',
+      'wreck release',
       { code: 'wreck_busy', message: 'Wreck busy.' },
       { context: displayErrorContext(quiet.writer, { quiet: true, plain: true }) },
     );
@@ -4123,11 +4159,12 @@ describe('help output branches', () => {
   test('displayError scopes not_found to wreck loot and inspect', () => {
     const loot = captureWriter();
     displayError(
-      'loot_wreck',
+      'wreck loot',
       { code: 'not_found', message: 'Not found.' },
       { context: displayErrorContext(loot.writer) },
     );
-    expect(loot.stderr.join('\n')).toContain('get_wrecks');
+    expect(loot.stderr.join('\n')).toContain('wreck list');
+    expect(loot.stderr.join('\n')).not.toContain('get_wrecks');
     expect(loot.stderr.join('\n')).not.toContain('This error may be retryable.');
 
     const storage = captureWriter();
@@ -4136,7 +4173,8 @@ describe('help output branches', () => {
       { code: 'not_found', message: 'Not found.' },
       { context: displayErrorContext(storage.writer) },
     );
-    expect(storage.stderr.join('\n')).toContain('get_wrecks');
+    expect(storage.stderr.join('\n')).toContain('wreck list');
+    expect(storage.stderr.join('\n')).not.toContain('get_wrecks');
     expect(storage.stderr.join('\n')).not.toContain('This error may be retryable.');
 
     const inspect = captureWriter();
@@ -4148,6 +4186,7 @@ describe('help output branches', () => {
     const inspectOutput = inspect.stderr.join('\n');
     expect(inspectOutput).toContain('Suggestion:');
     expect(inspectOutput).not.toContain('get_wrecks');
+    expect(inspectOutput).not.toContain('wreck list');
     expect(inspectOutput).not.toContain('This error may be retryable.');
   });
 

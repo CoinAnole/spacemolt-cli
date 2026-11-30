@@ -66,8 +66,9 @@ async function tempSessionWithCachedIds(): Promise<string> {
 
 function bashCommandCaseBody(completion: string, command: string): string {
   const escapedCommand = command.replace(/'/g, `'\\''`).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Only the four-space case. Nested action labels are indented further and must not win.
   return (
-    completion.match(new RegExp(`^\\s*'?${escapedCommand}'?\\)\\n(?<body>[\\s\\S]*?)^\\s*;;`, 'm'))?.groups?.body || ''
+    completion.match(new RegExp(`^    '?${escapedCommand}'?\\)\\n(?<body>[\\s\\S]*?)^\\s*;;`, 'm'))?.groups?.body || ''
   );
 }
 
@@ -752,6 +753,59 @@ describe('shell completion generation', () => {
     expect(
       completeWords({ shell: 'fish', words: ['spacemolt', 'sell', '--format', 'ir'], current: 'ir' }, { sessionPath }),
     ).toEqual([]);
+  });
+
+  test('runtime completion offers wreck actions and hides flat wreck names', async () => {
+    const sessionPath = await tempSessionWithCachedIds();
+    const top = completeWords({ shell: 'fish', words: ['spacemolt', 'wr'], current: 'wr' }).map(
+      (candidate) => candidate.value,
+    );
+    expect(top).toContain('wreck');
+    for (const hidden of [
+      'wreck_list',
+      'wreck_loot',
+      'get_wrecks',
+      'loot_wreck',
+      'tow_wreck',
+      'release_tow',
+      'scrap_wreck',
+      'sell_wreck',
+    ]) {
+      expect(top, hidden).not.toContain(hidden);
+    }
+
+    const actions = completeWords({ shell: 'fish', words: ['spacemolt', 'wreck', ''], current: '' }).map(
+      (candidate) => candidate.value,
+    );
+    expect(actions.sort()).toEqual(['list', 'loot', 'release', 'scrap', 'sell', 'tow']);
+    expect(
+      completeWords({ shell: 'fish', words: ['spacemolt', 'wreck', 'loot', 'ir'], current: 'ir' }, { sessionPath }),
+    ).toEqual([{ value: 'wreck_iron', description: 'Iron Wreck' }]);
+
+    const all = completeWords({ shell: 'fish', words: ['spacemolt', ''], current: '' }).map(
+      (candidate) => candidate.value,
+    );
+    for (const name of [
+      'claim_prize',
+      'service_prize',
+      'set_home_base',
+      'jettison',
+      'scrap_ship',
+      'buy',
+      'sell',
+      'wreck',
+    ]) {
+      expect(all, name).toContain(name);
+    }
+
+    const bash = generateCompletion('bash');
+    const fish = generateCompletion('fish');
+    expect(bash).toContain('wreck)');
+    expect(bash).not.toContain('wreck_loot)');
+    expect(fish).toContain('__spacemolt_seen_group_without_action wreck');
+    expect(fish).not.toContain(
+      'complete -c spacemolt -n "__spacemolt_no_dynamic_complete; and __fish_use_subcommand" -a wreck_loot',
+    );
   });
 
   test('runtime completion uses storage group nested positional fields', async () => {

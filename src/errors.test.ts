@@ -271,6 +271,7 @@ describe('fit capacity errors', () => {
     expect(getErrorSuggestion('cargo_capacity_exceeded')).toContain('spacemolt uninstall_mod');
     expect(getErrorSuggestion('cargo_capacity_exceeded')).toContain('spacemolt install_mod');
     expect(getErrorSuggestion('cargo_capacity_exceeded')).not.toContain('loot_wreck');
+    expect(getErrorSuggestion('cargo_capacity_exceeded')).not.toContain('wreck loot');
     expect(getErrorSuggestion('cargo_capacity_exceeded')).not.toContain('storage_loot');
     expect(getRelatedCommands('cargo_capacity_exceeded')).toEqual(['get_ship', 'uninstall_mod', 'install_mod']);
   });
@@ -300,12 +301,13 @@ describe('fit capacity errors', () => {
     expect(isRetryableError('no_space')).toBe(false);
     expect(isAuthError('no_space')).toBe(false);
     expect(getErrorSuggestion('no_space')).toContain('untouched');
-    expect(getErrorSuggestion('no_space')).toContain('loot_wreck');
+    expect(getErrorSuggestion('no_space')).toContain('wreck loot');
+    expect(getErrorSuggestion('no_space')).not.toContain('loot_wreck');
     expect(getErrorSuggestion('no_space')).toContain('install_mod');
     expect(getErrorSuggestion('no_space')).toContain('get_ship');
     expect(getErrorSuggestion('no_space')).not.toContain('storage_loot');
     expect(getErrorSuggestion('no_space')).not.toContain('delivery=storage');
-    expect(getRelatedCommands('no_space')).toEqual(['get_ship', 'sell', 'jettison', 'loot_wreck', 'install_mod']);
+    expect(getRelatedCommands('no_space')).toEqual(['get_ship', 'sell', 'jettison', 'wreck_loot', 'install_mod']);
   });
 });
 
@@ -906,10 +908,16 @@ describe('wreck_not_found', () => {
     const suggestion = getErrorSuggestion('wreck_not_found');
     expect(suggestion).toContain('wreck_not_found');
     expect(suggestion).toContain('wreck_not_here');
-    expect(suggestion).toContain('get_wrecks');
+    expect(suggestion).toContain('wreck list');
+    expect(suggestion).toContain('wreck sell');
+    expect(suggestion).toContain('wreck scrap');
+    expect(suggestion).toContain('mission complete');
+    expect(suggestion).not.toContain('get_wrecks');
+    expect(suggestion).not.toContain('sell_wreck');
+    expect(suggestion).not.toContain('scrap_wreck');
     expect(suggestion).not.toMatch(/(^|\s)not_found(\s|$)/);
     expect(suggestion).not.toContain('returns not_found');
-    expect(getRelatedCommands('wreck_not_found')).toEqual(['get_wrecks', 'tow_wreck']);
+    expect(getRelatedCommands('wreck_not_found')).toEqual(['wreck_list', 'wreck_tow']);
   });
 });
 
@@ -924,16 +932,19 @@ describe('wreck_not_here', () => {
     expect(ERROR_REGISTRY.wreck_not_here?.commandSuggestions).toBeUndefined();
     const suggestion = getErrorSuggestion('wreck_not_here');
     expect(suggestion).toContain('wreck_not_here');
-    expect(suggestion).toContain('release_tow');
-    expect(suggestion).toContain('tow_wreck');
+    expect(suggestion).toContain('wreck release');
+    expect(suggestion).toContain('wreck tow');
+    expect(suggestion).not.toContain('release_tow');
+    expect(suggestion).not.toContain('tow_wreck');
     expect(suggestion).toContain('wreck_not_found');
     expect(suggestion).not.toContain('action=');
-    expect(getErrorSuggestion('wreck_not_here', 'sell_wreck')).toBe(suggestion);
-    expect(getErrorSuggestion('wreck_not_here', 'scrap_wreck')).toBe(suggestion);
+    expect(getErrorSuggestion('wreck_not_here', 'wreck sell')).toBe(suggestion);
+    expect(getErrorSuggestion('wreck_not_here', 'wreck_sell')).toBe(suggestion);
+    expect(getErrorSuggestion('wreck_not_here', 'wreck scrap')).toBe(suggestion);
     expect(getErrorSuggestion('wreck_not_here', 'mission_complete')).toBe(suggestion);
     expect(getErrorSuggestion('wreck_not_here', 'mission complete')).toBe(suggestion);
     expect(getErrorSuggestion('wreck_not_here', 'jump')).toBe(suggestion);
-    expect(getRelatedCommands('wreck_not_here')).toEqual(['release_tow', 'tow_wreck', 'get_wrecks']);
+    expect(getRelatedCommands('wreck_not_here')).toEqual(['wreck_release', 'wreck_tow', 'wreck_list']);
   });
 });
 
@@ -948,17 +959,18 @@ describe('wreck_busy', () => {
     expect(ERROR_REGISTRY.wreck_busy?.commandSuggestions).toBeUndefined();
     const suggestion = getErrorSuggestion('wreck_busy');
     expect(suggestion).toContain('next tick');
-    expect(suggestion).toContain('release_tow');
+    expect(suggestion).toContain('wreck release');
+    expect(suggestion).not.toContain('release_tow');
     expect(suggestion).toContain('Do not resubmit immediately');
     expect(suggestion).toContain('not wreck_not_here');
-    expect(suggestion).toContain('Finish "spacemolt release_tow" before "spacemolt tow_wreck"');
+    expect(suggestion).toContain('Finish "spacemolt wreck release" before "spacemolt wreck tow"');
     expect(suggestion).not.toContain('not a stale tow');
     expect(suggestion).not.toContain('not stale');
     expect(suggestion).not.toContain('someone else');
     expect(suggestion).not.toContain('Do not run');
-    expect(suggestion).not.toMatch(/do not (?:run|retry)\b[^.]*release_tow/i);
-    expect(suggestion).not.toMatch(/retry\b[^.]*sell_wreck/i);
-    expect(getRelatedCommands('wreck_busy')).toEqual(['release_tow', 'get_status']);
+    expect(suggestion).not.toMatch(/do not (?:run|retry)\b[^.]*wreck release/i);
+    expect(suggestion).not.toMatch(/retry\b[^.]*wreck sell/i);
+    expect(getRelatedCommands('wreck_busy')).toEqual(['wreck_release', 'get_status']);
   });
 });
 
@@ -977,7 +989,8 @@ describe('already_towing', () => {
     expect(suggestion).toContain('auto-dock');
     expect(suggestion).toContain('switch_ship');
     expect(suggestion).toContain('ship_market buy');
-    expect(suggestion).toContain('release_tow');
+    expect(suggestion).toContain('wreck release');
+    expect(suggestion).not.toContain('release_tow');
     expect(suggestion).toContain('where it lies');
     expect(suggestion).not.toContain('action=');
     expect(suggestion).not.toContain('while docked');
@@ -985,7 +998,7 @@ describe('already_towing', () => {
     expect(getErrorSuggestion('already_towing', 'ship_market_buy')).toBe(suggestion);
     expect(getErrorSuggestion('already_towing', 'ship_market buy')).toBe(suggestion);
     expect(getErrorSuggestion('already_towing', 'jump')).toBe(suggestion);
-    expect(getRelatedCommands('already_towing')).toEqual(['storage_withdraw', 'list_ships', 'release_tow']);
+    expect(getRelatedCommands('already_towing')).toEqual(['storage_withdraw', 'list_ships', 'wreck_release']);
   });
 });
 
@@ -1004,7 +1017,7 @@ describe('not_found', () => {
     expect(isKnownErrorCode('not_found')).toBe(true);
     expect(ERROR_CODES).toContain('not_found');
     expect(Object.keys(ERROR_REGISTRY.not_found?.commandSuggestions ?? {})).toEqual([
-      'loot_wreck',
+      'wreck_loot',
       'storage_loot',
       'inspect',
     ]);
@@ -1014,18 +1027,22 @@ describe('not_found', () => {
     expect(generic).not.toContain('get_wrecks');
     expect(getErrorSuggestion('not_found', 'jump')).toBe(generic);
 
-    const loot = getErrorSuggestion('not_found', 'loot_wreck');
+    const loot = getErrorSuggestion('not_found', 'wreck loot');
     const storage = getErrorSuggestion('not_found', 'storage loot');
     expect(loot).toBe(storage);
+    expect(getErrorSuggestion('not_found', 'wreck_loot')).toBe(loot);
     expect(getErrorSuggestion('not_found', 'storage_loot')).toBe(loot);
     expect(loot).toContain('another POI');
-    expect(loot).toContain('get_wrecks');
+    expect(loot).toContain('wreck list');
+    expect(loot).not.toContain('get_wrecks');
     expect(storage).toContain('another POI');
-    expect(storage).toContain('get_wrecks');
+    expect(storage).toContain('wreck list');
+    expect(storage).not.toContain('get_wrecks');
 
     const inspect = getErrorSuggestion('not_found', 'inspect');
     expect(inspect).toContain('survey_system');
     expect(inspect).not.toContain('get_wrecks');
+    expect(inspect).not.toContain('wreck list');
     expect(getRelatedCommands('not_found')).toEqual([]);
   });
 });

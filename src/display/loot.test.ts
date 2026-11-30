@@ -58,7 +58,7 @@ function withDetails(
 }
 
 test('loot_wreck all-loot prints cargo stacks, wreck empty no, and the message', () => {
-  const rendered = renderLoot('loot_wreck', lootWreckAllCargoFixture);
+  const rendered = renderLoot('wreck_loot', lootWreckAllCargoFixture);
   const stdout = rendered.stdout.join('\n');
 
   expect(rendered.stderr).toEqual([]);
@@ -81,7 +81,7 @@ test('loot_wreck all-loot prints cargo stacks, wreck empty no, and the message',
 });
 
 test('loot_wreck all-loot prints modules taken and skipped modules with reason', () => {
-  const stdout = stdoutOf('loot_wreck', lootWreckAllModulesFixture);
+  const stdout = stdoutOf('wreck_loot', lootWreckAllModulesFixture);
 
   expect(stdout).toContain('Wreck empty: no');
   expect(stdout).toContain('=== Looted ===');
@@ -107,7 +107,7 @@ test('loot_wreck all-loot prints modules taken and skipped modules with reason',
 });
 
 test('storage loot and flat storage_loot use the same all-loot tables', () => {
-  const salvage = stdoutOf('loot_wreck', lootWreckAllModulesFixture);
+  const salvage = stdoutOf('wreck_loot', lootWreckAllModulesFixture);
   const grouped = stdoutOf('storage loot', lootWreckAllModulesFixture);
   const flat = stdoutOf('storage_loot', lootWreckAllModulesFixture);
 
@@ -118,7 +118,7 @@ test('storage loot and flat storage_loot use the same all-loot tables', () => {
 });
 
 test('empty all-loot arrays print (None) and omitted optional arrays print nothing', () => {
-  const empty = stdoutOf('loot_wreck', lootWreckAllEmptyFixture);
+  const empty = stdoutOf('wreck_loot', lootWreckAllEmptyFixture);
   expect(empty).toContain('=== Wreck Loot ===\nWreck empty: yes');
   expect(empty).toContain('=== Looted ===\n(None)');
   expect(empty).toContain('=== Looted Modules ===\n(None)');
@@ -128,7 +128,7 @@ test('empty all-loot arrays print (None) and omitted optional arrays print nothi
   expect(empty).not.toContain('Looted: (not in response)');
   expect(empty).not.toContain('item(s)');
 
-  const omitted = stdoutOf('loot_wreck', lootWreckAllCargoFixture);
+  const omitted = stdoutOf('wreck_loot', lootWreckAllCargoFixture);
   expect(omitted).not.toContain('=== Looted Modules ===');
   expect(omitted).not.toContain('=== Skipped ===');
   expect(omitted).not.toContain('(None)');
@@ -136,18 +136,18 @@ test('empty all-loot arrays print (None) and omitted optional arrays print nothi
 
 test('all-loot empty-string message matches message omitted, and a non-empty message is printed', () => {
   const omittedMessage = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       delete details.message;
     }),
   );
   const emptyMessage = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.message = '';
     }),
   );
-  const printed = stdoutOf('loot_wreck', lootWreckAllCargoFixture);
+  const printed = stdoutOf('wreck_loot', lootWreckAllCargoFixture);
 
   expect(emptyMessage).toBe(omittedMessage);
   expect(printed).toContain('Looted 2 cargo stacks.');
@@ -156,7 +156,7 @@ test('all-loot empty-string message matches message omitted, and a non-empty mes
 
 test('absent looted is a one-line miss and still prints wreck empty, modules, and message', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllModulesFixture, (details) => {
       delete details.looted;
       delete details.skipped;
@@ -173,7 +173,7 @@ test('absent looted is a one-line miss and still prints wreck empty, modules, an
 });
 
 test('all-loot prints Skill XP after the message and drops zero or empty maps', () => {
-  const xp = stdoutOf('loot_wreck', lootWreckAllXpFixture);
+  const xp = stdoutOf('wreck_loot', lootWreckAllXpFixture);
   expect(xp).toContain('ore_iron');
   expect(xp).toContain('1,500');
   expect(xp).toContain('Wreck empty: no');
@@ -183,13 +183,13 @@ test('all-loot prints Skill XP after the message and drops zero or empty maps', 
   expect(xp).not.toContain('item(s)');
 
   const zeros = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllXpFixture, (details) => {
       details.xp_gained = { armor: 0, scanning: 0 };
     }),
   );
   const emptyMap = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllXpFixture, (details) => {
       details.xp_gained = {};
     }),
@@ -202,7 +202,7 @@ test('all-loot prints Skill XP after the message and drops zero or empty maps', 
   }
 
   const scalarXp = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.xp_gained = 8;
     }),
@@ -216,7 +216,7 @@ test('all-loot prints Skill XP after the message and drops zero or empty maps', 
 
 test('empty-string loot skill is omitted from Skill XP', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllXpFixture, (details) => {
       details.xp_gained = { armor: '', scanning: 2 };
     }),
@@ -228,7 +228,7 @@ test('empty-string loot skill is omitted from Skill XP', () => {
 
 test('null loot skill is omitted from Skill XP', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllXpFixture, (details) => {
       details.xp_gained = { armor: null, scanning: 2 };
     }),
@@ -240,7 +240,7 @@ test('null loot skill is omitted from Skill XP', () => {
 
 test('all-loot Skill XP keeps skill order and signs negative values', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       delete details.message;
       details.xp_gained = { scanning: 2, armor: -1200 };
@@ -254,7 +254,7 @@ test('all-loot Skill XP keeps skill order and signs negative values', () => {
 
 test('all-loot string skill value prints Skill XP without grouping', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.xp_gained = { armor: '1200' };
     }),
@@ -266,7 +266,7 @@ test('all-loot string skill value prints Skill XP without grouping', () => {
 
 test('all-loot bigint skill value prints Skill XP without rounding', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.xp_gained = { armor: 9007199254740993n };
     }),
@@ -278,7 +278,7 @@ test('all-loot bigint skill value prints Skill XP without rounding', () => {
 
 test('all-loot blanks missing or non-numeric quantity cells and keeps partial rows', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.looted = [
         { item_id: 'ore_iron' },
@@ -307,7 +307,7 @@ test('all-loot blanks missing or non-numeric quantity cells and keeps partial ro
 
 test('all-loot row with item_id true prints true in the item cell', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.looted = [{ item_id: true }];
     }),
@@ -320,7 +320,7 @@ test('all-loot row with item_id true prints true in the item cell', () => {
 
 test('all-loot row with item_id 1500 prints 1500 in the item cell', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.looted = [{ item_id: 1500 }];
     }),
@@ -334,7 +334,7 @@ test('all-loot row with item_id 1500 prints 1500 in the item cell', () => {
 
 test('all-loot row with item_id 0 prints 0 in the item cell', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.looted = [{ item_id: 0 }];
     }),
@@ -348,7 +348,7 @@ test('all-loot row with item_id 0 prints 0 in the item cell', () => {
 
 test('all-loot row with item_id null blanks the item cell', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.looted = [{ item_id: null, quantity: 2 }];
     }),
@@ -360,7 +360,7 @@ test('all-loot row with item_id null blanks the item cell', () => {
 
 test('all-loot row with bigint item_id prints 9007199254740993 in the item cell', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.looted = [{ item_id: 9007199254740993n }];
     }),
@@ -377,7 +377,7 @@ test('all-loot row with bigint item_id prints 9007199254740993 in the item cell'
 
 test('all-loot formats bigint quantities and ignores non-record rows', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllModulesFixture, (details) => {
       details.looted = [{ item_id: 'ore_iron', quantity: 1500n }, 'nope', null, 4];
       details.looted_modules = ['mod'];
@@ -399,7 +399,7 @@ test('all-loot formats bigint quantities and ignores non-record rows', () => {
 test('all-loot replaces carriage returns and newlines in table cells only', () => {
   const longReason = `no_${'space'.repeat(10)}`;
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllModulesFixture, (details) => {
       details.looted = [{ item_id: 'ore\r\niron', quantity: 1 }];
       details.skipped = [
@@ -428,7 +428,7 @@ test('all-loot replaces carriage returns and newlines in table cells only', () =
 
 test('all-loot omits non-boolean wreck and dock flags and unknown keys', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       delete details.wreck_empty;
       details.auto_docked = 'yes';
@@ -449,7 +449,7 @@ test('all-loot omits non-boolean wreck and dock flags and unknown keys', () => {
 });
 
 test('all-loot prints yes and no for dock flags without the cyan banner', () => {
-  const stdout = stdoutOf('loot_wreck', {
+  const stdout = stdoutOf('wreck_loot', {
     ...structuredClone(lootWreckAllCargoFixture),
     location: structuredClone(storageDepositAutoDockedFixture.location as Record<string, unknown>),
     ship: { fuel: 10, max_fuel: 40 },
@@ -472,7 +472,7 @@ test('all-loot prints yes and no for dock flags without the cyan banner', () => 
 });
 
 test('all-loot does not suppress an envelope auto-dock banner', () => {
-  const stdout = stdoutOf('loot_wreck', {
+  const stdout = stdoutOf('wreck_loot', {
     ...structuredClone(lootWreckAllCargoFixture),
     auto_docked: true,
   });
@@ -483,7 +483,7 @@ test('all-loot does not suppress an envelope auto-dock banner', () => {
 });
 
 test('copied location and ship aliases stay off the all-loot block', () => {
-  const stdout = stdoutOf('loot_wreck', {
+  const stdout = stdoutOf('wreck_loot', {
     ...structuredClone(lootWreckAllCargoFixture),
     location: structuredClone(storageDepositAutoDockedFixture.location as Record<string, unknown>),
     ship: { fuel: 10, max_fuel: 40 },
@@ -498,7 +498,7 @@ test('copied location and ship aliases stay off the all-loot block', () => {
 
 test('a non-array loot list declines before any wreck-loot heading', () => {
   const badLooted = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.looted = { item_id: 'ore_iron', quantity: 1 };
     }),
@@ -507,7 +507,7 @@ test('a non-array loot list declines before any wreck-loot heading', () => {
   expect(badLooted).toContain('=== Response ===');
 
   const badModules = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllModulesFixture, (details) => {
       details.looted_modules = { id: 'mod-shield-1' };
     }),
@@ -516,7 +516,7 @@ test('a non-array loot list declines before any wreck-loot heading', () => {
   expect(badModules).toContain('=== Response ===');
 
   const stringLooted = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllCargoFixture, (details) => {
       details.looted = 'not-an-array';
     }),
@@ -527,7 +527,7 @@ test('a non-array loot list declines before any wreck-loot heading', () => {
 
 test('non-array skipped loot list declines before the wreck-loot heading', () => {
   const stdout = stdoutOf(
-    'loot_wreck',
+    'wreck_loot',
     withDetails(lootWreckAllModulesFixture, (details) => {
       details.skipped = { id: 'mod-laser-9' };
     }),
@@ -553,9 +553,9 @@ test('single-item loot without xp stays on the scalar printer', () => {
     },
     ship: { fuel: 10, max_fuel: 40 },
   };
-  expect(lootFormatters[0]?.(item.details, 'loot_wreck')).toBe(false);
+  expect(lootFormatters[0]?.(item.details, 'wreck_loot')).toBe(false);
   expect(lootFormatters[0]?.(item.details, 'storage loot')).toBe(false);
-  const stdout = stdoutOf('loot_wreck', item);
+  const stdout = stdoutOf('wreck_loot', item);
   const grouped = stdoutOf('storage loot', item);
 
   expect(grouped).toBe(stdout);
@@ -569,7 +569,7 @@ test('single-item loot without xp stays on the scalar printer', () => {
 
   const bigQty = structuredClone(item) as { details: Record<string, unknown> };
   bigQty.details.quantity = 1500;
-  const big = stdoutOf('loot_wreck', bigQty);
+  const big = stdoutOf('wreck_loot', bigQty);
   expect(big).toContain('Quantity: 1500');
   expect(big).not.toContain('1,500');
 
@@ -582,7 +582,7 @@ test('single-item loot without xp stays on the scalar printer', () => {
       wreck_empty: false,
     },
   };
-  const moduleStdout = stdoutOf('loot_wreck', moduleBody);
+  const moduleStdout = stdoutOf('wreck_loot', moduleBody);
   expect(stdoutOf('storage loot', moduleBody)).toBe(moduleStdout);
   expect(moduleStdout).toContain(
     '=== Loot Wreck ===\nAction: loot_wreck\nModule Id: mod-shield-1\nModule Type Id: adaptive_shield_i\nQuantity: 1\nWreck Empty: false',
@@ -603,9 +603,9 @@ test('single-item xp prints Skill XP under the scalar lines for items and module
     location: structuredClone(storageDepositAutoDockedFixture.location as Record<string, unknown>),
     player: { username: 'should-not-print' },
   };
-  expect(lootFormatters[0]?.(item, 'loot_wreck')).toBe(false);
+  expect(lootFormatters[0]?.(item, 'wreck_loot')).toBe(false);
 
-  const salvage = stdoutOf('loot_wreck', item);
+  const salvage = stdoutOf('wreck_loot', item);
   const grouped = stdoutOf('storage loot', item);
   expect(grouped).toBe(salvage);
   expect(salvage).toContain(
@@ -626,11 +626,11 @@ test('single-item xp prints Skill XP under the scalar lines for items and module
 
   const bigQty = structuredClone(item) as { details: Record<string, unknown> };
   bigQty.details.quantity = 1500;
-  const big = stdoutOf('loot_wreck', bigQty);
+  const big = stdoutOf('wreck_loot', bigQty);
   expect(big).toContain('Quantity: 1500\nWreck Empty: false\nFuel Now: 10\nFuel Max: 40\nSkill XP: armor +1');
   expect(big).not.toContain('1,500');
 
-  const signed = stdoutOf('loot_wreck', {
+  const signed = stdoutOf('wreck_loot', {
     details: {
       action: 'loot_wreck',
       item_id: 'adamant_tooth',
@@ -657,7 +657,7 @@ test('single-item xp prints Skill XP under the scalar lines for items and module
       xp_gained: { armor: 1200, scanning: 0 },
     },
   };
-  const moduleStdout = stdoutOf('loot_wreck', moduleBody);
+  const moduleStdout = stdoutOf('wreck_loot', moduleBody);
   expect(stdoutOf('storage loot', moduleBody)).toBe(moduleStdout);
   expect(moduleStdout).toContain(
     '=== Loot Wreck ===\nAction: loot_wreck\nModule Id: mod-shield-1\nModule Type Id: adaptive_shield_i\nQuantity: 1\nWreck Empty: false\nSkill XP: armor +1,200',
@@ -668,7 +668,7 @@ test('single-item xp prints Skill XP under the scalar lines for items and module
   expect(moduleStdout).not.toContain('Wreck empty:');
 
   for (const body of [item, moduleBody]) {
-    const json = stdoutOf('loot_wreck', body, { format: 'json' });
+    const json = stdoutOf('wreck_loot', body, { format: 'json' });
     expect(JSON.parse(json)).toEqual(body);
     expect(json).not.toContain('Skill XP:');
     expect(json).not.toContain('=== Loot Wreck ===');
@@ -676,7 +676,7 @@ test('single-item xp prints Skill XP under the scalar lines for items and module
 });
 
 test('single-item loot empty tags array prints Tags: 0 item(s)', () => {
-  const stdout = stdoutOf('loot_wreck', {
+  const stdout = stdoutOf('wreck_loot', {
     details: {
       action: 'loot_wreck',
       item_id: 'adamant_tooth',
@@ -697,9 +697,9 @@ test('empty and zero xp maps claim single-item scalar lines without Skill XP', (
     quantity: 4,
     wreck_empty: false,
   };
-  const emptyMap = stdoutOf('loot_wreck', { details: { ...base, xp_gained: {} } });
+  const emptyMap = stdoutOf('wreck_loot', { details: { ...base, xp_gained: {} } });
   const zeros = stdoutOf('storage loot', { details: { ...base, xp_gained: { armor: 0 } } });
-  const wreckTrue = stdoutOf('loot_wreck', {
+  const wreckTrue = stdoutOf('wreck_loot', {
     details: { ...base, wreck_empty: true, xp_gained: { armor: 0, scanning: 0 } },
   });
 
@@ -717,7 +717,7 @@ test('empty and zero xp maps claim single-item scalar lines without Skill XP', (
   expect(wreckTrue).not.toContain('Skill XP:');
   expect(wreckTrue).not.toContain('=== Response ===');
 
-  const onlyAction = stdoutOf('loot_wreck', {
+  const onlyAction = stdoutOf('wreck_loot', {
     details: { action: 'loot_wreck', item_id: '', quantity: null, xp_gained: { armor: 1 } },
   });
   expect(onlyAction).toContain('=== Loot Wreck ===\nAction: loot_wreck\nOK\nSkill XP: armor +1');
@@ -734,7 +734,7 @@ test('empty and zero xp maps claim single-item scalar lines without Skill XP', (
 });
 
 test('single-item loot quantity 0 with xp_gained prints Quantity: 0', () => {
-  const stdout = stdoutOf('loot_wreck', {
+  const stdout = stdoutOf('wreck_loot', {
     details: {
       action: 'loot_wreck',
       item_id: 'adamant_tooth',
@@ -754,10 +754,10 @@ test('number and array xp_gained stay on the shared scalar printer', () => {
     quantity: 4,
     wreck_empty: false,
   };
-  expect(lootFormatters[0]?.({ ...base, xp_gained: 8 }, 'loot_wreck')).toBe(false);
+  expect(lootFormatters[0]?.({ ...base, xp_gained: 8 }, 'wreck_loot')).toBe(false);
   expect(lootFormatters[0]?.({ ...base, xp_gained: [8, 9] }, 'storage loot')).toBe(false);
 
-  const numberXp = stdoutOf('loot_wreck', { details: { ...base, xp_gained: 8 } });
+  const numberXp = stdoutOf('wreck_loot', { details: { ...base, xp_gained: 8 } });
   expect(numberXp).toContain(
     '=== Loot Wreck ===\nAction: loot_wreck\nItem Id: adamant_tooth\nQuantity: 4\nWreck Empty: false\nXp Gained: 8',
   );
@@ -782,8 +782,8 @@ test('single-item xp declines non-scalars and overlong bodies before any heading
     note: { text: 'hidden' },
     xp_gained: { armor: 1 },
   };
-  expect(lootFormatters[0]?.(nested, 'loot_wreck')).toBe(false);
-  const nestedStdout = stdoutOf('loot_wreck', { details: nested });
+  expect(lootFormatters[0]?.(nested, 'wreck_loot')).toBe(false);
+  const nestedStdout = stdoutOf('wreck_loot', { details: nested });
   expect(nestedStdout).toContain('=== Response ===');
   expect(nestedStdout).not.toContain('=== Loot Wreck ===');
   expect(nestedStdout).not.toContain('Item Id:');
@@ -797,7 +797,7 @@ test('single-item xp declines non-scalars and overlong bodies before any heading
     xp_gained: { armor: 1 },
   };
   for (let index = 1; index <= 13; index += 1) overlong[`extra_${index}`] = index;
-  expect(lootFormatters[0]?.(overlong, 'loot_wreck')).toBe(false);
+  expect(lootFormatters[0]?.(overlong, 'wreck_loot')).toBe(false);
   const overlongStdout = stdoutOf('storage loot', { details: overlong });
   expect(overlongStdout).toContain('=== Response ===');
   expect(overlongStdout).not.toContain('=== Loot Wreck ===');
@@ -812,7 +812,7 @@ test('single-item xp declines non-scalars and overlong bodies before any heading
     xp_gained: { armor: 1 },
   };
   for (let index = 1; index <= 12; index += 1) atCap[`extra_${index}`] = index;
-  const atCapStdout = stdoutOf('loot_wreck', { details: atCap });
+  const atCapStdout = stdoutOf('wreck_loot', { details: atCap });
   expect(atCapStdout).toContain('=== Loot Wreck ===');
   expect(atCapStdout).toContain('Extra 12: 12');
   expect(atCapStdout).toContain('Skill XP: armor +1');
@@ -884,10 +884,10 @@ test('single-item loot without xp prints Active Missions when envelope missions 
       max_missions: 5,
     },
   };
-  expect(lootFormatters[0]?.(item.details, 'loot_wreck')).toBe(false);
+  expect(lootFormatters[0]?.(item.details, 'wreck_loot')).toBe(false);
   expect(lootFormatters[0]?.(item.details, 'storage loot')).toBe(false);
 
-  const stdout = stdoutOf('loot_wreck', item);
+  const stdout = stdoutOf('wreck_loot', item);
   const grouped = stdoutOf('storage loot', item);
 
   expect(grouped).toBe(stdout);
@@ -922,7 +922,7 @@ test('loot_wreck_all prints one Active Missions table after the wreck loot headi
     max_missions: 5,
   };
   const body = { ...lootWreckAllCargoFixture, missions };
-  const salvage = stdoutOf('loot_wreck', body);
+  const salvage = stdoutOf('wreck_loot', body);
   const grouped = stdoutOf('storage loot', body);
 
   expect(grouped).toBe(salvage);
@@ -936,22 +936,22 @@ test('loot_wreck_all prints one Active Missions table after the wreck loot headi
 
 test('json, yaml, structured, compact, and text modes keep or use the human tables', () => {
   const body = lootWreckAllCargoFixture;
-  const json = stdoutOf('loot_wreck', body, { format: 'json' });
+  const json = stdoutOf('wreck_loot', body, { format: 'json' });
   expect(JSON.parse(json)).toEqual(body);
   expect(json).not.toContain('=== Wreck Loot ===');
 
   const structured = stdoutOf('storage loot', body, { structured: true });
   expect(JSON.parse(structured)).toEqual(body);
 
-  const yaml = stdoutOf('loot_wreck', body, { format: 'yaml' });
+  const yaml = stdoutOf('wreck_loot', body, { format: 'yaml' });
   expect(yaml).toContain('loot_wreck_all');
   expect(yaml).not.toContain('=== Wreck Loot ===');
 
-  const compact = stdoutOf('loot_wreck', body, { compact: true });
+  const compact = stdoutOf('wreck_loot', body, { compact: true });
   expect(compact).toContain('"action":"loot_wreck_all"');
   expect(compact).not.toContain('=== Wreck Loot ===');
 
-  const text = stdoutOf('loot_wreck', body, { format: 'text' });
+  const text = stdoutOf('wreck_loot', body, { format: 'text' });
   expect(text).toContain('=== Wreck Loot ===');
   expect(text).toContain('ore_iron');
   expect(text).not.toContain('=== Response ===');

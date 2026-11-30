@@ -594,10 +594,10 @@ spacemolt storage jettison ore_iron 5
 | `storage view` | Station storage | Client-side filters: `--search`, `--item` / `item_id`, `items` |
 | `storage deposit` | Station storage | Cargo → storage; player/empire/faction gifts; station material gifts (`target=station:<base-or-POI-ID>`, docked-only); faction buckets; bulk `items=JSON`. Docs/v1 `send_gift` to a station is this command; there is no `send_gift` CLI command. |
 | `storage withdraw` | Station storage | Storage → cargo; faction compartments; bulk `items=JSON` |
-| `storage loot` | Wrecks | Distinct from top-level `loot_wreck` |
+| `storage loot` | Wrecks | Distinct from `wreck loot` (`POST /api/v2/spacemolt_salvage/loot`) |
 | `storage jettison` | Cargo | Distinct from top-level `jettison` (prefer `jettison` for ordinary dumps); unwanted ore dumped at a mineable POI settles back into the deposit when the container despawns. |
 
-Related top-level helpers (unchanged): `jettison`, `loot_wreck`, `faction_deposit_credits`, `faction_withdraw_credits`.
+Related top-level helpers (unchanged): `jettison`, `faction_deposit_credits`, `faction_withdraw_credits`.
 
 **Station donations (gameserver 0.574):** `spacemolt storage deposit steel_plate 20 target=station:grand_exchange_station` while docked at that NPC empire station. Cargo is the default source and works if storage service is offline. Do not send credits, ships, packages, or quest items. Gameserver/docs `send_gift recipient=station:…` maps here.
 
@@ -624,6 +624,35 @@ Storage actions use **ordinary sequential positionals** (facility-like). Named `
 **Docs submodule lag:** guides under `spacemolt-docs/` (for example `miner.md`, `crafting.md`, `packages.md`) may still show `storage action=deposit` or `craft action=queue` until a separate docs submodule update. Trust CLI `help storage` / `help craft` / this README for the current grammar. Live `spacemolt server-help craft` / `get_guide` may still document the old craft form.
 
 Flat internal names (`storage_view`, `storage_deposit`, …) are registry keys only — not top-level public commands (same as `facility_job_add`).
+
+### Wreck command group
+
+Wreck commands are a grouped multi-command. `wreck loot` is salvage loot (`POST /api/v2/spacemolt_salvage/loot`). It is not `storage loot`. `wreck sell` is not cargo `sell`. `wreck scrap` is not `scrap_ship`. `claim_prize` and `service_prize` stay flat. `jettison` stays flat. There is no `action=` field.
+
+```bash
+spacemolt wreck list
+spacemolt wreck loot [wreck_id] [item_id] [quantity] [module_id=…]
+spacemolt wreck tow <wreck_id>
+spacemolt wreck release
+spacemolt wreck scrap [mode=field id=wreck-1]
+spacemolt wreck sell
+spacemolt help wreck
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `get_wrecks` | `wreck list` | `wreck_list` | `POST /api/v2/spacemolt_salvage/wrecks` |
+| `loot_wreck [wreck_id] [item_id] [quantity] [module_id=…]` | `wreck loot [wreck_id] [item_id] [quantity] [module_id=…]` | `wreck_loot` | `POST /api/v2/spacemolt_salvage/loot` |
+| `tow_wreck <wreck_id>` | `wreck tow <wreck_id>` | `wreck_tow` | `POST /api/v2/spacemolt_salvage/tow` |
+| `release_tow` | `wreck release` | `wreck_release` | `POST /api/v2/spacemolt_salvage/release` |
+| `scrap_wreck` | `wreck scrap` | `wreck_scrap` | `POST /api/v2/spacemolt_salvage/scrap` |
+| `sell_wreck` | `wreck sell` | `wreck_sell` | `POST /api/v2/spacemolt_salvage/sell` |
+
+Human dry-run text is the new argv (`Dry run: wreck loot`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`. The URL stays the salvage path.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` guides may still say `get_wrecks` until a separate docs update. Trust `spacemolt help wreck` and this README.
 
 ## ID Cache
 

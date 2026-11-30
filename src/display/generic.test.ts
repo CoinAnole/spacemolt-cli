@@ -784,7 +784,7 @@ test('unmatched auto-dock mutation prints compact dock state then JSON dump', ()
 });
 
 test('scalar dump skips aliased location keys on tow_wreck', () => {
-  const stdout = renderStructuredResult('tow_wreck', structuredClone(towWreckFixture), options, context).stdout.join(
+  const stdout = renderStructuredResult('wreck_tow', structuredClone(towWreckFixture), options, context).stdout.join(
     '\n',
   );
   expect(stdout).toContain('=== Tow Wreck ===');

@@ -1312,7 +1312,7 @@ function formatGetState(result: Record<string, unknown>, command: string | undef
     if (player.is_cloaked) emitLine(`${c.cyan}[CLOAKED]${c.reset}`);
     if (player.towing_wreck_id) {
       emitLine(`\n${c.bright}Towing wreck:${c.reset} ${player.towing_wreck_id}`);
-      emitLine(`  (release with release_tow)`);
+      emitLine(`  (release with wreck release)`);
     } else if (player.towing_ship_id) {
       emitLine(`\n${c.bright}Towing ship:${c.reset} ${player.towing_ship_id}`);
       emitLine(`  (release when docked: storage withdraw ${player.towing_ship_id})`);
@@ -1740,7 +1740,7 @@ export const statusFormatters = [
 
       if (p.towing_wreck_id) {
         emitLine(`\n${c.bright}Towing wreck:${c.reset} ${p.towing_wreck_id}`);
-        emitLine(`  (release with release_tow)`);
+        emitLine(`  (release with wreck release)`);
       } else if (p.towing_ship_id) {
         emitLine(`\n${c.bright}Towing ship:${c.reset} ${p.towing_ship_id}`);
         emitLine(`  (release when docked: storage withdraw ${p.towing_ship_id})`);

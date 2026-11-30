@@ -1207,7 +1207,7 @@ test('install_mod ship fallback flags over-capacity CPU', () => {
 });
 
 function renderGetWrecks(fixture: Record<string, unknown> = wrecksFixture, extraOptions: Partial<GlobalOptions> = {}) {
-  return renderStructuredResult('get_wrecks', structuredClone(fixture), { ...options, ...extraOptions }, context);
+  return renderStructuredResult('wreck_list', structuredClone(fixture), { ...options, ...extraOptions }, context);
 }
 
 function cloneWrecksFixture(): { wrecks: Array<Record<string, unknown>> } {
@@ -1441,7 +1441,7 @@ test('get_wrecks json passes carrion through without a Carrion label', () => {
 });
 
 function renderSellWreck(fixture: Record<string, unknown>) {
-  return renderStructuredResult('sell_wreck', structuredClone(fixture), options, context);
+  return renderStructuredResult('wreck_sell', structuredClone(fixture), options, context);
 }
 
 test('load_ship_into_carrier_bay prints the carrier bay header', () => {
@@ -1613,7 +1613,7 @@ test('sell_wreck details-only auto_docked does not print a receipt line or banne
 });
 
 function renderScrapWreck(fixture: Record<string, unknown>) {
-  return renderStructuredResult('scrap_wreck', structuredClone(fixture), options, context);
+  return renderStructuredResult('wreck_scrap', structuredClone(fixture), options, context);
 }
 
 test('scrap_wreck prints wreck, storage, value, and expanded materials', () => {

@@ -393,37 +393,37 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     code: 'wreck_not_found',
     message: 'Wreck not found.',
     suggestion:
-      'That wreck was not found. It must be at your POI; a wreck elsewhere returns wreck_not_found. Run "spacemolt get_wrecks" for wrecks at your POI. A stale tow on sell_wreck, scrap_wreck, or a mission complete wreck turn-in is wreck_not_here, not this code.',
+      'That wreck was not found. It must be at your POI; a wreck elsewhere returns wreck_not_found. Run "spacemolt wreck list" for wrecks at your POI. A stale tow on wreck sell, wreck scrap, or mission complete wreck turn-in is wreck_not_here, not this code.',
     retryable: false,
     auth: false,
-    relatedCommands: ['get_wrecks', 'tow_wreck'],
+    relatedCommands: ['wreck_list', 'wreck_tow'],
   },
   wreck_not_here: {
     code: 'wreck_not_here',
     message: 'The towed wreck is not at your POI.',
     suggestion:
-      'That tow is stale (wreck_not_here). The wreck is not on your tow line at your POI. Do not retry this command. Run "spacemolt release_tow", go to where the wreck lies, then "spacemolt tow_wreck" again. This is not wreck_not_found. wreck_not_found is what tow_wreck returns when the wreck is not at your POI.',
+      'That tow is stale (wreck_not_here). The wreck is not on your tow line at your POI. Do not retry this command. Run "spacemolt wreck release", go to where the wreck lies, then "spacemolt wreck tow" again. This is not wreck_not_found. wreck_not_found is what wreck tow returns when the wreck is not at your POI.',
     retryable: false,
     auth: false,
-    relatedCommands: ['release_tow', 'tow_wreck', 'get_wrecks'],
+    relatedCommands: ['wreck_release', 'wreck_tow', 'wreck_list'],
   },
   wreck_busy: {
     code: 'wreck_busy',
     message: 'The wreck is busy.',
     suggestion:
-      'The wreck is being updated (wreck_busy). Retry "spacemolt release_tow" next tick (one mutation per tick, about 10 seconds). Do not resubmit immediately. This is not wreck_not_here. Finish "spacemolt release_tow" before "spacemolt tow_wreck".',
+      'The wreck is being updated (wreck_busy). Retry "spacemolt wreck release" next tick (one mutation per tick, about 10 seconds). Do not resubmit immediately. This is not wreck_not_here. Finish "spacemolt wreck release" before "spacemolt wreck tow".',
     retryable: true,
     auth: false,
-    relatedCommands: ['release_tow', 'get_status'],
+    relatedCommands: ['wreck_release', 'get_status'],
   },
   already_towing: {
     code: 'already_towing',
     message: 'You are already towing a ship.',
     suggestion:
-      'You are towing one of your ships (already_towing). The ship must be at the same station. Unload it with "spacemolt storage withdraw <ship_id>". That command can auto-dock first. ship_id is an alias of item_id. Do not retry "spacemolt switch_ship" or "spacemolt ship_market buy" until that ship is unloaded. A towed wreck is not this error. Switching hulls, or buying a listed ship, releases a towed wreck where it lies. Use "spacemolt release_tow" only for a wreck.',
+      'You are towing one of your ships (already_towing). The ship must be at the same station. Unload it with "spacemolt storage withdraw <ship_id>". That command can auto-dock first. ship_id is an alias of item_id. Do not retry "spacemolt switch_ship" or "spacemolt ship_market buy" until that ship is unloaded. A towed wreck is not this error. Switching hulls, or buying a listed ship, releases a towed wreck where it lies. Use "spacemolt wreck release" only for a wreck.',
     retryable: false,
     auth: false,
-    relatedCommands: ['storage_withdraw', 'list_ships', 'release_tow'],
+    relatedCommands: ['storage_withdraw', 'list_ships', 'wreck_release'],
   },
   not_found: {
     code: 'not_found',
@@ -433,10 +433,10 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     auth: false,
     relatedCommands: [],
     commandSuggestions: {
-      loot_wreck:
-        'That wreck was not found. A wreck at another POI returns not_found, the same as a wreck that is already gone. Run "spacemolt get_wrecks" for wrecks at your POI. Omit wreck_id while you are towing.',
+      wreck_loot:
+        'That wreck was not found. A wreck at another POI returns not_found, the same as a wreck that is already gone. Run "spacemolt wreck list" for wrecks at your POI. Omit wreck_id while you are towing.',
       storage_loot:
-        'That wreck was not found. A wreck at another POI returns not_found, the same as a wreck that is already gone. Run "spacemolt get_wrecks" for wrecks at your POI. Omit wreck_id while you are towing.',
+        'That wreck was not found. A wreck at another POI returns not_found, the same as a wreck that is already gone. Run "spacemolt wreck list" for wrecks at your POI. Omit wreck_id while you are towing.',
       inspect:
         'Not found. An uncharted hidden POI looks like an unknown id (not_found). Chart it with "spacemolt survey_system", by arriving, or through faction intel, then inspect again.',
     },
@@ -605,10 +605,10 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     code: 'no_space',
     message: 'No room in the hold.',
     suggestion:
-      'No room in the hold; the wreck was left untouched. Run "spacemolt get_ship" to inspect cargo, then "spacemolt sell" or "spacemolt jettison". Retry "spacemolt loot_wreck". module_id= loots into cargo unfitted; fit later with "spacemolt install_mod".',
+      'No room in the hold; the wreck was left untouched. Run "spacemolt get_ship" to inspect cargo, then "spacemolt sell" or "spacemolt jettison". Retry "spacemolt wreck loot". module_id= loots into cargo unfitted; fit later with "spacemolt install_mod".',
     retryable: false,
     auth: false,
-    relatedCommands: ['get_ship', 'sell', 'jettison', 'loot_wreck', 'install_mod'],
+    relatedCommands: ['get_ship', 'sell', 'jettison', 'wreck_loot', 'install_mod'],
   },
   trade_in_progress: {
     code: 'trade_in_progress',
