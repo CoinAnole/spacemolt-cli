@@ -8,6 +8,24 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+## 2.11.0 — 2026-11-30
+
+Large release since **2.10.0** (2026-10-24). Bundled OpenAPI metadata tracks gameserver through **v0.735.1**.
+
+### Highlights
+
+| Area | What changed |
+| --- | --- |
+| **Breaking: groups** | Flat commands are now grouped, with no compatibility shim: `insurance`, `wreck`, `market`, `ship_market`, `mission`, `drone`, `note`, `passenger`, `shipping`, `battle`, `captains_log`, `personal_facility`, `fleet create`, `facility set_gate_access` and `set_toll`, `faction create`, `join`, and `leave`, and `commission`. `set_drone_name` and `agentlogs` are removed |
+| **Freight** | Carrier tiers and recovery deliveries, acceptance cooldown, blocked carriers, `max_recent_defaults`, reclaim and claim debt, named actors, and charted `shipping list_all` |
+| **Markets** | Order placement no longer pays a listing fee. Instant buys pay sales tax, or the station market fee at a pirate stronghold or player station. Remote `market view`. Trade fills name the counterparty |
+| **Jump gates** | Found a pair, set toll and access, map and route tolls, sell both ends together, dismantle returns each `lane_anchor`, and a built end lists upkeep it is short |
+| **Facilities & craft** | Tenant facilities, ally build access, ranch species, labor per run or cycle, craft `pause_reason`, faction-treasury crafts, and recipe venues without `hand_craftable` |
+| **Ships & combat** | `battle default_stance`, fleet Pathfinder jumps, repeaters, telescopes and star sightings, hazards, module CPU and power, prestige claims, and `fit_preview` |
+| **Hot reads** | `read_repeat_limited` refuses a second unchanged `get_state`, `get_ship`, `get_cargo`, or `storage view` in one tick after repeats on 5 of the last 10 ticks. It is not an IP block |
+| **Sessions** | Piped stdout past 64KB stays whole. Overlapping saves keep the password, the newer session expiry, the default profile and the user agent, and the newer cached id |
+| **API sync** | Bundled OpenAPI metadata from v0.647.1 through **v0.735.1** |
+
 - **Breaking:** `buy_insurance`, `get_insurance_quote`, and `view_insurance` (3) are now `insurance buy`, `insurance quote`, and `insurance view`. Paths stay `POST /api/v2/spacemolt_salvage/insure`, `quote`, and `policies`. There is no compatibility shim. Human dry-run text uses the spaced form. Machine dry-run `command` is `insurance_buy`, `insurance_quote`, or `insurance_view`. The request body does not gain `action`. `storage loot`, `jettison`, `set_home_base`, `claim_prize`, `service_prize`, `scrap_ship`, `buy`, and `sell` stay where they are. `claim_insurance` is still not a command. `set_home_base` stays top-level.
 
 - **Breaking:** `get_wrecks`, `loot_wreck`, `tow_wreck`, `release_tow`, `scrap_wreck`, and `sell_wreck` (6) are now `wreck list`, `wreck loot`, `wreck tow`, `wreck release`, `wreck scrap`, and `wreck sell`. Paths stay `POST /api/v2/spacemolt_salvage/wrecks`, `loot`, `tow`, `release`, `scrap`, and `sell`. There is no compatibility shim. Human dry-run text uses the spaced form. Machine dry-run `command` is `wreck_list`, `wreck_loot`, `wreck_tow`, `wreck_release`, `wreck_scrap`, or `wreck_sell`. The request body does not gain `action`. `storage loot`, `jettison`, `set_home_base`, `claim_prize`, `service_prize`, `scrap_ship`, `buy`, and `sell` stay where they are. `wreck loot` is salvage loot, not `storage loot`.
