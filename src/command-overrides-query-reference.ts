@@ -129,16 +129,16 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     category: 'Query commands',
     apiRoute: 'POST /api/v2/spacemolt/get_nearby',
   },
-  list_passengers: {
+  passenger_list: {
     description: 'List passengers currently aboard your ship.',
     category: 'Passenger Transport',
     apiRoute: 'POST /api/v2/spacemolt/list_passengers',
   },
-  list_station_passengers: {
+  passenger_list_station: {
     usage: '[id]',
     description:
       'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight.',
-    example: 'spacemolt list_station_passengers nova_central; spacemolt list_station_passengers base_id=nova_central',
+    example: 'spacemolt passenger list_station nova_central; spacemolt passenger list_station base_id=nova_central',
     category: 'Passenger Transport',
     apiRoute: 'POST /api/v2/spacemolt/list_station_passengers',
     positionals: ['id'],
@@ -146,7 +146,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       base_id: 'id',
     },
   },
-  load_passenger: {
+  passenger_load: {
     usage: '<destination_station_id_or_name>  (station base ID, station POI ID, or name)',
     description:
       'Load waiting passengers bound for a destination into your passenger berths. Destination is a station base ID, station POI ID, or name.',
@@ -157,7 +157,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       destination: 'id',
     },
   },
-  unload_passenger: {
+  passenger_unload: {
     usage: '<passenger_name_or_id_or_all> [target=lounge|<ship>]',
     description:
       'Put a passenger off the ship at the current station. Pass "all" to put every passenger off at once. For connecting flights, pass target=lounge to check them into your faction Transit Lounge, or target=<ship id or name> to transfer them to a docked ship (yours or a faction mate); fares and deadlines continue unchanged.',
@@ -458,7 +458,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       "Ride as passenger on a faction-mate's ship (same station + faction; carrier needs free berths). Creates fleet automatically if needed.",
     example: 'spacemolt fleet_board player123',
     discoverWith: ['get_nearby', 'get_status'],
-    seeAlso: ['fleet_disembark', 'fleet_status', 'list_passengers'],
+    seeAlso: ['fleet_disembark', 'fleet_status', 'passenger_list'],
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/board',
     positionals: ['player_id'],

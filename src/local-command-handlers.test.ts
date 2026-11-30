@@ -1100,6 +1100,45 @@ describe('local command handlers', () => {
     }
   });
 
+  test('passenger load dry run uses the spaced form and the load_passenger path', async () => {
+    const humanStdout: string[] = [];
+    const humanStderr: string[] = [];
+    const humanExit = await runInvocation(
+      ['--dry-run', 'passenger', 'load', 'sol_central'],
+      undefined,
+      fakeContext(humanStdout, humanStderr),
+    );
+    expect(humanExit).toBe(0);
+    expect(humanStderr).toEqual([]);
+    const human = humanStdout.join('\n');
+    expect(human).toContain('Dry run: passenger load');
+    expect(human).not.toContain('Dry run: passenger_load');
+    expect(human).not.toContain('Dry run: load_passenger');
+
+    const machineStdout: string[] = [];
+    const machineStderr: string[] = [];
+    const machineExit = await runInvocation(
+      ['--plain', '--no-timestamp', '--compact', '--dry-run', 'passenger', 'load', 'sol_central'],
+      undefined,
+      fakeContext(machineStdout, machineStderr),
+    );
+    expect(machineExit).toBe(0);
+    expect(machineStderr).toEqual([]);
+    const body = JSON.parse(machineStdout.join('\n')) as { command?: string; url?: string; payload?: unknown };
+    expect(body.command).toBe('passenger_load');
+    expect(body.url).toMatch(/\/api\/v2\/spacemolt\/load_passenger$/);
+    expect(body.payload).toEqual({ id: 'sol_central' });
+    expect(body.payload).not.toHaveProperty('action');
+
+    for (const command of ['list_passengers', 'list_station_passengers', 'load_passenger', 'unload_passenger']) {
+      expect(resolveHandler([command], options), command).toBeUndefined();
+      const capture = captureContext();
+      const exitCode = await runInvocation([command], undefined, capture.context);
+      expect(exitCode, command).not.toBe(0);
+      expect(capture.stderr.join('\n'), command).toContain(`Unknown command "${command}"`);
+    }
+  });
+
   test('commands --search commission_quote lists commission quote and not commission ship', async () => {
     const stdout: string[] = [];
     const stderr: string[] = [];

@@ -320,7 +320,7 @@ describe('output golden test support', () => {
   test('fixture schema report matches load_passenger against LoadPassengersResponse details', () => {
     const [comparison] = compareHighValueFixturesToSpec({ only: ['load_passenger'] });
 
-    expect(comparison?.command).toBe('load_passenger');
+    expect(comparison?.command).toBe('passenger_load');
     expect(comparison?.primarySchemaName).toBe('LoadPassengersResponse');
     expect(comparison?.comparedAgainst).toBe('details');
     expect(comparison?.selectionReason).toBe('best-score');

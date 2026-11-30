@@ -9335,7 +9335,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('passenger tables expose destination system and fare breakdowns', () => {
-    const aboard = captureStructuredOutput('list_passengers', listPassengersFixture);
+    const aboard = captureStructuredOutput('passenger_list', listPassengersFixture);
     expect(aboard.stderr).toBe('');
     expect(aboard.stdout).toContain('System');
     expect(aboard.stdout).toContain('Nova');
@@ -9344,7 +9344,7 @@ describe('structuredContent formatters', () => {
     expect(aboard.stdout).toContain('125');
     expect(aboard.stdout).toContain('25');
 
-    const waiting = captureStructuredOutput('list_station_passengers', listStationPassengersFixture);
+    const waiting = captureStructuredOutput('passenger_list_station', listStationPassengersFixture);
     expect(waiting.stderr).toBe('');
     expect(waiting.stdout).toContain('System');
     expect(waiting.stdout).toContain('Nova');
@@ -9353,10 +9353,19 @@ describe('structuredContent formatters', () => {
     expect(waiting.stdout).toContain('Fare surge: 1.8x');
     expect(waiting.stdout).toContain('Demand: underserved');
     expect(waiting.stdout).toContain('High demand after long wait times.');
+
+    const aboardSpaced = captureStructuredOutput('passenger list', listPassengersFixture);
+    const waitingSpaced = captureStructuredOutput('passenger list_station', listStationPassengersFixture);
+    expect(aboardSpaced.stderr).toBe('');
+    expect(aboardSpaced.stdout).toContain('=== Passengers Aboard ===');
+    expect(aboardSpaced.stdout).not.toContain('=== Response ===');
+    expect(waitingSpaced.stderr).toBe('');
+    expect(waitingSpaced.stdout).toContain('=== Waiting Passengers');
+    expect(waitingSpaced.stdout).not.toContain('=== Response ===');
   });
 
   test('passenger and ship renderers show canonical berth availability', () => {
-    const passengers = captureStructuredOutput('list_passengers', {
+    const passengers = captureStructuredOutput('passenger_list', {
       passengers: [],
       count: 0,
       berths: {
@@ -9380,7 +9389,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('list_passengers retains legacy scalar berth fallback without undefined output', () => {
-    const rendered = captureStructuredOutput('list_passengers', {
+    const rendered = captureStructuredOutput('passenger_list', {
       passengers: [],
       count: 0,
       economy_berths: '1/2',
@@ -9394,7 +9403,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('list_passengers ignores malformed legacy berth values', () => {
-    const rendered = captureStructuredOutput('list_passengers', {
+    const rendered = captureStructuredOutput('passenger_list', {
       passengers: [],
       count: 0,
       economy_berths: Number.NaN,
@@ -9411,7 +9420,7 @@ describe('structuredContent formatters', () => {
     const stdout = ['NaN', 'undefined', '[object Object]', ' NaN ', 'undefined/2', 'prefix[object Object]suffix']
       .map(
         (economyBerths) =>
-          captureStructuredOutput('list_passengers', {
+          captureStructuredOutput('passenger_list', {
             passengers: [],
             count: 0,
             economy_berths: economyBerths,
@@ -9427,7 +9436,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('list_passengers normalizes valid whitespace-padded legacy berth ratios', () => {
-    const rendered = captureStructuredOutput('list_passengers', {
+    const rendered = captureStructuredOutput('passenger_list', {
       passengers: [],
       count: 0,
       economy_berths: ' 1/2 ',
@@ -9439,7 +9448,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('load_passenger renders skipped unfunded count', () => {
-    const { stdout, stderr } = captureStructuredOutput('load_passenger', {
+    const { stdout, stderr } = captureStructuredOutput('passenger_load', {
       message: 'Loaded passengers.',
       loaded: [
         {
@@ -9478,7 +9487,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('passenger tables do not render removed legacy fare fields', () => {
-    const aboard = captureStructuredOutput('list_passengers', {
+    const aboard = captureStructuredOutput('passenger_list', {
       ...listPassengersFixture,
       passengers: [
         {
@@ -9502,7 +9511,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('bulk passenger unload renders delivered and stranded base fares', () => {
-    const rendered = captureStructuredOutput('unload_passenger', unloadPassengerBulkFixture);
+    const rendered = captureStructuredOutput('passenger_unload', unloadPassengerBulkFixture);
 
     expect(rendered.stderr).toBe('');
     expect(rendered.stdout).toContain('=== Passenger Unload ===');
@@ -9518,7 +9527,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('list_station_passengers renders faction transit lounge roster', () => {
-    const rendered = captureStructuredOutput('list_station_passengers', listStationPassengersWithLoungeFixture);
+    const rendered = captureStructuredOutput('passenger_list_station', listStationPassengersWithLoungeFixture);
 
     expect(rendered.stderr).toBe('');
     expect(rendered.stdout).toContain('=== Waiting Passengers @ Earth Station ===');
@@ -9532,7 +9541,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('load_passenger renders connecting marker', () => {
-    const rendered = captureStructuredOutput('load_passenger', loadPassengerConnectingFixture);
+    const rendered = captureStructuredOutput('passenger_load', loadPassengerConnectingFixture);
 
     expect(rendered.stderr).toBe('');
     expect(rendered.stdout).toContain('=== Passenger Boarding ===');
@@ -9543,7 +9552,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('unload_passenger renders ship transfer handoff', () => {
-    const rendered = captureStructuredOutput('unload_passenger', unloadPassengerTransferFixture);
+    const rendered = captureStructuredOutput('passenger_unload', unloadPassengerTransferFixture);
 
     expect(rendered.stderr).toBe('');
     expect(rendered.stdout).toContain('=== Passenger Unload ===');
@@ -9556,7 +9565,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('unload_passenger renders lounge check-in handoff', () => {
-    const rendered = captureStructuredOutput('unload_passenger', unloadPassengerLoungeFixture);
+    const rendered = captureStructuredOutput('passenger_unload', unloadPassengerLoungeFixture);
 
     expect(rendered.stderr).toBe('');
     expect(rendered.stdout).toContain('=== Passenger Unload ===');
@@ -9567,6 +9576,18 @@ describe('structuredContent formatters', () => {
     expect(rendered.stdout).toContain('Orin Pax');
     expect(rendered.stdout).not.toContain('Checked In: 1 item(s)');
     expect(rendered.stdout).not.toContain('=== Response ===');
+  });
+
+  test('passenger load and unload match the spaced display name', () => {
+    const load = captureStructuredOutput('passenger load', loadPassengerConnectingFixture);
+    const unload = captureStructuredOutput('passenger unload', unloadPassengerBulkFixture);
+
+    expect(load.stderr).toBe('');
+    expect(load.stdout).toContain('=== Passenger Boarding ===');
+    expect(load.stdout).not.toContain('=== Response ===');
+    expect(unload.stderr).toBe('');
+    expect(unload.stdout).toContain('=== Passenger Unload ===');
+    expect(unload.stdout).not.toContain('=== Response ===');
   });
 
   test('catalog list responses do not drift against market formatter', () => {

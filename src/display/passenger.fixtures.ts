@@ -199,29 +199,29 @@ export const unloadPassengerLoungeFixture = {
 };
 
 export const passengerFixtureCases = {
-  list_passengers: { command: 'list_passengers', fixture: listPassengersFixture },
-  list_station_passengers: { command: 'list_station_passengers', fixture: listStationPassengersFixture },
-  load_passenger: { command: 'load_passenger', fixture: loadPassengerFixture },
+  list_passengers: { command: 'passenger_list', fixture: listPassengersFixture },
+  list_station_passengers: { command: 'passenger_list_station', fixture: listStationPassengersFixture },
+  load_passenger: { command: 'passenger_load', fixture: loadPassengerFixture },
 };
 
 export const passengerHighValueFixtures: Record<string, HighValueFixtureEntry> = {
   ...passengerFixtureCases,
   unload_passenger_bulk: {
-    command: 'unload_passenger',
+    command: 'passenger_unload',
     fixture: unloadPassengerBulkFixture,
     schemaTarget: 'details',
   },
   list_station_passengers_lounge: {
-    command: 'list_station_passengers',
+    command: 'passenger_list_station',
     fixture: listStationPassengersWithLoungeFixture,
   },
   unload_passenger_lounge: {
-    command: 'unload_passenger',
+    command: 'passenger_unload',
     fixture: unloadPassengerLoungeFixture,
     schemaTarget: 'details',
   },
   unload_passenger_transfer: {
-    command: 'unload_passenger',
+    command: 'passenger_unload',
     fixture: unloadPassengerTransferFixture,
     schemaTarget: 'details',
   },

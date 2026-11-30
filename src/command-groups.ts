@@ -15,6 +15,7 @@ export const GROUPED_COMMANDS = [
   'station',
   'storage',
   'trade',
+  'passenger',
 ] as const;
 
 export type GroupedCommandName = (typeof GROUPED_COMMANDS)[number];
@@ -52,6 +53,7 @@ const GROUP_DESCRIPTIONS: Record<GroupedCommandName, string> = {
   station: 'Run station administration actions.',
   storage: 'Run station and faction storage actions.',
   trade: 'Run player trade actions.',
+  passenger: 'Run passenger transport actions.',
 };
 
 export function groupedCommandParts(command: string): { group: GroupedCommandName; action: string } | undefined {
