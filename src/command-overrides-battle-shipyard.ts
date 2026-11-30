@@ -377,31 +377,31 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     apiRoute: 'POST /api/v2/spacemolt_ship/supply_commission',
     positionals: ['commission_id', 'item_id', 'quantity'],
   },
-  list_ship_for_sale: {
+  ship_market_list_for_sale: {
     usage: '<ship_id> <price>',
     category: 'Ship Exchange',
     apiRoute: 'POST /api/v2/spacemolt_ship/list_ship_for_sale',
     positionals: ['ship_id', 'price'],
   },
   // Do not re-add base_id.description — it hides the generated dual-ID sentence.
-  browse_ships: {
+  ship_market_browse: {
     usage:
       '[base_id] [class_id] [max_price] [all_stations=true/false] [can_fly=true/false] [page=...] [page_size=...]  (base_id: station base ID or station POI ID; defaults to current station; all_stations cannot be combined with base_id; page and page_size apply with all_stations)',
     category: 'Ship Exchange',
     apiRoute: 'POST /api/v2/spacemolt_ship/browse_ships',
     positionals: ['base_id', 'class_id', 'max_price'],
   },
-  place_ship_buy_order: {
+  ship_market_place_buy_order: {
     usage: '<class_id> <price>',
     category: 'Ship Exchange',
     apiRoute: 'POST /api/v2/spacemolt_ship/place_ship_buy_order',
     positionals: ['class_id', 'price'],
   },
-  view_ship_buy_orders: {
+  ship_market_buy_orders: {
     category: 'Ship Exchange',
     apiRoute: 'POST /api/v2/spacemolt_ship/view_ship_buy_orders',
   },
-  cancel_ship_buy_order: {
+  ship_market_cancel_buy_order: {
     usage: '<order_id>',
     category: 'Ship Exchange',
     apiRoute: 'POST /api/v2/spacemolt_ship/cancel_ship_buy_order',
@@ -410,7 +410,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       order_id: 'id',
     },
   },
-  sell_ship_to_order: {
+  ship_market_sell_to_order: {
     usage: '<order_id> <ship_id>',
     category: 'Ship Exchange',
     apiRoute: 'POST /api/v2/spacemolt_ship/sell_ship_to_order',
@@ -419,7 +419,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       order_id: 'id',
     },
   },
-  buy_listed_ship: {
+  ship_market_buy: {
     usage: '<listing_id>',
     category: 'Ship Exchange',
     apiRoute: 'POST /api/v2/spacemolt_ship/buy_listed_ship',
@@ -428,7 +428,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       listing_id: 'id',
     },
   },
-  cancel_ship_listing: {
+  ship_market_cancel_listing: {
     usage: '<listing_id>',
     category: 'Ship Exchange',
     apiRoute: 'POST /api/v2/spacemolt_ship/cancel_ship_listing',

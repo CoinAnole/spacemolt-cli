@@ -636,7 +636,15 @@ describe('field_jobs_queued', () => {
     expect(suggestion).not.toContain('donate');
     expect(suggestion).not.toContain('garage');
     expect(suggestion).not.toContain('This error may be retryable');
-    for (const command of ['list_ship_for_sale', 'scrap_ship', 'sell_ship_to_order', 'craft', 'storage deposit']) {
+    for (const command of [
+      'ship_market_list_for_sale',
+      'ship_market list_for_sale',
+      'scrap_ship',
+      'ship_market_sell_to_order',
+      'ship_market sell_to_order',
+      'craft',
+      'storage deposit',
+    ]) {
       expect(getErrorSuggestion('field_jobs_queued', command)).toBe(suggestion);
     }
     expect(getRelatedCommands('field_jobs_queued')).toEqual(['craft', 'get_ship']);
@@ -968,13 +976,14 @@ describe('already_towing', () => {
     expect(suggestion).toContain('same station');
     expect(suggestion).toContain('auto-dock');
     expect(suggestion).toContain('switch_ship');
-    expect(suggestion).toContain('buy_listed_ship');
+    expect(suggestion).toContain('ship_market buy');
     expect(suggestion).toContain('release_tow');
     expect(suggestion).toContain('where it lies');
     expect(suggestion).not.toContain('action=');
     expect(suggestion).not.toContain('while docked');
     expect(getErrorSuggestion('already_towing', 'switch_ship')).toBe(suggestion);
-    expect(getErrorSuggestion('already_towing', 'buy_listed_ship')).toBe(suggestion);
+    expect(getErrorSuggestion('already_towing', 'ship_market_buy')).toBe(suggestion);
+    expect(getErrorSuggestion('already_towing', 'ship_market buy')).toBe(suggestion);
     expect(getErrorSuggestion('already_towing', 'jump')).toBe(suggestion);
     expect(getRelatedCommands('already_towing')).toEqual(['storage_withdraw', 'list_ships', 'release_tow']);
   });

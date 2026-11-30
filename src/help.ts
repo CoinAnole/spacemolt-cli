@@ -1168,14 +1168,14 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     scrap_ship <ship_id>      Permanently destroy a stored ship
 
   ${c.cyan}Ship Exchange:${c.reset}
-    list_ship_for_sale        List a stored ship for sale
-    browse_ships              Ships at a station or every charted station
-    buy_listed_ship <id>      Buy a player-listed ship
-    cancel_ship_listing <id>  Cancel your ship listing
-    place_ship_buy_order <class_id> <price>  Place a standing ship buy order
-    view_ship_buy_orders      View your open ship buy orders
-    sell_ship_to_order <order_id> <ship_id>  Sell a stored ship into a buy order
-    cancel_ship_buy_order <order_id>  Cancel your ship buy order
+    ship_market list_for_sale <ship_id> <price>  List a stored ship for sale
+    ship_market browse        Ships at a station or every charted station
+    ship_market buy <id>      Buy a player-listed ship
+    ship_market cancel_listing <id>  Cancel your ship listing
+    ship_market place_buy_order <class_id> <price>  Place a standing ship buy order
+    ship_market buy_orders    View your open ship buy orders
+    ship_market sell_to_order <order_id> <ship_id>  Sell a stored ship into a buy order
+    ship_market cancel_buy_order <order_id>  Cancel your ship buy order
 
   ${c.cyan}Insurance:${c.reset}
     buy_insurance             Purchase ship insurance at quote rate

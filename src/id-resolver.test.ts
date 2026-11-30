@@ -581,7 +581,7 @@ describe('cached ID payload resolver', () => {
     expect(prepared).toEqual({ type: 'payload', payload: { id: 'combat_drone' } });
   });
 
-  test('resolves list_ship_for_sale after ship_id alias normalizes to id', () => {
+  test('resolves ship_market list_for_sale after ship_id alias normalizes to id', () => {
     const sessionPath = useTempSession();
     fs.writeFileSync(
       getIdCachePath(sessionPath),
@@ -599,8 +599,8 @@ describe('cached ID payload resolver', () => {
       })}\n`,
     );
 
-    const prepared = preparePayload(
-      'list_ship_for_sale',
+    const prepared = prepareInternalPayload(
+      'ship_market_list_for_sale',
       { ship_id: 'dust_devil', price: '1000' },
       options(),
       sessionPath,

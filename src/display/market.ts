@@ -1159,17 +1159,16 @@ function emitShipBrowsePage(result: Record<string, unknown>): void {
 }
 
 export const marketFormatters = [
-  // Ship listings (browse_ships) — must come before market listings since both use r.listings
+  // Ship listings — must come before market listings since both use r.listings
   formatter(
     (r, command) => {
-      const normalizedCommand = command?.replace(/^v2_/, '');
       const listings = Array.isArray(r.listings)
         ? (r.listings as Array<Record<string, unknown>>).filter((listing) => listing.ship_id)
         : [];
-      const shipBuyOrderSource = normalizedCommand === 'view_ship_buy_orders' ? r.orders : r.buy_orders;
+      const shipBuyOrderSource = commandNameEquals(command, 'ship_market_buy_orders') ? r.orders : r.buy_orders;
       const buyOrders = Array.isArray(shipBuyOrderSource) ? shipBuyOrderSource.filter(isRecord) : [];
       const emptyChartedBrowse =
-        normalizedCommand === 'browse_ships' &&
+        commandNameEquals(command, 'ship_market_browse') &&
         Array.isArray(r.listings) &&
         r.listings.length === 0 &&
         listings.length === 0 &&
@@ -1226,7 +1225,7 @@ export const marketFormatters = [
       }
       return true;
     },
-    { commands: ['browse_ships', 'view_ship_buy_orders'], shapeFallback: true },
+    { commands: ['ship_market_browse', 'ship_market_buy_orders'], shapeFallback: true },
   ),
 
   formatter(

@@ -3147,32 +3147,39 @@ describe('command metadata', () => {
 
   test('list, scrap, and sell-to-order help name the field_jobs_queued refusal', () => {
     const refusal = 'A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first.';
-    for (const command of ['list_ship_for_sale', 'scrap_ship', 'sell_ship_to_order'] as const) {
-      const config = BUNDLED_COMMAND_REGISTRY.commands[command];
+    for (const [command, helpName] of [
+      ['ship_market_list_for_sale', 'ship_market list_for_sale'],
+      ['scrap_ship', 'scrap_ship'],
+      ['ship_market_sell_to_order', 'ship_market sell_to_order'],
+    ] as const) {
+      const config = COMMANDS[command];
       expect(config?.description).toContain(refusal);
-      expect(captureHelp(command)).toContain(refusal);
+      expect(captureHelp(helpName)).toContain(refusal);
     }
-    for (const command of ['list_ship_for_sale', 'sell_ship_to_order'] as const) {
-      const config = BUNDLED_COMMAND_REGISTRY.commands[command];
+    for (const [command, helpName] of [
+      ['ship_market_list_for_sale', 'ship_market list_for_sale'],
+      ['ship_market_sell_to_order', 'ship_market sell_to_order'],
+    ] as const) {
+      const config = COMMANDS[command];
       expect(config?.description).toContain('The server refuses a prestige hull.');
       expect(config?.description).toContain('does not keep a list of hull ids');
       expect(config?.description).not.toMatch(/cannot_gift|not_qualified|cannot_garage/);
-      const help = captureHelp(command);
+      const help = captureHelp(helpName);
       expect(help).toContain('The server refuses a prestige hull.');
       expect(help).toContain('does not keep a list of hull ids');
     }
-    const listed = BUNDLED_COMMAND_REGISTRY.commands.list_ship_for_sale;
+    const listed = COMMANDS.ship_market_list_for_sale;
     expect(listed?.description).toContain('Charges a 1% listing fee (non-refundable).');
     expect(listed?.description).toContain('A docked market_fee_discount reduces it.');
     expect(listed?.description).toContain('The response field is fee.');
     expect(listed?.description).toContain('does not compute the discount');
-    const listedHelp = captureHelp('list_ship_for_sale');
+    const listedHelp = captureHelp('ship_market list_for_sale');
     expect(listedHelp).toContain('Charges a 1% listing fee (non-refundable).');
     expect(listedHelp).toContain('A docked market_fee_discount reduces it.');
     expect(listedHelp).toContain('The response field is fee.');
     expect(listedHelp).toContain('does not compute the discount');
-    expect(BUNDLED_COMMAND_REGISTRY.commands.scrap_ship?.description).not.toContain('prestige hull');
-    expect(BUNDLED_COMMAND_REGISTRY.commands.sell_ship_to_order?.description).not.toContain('market_fee_discount');
+    expect(COMMANDS.scrap_ship?.description).not.toContain('prestige hull');
+    expect(COMMANDS.ship_market_sell_to_order?.description).not.toContain('market_fee_discount');
     const craft = BUNDLED_COMMAND_REGISTRY.commands.craft;
     expect(craft?.description).toContain(
       'You cannot sell, list, gift, donate, scrap, or garage a ship with queued field jobs: cancel them first.',
@@ -6637,7 +6644,7 @@ describe('command metadata', () => {
     expect(COMMANDS.find_route?.usage).toContain('<system_id>');
     expect(COMMANDS.find_route?.usage).toContain(phrase);
     expect(COMMANDS.storage_view?.schema?.station_id?.description).toContain('station Base ID or station POI ID');
-    expect(COMMANDS.browse_ships?.schema?.base_id?.description).toContain('Base ID or station POI ID');
+    expect(COMMANDS.ship_market_browse?.schema?.base_id?.description).toContain('Base ID or station POI ID');
     expect(COMMANDS.view_orders?.usage).toContain(phrase);
     expect(COMMANDS.view_orders?.description).toContain(phrase);
     expect(COMMANDS.passenger_load?.usage).toContain('station base ID');
@@ -6724,9 +6731,9 @@ describe('command metadata', () => {
     });
   });
 
-  test('browse_ships help documents charted-station search', () => {
-    const usage = COMMANDS.browse_ships?.usage ?? '';
-    const description = COMMANDS.browse_ships?.description ?? '';
+  test('ship_market browse help documents charted-station search', () => {
+    const usage = COMMANDS.ship_market_browse?.usage ?? '';
+    const description = COMMANDS.ship_market_browse?.description ?? '';
     expect(usage).toContain('[all_stations=true/false]');
     expect(usage).toContain('[can_fly=true/false]');
     expect(usage).toContain('[page=...]');
@@ -6740,12 +6747,12 @@ describe('command metadata', () => {
     expect(description).toContain('empire reputation');
     expect(description).toContain('prestige locks');
     expect(description).toContain('Engineering');
-    expect(description).toContain('buy_listed_ship');
+    expect(description).toContain('ship_market buy');
     expect(description).toContain('does not check Piloting, reputation, prestige, or Engineering');
     expect(description).toContain('does not sort the rows');
     expect(description).toContain('does not invent a station title');
     expect(description).not.toContain('`');
-    const help = captureHelp('browse_ships');
+    const help = captureHelp('ship_market browse');
     expect(help).toContain('all_stations=true');
     expect(help).toContain('can_fly=true');
     expect(help).toContain('page_size');
@@ -6881,10 +6888,10 @@ describe('command metadata', () => {
     );
     expect(switchShip).not.toContain('`');
 
-    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.buy_listed_ship?.description).toBeUndefined();
-    expect(CURATED_COMMAND_DESCRIPTIONS.buy_listed_ship).toBe(buyListed);
-    expect(COMMANDS.buy_listed_ship?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.buy_listed_ship);
-    expect(COMMANDS.buy_listed_ship?.description).not.toBe(
+    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.ship_market_buy?.description).toBeUndefined();
+    expect(CURATED_COMMAND_DESCRIPTIONS.ship_market_buy).toBe(buyListed);
+    expect(COMMANDS.ship_market_buy?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.ship_market_buy);
+    expect(COMMANDS.ship_market_buy?.description).not.toBe(
       GENERATED_API_ROUTES['POST /api/v2/spacemolt_ship/buy_listed_ship']?.summary,
     );
     expect(buyListed).not.toContain('`');

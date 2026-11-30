@@ -894,8 +894,8 @@ export const marketFixtureCases = {
 export const marketHighValueFixtures: Record<string, HighValueFixtureEntry> = {
   analyze_market: { command: 'analyze_market', fixture: analyzeMarketFixture },
   analyze_market_empty: { command: 'analyze_market', fixture: emptyAnalyzeMarketFixture },
-  browse_ships: { command: 'browse_ships', fixture: browseShipsFixture },
-  view_ship_buy_orders: { command: 'view_ship_buy_orders', fixture: viewShipBuyOrdersFixture },
+  browse_ships: { command: 'ship_market_browse', fixture: browseShipsFixture },
+  view_ship_buy_orders: { command: 'ship_market_buy_orders', fixture: viewShipBuyOrdersFixture },
   buy: { command: 'buy', fixture: buyFixture },
   sell: { command: 'sell', fixture: sellFixture },
   create_buy_order: { command: 'create_buy_order', fixture: createBuyOrderFixture },

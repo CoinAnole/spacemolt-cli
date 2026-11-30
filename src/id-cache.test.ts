@@ -1267,6 +1267,9 @@ describe('id cache', () => {
     expect(commandResolverFields('write_note')).toBeUndefined();
     expect(commandResolverFields('read_note')).toBeUndefined();
     expect(commandResolverFields('delete_note')).toBeUndefined();
+    expect(commandResolverFields('list_ship_for_sale')).toBeUndefined();
+    expect(commandResolverFields('buy_listed_ship')).toBeUndefined();
+    expect(commandResolverFields('cancel_ship_listing')).toBeUndefined();
     expect(idKindForCommandField('note_write', 'target')).toBeUndefined();
     expect(idKindForCommandField('note_read', 'target')).toBeUndefined();
     expect(idKindForCommandField('note_delete', 'target')).toBeUndefined();
@@ -1276,10 +1279,10 @@ describe('id cache', () => {
     const resolvableAliases = [
       ['switch_ship', 'ship_id', 'id', 'ship'],
       ['scrap_ship', 'ship_id', 'id', 'ship'],
-      ['list_ship_for_sale', 'ship_id', 'id', 'ship'],
+      ['ship_market_list_for_sale', 'ship_id', 'id', 'ship'],
       ['get_ship', 'ship_id', 'id', 'ship'],
-      ['buy_listed_ship', 'listing_id', 'id', 'listing'],
-      ['cancel_ship_listing', 'listing_id', 'id', 'listing'],
+      ['ship_market_buy', 'listing_id', 'id', 'listing'],
+      ['ship_market_cancel_listing', 'listing_id', 'id', 'listing'],
       ['faction_invite', 'player_id', 'id', 'player'],
       ['faction_withdraw_invite', 'player_id', 'id', 'player'],
       ['faction_kick', 'player_id', 'id', 'player'],
