@@ -2142,9 +2142,11 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     });
   });
 
-  test('loot_wreck and storage_loot accept named module_id=', () => {
-    const salvage = parseInternalOk(['loot_wreck', 'wreck-1', 'module_id=module-1']);
-    expect(normalizeInternalPayload('loot_wreck', salvage.payload)).toMatchObject({
+  test('wreck_loot and storage_loot accept named module_id=', () => {
+    expect(COMMANDS.loot_wreck).toBeUndefined();
+    expect(COMMANDS.wreck_loot).toBeDefined();
+    const salvage = parseInternalOk(['wreck_loot', 'wreck-1', 'module_id=module-1']);
+    expect(normalizeInternalPayload('wreck_loot', salvage.payload)).toMatchObject({
       id: 'wreck-1',
       module_id: 'module-1',
     });
@@ -2156,13 +2158,13 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     });
   });
 
-  test('loot_wreck bare second token is item_id, not module_id', () => {
-    const salvage = parseInternalOk(['loot_wreck', 'wreck-1', 'module-uuid']);
-    expect(normalizeInternalPayload('loot_wreck', salvage.payload)).toMatchObject({
+  test('wreck_loot bare second token is item_id, not module_id', () => {
+    const salvage = parseInternalOk(['wreck_loot', 'wreck-1', 'module-uuid']);
+    expect(normalizeInternalPayload('wreck_loot', salvage.payload)).toMatchObject({
       id: 'wreck-1',
       item_id: 'module-uuid',
     });
-    expect(normalizeInternalPayload('loot_wreck', salvage.payload).module_id).toBeUndefined();
+    expect(normalizeInternalPayload('wreck_loot', salvage.payload).module_id).toBeUndefined();
   });
 
   test('faction_declare_war with reason', () => {

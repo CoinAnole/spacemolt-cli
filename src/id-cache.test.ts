@@ -335,13 +335,15 @@ describe('id cache', () => {
       '2026-05-18T00:00:00.000Z',
     );
     const wreckHints = extractIdHints(
-      'get_wrecks',
+      'wreck_list',
       { wrecks: [{ wreck_id: 'wreck-1', ship_class: 'Skiff', ticks_remaining: 5 }] },
       '2026-05-18T00:00:00.000Z',
     );
 
     expect(droneHints).toContainEqual(expect.objectContaining({ kind: 'drone', id: 'drone-1', name: 'Survey Drone' }));
-    expect(wreckHints).toContainEqual(expect.objectContaining({ kind: 'wreck', id: 'wreck-1', name: 'Skiff' }));
+    expect(wreckHints).toContainEqual(
+      expect.objectContaining({ kind: 'wreck', id: 'wreck-1', name: 'Skiff', sourceCommand: 'wreck_list' }),
+    );
   });
 
   test('extracts facility and listing IDs from facility responses', () => {
@@ -1252,6 +1254,11 @@ describe('id cache', () => {
     expect(idKindForCommandField('unknown_command', 'ship_id')).toBe('ship');
     expect(idKindForCommandField('unknown_command', 'package_id')).toBe('package');
     expect(idKindForCommandField('travel', 'target_system_id')).toBeUndefined();
+    expect(idKindForCommandField('wreck_tow', 'wreck_id')).toBe('wreck');
+    expect(idKindForCommandField('wreck_tow', 'id')).toBe('wreck');
+    expect(idKindForCommandField('tow_wreck', 'wreck_id')).toBeUndefined();
+    expect(idKindForCommandField('wreck_loot', 'wreck_id')).toBe('wreck');
+    expect(idKindForCommandField('wreck_loot', 'item_id')).toBe('item');
     expect(idKindForCommandField('claim_prize', 'target')).toBe('poi');
     expect(idKindForCommandField('claim_prize', 'destination_base_id')).toBe('poi');
     expect(idKindForCommandField('service_prize', 'target')).toBe('poi');

@@ -4912,7 +4912,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('scrap_wreck envelope cargo does not print a cargo hold', () => {
-    const { stdout, stderr } = captureStructuredOutput('scrap_wreck', scrapWreckFixture);
+    const { stdout, stderr } = captureStructuredOutput('wreck_scrap', scrapWreckFixture);
 
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Wreck Scrapped ===');
@@ -5034,7 +5034,8 @@ describe('structuredContent formatters', () => {
     'storage withdraw',
     'storage_loot',
     'storage loot',
-    'loot_wreck',
+    'wreck_loot',
+    'wreck loot',
     'craft',
     'recycle',
     'jettison',
@@ -5275,7 +5276,7 @@ describe('structuredContent formatters', () => {
       '=== Reloaded ===',
     ],
     [
-      'tow_wreck',
+      'wreck_tow',
       {
         details: {
           action: 'tow_wreck',
@@ -5294,7 +5295,7 @@ describe('structuredContent formatters', () => {
       'Wreck Id: wreck-1',
     ],
     [
-      'release_tow',
+      'wreck_release',
       {
         details: {
           action: 'release_tow',
@@ -5306,7 +5307,7 @@ describe('structuredContent formatters', () => {
       'Wreck Id: wreck-1',
     ],
     [
-      'sell_wreck',
+      'wreck_sell',
       {
         details: {
           action: 'sell_wreck',
@@ -5323,7 +5324,7 @@ describe('structuredContent formatters', () => {
       'Paid: 500 cr',
     ],
     [
-      'scrap_wreck',
+      'wreck_scrap',
       {
         details: {
           action: 'scrap_wreck',
@@ -6380,7 +6381,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('does not format wreck sales as direct market sells', () => {
-    const { stdout, stderr } = captureStructuredOutput('sell_wreck', {
+    const { stdout, stderr } = captureStructuredOutput('wreck_sell', {
       action: 'sell',
       wreck_id: 'wreck-1',
       credits_earned: 500,
@@ -6394,7 +6395,7 @@ describe('structuredContent formatters', () => {
   });
 
   test('sell_wreck table output shows Offer and Paid, not Cargo Value or Total Payout', () => {
-    const { stdout, stderr } = captureStructuredOutput('sell_wreck', {
+    const { stdout, stderr } = captureStructuredOutput('wreck_sell', {
       details: {
         action: 'sell_wreck',
         wreck_id: 'wreck-1',

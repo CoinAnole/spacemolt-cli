@@ -94,7 +94,7 @@ const COMMAND_GROUPS: CommandGroup[] = [
 ];
 
 const COMMAND_GROUP_INCLUDES: Record<string, string[]> = {
-  storage: ['jettison', 'loot_wreck'],
+  storage: ['jettison', 'wreck loot'],
   faction: ['faction_build', 'faction_facility_list', 'faction_facility_owned', 'faction_facility_upgrade'],
   ship: ['buy_ship_license'],
 };
@@ -1078,7 +1078,7 @@ ${c.bright}Information Commands (unlimited):${c.reset}
   get_cargo           Cargo contents
   get_nearby          Nearby players, NPCs, creatures, and intact prizes
   get_skills          Your skill levels and XP
-  get_wrecks          Wrecks and jettison containers at POI
+  wreck list          Wrecks and jettison containers at POI
   get_map             Galaxy map (all systems, or one system)
   get_empire_info     Empire policy snapshots
   get_tax_estimate    Estimate, missed taxes, weekly statement
@@ -1151,10 +1151,12 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     drone upload <id> <code>  Upload DroneLang (MOVE/at() take POI or base ID)
 
   ${c.cyan}Salvage & Tow:${c.reset}
-    tow_wreck <wreck_id>      Tow a wreck
-    release_tow               Release towed wreck
-    scrap_wreck               Scrap at a yard, or cut a wreck in the field
-    sell_wreck                Sell towed wreck to NPC salvage yard for credits
+    wreck list            Wrecks and jettison containers at the current POI
+    wreck loot [wreck_id] [item_id] [quantity] [module_id=…]  Salvage wreck loot, not storage loot
+    wreck tow <wreck_id>  Tow a wreck
+    wreck release         Release towed wreck
+    wreck scrap           Scrap at a yard, or cut a wreck in the field
+    wreck sell            Sell towed wreck to NPC salvage yard for credits
     claim_prize <prize_id> <station>  Assign crew and recover an intact prize
     service_prize <prize_id> <action> Stop/resume/redirect/refuel/repair a prize
 
@@ -1228,7 +1230,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     storage loot [wreck_id] [item_id] [quantity] [module_id=…]
     storage jettison [item_id] [qty] [items=JSON]
     jettison [item_id] [qty] [items=JSON]  Standalone cargo jettison
-    loot_wreck [wreck_id] [item_id] [quantity] [module_id=…]  Standalone wreck loot
+    wreck loot [wreck_id] [item_id] [quantity] [module_id=…]  Salvage wreck loot, not storage loot
     faction deposit_credits <amount>  Wallet -> faction treasury (anywhere, including in space; never auto-docks)
     faction withdraw_credits <amount> Faction treasury -> wallet (anywhere, including in space; never auto-docks; requires manage_treasury)
 

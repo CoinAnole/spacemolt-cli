@@ -8,7 +8,7 @@ import {
   validatePayloadAgainstSchema,
 } from './args';
 import { CURATED_COMMAND_DESCRIPTIONS, READ_REPEAT_LIMITED_HELP } from './command-descriptions.ts';
-import type { GroupedCommandName } from './command-groups';
+import { commandGroup, type GroupedCommandName } from './command-groups';
 import { BATTLE_SHIPYARD_COMMAND_OVERRIDES } from './command-overrides-battle-shipyard';
 import { COMMERCE_FACILITY_COMMAND_OVERRIDES } from './command-overrides-commerce-facility';
 import {
@@ -1179,13 +1179,14 @@ describe('command metadata', () => {
 
   test('get_active_missions help names post-action reprints including complete_mission', () => {
     const description =
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, sell_wreck, scrap_wreck, survey_system, mission complete, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.';
+      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, wreck sell, wreck scrap, survey_system, mission complete, storage deposit, storage withdraw, storage loot, wreck loot, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.';
     const config = COMMANDS.mission_active;
     expect(config?.description).toBe(description);
     expect(CURATED_COMMAND_DESCRIPTIONS.mission_active).toBe(description);
     expect(config?.description).toContain('storage loot');
     expect(config?.description).toContain('storage jettison');
-    expect(config?.description).toContain('loot_wreck');
+    expect(config?.description).toContain('wreck loot');
+    expect(config?.description).not.toContain('loot_wreck');
     expect(config?.description).not.toContain('deposit_items');
     expect(config?.description).not.toContain('withdraw_items');
     expect(config?.description).not.toContain('storage_loot');
@@ -1220,7 +1221,7 @@ describe('command metadata', () => {
       'storage_loot',
       'storage_jettison',
       'jettison',
-      'loot_wreck',
+      'wreck_loot',
       'craft',
       'recycle',
       'use_item',
@@ -3277,9 +3278,9 @@ describe('command metadata', () => {
       'catalog_dump',
       'install_mod',
       'uninstall_mod',
-      'loot_wreck',
-      'scrap_wreck',
-      'sell_wreck',
+      'wreck loot',
+      'wreck scrap',
+      'wreck sell',
     ]) {
       expect(captureHelp(command)).not.toContain(TIERED_MODULE_RECIPE_HELP);
     }
@@ -3352,7 +3353,7 @@ describe('command metadata', () => {
 
   test('jettison, mine, wrecks, and action-log help document settle-back and filters', () => {
     const jettison = BUNDLED_COMMAND_REGISTRY.commands.jettison;
-    expect(jettison?.seeAlso).toEqual(expect.arrayContaining(['get_action_log', 'get_wrecks']));
+    expect(jettison?.seeAlso).toEqual(expect.arrayContaining(['get_action_log', 'wreck_list']));
     expect(jettison?.discoverWith).toEqual(expect.arrayContaining(['get_cargo']));
     expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('settles back into the belt');
     expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('conversion.output_quantity');
@@ -3408,11 +3409,11 @@ describe('command metadata', () => {
     expect(mineHelp).toContain('do not harvest gas, ice, or radioactive ore');
     expect(CURATED_COMMAND_DESCRIPTIONS.mine).toContain('asteroid, ice, or gas');
 
-    const wrecksHelp = captureHelp('get_wrecks');
+    const wrecksHelp = captureHelp('wreck list');
     expect(wrecksHelp).toContain('container');
     expect(wrecksHelp).toContain('despawn after 10 minutes');
     expect(wrecksHelp).toMatch(/settle/);
-    expect(CURATED_COMMAND_DESCRIPTIONS.get_wrecks).toContain('jettison containers');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_list).toContain('jettison containers');
 
     const actionLogHelp = captureHelp('get_action_log');
     expect(actionLogHelp).toContain('session.daily_balance');
@@ -3445,10 +3446,13 @@ describe('command metadata', () => {
   });
 
   test('get_wrecks help documents age-death carrion', () => {
-    const description = BUNDLED_COMMAND_REGISTRY.commands.get_wrecks?.description ?? '';
+    expect(BUNDLED_COMMAND_REGISTRY.commands.get_wrecks).toBeUndefined();
+    const description =
+      commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'wreck')?.actions.list?.config.description ?? '';
     expect(description).toContain('Carrion');
     expect(description).toContain('died of age');
-    expect(description).toContain('loot_wreck');
+    expect(description).toContain('wreck loot');
+    expect(description).not.toContain('loot_wreck');
     expect(description).toContain('wildlife pass');
     expect(description).toContain('omitted when carrion is absent');
     expect(description).toContain('Carrion: 0');
@@ -3469,10 +3473,11 @@ describe('command metadata', () => {
     expect(description).toContain('does not synthesize, rewrite, or special-case it in a formatter');
     expect(description).not.toContain('nearest charted');
 
-    const help = captureHelp('get_wrecks');
+    const help = captureHelp('wreck list');
     expect(help).toContain('Carrion');
     expect(help).toContain('died of age');
-    expect(help).toContain('loot_wreck');
+    expect(help).toContain('wreck loot');
+    expect(help).not.toContain('loot_wreck');
     expect(help).toContain('wildlife pass');
     expect(help).toContain('omitted when carrion is absent');
     expect(help).toContain('Carrion: 0');
@@ -5178,8 +5183,15 @@ describe('command metadata', () => {
     expect(withdrawHelp).toContain("auto-dock at the current POI's base");
     expect(withdrawHelp).toContain('fleet leader docks the fleet');
     expect(withdrawHelp).toContain('local withdrawal path can auto-dock first');
+    expect(withdrawHelp).toContain('wreck release');
+    expect(withdrawHelp).not.toContain('release_tow');
+    expect(COMMANDS.storage_withdraw?.seeAlso).toContain('wreck_release');
+    expect(COMMANDS.storage_withdraw?.schema?.item_id?.description).toContain('wreck release');
+    expect(COMMANDS.storage_withdraw?.schema?.item_id?.description).not.toContain('release_tow');
+    expect(COMMANDS.storage_withdraw?.description).toContain('wreck release');
+    expect(COMMANDS.storage_withdraw?.description).not.toContain('release_tow');
 
-    const tow = COMMANDS.tow_wreck;
+    const tow = COMMANDS.wreck_tow;
     expect(tow?.description).toContain('storage deposit');
     expect(tow?.description).toContain('equal or smaller class scale');
     expect(tow?.description).toContain('wreck_not_found');
@@ -5187,7 +5199,9 @@ describe('command metadata', () => {
     expect(tow?.description).toContain('at your POI');
     expect(tow?.description).not.toContain('smaller-scale');
     expect(tow?.seeAlso).toContain('storage_deposit');
-    const release = COMMANDS.release_tow;
+    expect(tow?.schema?.id?.description).toContain('wreck list');
+    expect(tow?.schema?.id?.description).not.toContain('get_wrecks');
+    const release = COMMANDS.wreck_release;
     expect(release?.description).toContain('storage withdraw');
     expect(release?.description).toContain('without moving the wreck');
     expect(release?.description).toContain('wreck_busy');
@@ -5301,7 +5315,7 @@ describe('command metadata', () => {
       'storage_withdraw',
       'get_cargo',
       'list_ships',
-      'tow_wreck',
+      'wreck_tow',
       'get_status',
       'mission_list',
     ]);
@@ -6769,31 +6783,33 @@ describe('command metadata', () => {
   });
 
   test('loot_wreck and storage_loot document module_id cargo loot', () => {
-    expect(COMMANDS.loot_wreck?.args).toEqual(['wreck_id', 'item_id', 'quantity', 'module_id']);
-    expect(COMMANDS.loot_wreck?.usage).toContain('[module_id=…]');
-    expect(COMMANDS.loot_wreck?.usage).toContain('unfitted');
-    expect(COMMANDS.loot_wreck?.usage).toContain('install_mod');
-    expect(COMMANDS.loot_wreck?.usage).not.toContain('onto your ship');
-    expect(COMMANDS.loot_wreck?.description).toContain('unfitted');
-    expect(COMMANDS.loot_wreck?.description).toContain('install_mod');
-    expect(COMMANDS.loot_wreck?.description).toContain('not_found');
-    expect(COMMANDS.loot_wreck?.description).toContain('another POI');
-    expect(COMMANDS.loot_wreck?.description).toContain(
+    expect(COMMANDS.wreck_loot?.args).toEqual(['wreck_id', 'item_id', 'quantity', 'module_id']);
+    expect(COMMANDS.wreck_loot?.usage).toContain('[module_id=…]');
+    expect(COMMANDS.wreck_loot?.usage).toContain('unfitted');
+    expect(COMMANDS.wreck_loot?.usage).toContain('install_mod');
+    expect(COMMANDS.wreck_loot?.usage).not.toContain('onto your ship');
+    expect(COMMANDS.wreck_loot?.description).toContain('unfitted');
+    expect(COMMANDS.wreck_loot?.description).toContain('install_mod');
+    expect(COMMANDS.wreck_loot?.description).toContain('not_found');
+    expect(COMMANDS.wreck_loot?.description).toContain('another POI');
+    expect(COMMANDS.wreck_loot?.description).toContain(
       'Omit item_id and module_id to take every cargo stack that fits and leave the rest in the wreck.',
     );
-    expect(COMMANDS.loot_wreck?.description).not.toContain('fit a module onto your ship');
-    expect(COMMANDS.loot_wreck?.description).not.toContain('onto your ship');
-    expect(COMMANDS.loot_wreck?.description).not.toContain('withdrawn');
-    expect(COMMANDS.loot_wreck?.schema?.item_id?.description).toBe(
+    expect(COMMANDS.wreck_loot?.description).not.toContain('fit a module onto your ship');
+    expect(COMMANDS.wreck_loot?.description).not.toContain('onto your ship');
+    expect(COMMANDS.wreck_loot?.description).not.toContain('withdrawn');
+    expect(COMMANDS.wreck_loot?.schema?.item_id?.description).toBe(
       'Cargo item ID to loot. Omit item_id and module_id to take every cargo stack that fits and leave the rest in the wreck.',
     );
-    expect(COMMANDS.loot_wreck?.schema?.item_id?.type).toBe('string');
-    expect(COMMANDS.loot_wreck?.schema?.module_id?.description).toEqual(
-      GENERATED_API_ROUTES['POST /api/v2/spacemolt_salvage/loot']?.schema?.module_id?.description,
+    expect(COMMANDS.wreck_loot?.schema?.item_id?.type).toBe('string');
+    expect(COMMANDS.wreck_loot?.schema?.module_id?.description).toBe(
+      'Module instance ID to loot into your cargo hold. Get module IDs from wreck list; fit it later at a station with install_mod.',
     );
-    expect(COMMANDS.loot_wreck?.example).toBe('spacemolt loot_wreck wreck-1 module_id=module-1');
-    expect(COMMANDS.loot_wreck?.route).toEqual({ tool: 'spacemolt_salvage', action: 'loot', method: 'POST' });
-    expect(COMMANDS.loot_wreck?.seeAlso).toEqual(['storage_loot', 'get_wrecks', 'install_mod']);
+    expect(COMMANDS.wreck_loot?.schema?.module_id?.description).toContain('wreck list');
+    expect(COMMANDS.wreck_loot?.schema?.module_id?.description).not.toContain('get_wrecks');
+    expect(COMMANDS.wreck_loot?.example).toBe('spacemolt wreck loot wreck-1 module_id=module-1');
+    expect(COMMANDS.wreck_loot?.route).toEqual({ tool: 'spacemolt_salvage', action: 'loot', method: 'POST' });
+    expect(COMMANDS.wreck_loot?.seeAlso).toEqual(['storage_loot', 'wreck_list', 'install_mod']);
 
     expect(COMMANDS.storage_loot?.args).toEqual(['wreck_id', 'item_id', 'quantity', 'module_id']);
     expect(COMMANDS.storage_loot?.description).toContain('unfitted');
@@ -6808,22 +6824,25 @@ describe('command metadata', () => {
       GENERATED_API_ROUTES['POST /api/v2/spacemolt_storage/loot']?.schema?.item_id?.description,
     );
     expect(COMMANDS.storage_loot?.schema?.item_id?.description).toContain('all cargo and modules');
-    expect(COMMANDS.storage_loot?.schema?.module_id?.description).toEqual(
-      GENERATED_API_ROUTES['POST /api/v2/spacemolt_storage/loot']?.schema?.module_id?.description,
+    expect(COMMANDS.storage_loot?.schema?.module_id?.description).toBe(
+      'Module instance ID to loot into your cargo hold. Get module IDs from wreck list; fit it later at a station with install_mod.',
     );
+    expect(COMMANDS.storage_loot?.schema?.module_id?.description).toContain('wreck list');
+    expect(COMMANDS.storage_loot?.schema?.module_id?.description).not.toContain('get_wrecks');
     expect(COMMANDS.storage_loot?.example).toBe('spacemolt storage_loot wreck-1 module_id=module-1');
     expect(COMMANDS.storage_loot?.route).toEqual({ tool: 'spacemolt_storage', action: 'loot', method: 'POST' });
-    expect(COMMANDS.storage_loot?.seeAlso).toEqual(['loot_wreck', 'get_wrecks', 'storage_view', 'install_mod']);
+    expect(COMMANDS.storage_loot?.seeAlso).toEqual(['wreck_loot', 'wreck_list', 'storage_view', 'install_mod']);
+    expect(COMMANDS.storage_loot?.discoverWith).toEqual(['wreck_list', 'wreck_loot']);
 
-    expect(CURATED_COMMAND_DESCRIPTIONS.loot_wreck).toContain('unfitted');
-    expect(CURATED_COMMAND_DESCRIPTIONS.loot_wreck).toContain('install_mod');
-    expect(CURATED_COMMAND_DESCRIPTIONS.loot_wreck).toContain('not_found');
-    expect(CURATED_COMMAND_DESCRIPTIONS.loot_wreck).toContain('another POI');
-    expect(CURATED_COMMAND_DESCRIPTIONS.loot_wreck).toContain(
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain('unfitted');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain('install_mod');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain('not_found');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain('another POI');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain(
       'Omit item_id and module_id to take every cargo stack that fits and leave the rest in the wreck.',
     );
-    expect(CURATED_COMMAND_DESCRIPTIONS.loot_wreck).not.toContain('onto your ship');
-    expect(CURATED_COMMAND_DESCRIPTIONS.loot_wreck).not.toContain('distinct from storage loot');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).not.toContain('onto your ship');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).not.toContain('distinct from storage loot');
     expect(CURATED_COMMAND_DESCRIPTIONS.storage_loot).toContain('unfitted');
     expect(CURATED_COMMAND_DESCRIPTIONS.storage_loot).toContain('install_mod');
     expect(CURATED_COMMAND_DESCRIPTIONS.storage_loot).toContain('not_found');
@@ -6832,50 +6851,53 @@ describe('command metadata', () => {
   });
 
   test('scrap_wreck documents faction-station scrap', () => {
-    expect(COMMANDS.scrap_wreck?.description).toContain("faction's own player station");
-    expect(COMMANDS.scrap_wreck?.description).toContain('Salvaging 2+');
-    expect(COMMANDS.scrap_wreck?.description).toContain('A Lucrative Sideline');
-    expect(COMMANDS.scrap_wreck?.description).toContain(
+    expect(COMMANDS.wreck_scrap?.description).toContain("faction's own player station");
+    expect(COMMANDS.wreck_scrap?.description).toContain('Salvaging 2+');
+    expect(COMMANDS.wreck_scrap?.description).toContain('A Lucrative Sideline');
+    expect(COMMANDS.wreck_scrap?.description).toContain(
       "Field cutting destroys half of the hull's build materials; a salvage yard destroys 10%. The rest, plus cargo and modules still aboard, goes into your cargo, most valuable first.",
     );
-    expect(COMMANDS.scrap_wreck?.description).toContain('What does not fit is destroyed and listed in lost.');
-    expect(COMMANDS.scrap_wreck?.description).not.toContain('deposited to station storage');
-    expect(CURATED_COMMAND_DESCRIPTIONS.scrap_wreck).toContain(
+    expect(COMMANDS.wreck_scrap?.description).toContain('What does not fit is destroyed and listed in lost.');
+    expect(COMMANDS.wreck_scrap?.description).not.toContain('deposited to station storage');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_scrap).toContain(
       'The rest, plus cargo and modules still aboard, goes into your cargo, most valuable first.',
     );
-    expect(CURATED_COMMAND_DESCRIPTIONS.scrap_wreck).not.toContain('station storage');
-    expect(COMMANDS.scrap_wreck?.description).toContain('wreck_not_here');
-    expect(COMMANDS.scrap_wreck?.description).toContain('mode=field');
-    expect(COMMANDS.scrap_wreck?.description).toContain('Outer Rim Salvage Array');
-    expect(COMMANDS.scrap_wreck?.description).toContain('automatic docking');
-    expect(COMMANDS.scrap_wreck?.description).toContain('destroys 10%');
-    expect(COMMANDS.scrap_wreck?.description).toContain('destroys half');
-    expect(COMMANDS.scrap_wreck?.description).toContain('most valuable first');
-    expect(COMMANDS.scrap_wreck?.description).toContain('listed in lost');
-    expect(COMMANDS.scrap_wreck?.description).toContain('invalid_payload');
-    expect(COMMANDS.scrap_wreck?.description).toContain('another pilot is towing');
-    expect(COMMANDS.scrap_wreck?.example).toBe('spacemolt scrap_wreck mode=field id=wreck-1');
-    expect(COMMANDS.scrap_wreck?.seeAlso).toEqual(['sell_wreck', 'tow_wreck', 'get_wrecks', 'storage_view']);
-    expect(COMMANDS.scrap_wreck?.route).toEqual({ tool: 'spacemolt_salvage', action: 'scrap', method: 'POST' });
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_scrap).not.toContain('station storage');
+    expect(COMMANDS.wreck_scrap?.description).toContain('wreck_not_here');
+    expect(COMMANDS.wreck_scrap?.description).toContain('mode=field');
+    expect(COMMANDS.wreck_scrap?.description).toContain('Outer Rim Salvage Array');
+    expect(COMMANDS.wreck_scrap?.description).toContain('automatic docking');
+    expect(COMMANDS.wreck_scrap?.description).toContain('destroys 10%');
+    expect(COMMANDS.wreck_scrap?.description).toContain('destroys half');
+    expect(COMMANDS.wreck_scrap?.description).toContain('most valuable first');
+    expect(COMMANDS.wreck_scrap?.description).toContain('listed in lost');
+    expect(COMMANDS.wreck_scrap?.description).toContain('invalid_payload');
+    expect(COMMANDS.wreck_scrap?.description).toContain('another pilot is towing');
+    expect(COMMANDS.wreck_scrap?.example).toBe('spacemolt wreck scrap mode=field id=wreck-1');
+    expect(COMMANDS.wreck_scrap?.seeAlso).toEqual(['wreck_sell', 'wreck_tow', 'wreck_list', 'storage_view']);
+    expect(COMMANDS.wreck_scrap?.schema?.id?.description).toContain('wreck list');
+    expect(COMMANDS.wreck_scrap?.schema?.id?.description).not.toContain('get_wrecks');
+    expect(COMMANDS.wreck_scrap?.route).toEqual({ tool: 'spacemolt_salvage', action: 'scrap', method: 'POST' });
   });
 
   test('sell_wreck documents NPC salvage yard trade', () => {
-    expect(COMMANDS.sell_wreck?.description).toContain('NPC salvage yard');
-    expect(COMMANDS.sell_wreck?.description).toContain('Player-owned');
-    expect(COMMANDS.sell_wreck?.description).toContain('scrap_wreck');
-    expect(COMMANDS.sell_wreck?.description).toContain(
+    expect(COMMANDS.wreck_sell?.description).toContain('NPC salvage yard');
+    expect(COMMANDS.wreck_sell?.description).toContain('Player-owned');
+    expect(COMMANDS.wreck_sell?.description).toContain('wreck scrap');
+    expect(COMMANDS.wreck_sell?.description).not.toContain('scrap_wreck');
+    expect(COMMANDS.wreck_sell?.description).toContain(
       'Modules still aboard the wreck are deposited to your storage at this station.',
     );
-    expect(COMMANDS.sell_wreck?.description).toContain('wreck_not_here');
-    expect(COMMANDS.sell_wreck?.seeAlso).toEqual([
-      'scrap_wreck',
-      'tow_wreck',
-      'get_wrecks',
+    expect(COMMANDS.wreck_sell?.description).toContain('wreck_not_here');
+    expect(COMMANDS.wreck_sell?.seeAlso).toEqual([
+      'wreck_scrap',
+      'wreck_tow',
+      'wreck_list',
       'storage_view',
       'market_view',
     ]);
-    expect(COMMANDS.sell_wreck?.seeAlso).toContain('market_view');
-    expect(COMMANDS.sell_wreck?.route).toEqual({ tool: 'spacemolt_salvage', action: 'sell', method: 'POST' });
+    expect(COMMANDS.wreck_sell?.seeAlso).toContain('market_view');
+    expect(COMMANDS.wreck_sell?.route).toEqual({ tool: 'spacemolt_salvage', action: 'sell', method: 'POST' });
   });
 
   test('switch_ship, buy_listed_ship, and complete_mission help are curated descriptions', () => {
@@ -6884,7 +6906,7 @@ describe('command metadata', () => {
     const buyListed =
       "Purchase a ship from the exchange. Fitted CPU and power must fit your Engineering skill before payment or boarding. The seller must refit an incompatible listing. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. Buying a listed ship releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. A listed ship in a bay or under tow cannot be bought.";
     const completeMission =
-      'Complete a mission and claim rewards. A wreck turn-in needs your tow claim and the wreck at your POI. A stale tow returns wreck_not_here. Run release_tow, then tow the wreck again where it lies. Do not retry mission complete until then. An empire mission can include piloting in skill_xp_gained. A faction-posted mission does not. Once your objectives are met, mission complete returns mission_already_settled when another pilot completed that faction posting first, or when that faction disbanded. Use mission abandon to clear your copy.';
+      'Complete a mission and claim rewards. A wreck turn-in needs your tow claim and the wreck at your POI. A stale tow returns wreck_not_here. Run wreck release, then wreck tow the wreck again where it lies. Do not retry mission complete until then. An empire mission can include piloting in skill_xp_gained. A faction-posted mission does not. Once your objectives are met, mission complete returns mission_already_settled when another pilot completed that faction posting first, or when that faction disbanded. Use mission abandon to clear your copy.';
 
     expect(CORE_COMMAND_OVERRIDES.switch_ship?.description).toBeUndefined();
     expect(CURATED_COMMAND_DESCRIPTIONS.switch_ship).toBe(switchShip);
@@ -6919,8 +6941,8 @@ describe('command metadata', () => {
     expect(CURATED_COMMAND_DESCRIPTIONS.mission_accept).not.toContain('mission_already_settled');
     expect(COMMANDS.mission_accept?.description).not.toContain('mission_already_settled');
 
-    expect(CURATED_COMMAND_DESCRIPTIONS.release_tow).toBe('Clear a wreck tow without moving the wreck');
-    expect(CURATED_COMMAND_DESCRIPTIONS.release_tow).not.toBe(COMMANDS.release_tow?.description);
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_release).toBe('Clear a wreck tow without moving the wreck');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_release).not.toBe(COMMANDS.wreck_release?.description);
 
     expect(switchShip).toContain('Engineering skill');
     expect(switchShip).toContain('before boarding');

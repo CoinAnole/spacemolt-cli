@@ -290,14 +290,14 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
     apiRoute: 'POST /api/v2/spacemolt_transfer/trade_cancel',
     positionals: ['trade_id'],
   },
-  loot_wreck: {
+  wreck_loot: {
     usage:
-      '[wreck_id] [item_id] [quantity] [module_id=…]  (omit wreck_id while towing; module_id= loots that module into cargo unfitted; fit later at a station with install_mod; use get_wrecks to see wrecks)',
+      '[wreck_id] [item_id] [quantity] [module_id=…]  (omit wreck_id while towing; module_id= loots that module into cargo unfitted; fit later at a station with install_mod; use wreck list to see wrecks)',
     description:
       'Loot wreck cargo into your hold, or loot a wreck module into cargo as an unfitted item with module_id=. Fit it later at a station with install_mod. Omit item_id and module_id to take every cargo stack that fits and leave the rest in the wreck. Omit wreck_id while towing; distinct from storage loot (spacemolt_storage/loot). A wreck at another POI returns not_found, the same as a wreck that is already gone. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
-    example: 'spacemolt loot_wreck wreck-1 module_id=module-1',
-    discoverWith: ['get_wrecks'],
-    seeAlso: ['storage_loot', 'get_wrecks', 'install_mod'],
+    example: 'spacemolt wreck loot wreck-1 module_id=module-1',
+    discoverWith: ['wreck_list'],
+    seeAlso: ['storage_loot', 'wreck_list', 'install_mod'],
     category: 'Wrecks',
     apiRoute: 'POST /api/v2/spacemolt_salvage/loot',
     positionals: ['wreck_id', 'item_id', 'quantity', 'module_id'],
@@ -306,6 +306,10 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       item_id: {
         description:
           'Cargo item ID to loot. Omit item_id and module_id to take every cargo stack that fits and leave the rest in the wreck.',
+      },
+      module_id: {
+        description:
+          'Module instance ID to loot into your cargo hold. Get module IDs from wreck list; fit it later at a station with install_mod.',
       },
     },
   },

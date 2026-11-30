@@ -199,12 +199,12 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     category: 'Query commands',
     apiRoute: 'POST /api/v2/spacemolt_transfer/get_trades',
   },
-  get_wrecks: {
+  wreck_list: {
     description:
-      'List wrecks and jettison containers at the current POI, including cargo and modules (name, type, instance ID). Ship and pirate wrecks persist until looted or salvaged. Jettison containers despawn after 10 minutes; matching cargo settles back into the POI\'s deposits. A leviathan that died of age can leave a body you still loot with loot_wreck; a Cloudwhale age-death body lasts about a day, and Expires tick / Expires at on that wreck are the lifetime. When carrion is present, table output prints Carrion: N (the amount that body adds to the system every wildlife pass, about 1 minute, while it lasts; it feeds the scavengers there). The line is omitted when carrion is absent. An explicit 0 prints Carrion: 0. Loot grammar is unchanged. A wreck or carcass stays at the POI where it died, including a hidden POI; pirate salvagers do not get a report for a hidden-POI wreck; until that POI is charted the kill text says "an uncharted location", and that phrase is the server message, so the CLI does not synthesize, rewrite, or special-case it in a formatter. ' +
+      'List wrecks and jettison containers at the current POI, including cargo and modules (name, type, instance ID). Ship and pirate wrecks persist until looted or salvaged. Jettison containers despawn after 10 minutes; matching cargo settles back into the POI\'s deposits. A leviathan that died of age can leave a body you still loot with wreck loot; a Cloudwhale age-death body lasts about a day, and Expires tick / Expires at on that wreck are the lifetime. When carrion is present, table output prints Carrion: N (the amount that body adds to the system every wildlife pass, about 1 minute, while it lasts; it feeds the scavengers there). The line is omitted when carrion is absent. An explicit 0 prints Carrion: 0. Loot grammar is unchanged. A wreck or carcass stays at the POI where it died, including a hidden POI; pirate salvagers do not get a report for a hidden-POI wreck; until that POI is charted the kill text says "an uncharted location", and that phrase is the server message, so the CLI does not synthesize, rewrite, or special-case it in a formatter. ' +
       PIRATE_SALVAGER_WRECK_APPROACH_HELP,
     discoverWith: ['get_status'],
-    seeAlso: ['loot_wreck', 'jettison', 'tow_wreck'],
+    seeAlso: ['wreck_loot', 'jettison', 'wreck_tow'],
     category: 'Query commands',
     apiRoute: 'POST /api/v2/spacemolt_salvage/wrecks',
   },

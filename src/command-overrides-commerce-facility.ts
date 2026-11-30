@@ -77,7 +77,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   mission_active: {
     description:
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, sell_wreck, scrap_wreck, survey_system, mission complete, storage deposit, storage withdraw, storage loot, loot_wreck, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.',
+      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, wreck sell, wreck scrap, survey_system, mission complete, storage deposit, storage withdraw, storage loot, wreck loot, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.',
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/get_active_missions',
   },
@@ -336,7 +336,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       ' When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
     example: 'spacemolt jettison items=\'[{"item_id":"iron_ore","quantity":50}]\'',
     discoverWith: ['get_cargo'],
-    seeAlso: ['get_cargo', 'get_wrecks', 'get_action_log'],
+    seeAlso: ['get_cargo', 'wreck_list', 'get_action_log'],
     category: 'Cargo',
     apiRoute: 'POST /api/v2/spacemolt/jettison',
     positionals: ['item_id', 'quantity', 'items'],
@@ -381,7 +381,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     example:
       'spacemolt storage_deposit ore_iron 50 target=PlayerName source=storage message="Enjoy"; tow own ship: storage deposit <ship_id> target=self; station gift: storage deposit steel_plate 20 target=station:grand_exchange_station; fixer tab: storage deposit credits 500 target=fixer:tab; empire credits: storage deposit credits=5000 target=solarian; pirate credits: storage deposit credits=5000 target=pirate:voss; stronghold ship: storage deposit <ship_id> target=station:<stronghold base id>; empire ship: storage deposit <ship_id> target=solarian; carrier bay: storage deposit <ship_id> target=carrier:<pilot name>',
     discoverWith: ['get_status', 'get_cargo', 'list_ships'],
-    seeAlso: ['storage_view', 'storage_withdraw', 'get_cargo', 'list_ships', 'tow_wreck', 'get_status', 'mission_list'],
+    seeAlso: ['storage_view', 'storage_withdraw', 'get_cargo', 'list_ships', 'wreck_tow', 'get_status', 'mission_list'],
     category: 'Station storage',
     apiRoute: 'POST /api/v2/spacemolt_storage/deposit',
     positionals: ['item_id', 'quantity', 'target', 'source', 'bucket', 'dest_bucket', 'message', 'items', 'credits'],
@@ -412,11 +412,11 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage:
       "[item_id] [quantity] [target=self|faction] [source=cargo|storage|faction] [bucket=…] [dest_bucket=…] [items=JSON]  (item_id/quantity required unless items=JSON; release tow: <ship_id> target=self on a non-carrier with a tow rig; carrier bay load: storage deposit <ship_id> target=carrier:<pilot name>, or target=self on your carrier; bay withdraw: <ship_id> at the carrier's station, by the owner or the carrier's owner, including when the carrier is parked; in-bay gift: storage deposit <ship_id> target=<player name> while the carrier is at a station, and the ship stays in the bay)",
     description:
-      "Withdraw from personal or faction storage into cargo (default personal→cargo when source/target omitted), move faction compartments, or release a towed own ship. Local personal/faction paths (omitted target, target=self, or target=faction) auto-dock at the current POI's base; a fleet leader docks the fleet as well. To release a towed own ship, pass its instance UUID as item_id; the ship must be at the same station, and this local path can auto-dock first (distinct from release_tow, which only drops a towed wreck). That release is the tow case: target=self on a non-carrier with a tow rig. A listed ship cannot be towed. target=self on your active carrier loads or unloads its bay instead. Docked at the same station as a faction-mate who is flying a carrier, storage deposit target=carrier:<pilot name> loads your parked ship into their bay. The ship stays yours. A listed ship cannot be loaded. storage withdraw of that item_id unloads the bay ship at the carrier's station. The owner can do it, and so can the carrier's owner, including when the carrier is parked there. A ship in a bay can be gifted with storage deposit target=<player name> while the carrier is at a station, and it stays in the bay under the new owner. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.",
+      "Withdraw from personal or faction storage into cargo (default personal→cargo when source/target omitted), move faction compartments, or release a towed own ship. Local personal/faction paths (omitted target, target=self, or target=faction) auto-dock at the current POI's base; a fleet leader docks the fleet as well. To release a towed own ship, pass its instance UUID as item_id; the ship must be at the same station, and this local path can auto-dock first (distinct from wreck release, which only drops a towed wreck). That release is the tow case: target=self on a non-carrier with a tow rig. A listed ship cannot be towed. target=self on your active carrier loads or unloads its bay instead. Docked at the same station as a faction-mate who is flying a carrier, storage deposit target=carrier:<pilot name> loads your parked ship into their bay. The ship stays yours. A listed ship cannot be loaded. storage withdraw of that item_id unloads the bay ship at the carrier's station. The owner can do it, and so can the carrier's owner, including when the carrier is parked there. A ship in a bay can be gifted with storage deposit target=<player name> while the carrier is at a station, and it stays in the bay under the new owner. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.",
     example:
       'spacemolt storage_withdraw ore_iron 10; release tow: storage withdraw <ship_id>; bay unload: storage withdraw <ship_id>',
     discoverWith: ['get_status', 'storage_view', 'list_ships'],
-    seeAlso: ['storage_view', 'storage_deposit', 'get_cargo', 'list_ships', 'release_tow', 'get_status'],
+    seeAlso: ['storage_view', 'storage_deposit', 'get_cargo', 'list_ships', 'wreck_release', 'get_status'],
     category: 'Station storage',
     apiRoute: 'POST /api/v2/spacemolt_storage/withdraw',
     positionals: ['item_id', 'quantity', 'target', 'source', 'bucket', 'dest_bucket', 'items'],
@@ -428,24 +428,28 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       item_id: {
         type: 'string',
         description:
-          "Item ID for normal transfers, credits for treasury ops, or a ship instance UUID to release a ship you are towing. The towed ship must be at the same station, and the local withdrawal path can auto-dock first. ship_id is an alias. Use release_tow for a towed wreck. That tow release is target=self on a non-carrier with a tow rig. A listed ship cannot be towed. target=self on your active carrier loads or unloads its bay. target=carrier:<pilot name> on a deposit loads your parked ship into that faction-mate's carrier bay while the pilot flies the carrier docked at your station; the ship stays yours. A listed ship cannot be loaded. A withdraw of this item_id unloads a bay ship at the carrier's station. The owner can do it, and so can the carrier's owner, including when the carrier is parked there. A ship in a bay can be gifted with target=<player name> on a deposit while the carrier is at a station, and it stays in the bay under the new owner.",
+          "Item ID for normal transfers, credits for treasury ops, or a ship instance UUID to release a ship you are towing. The towed ship must be at the same station, and the local withdrawal path can auto-dock first. ship_id is an alias. Use wreck release for a towed wreck. That tow release is target=self on a non-carrier with a tow rig. A listed ship cannot be towed. target=self on your active carrier loads or unloads its bay. target=carrier:<pilot name> on a deposit loads your parked ship into that faction-mate's carrier bay while the pilot flies the carrier docked at your station; the ship stays yours. A listed ship cannot be loaded. A withdraw of this item_id unloads a bay ship at the carrier's station. The owner can do it, and so can the carrier's owner, including when the carrier is parked there. A ship in a bay can be gifted with target=<player name> on a deposit while the carrier is at a station, and it stays in the bay under the new owner.",
       },
     },
   },
   storage_loot: {
     usage: '[wreck_id] [item_id] [quantity] [module_id=…]',
     description:
-      'Loot wreck cargo into your hold via spacemolt_storage/loot, or loot a wreck module into cargo as an unfitted item with module_id=. Fit it later at a station with install_mod. Omit wreck_id while towing; distinct from loot_wreck (spacemolt_salvage/loot). A wreck at another POI returns not_found, the same as a wreck that is already gone. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
+      'Loot wreck cargo into your hold via spacemolt_storage/loot, or loot a wreck module into cargo as an unfitted item with module_id=. Fit it later at a station with install_mod. Omit wreck_id while towing; distinct from wreck loot (spacemolt_salvage/loot). A wreck at another POI returns not_found, the same as a wreck that is already gone. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
     example: 'spacemolt storage_loot wreck-1 module_id=module-1',
     category: 'Wrecks',
     apiRoute: 'POST /api/v2/spacemolt_storage/loot',
     positionals: ['wreck_id', 'item_id', 'quantity', 'module_id'],
-    seeAlso: ['loot_wreck', 'get_wrecks', 'storage_view', 'install_mod'],
-    discoverWith: ['get_wrecks', 'loot_wreck'],
+    seeAlso: ['wreck_loot', 'wreck_list', 'storage_view', 'install_mod'],
+    discoverWith: ['wreck_list', 'wreck_loot'],
     schemaExtensions: {
       wreck_id: {
         type: 'string',
         description: 'Optional wreck UUID. Omit to loot the wreck you are towing.',
+      },
+      module_id: {
+        description:
+          'Module instance ID to loot into your cargo hold. Get module IDs from wreck list; fit it later at a station with install_mod.',
       },
     },
   },

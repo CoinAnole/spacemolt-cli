@@ -21,6 +21,7 @@ export const GROUPED_COMMANDS = [
   'mission',
   'ship_market',
   'market',
+  'wreck',
 ] as const;
 
 export type GroupedCommandName = (typeof GROUPED_COMMANDS)[number];
@@ -64,6 +65,7 @@ const GROUP_DESCRIPTIONS: Record<GroupedCommandName, string> = {
   mission: 'Run personal mission board actions.',
   ship_market: 'Run player ship-exchange actions.',
   market: 'Run station item-exchange actions.',
+  wreck: 'Run wreck list, loot, tow, and salvage-yard actions.',
 };
 
 export function groupedCommandParts(command: string): { group: GroupedCommandName; action: string } | undefined {

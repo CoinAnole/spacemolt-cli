@@ -1109,7 +1109,7 @@ export const shipFormatters = [
       }
       return true;
     },
-    { commands: ['get_wrecks'], shapeFallback: true },
+    { commands: ['wreck_list'], shapeFallback: true },
   ),
 
   formatter(
@@ -1131,7 +1131,7 @@ export const shipFormatters = [
       if (receipt.message) emitLine(`${c.dim}${receipt.message}${c.reset}`);
       return true;
     },
-    { commands: ['sell_wreck'], shapeFallback: true },
+    { commands: ['wreck_sell'], shapeFallback: true },
   ),
 
   formatter(
@@ -1154,7 +1154,7 @@ export const shipFormatters = [
       if (message) emitLine(`${c.dim}${message}${c.reset}`);
       return true;
     },
-    { commands: ['scrap_wreck'], shapeFallback: true },
+    { commands: ['wreck_scrap'], shapeFallback: true },
   ),
 
   namedFormatter(

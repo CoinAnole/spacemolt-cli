@@ -40,8 +40,18 @@ describe('nested command groups', () => {
       'mission',
       'ship_market',
       'market',
+      'wreck',
     ]);
-    expect(GROUPED_COMMANDS.slice(-6)).toEqual(['passenger', 'note', 'drone', 'mission', 'ship_market', 'market']);
+    expect(GROUPED_COMMANDS).not.toContain('insurance');
+    expect(GROUPED_COMMANDS.slice(-7)).toEqual([
+      'passenger',
+      'note',
+      'drone',
+      'mission',
+      'ship_market',
+      'market',
+      'wreck',
+    ]);
     expect(groupedCommandParts('faction_info')).toEqual({ group: 'faction', action: 'info' });
     expect(groupedCommandParts('storage_view')).toEqual({ group: 'storage', action: 'view' });
     expect(groupedCommandParts('arena_status')).toEqual({ group: 'arena', action: 'status' });
@@ -120,6 +130,26 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('market_orders')).toEqual({ group: 'market', action: 'orders' });
     expect(groupedCommandParts('market_create_buy_order')).toEqual({ group: 'market', action: 'create_buy_order' });
     expect(groupedCommandParts('market_create_sell_order')).toEqual({ group: 'market', action: 'create_sell_order' });
+    expect(groupedCommandParts('wreck_list')).toEqual({ group: 'wreck', action: 'list' });
+    expect(groupedCommandParts('wreck_loot')).toEqual({ group: 'wreck', action: 'loot' });
+    expect(groupedCommandParts('wreck_tow')).toEqual({ group: 'wreck', action: 'tow' });
+    expect(groupedCommandParts('wreck_release')).toEqual({ group: 'wreck', action: 'release' });
+    expect(groupedCommandParts('wreck_scrap')).toEqual({ group: 'wreck', action: 'scrap' });
+    expect(groupedCommandParts('wreck_sell')).toEqual({ group: 'wreck', action: 'sell' });
+    expect(groupedCommandParts('get_wrecks')).toBeUndefined();
+    expect(groupedCommandParts('loot_wreck')).toBeUndefined();
+    expect(groupedCommandParts('tow_wreck')).toBeUndefined();
+    expect(groupedCommandParts('release_tow')).toBeUndefined();
+    expect(groupedCommandParts('scrap_wreck')).toBeUndefined();
+    expect(groupedCommandParts('sell_wreck')).toBeUndefined();
+    expect(groupedCommandParts('set_home_base')).toBeUndefined();
+    expect(groupedCommandParts('claim_prize')).toBeUndefined();
+    expect(groupedCommandParts('service_prize')).toBeUndefined();
+    expect(groupedCommandParts('jettison')).toBeUndefined();
+    expect(groupedCommandParts('scrap_ship')).toBeUndefined();
+    expect(groupedCommandParts('buy_insurance')).toBeUndefined();
+    expect(groupedCommandParts('view_insurance')).toBeUndefined();
+    expect(groupedCommandParts('get_insurance_quote')).toBeUndefined();
     expect(groupedCommandParts('view_market')).toBeUndefined();
     expect(groupedCommandParts('subscribe_market')).toBeUndefined();
     expect(groupedCommandParts('unsubscribe_market')).toBeUndefined();
@@ -343,6 +373,14 @@ describe('nested command groups', () => {
         schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
         required: ['target_id'],
       },
+      'POST /api/v2/spacemolt_salvage/wreck_extra': {
+        operationId: 'spacemolt_salvage_wreck_extra',
+        summary: 'Generated wreck action',
+        cli: { command: 'wreck_extra' },
+        route: { tool: 'spacemolt_salvage', action: 'wreck_extra', method: 'POST' as const },
+        schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
+        required: ['target_id'],
+      },
     };
     const registry = buildCommandRegistrySnapshot({
       generatedRoutes: {
@@ -377,6 +415,14 @@ describe('nested command groups', () => {
     expect(registry.allCommands.market_new_action).toBeUndefined();
     expect(commandGroup(registry.commandGroups, 'market')?.actions.new_action?.command).toBe('market_new_action');
     expect(commandGroup(registry.commandGroups, 'market')?.actions.new_action?.displayName).toBe('market new_action');
+    expect(registry.commands.wreck_extra).toBeUndefined();
+    expect(registry.allCommands.wreck_extra).toBeUndefined();
+    expect(commandGroup(registry.commandGroups, 'wreck')?.actions.extra?.command).toBe('wreck_extra');
+    expect(commandGroup(registry.commandGroups, 'wreck')?.actions.extra?.displayName).toBe('wreck extra');
+    expect(groupedCommandParts('salvage_tow')).toBeUndefined();
+    expect(registry.commands.salvage_tow).toBeUndefined();
+    expect(groupedCommandParts('set_home_base')).toBeUndefined();
+    expect(registry.commands.set_home_base).toBeDefined();
   });
 
   test('shipping, battle, captains_log, and personal_facility are one-level groups', () => {
@@ -971,5 +1017,77 @@ describe('nested command groups', () => {
       .filter(([, config]) => routeSignature(config.route) === 'POST /api/v2/spacemolt_market/view_orders')
       .map(([command]) => command);
     expect(orderOwners).toEqual(['market_orders']);
+  });
+
+  test('wreck is one group and the old names stay hidden', () => {
+    const wreck = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'wreck');
+    expect(Object.keys(wreck?.actions ?? {}).sort()).toEqual(['list', 'loot', 'release', 'scrap', 'sell', 'tow']);
+    expect(wreck?.actions.list?.command).toBe('wreck_list');
+    expect(wreck?.actions.list?.displayName).toBe('wreck list');
+    expect(wreck?.actions.loot?.command).toBe('wreck_loot');
+    expect(wreck?.actions.loot?.displayName).toBe('wreck loot');
+    expect(wreck?.actions.tow?.command).toBe('wreck_tow');
+    expect(wreck?.actions.tow?.displayName).toBe('wreck tow');
+    expect(wreck?.actions.release?.command).toBe('wreck_release');
+    expect(wreck?.actions.release?.displayName).toBe('wreck release');
+    expect(wreck?.actions.scrap?.command).toBe('wreck_scrap');
+    expect(wreck?.actions.scrap?.displayName).toBe('wreck scrap');
+    expect(wreck?.actions.sell?.command).toBe('wreck_sell');
+    expect(wreck?.actions.sell?.displayName).toBe('wreck sell');
+    if (!wreck?.actions.list || !wreck.actions.loot || !wreck.actions.tow || !wreck.actions.release) return;
+    if (!wreck.actions.scrap || !wreck.actions.sell) return;
+    expect(routeSignature(wreck.actions.list.config.route)).toBe('POST /api/v2/spacemolt_salvage/wrecks');
+    expect(routeSignature(wreck.actions.loot.config.route)).toBe('POST /api/v2/spacemolt_salvage/loot');
+    expect(routeSignature(wreck.actions.tow.config.route)).toBe('POST /api/v2/spacemolt_salvage/tow');
+    expect(routeSignature(wreck.actions.release.config.route)).toBe('POST /api/v2/spacemolt_salvage/release');
+    expect(routeSignature(wreck.actions.scrap.config.route)).toBe('POST /api/v2/spacemolt_salvage/scrap');
+    expect(routeSignature(wreck.actions.sell.config.route)).toBe('POST /api/v2/spacemolt_salvage/sell');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.wreck).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.wreck).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.wreck?.description).toBe(
+      'Run wreck list, loot, tow, and salvage-yard actions.',
+    );
+    expect(BUNDLED_COMMAND_REGISTRY.commands.set_home_base).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.claim_prize).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.service_prize).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.jettison).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.scrap_ship).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.buy).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.sell).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.buy_insurance).toBeDefined();
+    expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'storage')?.actions.loot?.command).toBe('storage_loot');
+    for (const hidden of [
+      'get_wrecks',
+      'loot_wreck',
+      'tow_wreck',
+      'release_tow',
+      'scrap_wreck',
+      'sell_wreck',
+      'wreck_list',
+      'wreck_loot',
+      'wreck_tow',
+      'wreck_release',
+      'wreck_scrap',
+      'wreck_sell',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[hidden], hidden).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[hidden], hidden).toBeUndefined();
+    }
+    expect(COMMANDS.get_wrecks).toBeUndefined();
+    expect(COMMANDS.loot_wreck).toBeUndefined();
+    expect(COMMANDS.wreck_list).toBeDefined();
+    expect(COMMANDS.wreck_loot).toBeDefined();
+    const owners = (signature: string) =>
+      Object.entries(COMMANDS)
+        .filter(([, config]) => routeSignature(config.route) === signature)
+        .map(([command]) => command);
+    expect(owners('POST /api/v2/spacemolt_salvage/wrecks')).toEqual(['wreck_list']);
+    expect(owners('POST /api/v2/spacemolt_salvage/tow')).toEqual(['wreck_tow']);
+    expect(owners('POST /api/v2/spacemolt_salvage/release')).toEqual(['wreck_release']);
+    expect(owners('POST /api/v2/spacemolt_salvage/scrap')).toEqual(['wreck_scrap']);
+    expect(owners('POST /api/v2/spacemolt_salvage/sell')).toEqual(['wreck_sell']);
+    expect(owners('POST /api/v2/spacemolt_salvage/loot')).toEqual(['wreck_loot']);
+    expect(owners('POST /api/v2/spacemolt_storage/loot')).toEqual(['storage_loot']);
+    expect(owners('POST /api/v2/spacemolt_salvage/set_home')).toEqual(['set_home_base']);
   });
 });

@@ -96,7 +96,7 @@ const ITEM_COMMANDS: ItemCommand[] = [
   { command: 'storage_deposit', inputKey: 'item_id', extra: { quantity: '1', target: 'self' } },
   { command: 'storage_withdraw', inputKey: 'item_id', extra: { quantity: '1' } },
   { command: 'storage_loot', inputKey: 'item_id', extra: { quantity: '1' } },
-  { command: 'loot_wreck', inputKey: 'item_id', extra: { quantity: '1' } },
+  { command: 'wreck_loot', inputKey: 'item_id', extra: { quantity: '1' } },
   { command: 'market_create_sell_order', inputKey: 'item_id', extra: { quantity: '1', price_each: '1' } },
   { command: 'market_create_buy_order', inputKey: 'item_id', extra: { quantity: '1', price_each: '1' } },
   { command: 'faction_create_sell_order', inputKey: 'item_id', extra: { quantity: '1', price_each: '1' } },

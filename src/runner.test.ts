@@ -344,6 +344,12 @@ describe('runInvocation option isolation', () => {
         command: 'personal_facility_build',
         url: '/api/v2/spacemolt_facility/personal_build',
       },
+      {
+        argv: ['wreck', 'tow', 'wreck-1'],
+        display: 'wreck tow',
+        command: 'wreck_tow',
+        url: '/api/v2/spacemolt_salvage/tow',
+      },
     ];
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-runner-grouped-dry-run-'));
     const env = {
@@ -373,6 +379,11 @@ describe('runInvocation option isolation', () => {
         expect(body.url, entry.command).toContain(entry.url);
         expect(body.url, entry.command).not.toContain('/api/v2/spacemolt/self_destruct');
         expect(body.payload, entry.command).not.toHaveProperty('action');
+        if (entry.command === 'wreck_tow') {
+          expect(body.url, entry.command).not.toContain('/loot');
+          expect(body.url, entry.command).not.toContain('/wrecks');
+          expect(human.stdout, entry.command).not.toContain('Dry run: wreck_tow');
+        }
       }
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });

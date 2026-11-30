@@ -1509,7 +1509,7 @@ describe('cached ID payload resolver', () => {
       payload: { id: 'drone-1' },
     });
     // "skiff" is exact name — always on under strict.
-    expect(preparePayload('tow_wreck', { wreck_id: 'skiff' }, options(), sessionPath)).toEqual({
+    expect(prepareInternalPayload('wreck_tow', { wreck_id: 'skiff' }, options(), sessionPath)).toEqual({
       type: 'payload',
       payload: { id: 'wreck-1' },
     });

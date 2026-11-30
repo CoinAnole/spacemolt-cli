@@ -1081,7 +1081,8 @@ test('get_status shows towing wreck when towing_wreck_id is set', () => {
   );
   const stdout = rendered.stdout.join('\n');
   expect(stdout).toContain('Towing wreck: wreck-9');
-  expect(stdout).toContain('release_tow');
+  expect(stdout).toContain('wreck release');
+  expect(stdout).not.toContain('release_tow');
   expect(stdout).not.toContain('Towing ship:');
 });
 

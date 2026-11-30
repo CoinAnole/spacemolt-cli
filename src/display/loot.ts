@@ -193,7 +193,7 @@ function formatLootWreckAll(result: Record<string, unknown>, command?: string): 
 
 export const lootFormatters: ResultFormatter[] = [
   namedFormatter('loot_wreck_all', ['action', 'looted'], formatLootWreckAll, {
-    commands: ['loot_wreck', 'storage_loot'],
+    commands: ['wreck_loot', 'storage_loot'],
     shapeFallback: false,
   }),
 ];
