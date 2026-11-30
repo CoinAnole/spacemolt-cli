@@ -1882,15 +1882,16 @@ test('one-item view_market tags a non-player buy source', () => {
 });
 
 test('empty view_insurance policies array prints No active policies.', () => {
-  const stdout = renderStructuredResult('view_insurance', { policies: [] }, options, context).stdout.join('\n');
-
-  expect(stdout).toContain('No active policies.');
-  expect(stdout).not.toContain('=== Response ===');
+  for (const command of ['insurance_view', 'insurance view']) {
+    const stdout = renderStructuredResult(command, { policies: [] }, options, context).stdout.join('\n');
+    expect(stdout, command).toContain('No active policies.');
+    expect(stdout, command).not.toContain('=== Response ===');
+  }
 });
 
 test('view_insurance risk factors without policy id use the ship class', () => {
   const stdout = renderStructuredResult(
-    'view_insurance',
+    'insurance_view',
     {
       policies: [
         {
@@ -1908,7 +1909,7 @@ test('view_insurance risk factors without policy id use the ship class', () => {
 
 test('view_insurance risk factors with neither policy id nor ship class use policy', () => {
   const stdout = renderStructuredResult(
-    'view_insurance',
+    'insurance_view',
     {
       policies: [
         {
@@ -1925,7 +1926,7 @@ test('view_insurance risk factors with neither policy id nor ship class use poli
 
 test('a view_insurance policy without risk_factors prints the policies table and omits Risk Factors and (None)', () => {
   const stdout = renderStructuredResult(
-    'view_insurance',
+    'insurance_view',
     {
       policies: [
         {
@@ -1947,7 +1948,7 @@ test('a view_insurance policy without risk_factors prints the policies table and
 
 test('get_insurance_quote with quote.refused true prints Refused: yes', () => {
   const stdout = renderStructuredResult(
-    'get_insurance_quote',
+    'insurance_quote',
     {
       quote: {
         refused: true,
@@ -1964,7 +1965,7 @@ test('get_insurance_quote with quote.refused true prints Refused: yes', () => {
 
 test('a get_insurance_quote with no factors prints the quote heading and omits Risk Factors', () => {
   const stdout = renderStructuredResult(
-    'get_insurance_quote',
+    'insurance_quote',
     {
       quote: {
         premium: 1200,
@@ -1981,7 +1982,7 @@ test('a get_insurance_quote with no factors prints the quote heading and omits R
 
 test('get_insurance_quote with risk_score 0 prints Risk score: 0 and not the raw response', () => {
   const stdout = renderStructuredResult(
-    'get_insurance_quote',
+    'insurance_quote',
     {
       quote: {
         risk_score: 0,
@@ -1997,7 +1998,7 @@ test('get_insurance_quote with risk_score 0 prints Risk score: 0 and not the raw
 
 test('get_insurance_quote with premium 0 prints Premium: 0 cr and not the raw response', () => {
   const stdout = renderStructuredResult(
-    'get_insurance_quote',
+    'insurance_quote',
     {
       quote: {
         premium: 0,
@@ -2013,7 +2014,7 @@ test('get_insurance_quote with premium 0 prints Premium: 0 cr and not the raw re
 
 test('get_insurance_quote with fitted_value 0 prints Fitted value: 0 cr', () => {
   const stdout = renderStructuredResult(
-    'get_insurance_quote',
+    'insurance_quote',
     {
       quote: {
         fitted_value: 0,
@@ -2029,7 +2030,7 @@ test('get_insurance_quote with fitted_value 0 prints Fitted value: 0 cr', () => 
 
 test('get_insurance_quote with coverage 0 prints Coverage: 0 cr and not the raw response', () => {
   const stdout = renderStructuredResult(
-    'get_insurance_quote',
+    'insurance_quote',
     {
       quote: {
         coverage: 0,
@@ -2045,7 +2046,7 @@ test('get_insurance_quote with coverage 0 prints Coverage: 0 cr and not the raw 
 
 test('get_insurance_quote with expires_in 0 prints Expires in: 0 and not the raw response', () => {
   const stdout = renderStructuredResult(
-    'get_insurance_quote',
+    'insurance_quote',
     {
       quote: {
         expires_in: 0,

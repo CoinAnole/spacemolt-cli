@@ -654,6 +654,30 @@ There is no compatibility shim. Flat internal names remain registry keys only.
 
 **Docs submodule lag:** `spacemolt-docs` guides may still say `get_wrecks` until a separate docs update. Trust `spacemolt help wreck` and this README.
 
+### Insurance command group
+
+Insurance commands are a grouped multi-command. `insurance buy` is not station `buy` and not `ship_market buy`. `insurance quote` is not `commission quote` or `shipping quote`. `set_home_base` is not an insurance action. `claim_insurance` does not exist. There is no `action=` field.
+
+```bash
+spacemolt insurance quote
+spacemolt insurance buy
+spacemolt insurance view
+spacemolt set_home_base <base_id>
+spacemolt help insurance
+```
+
+| Old argv | New argv | Machine `command` | URL |
+| --- | --- | --- | --- |
+| `buy_insurance` | `insurance buy` | `insurance_buy` | `POST /api/v2/spacemolt_salvage/insure` |
+| `get_insurance_quote` | `insurance quote` | `insurance_quote` | `POST /api/v2/spacemolt_salvage/quote` |
+| `view_insurance` | `insurance view` | `insurance_view` | `POST /api/v2/spacemolt_salvage/policies` |
+
+Human dry-run text is the new argv (`Dry run: insurance buy`). JSON, YAML, and compact dry-run keep the machine `command`. The request body does not contain `action`. The URL stays the salvage path.
+
+There is no compatibility shim. Flat internal names remain registry keys only.
+
+**Docs submodule lag:** `spacemolt-docs` guides may still say `get_wrecks` and `buy_insurance` until a separate docs update. Trust `spacemolt help wreck`, `spacemolt help insurance`, and this README.
+
 ## ID Cache
 
 The CLI learns useful IDs from structured responses and stores them beside the active session file. After running discovery commands, ask the cache for recently seen IDs:

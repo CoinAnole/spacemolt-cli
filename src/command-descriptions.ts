@@ -21,7 +21,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     "Get actionable trading insights at your current station. Insights only reference stations in systems you have visited. They show no other faction's private orders, no fuel sell orders, and no contraband you cannot trade at that station. Your own faction's Company Store can still appear, the same as on market view. Contraband you can trade at that station is included, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed. Price data refreshes every 5 minutes (gameserver 0.651.1), so an insight can lag the newest trades by up to 5 minutes. Outlier trades are filtered against galaxy-wide prices.",
   ship_market_browse:
     'Browse ships listed for sale at the current station, or pass base_id as the station base ID or station POI ID. all_stations=true searches every station you have charted, cheapest first, and cannot be combined with base_id. page and page_size apply with all_stations (default 50, max 100). can_fly=true keeps ships you could buy and fly now: Piloting, empire reputation, prestige locks, and whether the listed fit matches your Engineering. You still buy with ship_market buy while docked at that station. The client does not check Piloting, reputation, prestige, or Engineering, and it does not sort the rows. Human output prints each listing station as base_name (base_id) when both are non-empty and differ, otherwise the one non-empty string. An empty string prints nothing for that key. When response base_id and base_name are both empty, the header does not invent a station title. page, page_size, total, and total_pages print when present, including 0. An omitted key prints nothing. count stays the number of listings in this response and is not printed. No can_fly line is printed (gameserver 0.693.0)',
-  buy_insurance: 'Purchase ship insurance',
+  insurance_buy: 'Purchase ship insurance',
   ship_market_buy:
     "Purchase a ship from the exchange. Fitted CPU and power must fit your Engineering skill before payment or boarding. The seller must refit an incompatible listing. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. Buying a listed ship releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. A listed ship in a bay or under tow cannot be bought.",
   commission_cancel:
@@ -144,7 +144,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   get_battle_summary: 'View the aggregate result of a battle by ID',
   get_battle_log:
     'View the tick-by-tick combat replay of a battle by ID, including shield/hull split and compact per-weapon defense stages.',
-  get_insurance_quote: 'Get a risk-based insurance quote for your current ship',
+  insurance_quote: 'Get a risk-based insurance quote for your current ship',
   get_map:
     "View the galaxy chart: all systems, or one system's coordinates, connections, visit state, and chart description. gate_connections lists player-built jump gates and their online state; an online gate is also in connections; an offline gate is not. The client does not decide that a cluster is public, does not hide an offline gate, and does not invent a toll.",
   mission_list: 'Get available missions at your current station, including the server-issued description.',
@@ -235,6 +235,6 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   use_item:
     'Use a consumable from cargo. Works in battle and mid-flight. While a boarding party is attached or still withdrawing, on your ship or on the ship you are boarding, emergency_warp_device (emergency jump device) refuses with boarding_locked. The emergency warp stabilizer and emergency cloak modules are skipped silently and do not report that lock. Flee makes no progress until the latch clears. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
   mission_view: 'View full details of a completed mission.',
-  view_insurance: 'View your active insurance policies',
+  insurance_view: 'View your active insurance policies',
   ship_market_buy_orders: 'View your open ship buy orders across all stations',
 };

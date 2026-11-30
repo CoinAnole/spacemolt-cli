@@ -350,6 +350,12 @@ describe('runInvocation option isolation', () => {
         command: 'wreck_tow',
         url: '/api/v2/spacemolt_salvage/tow',
       },
+      {
+        argv: ['insurance', 'buy'],
+        display: 'insurance buy',
+        command: 'insurance_buy',
+        url: '/api/v2/spacemolt_salvage/insure',
+      },
     ];
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-runner-grouped-dry-run-'));
     const env = {
@@ -383,6 +389,11 @@ describe('runInvocation option isolation', () => {
           expect(body.url, entry.command).not.toContain('/loot');
           expect(body.url, entry.command).not.toContain('/wrecks');
           expect(human.stdout, entry.command).not.toContain('Dry run: wreck_tow');
+        }
+        if (entry.command === 'insurance_buy') {
+          expect(body.url, entry.command).toContain('/api/v2/spacemolt_salvage/insure');
+          expect(body.payload, entry.command).not.toHaveProperty('action');
+          expect(human.stdout, entry.command).not.toContain('Dry run: insurance_buy');
         }
       }
     } finally {

@@ -41,9 +41,9 @@ describe('nested command groups', () => {
       'ship_market',
       'market',
       'wreck',
+      'insurance',
     ]);
-    expect(GROUPED_COMMANDS).not.toContain('insurance');
-    expect(GROUPED_COMMANDS.slice(-7)).toEqual([
+    expect(GROUPED_COMMANDS.slice(-8)).toEqual([
       'passenger',
       'note',
       'drone',
@@ -51,6 +51,7 @@ describe('nested command groups', () => {
       'ship_market',
       'market',
       'wreck',
+      'insurance',
     ]);
     expect(groupedCommandParts('faction_info')).toEqual({ group: 'faction', action: 'info' });
     expect(groupedCommandParts('storage_view')).toEqual({ group: 'storage', action: 'view' });
@@ -147,6 +148,9 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('service_prize')).toBeUndefined();
     expect(groupedCommandParts('jettison')).toBeUndefined();
     expect(groupedCommandParts('scrap_ship')).toBeUndefined();
+    expect(groupedCommandParts('insurance_buy')).toEqual({ group: 'insurance', action: 'buy' });
+    expect(groupedCommandParts('insurance_quote')).toEqual({ group: 'insurance', action: 'quote' });
+    expect(groupedCommandParts('insurance_view')).toEqual({ group: 'insurance', action: 'view' });
     expect(groupedCommandParts('buy_insurance')).toBeUndefined();
     expect(groupedCommandParts('view_insurance')).toBeUndefined();
     expect(groupedCommandParts('get_insurance_quote')).toBeUndefined();
@@ -381,6 +385,14 @@ describe('nested command groups', () => {
         schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
         required: ['target_id'],
       },
+      'POST /api/v2/spacemolt_salvage/insurance_extra': {
+        operationId: 'spacemolt_salvage_insurance_extra',
+        summary: 'Generated insurance action',
+        cli: { command: 'insurance_extra' },
+        route: { tool: 'spacemolt_salvage', action: 'insurance_extra', method: 'POST' as const },
+        schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
+        required: ['target_id'],
+      },
     };
     const registry = buildCommandRegistrySnapshot({
       generatedRoutes: {
@@ -419,6 +431,10 @@ describe('nested command groups', () => {
     expect(registry.allCommands.wreck_extra).toBeUndefined();
     expect(commandGroup(registry.commandGroups, 'wreck')?.actions.extra?.command).toBe('wreck_extra');
     expect(commandGroup(registry.commandGroups, 'wreck')?.actions.extra?.displayName).toBe('wreck extra');
+    expect(registry.commands.insurance_extra).toBeUndefined();
+    expect(registry.allCommands.insurance_extra).toBeUndefined();
+    expect(commandGroup(registry.commandGroups, 'insurance')?.actions.extra?.command).toBe('insurance_extra');
+    expect(commandGroup(registry.commandGroups, 'insurance')?.actions.extra?.displayName).toBe('insurance extra');
     expect(groupedCommandParts('salvage_tow')).toBeUndefined();
     expect(registry.commands.salvage_tow).toBeUndefined();
     expect(groupedCommandParts('set_home_base')).toBeUndefined();
@@ -1054,7 +1070,6 @@ describe('nested command groups', () => {
     expect(BUNDLED_COMMAND_REGISTRY.commands.scrap_ship).toBeDefined();
     expect(BUNDLED_COMMAND_REGISTRY.commands.buy).toBeDefined();
     expect(BUNDLED_COMMAND_REGISTRY.commands.sell).toBeDefined();
-    expect(BUNDLED_COMMAND_REGISTRY.commands.buy_insurance).toBeDefined();
     expect(commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'storage')?.actions.loot?.command).toBe('storage_loot');
     for (const hidden of [
       'get_wrecks',
@@ -1088,6 +1103,59 @@ describe('nested command groups', () => {
     expect(owners('POST /api/v2/spacemolt_salvage/sell')).toEqual(['wreck_sell']);
     expect(owners('POST /api/v2/spacemolt_salvage/loot')).toEqual(['wreck_loot']);
     expect(owners('POST /api/v2/spacemolt_storage/loot')).toEqual(['storage_loot']);
+    expect(owners('POST /api/v2/spacemolt_salvage/set_home')).toEqual(['set_home_base']);
+  });
+
+  test('insurance is one group and set_home_base stays flat', () => {
+    const insurance = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'insurance');
+    expect(Object.keys(insurance?.actions ?? {}).sort()).toEqual(['buy', 'quote', 'view']);
+    expect(insurance?.actions.buy?.command).toBe('insurance_buy');
+    expect(insurance?.actions.buy?.displayName).toBe('insurance buy');
+    expect(insurance?.actions.quote?.command).toBe('insurance_quote');
+    expect(insurance?.actions.quote?.displayName).toBe('insurance quote');
+    expect(insurance?.actions.view?.command).toBe('insurance_view');
+    expect(insurance?.actions.view?.displayName).toBe('insurance view');
+    if (!insurance?.actions.buy || !insurance.actions.quote || !insurance.actions.view) return;
+    expect(routeSignature(insurance.actions.buy.config.route)).toBe('POST /api/v2/spacemolt_salvage/insure');
+    expect(routeSignature(insurance.actions.quote.config.route)).toBe('POST /api/v2/spacemolt_salvage/quote');
+    expect(routeSignature(insurance.actions.view.config.route)).toBe('POST /api/v2/spacemolt_salvage/policies');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.insurance).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.insurance).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.insurance?.description).toBe(
+      'Run ship insurance quote, purchase, and policy actions.',
+    );
+    expect(BUNDLED_COMMAND_REGISTRY.commands.set_home_base).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.claim_prize).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.service_prize).toBeDefined();
+    expect(insurance.actions.set_home).toBeUndefined();
+    expect(insurance.actions.claim).toBeUndefined();
+    expect(insurance.actions.policies).toBeUndefined();
+    for (const hidden of [
+      'buy_insurance',
+      'get_insurance_quote',
+      'view_insurance',
+      'insurance_buy',
+      'insurance_quote',
+      'insurance_view',
+      'claim_insurance',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[hidden], hidden).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[hidden], hidden).toBeUndefined();
+    }
+    expect(COMMANDS.buy_insurance).toBeUndefined();
+    expect(COMMANDS.get_insurance_quote).toBeUndefined();
+    expect(COMMANDS.view_insurance).toBeUndefined();
+    expect(COMMANDS.claim_insurance).toBeUndefined();
+    expect(COMMANDS.insurance_buy).toBeDefined();
+    expect(COMMANDS.insurance_quote).toBeDefined();
+    expect(COMMANDS.insurance_view).toBeDefined();
+    const owners = (signature: string) =>
+      Object.entries(COMMANDS)
+        .filter(([, config]) => routeSignature(config.route) === signature)
+        .map(([command]) => command);
+    expect(owners('POST /api/v2/spacemolt_salvage/insure')).toEqual(['insurance_buy']);
+    expect(owners('POST /api/v2/spacemolt_salvage/quote')).toEqual(['insurance_quote']);
+    expect(owners('POST /api/v2/spacemolt_salvage/policies')).toEqual(['insurance_view']);
     expect(owners('POST /api/v2/spacemolt_salvage/set_home')).toEqual(['set_home_base']);
   });
 });

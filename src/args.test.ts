@@ -241,7 +241,7 @@ describe('convertPayloadTypes', () => {
   });
 
   test('handles ticks and amount as numeric', () => {
-    // buy_insurance is no-arg (risk-based purchase); use battle log integers for ticks-like fields
+    // insurance_buy is no-arg (risk-based purchase); use battle log integers for ticks-like fields
     expect(convertPayloadTypes({ tick_start: '10', limit: '25' }, 'get_battle_log')).toEqual({
       tick_start: 10,
       limit: 25,

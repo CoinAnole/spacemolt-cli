@@ -9348,16 +9348,18 @@ describe('structuredContent formatters', () => {
   });
 
   test('view_insurance formats policies list without falling to raw response', () => {
-    const { stdout, stderr } = captureStructuredOutput('view_insurance', {
+    const policies = {
       message: 'Active policies',
       policies: [{ policy_id: 'policy-1', coverage: 50000 }],
-    });
-
-    expect(stderr).toBe('');
-    expect(stdout).toContain('=== Insurance Policies ===');
-    expect(stdout).toContain('policy-1');
-    expect(stdout).not.toContain('=== Response ===');
-    expect(stdout).not.toContain('OK: Active policies');
+    };
+    for (const command of ['insurance_view', 'insurance view']) {
+      const { stdout, stderr } = captureStructuredOutput(command, policies);
+      expect(stderr, command).toBe('');
+      expect(stdout, command).toContain('=== Insurance Policies ===');
+      expect(stdout, command).toContain('policy-1');
+      expect(stdout, command).not.toContain('=== Response ===');
+      expect(stdout, command).not.toContain('OK: Active policies');
+    }
   });
 
   test('passenger tables expose destination system and fare breakdowns', () => {

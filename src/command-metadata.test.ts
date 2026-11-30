@@ -3499,6 +3499,53 @@ describe('command metadata', () => {
     expect(help).not.toContain('nearest charted');
   });
 
+  test('insurance buy help points at insurance quote and keeps the short curated sentence distinct', () => {
+    expect(BUNDLED_COMMAND_REGISTRY.commands.buy_insurance).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.get_insurance_quote).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.view_insurance).toBeUndefined();
+    expect(COMMANDS.claim_insurance).toBeUndefined();
+
+    const insurance = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'insurance');
+    const buy = insurance?.actions.buy?.config;
+    const quote = insurance?.actions.quote?.config;
+    const view = insurance?.actions.view?.config;
+    expect(buy?.description).toBe('Purchase ship insurance at the current quote rate. Use insurance quote first.');
+    expect(CURATED_COMMAND_DESCRIPTIONS.insurance_buy).toBe('Purchase ship insurance');
+    expect(buy?.description).not.toBe(CURATED_COMMAND_DESCRIPTIONS.insurance_buy);
+    expect(quote?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.insurance_quote);
+    expect(quote?.description).toBe('Get a risk-based insurance quote for your current ship');
+    expect(view?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.insurance_view);
+    expect(view?.description).toBe('View your active insurance policies');
+    expect(COMMANDS.insurance_buy?.description).toBe(buy?.description);
+    expect(COMMANDS.insurance_quote?.description).toBe(quote?.description);
+    expect(COMMANDS.insurance_view?.description).toBe(view?.description);
+    expect(COMMANDS.insurance_buy?.route).toEqual({ tool: 'spacemolt_salvage', action: 'insure', method: 'POST' });
+    expect(COMMANDS.insurance_quote?.route).toEqual({ tool: 'spacemolt_salvage', action: 'quote', method: 'POST' });
+    expect(COMMANDS.insurance_view?.route).toEqual({ tool: 'spacemolt_salvage', action: 'policies', method: 'POST' });
+    expect(COMMANDS.insurance_buy?.seeAlso).toEqual(['insurance_quote', 'insurance_view']);
+    expect(COMMANDS.insurance_quote?.seeAlso).toEqual(['insurance_buy', 'insurance_view']);
+    expect(COMMANDS.insurance_view?.seeAlso).toEqual(['insurance_quote', 'insurance_buy']);
+    expect(COMMANDS.insurance_buy?.example).toBe('spacemolt insurance buy');
+    expect(COMMANDS.insurance_quote?.example).toBe('spacemolt insurance quote');
+    expect(COMMANDS.set_home_base?.route).toEqual({
+      tool: 'spacemolt_salvage',
+      action: 'set_home',
+      method: 'POST',
+    });
+    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.insurance_buy?.apiRoute).toBe('POST /api/v2/spacemolt_salvage/insure');
+    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.insurance_quote?.apiRoute).toBe('POST /api/v2/spacemolt_salvage/quote');
+    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.insurance_view?.apiRoute).toBe('POST /api/v2/spacemolt_salvage/policies');
+    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.buy_insurance).toBeUndefined();
+    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.get_insurance_quote).toBeUndefined();
+    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.view_insurance).toBeUndefined();
+
+    const help = captureHelp('insurance buy');
+    expect(help).toContain('Use insurance quote first.');
+    expect(help).toContain('See also: insurance quote, insurance view');
+    expect(help).not.toContain('get_insurance_quote');
+    expect(help).not.toContain('buy_insurance');
+  });
+
   test('get_faction_achievements help documents the current/target table', () => {
     const description =
       'Show faction achievement progress and earned faction entries. Human output prints a table. When an entry includes progress, the cell is current/target. The server sends counts only, not alcohol or dish names. The Whole Bar and House of Plenty are examples; any entry that includes progress prints the same way. An omitted progress object leaves that cell blank. JSON, YAML, and structured output are unchanged.';

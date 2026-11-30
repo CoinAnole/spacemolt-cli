@@ -531,6 +531,8 @@ describe('persist_failed', () => {
     expect(suggestion).not.toContain('This error may be retryable');
     expect(ERROR_REGISTRY.persist_failed?.commandSuggestions).toBeUndefined();
     expect(getErrorSuggestion('persist_failed', 'buy_insurance')).toBe(suggestion);
+    expect(getErrorSuggestion('persist_failed', 'insurance buy')).toBe(suggestion);
+    expect(getErrorSuggestion('persist_failed', 'insurance_buy')).toBe(suggestion);
     expect(getErrorSuggestion('persist_failed', 'note_create')).toBe(suggestion);
     expect(getErrorSuggestion('persist_failed', 'note create')).toBe(suggestion);
     expect(getErrorSuggestion('persist_failed', 'note_write')).toBe(suggestion);

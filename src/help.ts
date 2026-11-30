@@ -1180,9 +1180,10 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     ship_market cancel_buy_order <order_id>  Cancel your ship buy order
 
   ${c.cyan}Insurance:${c.reset}
-    buy_insurance             Purchase ship insurance at quote rate
-    get_insurance_quote       Get insurance pricing
-    view_insurance            View active policies
+    insurance buy             Purchase ship insurance at quote rate
+    insurance quote           Get insurance pricing
+    insurance view            View active policies
+    set_home_base <base_id>   Set respawn point; not an insurance action
 
   ${c.cyan}Fleet & Facilities:${c.reset}
     fleet create              Create a fleet

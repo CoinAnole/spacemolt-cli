@@ -941,8 +941,8 @@ export const marketHighValueFixtures: Record<string, HighValueFixtureEntry> = {
     fixture: cancelCommissionFixture,
     schemaTarget: 'details',
   },
-  get_insurance_quote: { command: 'get_insurance_quote', fixture: insuranceQuoteFixture },
-  view_insurance: { command: 'view_insurance', fixture: viewInsuranceFixture },
+  get_insurance_quote: { command: 'insurance_quote', fixture: insuranceQuoteFixture },
+  view_insurance: { command: 'insurance_view', fixture: viewInsuranceFixture },
   // gifts: [] is the human Gifts: none lock; messages: [] is schema parity only and stays unprinted.
   storage_view: {
     command: 'storage_view',

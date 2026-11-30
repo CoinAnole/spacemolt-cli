@@ -78,7 +78,7 @@ describe('client.ts source integrity', () => {
       'shipyard_showroom',
       'set_anonymous',
       'sell_ship',
-      // v1 dual name for salvage/policies; v2 single curated command is view_insurance
+      // v1 dual name for salvage/policies; v2 curated command is insurance view (registry insurance_view)
       'claim_insurance',
       // dual name removed; single curated command is faction_build
       'faction_facility_build',
