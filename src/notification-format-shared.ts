@@ -2237,8 +2237,8 @@ function previewDroneAdrift(
 
   const details: string[] = [];
   if (droneId !== undefined) {
-    details.push(`Use: get_drone drone_id=${droneId}`);
-    details.push(`Use: recall_drone drone_id=${droneId}`);
+    details.push(`Use: drone get drone_id=${droneId}`);
+    details.push(`Use: drone recall drone_id=${droneId}`);
   }
 
   return {
@@ -3534,7 +3534,7 @@ function previewDroneScan(
     if (!headline.includes(digest)) details.push(digest);
   }
   if (droneId !== undefined) {
-    const line = `Use: get_drone drone_id=${droneId}`;
+    const line = `Use: drone get drone_id=${droneId}`;
     if (!headline.includes(line)) details.push(line);
   }
 
@@ -3573,7 +3573,7 @@ function previewDroneSurvey(
     if (!headline.includes(digest)) details.push(digest);
   }
   if (droneId !== undefined) {
-    const line = `Use: get_drone drone_id=${droneId}`;
+    const line = `Use: drone get drone_id=${droneId}`;
     if (!headline.includes(line)) details.push(line);
   }
 

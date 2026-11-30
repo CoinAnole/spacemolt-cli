@@ -3159,21 +3159,36 @@ test('get_base prints Fuel: ?/0 when fuel is omitted and max_fuel is 0', () => {
   expect(stdout).toContain('Fuel: ?/0');
 });
 
-test('get_drone omits Script when script is absent', () => {
-  const stdout = renderStructuredResult('get_drone', { id: 'drone-1' }, options, context).stdout.join('\n');
+test('drone_get omits Script when script is absent', () => {
+  const stdout = renderStructuredResult('drone_get', { id: 'drone-1' }, options, context).stdout.join('\n');
   expect(stdout).toContain('=== Drone ===');
   expect(stdout).toContain('drone-1');
   expect(stdout).not.toContain('Script:');
+  expect(stdout).not.toContain('=== Response ===');
 });
 
-test('get_drone parent script branch prints scan belt', () => {
+test('drone get formats a top-level drone record', () => {
   const stdout = renderStructuredResult(
-    'get_drone',
+    'drone get',
+    { id: 'drone-1', item_id: 'survey_drone', name: 'Survey Drone' },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(stdout).toContain('=== Drone ===');
+  expect(stdout).toContain('drone-1');
+  expect(stdout).toContain('survey_drone');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('drone_get parent script branch prints scan belt', () => {
+  const stdout = renderStructuredResult(
+    'drone_get',
     { drone: { id: 'drone-1' }, script: 'scan belt' },
     options,
     context,
   ).stdout.join('\n');
   expect(stdout).toContain('scan belt');
+  expect(stdout).not.toContain('=== Response ===');
 });
 
 test('refuel prints Piloting XP for a finite number or bigint, including 0', () => {

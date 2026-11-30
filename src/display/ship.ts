@@ -544,7 +544,7 @@ export function emitDroneBay(droneBay: unknown): boolean {
     ['Type', ['type']],
     ['ID', ['id']],
   ]);
-  emitLine(`${c.dim}Use list_drones / get_drone for hull, cargo, and script.${c.reset}`);
+  emitLine(`${c.dim}Use drone list / drone get for hull, cargo, and script.${c.reset}`);
   return true;
 }
 
@@ -1166,14 +1166,14 @@ export const shipFormatters = [
       printCompactTable('Drones', drones, droneTableColumns(drones, { includeCargo: true }));
       return true;
     },
-    { commands: ['list_drones'], shapeFallback: true },
+    { commands: ['drone_list'], shapeFallback: true },
   ),
 
   namedFormatter(
     'drone',
     ['drone'],
     (r, command) => {
-      const drone = isRecord(r.drone) ? r.drone : command === 'get_drone' ? r : undefined;
+      const drone = isRecord(r.drone) ? r.drone : commandNameEquals(command, 'drone_get') ? r : undefined;
       if (!drone || (drone.drone_id === undefined && drone.id === undefined && drone.item_id === undefined)) {
         return false;
       }
@@ -1181,6 +1181,6 @@ export const shipFormatters = [
       if (drone.script || r.script) emitLine(`\n${c.bright}Script:${c.reset}\n${drone.script || r.script}`);
       return true;
     },
-    { commands: ['get_drone'], shapeFallback: true },
+    { commands: ['drone_get'], shapeFallback: true },
   ),
 ];

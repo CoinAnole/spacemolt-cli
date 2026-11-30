@@ -921,8 +921,8 @@ export const shipFixtureCases = {
   base: { command: 'get_base', fixture: baseFixture },
   station_config: { command: 'station_info', fixture: stationInfoContrabandFixture },
   found_gate_site: { command: 'found_gate_site', fixture: foundGateSiteFixture },
-  drone: { command: 'get_drone', fixture: droneFixture },
-  drones: { command: 'list_drones', fixture: dronesFixture },
+  drone: { command: 'drone_get', fixture: droneFixture },
+  drones: { command: 'drone_list', fixture: dronesFixture },
 };
 
 export const factionGaragesFixture = {
@@ -1129,8 +1129,8 @@ export const shipHighValueFixtures: Record<string, HighValueFixtureEntry> = {
     fixture: treatPersonnelFixture,
     schemaTarget: 'details',
   },
-  list_drones: { command: 'list_drones', fixture: dronesFixture },
-  get_drone: { command: 'get_drone', fixture: droneFixture },
+  list_drones: { command: 'drone_list', fixture: dronesFixture },
+  get_drone: { command: 'drone_get', fixture: droneFixture },
   list_ships: { command: 'list_ships', fixture: listShipsFixture },
   faction_garages: { command: 'faction_garages', fixture: factionGaragesFixture },
   fit_preview: { command: 'fit_preview', fixture: fitPreviewFixture, schemaTarget: 'structuredContent' },

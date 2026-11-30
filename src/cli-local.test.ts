@@ -417,14 +417,28 @@ describe('CLI local usability behavior', () => {
     expect(result.stdout).not.toContain('"item_id": "items=');
   });
 
-  test('patch-note set_drone_name command maps to drone rename route', async () => {
-    const result = await runDirect(['--dry-run', 'set_drone_name', 'drone_1', 'Miner-1']);
+  test('drone name maps to the drone rename route', async () => {
+    const result = await runDirect(['--dry-run', '--json', 'drone', 'name', 'drone_1', 'Miner-1']);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain('"command": "set_drone_name"');
+    expect(result.stdout).toContain('"command": "drone_name"');
     expect(result.stdout).toContain('"url": "https://game.spacemolt.com/api/v2/spacemolt_drone/name"');
     expect(result.stdout).toContain('"id": "drone_1"');
     expect(result.stdout).toContain('"text": "Miner-1"');
+    expect(result.stdout).not.toContain('"action"');
+
+    const human = await runDirect(['--dry-run', '--plain', 'drone', 'name', 'drone_1', 'Miner-1']);
+    expect(human.exitCode).toBe(0);
+    expect(human.stdout).toContain('Dry run: drone name');
+    expect(human.stdout).not.toContain('Dry run: drone_name');
+    expect(human.stdout).not.toContain('name_drone');
+    expect(human.stdout).not.toContain('set_drone_name');
+
+    for (const command of ['set_drone_name', 'name_drone', 'list_drones', 'get_drone']) {
+      const unknown = await runDirect([command]);
+      expect(unknown.exitCode, command).not.toBe(0);
+      expect(unknown.stderr, command).toContain(`Unknown command "${command}"`);
+    }
   });
 
   test('profile list reads saved profile session names without secrets', async () => {

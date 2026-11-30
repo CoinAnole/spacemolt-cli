@@ -999,8 +999,10 @@ describe('help output branches', () => {
     const capture = captureWriter();
     showFullHelp(capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
     const output = capture.stdout.join('\n');
-    expect(output).toContain('upload_drone <id> <code>  Upload DroneLang (MOVE/at() take POI or base ID)');
+    expect(output).toContain('drone upload <id> <code>  Upload DroneLang (MOVE/at() take POI or base ID)');
     expect(output).not.toContain('upload_drone <id> <code>  Upload DroneLang script');
+    expect(output).toContain('drone list          Drones in your ship bay and deployed nearby');
+    expect(output).not.toContain('list_drones');
   });
 
   test('showCommandHelp renders no-arg commands without args placeholder', () => {

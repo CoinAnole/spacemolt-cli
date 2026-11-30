@@ -71,6 +71,7 @@ describe('client.ts source integrity', () => {
       'loot_base_wreck',
       'salvage_base_wreck',
       'get_drones',
+      'set_drone_name',
       'search_changelog',
       'buy_ship',
       'get_recipes',

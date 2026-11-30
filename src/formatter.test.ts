@@ -29,6 +29,7 @@ import {
   declineMissionFixture,
   distressSignalFixture,
   distressSignalNoRespondersFixture,
+  dronesFixture,
   EXCHANGE_MISSION_DESCRIPTION,
   empireInfoFixture,
   factionCreateBuyOrderBulkFixture,
@@ -9932,8 +9933,8 @@ describe('structuredContent formatters', () => {
     expect(stdout).not.toContain('=== Response ===');
   });
 
-  test('get_drone formats documented location fields', () => {
-    const { stdout, stderr } = captureStructuredOutput('get_drone', {
+  test('drone get formats documented location fields for the flat key and the spaced name', () => {
+    const fixture = {
       id: 'drone-1',
       item_id: 'survey_drone',
       type: 'survey',
@@ -9949,15 +9950,28 @@ describe('structuredContent formatters', () => {
       script: 'scan()',
       memory: {},
       loaded_at: '2026-06-01T00:00:00Z',
-    });
+    };
+    for (const command of ['drone_get', 'drone get']) {
+      const { stdout, stderr } = captureStructuredOutput(command, fixture);
 
-    expect(stderr).toBe('');
-    expect(stdout).toContain('=== Drone ===');
-    expect(stdout).toContain('System');
-    expect(stdout).toContain('POI');
-    expect(stdout).toContain('sol');
-    expect(stdout).toContain('earth_station');
-    expect(stdout).not.toContain('=== Response ===');
+      expect(stderr, command).toBe('');
+      expect(stdout, command).toContain('=== Drone ===');
+      expect(stdout, command).toContain('System');
+      expect(stdout, command).toContain('POI');
+      expect(stdout, command).toContain('sol');
+      expect(stdout, command).toContain('earth_station');
+      expect(stdout, command).not.toContain('=== Response ===');
+    }
+  });
+
+  test('drone list hits the drones formatter for the flat key and the spaced name', () => {
+    for (const command of ['drone_list', 'drone list']) {
+      const { stdout, stderr } = captureStructuredOutput(command, dronesFixture);
+      expect(stderr, command).toBe('');
+      expect(stdout, command).toContain('=== Drones ===');
+      expect(stdout, command).toContain('Survey Drone');
+      expect(stdout, command).not.toContain('=== Response ===');
+    }
   });
 
   test('get_base formats station power and construction state', () => {
@@ -11782,7 +11796,10 @@ describe('structuredContent formatters', () => {
     expect(stdout).toContain('Bay:');
     expect(stdout).toContain('Bandwidth:');
     expect(stdout).toContain('Survey Drone');
-    expect(stdout).toContain('list_drones');
+    expect(stdout).toContain('drone list');
+    expect(stdout).toContain('drone get');
+    expect(stdout).not.toContain('list_drones');
+    expect(stdout).not.toContain('get_drone');
     expect(stdout).not.toContain('=== Response ===');
   });
 

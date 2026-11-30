@@ -101,7 +101,7 @@ const ITEM_COMMANDS: ItemCommand[] = [
   { command: 'create_buy_order', inputKey: 'item_id', extra: { quantity: '1', price_each: '1' } },
   { command: 'faction_create_sell_order', inputKey: 'item_id', extra: { quantity: '1', price_each: '1' } },
   { command: 'faction_create_buy_order', inputKey: 'item_id', extra: { quantity: '1', price_each: '1' } },
-  { command: 'load_drone', inputKey: 'drone_item_id' },
+  { command: 'drone_load', inputKey: 'drone_item_id' },
   { command: 'reload', inputKey: 'ammo_item_id', extra: { weapon_instance_id: 'weapon-1' } },
   { command: 'faction_deposit_credits', inputKey: 'item_id', extra: { quantity: '1' } },
   { command: 'faction_withdraw_credits', inputKey: 'item_id', extra: { quantity: '1' } },

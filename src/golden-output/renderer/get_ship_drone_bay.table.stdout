@@ -34,4 +34,4 @@ Bandwidth: 1/4
   Name         | Type   | ID     
   -------------+--------+--------
   Survey Drone | survey | drone-1
-Use list_drones / get_drone for hull, cargo, and script.
+Use drone list / drone get for hull, cargo, and script.

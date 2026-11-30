@@ -6104,18 +6104,23 @@ describe('command metadata', () => {
     expect(help).not.toContain('storage_view');
   });
 
-  test('deploy_drone help advertises bulk deploy mode', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.commands.deploy_drone;
+  test('drone deploy help advertises bulk deploy mode', () => {
+    const config = BUNDLED_COMMAND_REGISTRY.commandGroups.drone?.actions.deploy?.config;
+    expect(BUNDLED_COMMAND_REGISTRY.commands.deploy_drone).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.drone_deploy).toBeUndefined();
     expect(config?.usage).toContain('[all=true]');
     expect(config?.schema?.all?.description).toContain('deploy every in-bay drone');
 
-    const help = captureHelp('deploy_drone');
+    const help = captureHelp('drone deploy');
     expect(help).toContain('[all=true]');
     expect(help).toContain('deploy every in-bay drone');
+    expect(help).toContain('spacemolt drone deploy');
+    expect(help).not.toContain('deploy_drone');
   });
 
-  test('upload_drone help documents MOVE/at() POI or station base IDs', () => {
-    const config = BUNDLED_COMMAND_REGISTRY.commands.upload_drone;
+  test('drone upload help documents MOVE/at() POI or station base IDs', () => {
+    const config = BUNDLED_COMMAND_REGISTRY.commandGroups.drone?.actions.upload?.config;
+    expect(BUNDLED_COMMAND_REGISTRY.commands.upload_drone).toBeUndefined();
     expect(config?.usage).toBe('<drone_id> <script>');
     expect(config?.description).toBe(
       "Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station's base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it.",
@@ -6123,16 +6128,20 @@ describe('command metadata', () => {
     expect(config?.description).not.toContain('rejected');
     expect(config?.description).not.toContain('invalid_poi');
     expect(config?.description).not.toContain('not_found');
-    expect(config?.example).toBe('spacemolt upload_drone <drone_id> "IF enemy_nearby() THEN MOVE"');
+    expect(config?.example).toBe('spacemolt drone upload <drone_id> "IF enemy_nearby() THEN MOVE"');
     expect(config?.schema?.text?.description).toContain('max 2000 chars');
     expect(config?.schema?.text?.description).toContain('Pass empty string to clear');
 
-    const help = captureHelp('upload_drone');
+    const help = captureHelp('drone upload');
     expect(help).toContain("MOVE and at() accept a POI ID or that station's base ID (same system only).");
-    expect(help).toContain('spacemolt upload_drone <drone_id> <script>');
-    expect(help).toContain('spacemolt upload_drone <drone_id> "IF enemy_nearby() THEN MOVE"');
+    expect(help).toContain('spacemolt drone upload <drone_id> <script>');
+    expect(help).toContain('spacemolt drone upload <drone_id> "IF enemy_nearby() THEN MOVE"');
     expect(help).toContain('Pass empty string to clear');
     expect(help).not.toContain('at("poi_id")');
+    expect(help).not.toContain('upload_drone');
+    expect(help).toContain('Discover valid IDs/state with:');
+    expect(help).toContain('spacemolt drone list');
+    expect(help).toContain('spacemolt drone get');
   });
 
   test('profile help advertises local action forms without key-value action fields', () => {

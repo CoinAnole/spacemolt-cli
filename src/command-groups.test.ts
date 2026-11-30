@@ -7,7 +7,7 @@ import {
   splitGroupedCommands,
 } from './command-groups';
 import { BUNDLED_COMMAND_REGISTRY, buildCommandRegistrySnapshot } from './command-registry';
-import { type CommandConfig, routeSignature } from './commands';
+import { COMMANDS, type CommandConfig, routeSignature } from './commands';
 import { GENERATED_API_ROUTES } from './generated/api-commands';
 
 const command = (action: string): CommandConfig => ({
@@ -36,7 +36,9 @@ describe('nested command groups', () => {
       'trade',
       'passenger',
       'note',
+      'drone',
     ]);
+    expect(GROUPED_COMMANDS.slice(-3)).toEqual(['passenger', 'note', 'drone']);
     expect(groupedCommandParts('faction_info')).toEqual({ group: 'faction', action: 'info' });
     expect(groupedCommandParts('storage_view')).toEqual({ group: 'storage', action: 'view' });
     expect(groupedCommandParts('arena_status')).toEqual({ group: 'arena', action: 'status' });
@@ -69,6 +71,18 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('delete_note')).toBeUndefined();
     expect(groupedCommandParts('get_notes')).toBeUndefined();
     expect(groupedCommandParts('social_create_note')).toBeUndefined();
+    expect(groupedCommandParts('drone_list')).toEqual({ group: 'drone', action: 'list' });
+    expect(groupedCommandParts('drone_get')).toEqual({ group: 'drone', action: 'get' });
+    expect(groupedCommandParts('drone_name')).toEqual({ group: 'drone', action: 'name' });
+    expect(groupedCommandParts('list_drones')).toBeUndefined();
+    expect(groupedCommandParts('get_drone')).toBeUndefined();
+    expect(groupedCommandParts('deploy_drone')).toBeUndefined();
+    expect(groupedCommandParts('load_drone')).toBeUndefined();
+    expect(groupedCommandParts('unload_drone')).toBeUndefined();
+    expect(groupedCommandParts('recall_drone')).toBeUndefined();
+    expect(groupedCommandParts('upload_drone')).toBeUndefined();
+    expect(groupedCommandParts('name_drone')).toBeUndefined();
+    expect(groupedCommandParts('set_drone_name')).toBeUndefined();
     expect(groupedCommandParts('cancel_commission')).toBeUndefined();
     expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
     expect(groupedCommandParts('faction')).toBeUndefined();
@@ -252,6 +266,13 @@ describe('nested command groups', () => {
         schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
         required: ['target_id'],
       },
+      'POST /api/v2/spacemolt_drone/new_action': {
+        operationId: 'spacemolt_drone_new_action',
+        summary: 'Generated grouped drone action',
+        route: { tool: 'spacemolt_drone', action: 'new_action', method: 'POST' as const },
+        schema: { target_id: { type: 'string', positionalIndex: 0, description: 'Target' } },
+        required: ['target_id'],
+      },
     };
     const registry = buildCommandRegistrySnapshot({
       generatedRoutes: {
@@ -269,6 +290,10 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('social_captains_log_pin')).toBeUndefined();
     expect(registry.commands.social_captains_log_pin).toBeDefined();
     expect(commandGroup(registry.commandGroups, 'captains_log')?.actions.pin).toBeUndefined();
+    expect(registry.commands.drone_new_action).toBeUndefined();
+    expect(registry.allCommands.drone_new_action).toBeUndefined();
+    expect(commandGroup(registry.commandGroups, 'drone')?.actions.new_action?.command).toBe('drone_new_action');
+    expect(commandGroup(registry.commandGroups, 'drone')?.actions.new_action?.displayName).toBe('drone new_action');
   });
 
   test('shipping, battle, captains_log, and personal_facility are one-level groups', () => {
@@ -466,5 +491,74 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('social_create_widget')).toBeUndefined();
     expect(commandGroup(registry.commandGroups, 'note')?.actions.create_widget).toBeUndefined();
     expect(registry.commands.note_create_widget).toBeUndefined();
+  });
+
+  test('drone is one group, set_drone_name is gone, and the name route has one owner', () => {
+    const drone = commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'drone');
+    expect(Object.keys(drone?.actions ?? {}).sort()).toEqual([
+      'deploy',
+      'get',
+      'list',
+      'load',
+      'name',
+      'recall',
+      'unload',
+      'upload',
+    ]);
+    const list = drone?.actions.list;
+    const name = drone?.actions.name;
+    expect(list?.command).toBe('drone_list');
+    expect(list?.displayName).toBe('drone list');
+    expect(name?.command).toBe('drone_name');
+    expect(name?.displayName).toBe('drone name');
+    expect(drone?.actions.get?.command).toBe('drone_get');
+    expect(drone?.actions.deploy?.command).toBe('drone_deploy');
+    expect(drone?.actions.load?.command).toBe('drone_load');
+    expect(drone?.actions.unload?.command).toBe('drone_unload');
+    expect(drone?.actions.recall?.command).toBe('drone_recall');
+    expect(drone?.actions.upload?.command).toBe('drone_upload');
+    if (!list || !name || !drone) return;
+    expect(routeSignature(list.config.route)).toBe('POST /api/v2/spacemolt_drone/list');
+    expect(routeSignature(name.config.route)).toBe('POST /api/v2/spacemolt_drone/name');
+    expect(routeSignature(drone.actions.get?.config.route ?? list.config.route)).toBe(
+      'POST /api/v2/spacemolt_drone/get',
+    );
+    expect(name.config.usage).toBe('<drone_id> <name>');
+    expect(name.config.aliases).toEqual({ drone_id: 'id', name: 'text' });
+    expect(BUNDLED_COMMAND_REGISTRY.commands.drone).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.drone).toBeDefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.drone?.description).toBe('Run drone bay, deploy, and script actions.');
+    for (const hidden of [
+      'list_drones',
+      'get_drone',
+      'deploy_drone',
+      'load_drone',
+      'unload_drone',
+      'recall_drone',
+      'upload_drone',
+      'name_drone',
+      'set_drone_name',
+      'drone_list',
+      'drone_get',
+      'drone_deploy',
+      'drone_load',
+      'drone_unload',
+      'drone_recall',
+      'drone_upload',
+      'drone_name',
+    ]) {
+      expect(BUNDLED_COMMAND_REGISTRY.commands[hidden], hidden).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[hidden], hidden).toBeUndefined();
+    }
+    expect(drone.actions.set_drone_name).toBeUndefined();
+    expect(COMMANDS.set_drone_name).toBeUndefined();
+    expect(COMMANDS.name_drone).toBeUndefined();
+    expect(COMMANDS.list_drones).toBeUndefined();
+    expect(COMMANDS.drone_name).toBeDefined();
+    expect(COMMANDS.drone_list).toBeDefined();
+    const nameOwners = Object.entries(COMMANDS)
+      .filter(([, config]) => routeSignature(config.route) === 'POST /api/v2/spacemolt_drone/name')
+      .map(([command]) => command);
+    expect(nameOwners).toEqual(['drone_name']);
   });
 });

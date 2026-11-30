@@ -548,7 +548,7 @@ describe('cached ID payload resolver', () => {
     expect(prepared).toEqual({ type: 'payload', payload: { id: 'player-raider' } });
   });
 
-  test('soft match resolves load_drone item prefix after drone_item_id alias normalizes to id', () => {
+  test('soft match resolves drone_load item prefix after drone_item_id alias normalizes to id', () => {
     const sessionPath = useTempSession();
     fs.writeFileSync(
       getIdCachePath(sessionPath),
@@ -566,13 +566,13 @@ describe('cached ID payload resolver', () => {
       })}\n`,
     );
 
-    expect(preparePayload('load_drone', { drone_item_id: 'combat' }, options(), sessionPath)).toEqual({
+    expect(prepareInternalPayload('drone_load', { drone_item_id: 'combat' }, options(), sessionPath)).toEqual({
       type: 'payload',
       payload: { id: 'combat' },
     });
 
-    const prepared = preparePayload(
-      'load_drone',
+    const prepared = prepareInternalPayload(
+      'drone_load',
       { drone_item_id: 'combat' },
       options({ fuzzyIds: true }),
       sessionPath,
@@ -1498,11 +1498,13 @@ describe('cached ID payload resolver', () => {
     );
 
     // "survey" is prefix of name "Survey Drone" — soft only.
-    expect(preparePayload('deploy_drone', { drone_id: 'survey' }, options(), sessionPath)).toEqual({
+    expect(prepareInternalPayload('drone_deploy', { drone_id: 'survey' }, options(), sessionPath)).toEqual({
       type: 'payload',
       payload: { id: 'survey' },
     });
-    expect(preparePayload('deploy_drone', { drone_id: 'survey' }, options({ fuzzyIds: true }), sessionPath)).toEqual({
+    expect(
+      prepareInternalPayload('drone_deploy', { drone_id: 'survey' }, options({ fuzzyIds: true }), sessionPath),
+    ).toEqual({
       type: 'payload',
       payload: { id: 'drone-1' },
     });
