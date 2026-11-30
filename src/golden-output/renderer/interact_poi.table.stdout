@@ -9,7 +9,7 @@ Items recovered: blank_slip x0, archive_shard x2
   ----------+---------+---------+--------------+--------+-----------+-------+-------+-------------
   Lyra Vale | economy | economy | Nova Central | Nova   | 125       | 25    | 8     | citizen-lyra
 Archive Comparison (mission-archive-1)
-Accept it with accept_mission.
+Accept it with mission accept.
 
 === Mission Complete: Archive Comparison ===
 ID: mission-archive-1

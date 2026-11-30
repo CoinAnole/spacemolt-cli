@@ -518,7 +518,7 @@ const POST_ACTION_MISSIONS_COMMANDS = [
   'sell_wreck',
   'scrap_wreck',
   'survey_system',
-  'complete_mission',
+  'mission_complete',
   'storage_deposit',
   'storage_withdraw',
   'storage_loot',

@@ -393,7 +393,7 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     code: 'wreck_not_found',
     message: 'Wreck not found.',
     suggestion:
-      'That wreck was not found. It must be at your POI; a wreck elsewhere returns wreck_not_found. Run "spacemolt get_wrecks" for wrecks at your POI. A stale tow on sell_wreck, scrap_wreck, or a complete_mission wreck turn-in is wreck_not_here, not this code.',
+      'That wreck was not found. It must be at your POI; a wreck elsewhere returns wreck_not_found. Run "spacemolt get_wrecks" for wrecks at your POI. A stale tow on sell_wreck, scrap_wreck, or a mission complete wreck turn-in is wreck_not_here, not this code.',
     retryable: false,
     auth: false,
     relatedCommands: ['get_wrecks', 'tow_wreck'],

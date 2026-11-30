@@ -80,7 +80,7 @@ describe('notification formatting', () => {
         'fuel in Sol',
         'mission_id=a3f9c21e8b04',
         'Phoenix: MAYDAY:',
-        'Use: accept_mission id=a3f9c21e8b04',
+        'Use: mission accept id=a3f9c21e8b04',
       ],
     },
     {
@@ -9576,7 +9576,7 @@ describe('notification formatting', () => {
       const preview = formatNotificationPreview(notification);
       expect(preview.tag).toBe('CHAT:emergency');
       expect(preview.headline.startsWith('fuel in Sol · mission_id=a3f9c21e8b04 — Phoenix:')).toBe(true);
-      expect(preview.details).toEqual(['Use: accept_mission id=a3f9c21e8b04']);
+      expect(preview.details).toEqual(['Use: mission accept id=a3f9c21e8b04']);
       const tableMessage = formatNotificationMessage(notification);
       expect(tableMessage).toContain('fuel in Sol');
       expect(tableMessage).toContain('mission_id=a3f9c21e8b04');
@@ -9584,7 +9584,7 @@ describe('notification formatting', () => {
       expect(tableMessageFromPreview(preview)).toContain('mission_id=a3f9c21e8b04');
       const inline = stripAnsi(formatNotification(notification).join('\n'));
       expect(inline).toContain('[CHAT:emergency]');
-      expect(inline).toContain('Use: accept_mission id=a3f9c21e8b04');
+      expect(inline).toContain('Use: mission accept id=a3f9c21e8b04');
     });
 
     test('chat_message emergency empty mission_id omits Use line', () => {
@@ -9714,7 +9714,7 @@ describe('notification formatting', () => {
         name: 'mission_id only',
         data: { mission_id: 'abc' },
         prefix: 'mission_id=abc',
-        useLine: 'Use: accept_mission id=abc',
+        useLine: 'Use: mission accept id=abc',
       },
       {
         name: 'distress_type with empty system and mission_id',
@@ -9753,7 +9753,7 @@ describe('notification formatting', () => {
       });
       expect(preview.tag).toBe('CHAT:emergency');
       expect(preview.headline).toBe('fuel in Sol · mission_id=abc — Phoenix: MAYDAY: need fuel.');
-      expect(preview.details).toEqual(['Use: accept_mission id=abc']);
+      expect(preview.details).toEqual(['Use: mission accept id=abc']);
     });
 
     test('trade_offer_received pure preview includes prompts and credits details', () => {
@@ -11914,7 +11914,7 @@ describe('notification formatting', () => {
       const message = formatNotificationMessage(row);
       expect(message).toContain('fuel in Sol');
       expect(message).toContain('mission_id=a3f9c21e8b04');
-      expect(preview.details).toContain('Use: accept_mission id=a3f9c21e8b04');
+      expect(preview.details).toContain('Use: mission accept id=a3f9c21e8b04');
       const cell = truncateCell(message, 120);
       expect(cell).toContain('mission_id=a3f9c21e8b04');
       expect(cell).not.toContain('Use:');

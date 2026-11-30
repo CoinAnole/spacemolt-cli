@@ -1677,11 +1677,11 @@ export const genericFormatters = [
       emitLockedMissions(result.locked_missions);
       return true;
     },
-    { commands: ['get_missions'] },
+    { commands: ['mission_list'] },
   ),
 
   formatter((result) => emitActiveMissionView(result), {
-    commands: ['get_active_missions', 'accept_mission', 'abandon_mission'],
+    commands: ['mission_active', 'mission_accept', 'mission_abandon'],
   }),
 
   formatter(

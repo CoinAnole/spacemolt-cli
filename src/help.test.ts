@@ -1548,7 +1548,7 @@ describe('help output branches', () => {
     const listOutput = list.stdout.join('\n');
     expect(listOutput).toContain('posted contracts');
     expect(listOutput).toContain('bounty targets');
-    expect(listOutput).toContain('See also: faction post_mission, faction cancel_mission, get_missions');
+    expect(listOutput).toContain('See also: faction post_mission, faction cancel_mission, mission list');
     expect(listOutput).not.toContain('faction_post_mission');
     expect(listOutput).not.toContain('faction_cancel_mission');
     expect(listOutput).not.toContain('`');
@@ -2717,7 +2717,7 @@ describe('help output branches', () => {
   test('complete_mission help names a stale wreck turn-in', () => {
     const capture = captureWriter();
 
-    expect(showCommandHelp('complete_mission', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(showCommandHelp('mission complete', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
 
     const output = capture.stdout.join('\n');
     expect(output).toContain('wreck_not_here');
@@ -2725,9 +2725,9 @@ describe('help output branches', () => {
     expect(output).toContain('An empire mission can include piloting in skill_xp_gained');
     expect(output).toContain('A faction-posted mission does not');
     expect(output).toContain(
-      'Once your objectives are met, complete_mission returns mission_already_settled when another pilot completed that faction posting first, or when that faction disbanded.',
+      'Once your objectives are met, mission complete returns mission_already_settled when another pilot completed that faction posting first, or when that faction disbanded.',
     );
-    expect(output).toContain('Use abandon_mission to clear your copy.');
+    expect(output).toContain('Use mission abandon to clear your copy.');
     expect(output).not.toMatch(/empire mission[^.]*mission_already_settled/);
     expect(output).not.toMatch(/community[^.]*mission_already_settled/);
     expect(output).not.toContain('tier 1:');
@@ -4047,7 +4047,7 @@ describe('help output branches', () => {
     expect(sellOutput).not.toContain('This error may be retryable.');
     const suggestion = sellOutput.split('\n').find((line) => line.includes('Suggestion:'));
 
-    for (const command of ['scrap_wreck', 'complete_mission'] as const) {
+    for (const command of ['scrap_wreck', 'mission_complete', 'mission complete'] as const) {
       const capture = captureWriter();
       displayError(command, error, { context: displayErrorContext(capture.writer) });
       const output = capture.stderr.join('\n');
@@ -5005,7 +5005,7 @@ describe('help output branches', () => {
     const message = 'Already settled. Clear your copy.';
     const capture = captureWriter();
     displayError(
-      'complete_mission',
+      'mission_complete',
       {
         code: 'mission_already_settled',
         message,

@@ -1494,7 +1494,7 @@ function emitMissionOffer(mission: unknown, acceptHint: boolean): boolean {
   if (label) emitLine(label);
   const pilotingXp = isRecord(mission.rewards) ? formatPilotingXp(mission.rewards.piloting_xp) : undefined;
   if (pilotingXp !== undefined) emitLine(`Piloting XP: ${pilotingXp}`);
-  if (acceptHint) emitLine('Accept it with accept_mission.');
+  if (acceptHint) emitLine('Accept it with mission accept.');
   return Boolean(label) || pilotingXp !== undefined || acceptHint;
 }
 
@@ -2205,11 +2205,11 @@ export const statusFormatters = [
       emitMissionUnlocks(r.unlocks);
       return true;
     },
-    { commands: ['view_completed_mission'] },
+    { commands: ['mission_view'] },
   ),
 
-  // complete_mission: rewards-first CompleteMissionResponse (not active-missions re-list)
-  formatter(emitCompleteMission, { commands: ['complete_mission'] }),
+  // mission_complete: rewards-first CompleteMissionResponse (not active-missions re-list)
+  formatter(emitCompleteMission, { commands: ['mission_complete'] }),
 
   // Completed mission history list (flat CompletedMissionsResponse)
   formatter(
@@ -2235,7 +2235,7 @@ export const statusFormatters = [
       if (r.total_count !== undefined) emitLine(`${c.dim}total ${r.total_count}${c.reset}`);
       return true;
     },
-    { commands: ['completed_missions'] },
+    { commands: ['mission_completed'] },
   ),
 
   // Decline mission dialog (flat DeclineMissionResponse)
@@ -2250,7 +2250,7 @@ export const statusFormatters = [
       emitLine(`"${r.message}"`);
       return true;
     },
-    { commands: ['decline_mission'] },
+    { commands: ['mission_decline'] },
   ),
 
   namedFormatter(

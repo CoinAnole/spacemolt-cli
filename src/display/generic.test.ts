@@ -1746,7 +1746,7 @@ test('scalar action dump prints OK when action is the only entry', () => {
   expect(lines[actionAt + 1]).toBe('OK');
 });
 
-test.each(['accept_mission', 'abandon_mission'])('does not peel a record fixer on a flat %s body', (command) => {
+test.each(['mission_accept', 'mission_abandon'])('does not peel a record fixer on a flat %s body', (command) => {
   const stdout = renderStructuredResult(
     command,
     {
@@ -6809,7 +6809,7 @@ function headerCells(stdout: string, label: string): string[] {
 
 describe('get_missions fixer board', () => {
   test('existing board gains the station line and not a fixer block or Liability', () => {
-    const stdout = renderPlain('get_missions', missionsFixture);
+    const stdout = renderPlain('mission_list', missionsFixture);
     expect(stdout).toContain('Station: Nova Terra Central (nova_terra_central)');
     expect(stdout).toContain('=== Missions ===');
     expect(stdout).not.toContain('Fixer:');
@@ -6819,7 +6819,7 @@ describe('get_missions fixer board', () => {
   });
 
   test('prints the account and Liability when present, and neither when the keys are absent', () => {
-    const withFixer = renderPlain('get_missions', {
+    const withFixer = renderPlain('mission_list', {
       base_name: 'Earth Station',
       base_id: 'earth_station',
       fixer: { ...exampleFixer, debt: 0 },
@@ -6852,7 +6852,7 @@ describe('get_missions fixer board', () => {
     expect(cells.indexOf('Relief')).toBe(cells.indexOf('Liability') + 1);
     expect(withFixer.indexOf('Fixer:')).toBeLessThan(withFixer.indexOf('=== Missions ==='));
 
-    const absent = renderPlain('get_missions', {
+    const absent = renderPlain('mission_list', {
       base_name: 'Earth Station',
       base_id: 'earth_station',
       missions: [
@@ -6873,7 +6873,7 @@ describe('get_missions fixer board', () => {
   });
 
   test('places Relief immediately after Difficulty when the only row has no liability', () => {
-    const stdout = renderPlain('get_missions', {
+    const stdout = renderPlain('mission_list', {
       base_name: 'Earth Station',
       base_id: 'earth_station',
       missions: [
@@ -6895,7 +6895,7 @@ describe('get_missions fixer board', () => {
   });
 
   test('shows an explicit zero liability and ignores objects and numeric strings', () => {
-    const zero = renderPlain('get_missions', {
+    const zero = renderPlain('mission_list', {
       base_id: 'earth_station',
       missions: [
         {
@@ -6910,7 +6910,7 @@ describe('get_missions fixer board', () => {
     expect(headerCells(zero, 'Difficulty')).toContain('Liability');
     expect(zero).toContain('| 0');
 
-    const ignored = renderPlain('get_missions', {
+    const ignored = renderPlain('mission_list', {
       missions: [
         {
           title: 'Bad',
@@ -6928,17 +6928,17 @@ describe('get_missions fixer board', () => {
   });
 
   test('prints a usable station name or id alone, and skips line breaks and blank tokens', () => {
-    const nameOnly = renderPlain('get_missions', { base_name: 'Earth Station', missions: [] });
+    const nameOnly = renderPlain('mission_list', { base_name: 'Earth Station', missions: [] });
     expect(nameOnly).toContain('Station: Earth Station');
     expect(nameOnly).not.toContain('Station: Earth Station (');
-    const idOnly = renderPlain('get_missions', { base_id: 'earth_station', missions: [] });
+    const idOnly = renderPlain('mission_list', { base_id: 'earth_station', missions: [] });
     expect(idOnly).toContain('Station: earth_station');
     expect(idOnly).not.toContain('Station: earth_station (');
-    const same = renderPlain('get_missions', { base_name: 'earth_station', base_id: 'earth_station', missions: [] });
+    const same = renderPlain('mission_list', { base_name: 'earth_station', base_id: 'earth_station', missions: [] });
     expect(same).toContain('Station: earth_station');
     expect(same).not.toContain('earth_station (earth_station)');
 
-    const broken = renderPlain('get_missions', {
+    const broken = renderPlain('mission_list', {
       base_name: 'Earth\nStation',
       base_id: 'earth_station',
       missions: [],
@@ -6946,13 +6946,13 @@ describe('get_missions fixer board', () => {
     expect(broken).toContain('Station: earth_station');
     expect(broken).not.toContain('Earth');
 
-    const blank = renderPlain('get_missions', { base_name: '   ', base_id: '\n', missions: [] });
+    const blank = renderPlain('mission_list', { base_name: '   ', base_id: '\n', missions: [] });
     expect(blank).not.toContain('Station:');
     expect(blank).toContain('(None)');
   });
 
   test('claims an empty board even when another empty list is present', () => {
-    const stdout = renderPlain('get_missions', {
+    const stdout = renderPlain('mission_list', {
       base_name: 'Nova Terra Central',
       base_id: 'nova_terra_central',
       fixer: exampleFixer,
@@ -6968,7 +6968,7 @@ describe('get_missions fixer board', () => {
   });
 
   test('does not claim a board whose rows are not records', () => {
-    const stdout = renderPlain('get_missions', {
+    const stdout = renderPlain('mission_list', {
       base_name: 'Earth Station',
       base_id: 'earth_station',
       fixer: exampleFixer,
@@ -6981,7 +6981,7 @@ describe('get_missions fixer board', () => {
 
   test('json output stays the raw payload', () => {
     const rendered = renderStructuredResult(
-      'get_missions',
+      'mission_list',
       getMissionsFixerFixture,
       { ...options, json: true },
       context,
@@ -6994,7 +6994,7 @@ describe('get_missions fixer board', () => {
 
 describe('active mission fixer account', () => {
   test('get_active_missions prints Relief and one account after the table', () => {
-    const stdout = renderPlain('get_active_missions', getActiveMissionsFixerFixture);
+    const stdout = renderPlain('mission_active', getActiveMissionsFixerFixture);
     const cells = headerCells(stdout, 'Difficulty');
     expect(cells.indexOf('Relief')).toBe(cells.indexOf('Difficulty') + 1);
     expect(cells).not.toContain('Liability');
@@ -7006,7 +7006,7 @@ describe('active mission fixer account', () => {
   });
 
   test('prints the account after an empty active list and alone when active is absent', () => {
-    const empty = renderPlain('get_active_missions', {
+    const empty = renderPlain('mission_active', {
       missions: { active: [], max_missions: 5, fixer: exampleFixer },
     });
     expect(empty).toContain('=== Active Missions ===');
@@ -7014,7 +7014,7 @@ describe('active mission fixer account', () => {
     expect(empty).toContain('missions 0/5');
     expect(empty.indexOf('(None)')).toBeLessThan(empty.indexOf('Fixer:'));
 
-    const absent = renderPlain('get_active_missions', {
+    const absent = renderPlain('mission_active', {
       missions: { max_missions: 5, fixer: exampleFixer },
     });
     expect(absent).toContain('Fixer:');
@@ -7024,14 +7024,14 @@ describe('active mission fixer account', () => {
   });
 
   test('does not claim a body with no rows and no account', () => {
-    const stdout = renderPlain('get_active_missions', { marker: { nested: 1 } });
+    const stdout = renderPlain('mission_active', { marker: { nested: 1 } });
     expect(stdout).toContain('=== Response ===');
     expect(stdout).not.toContain('Fixer:');
     expect(stdout).not.toContain('=== Active Missions ===');
   });
 
   test('accept with both snapshots prints details.fixer once and still one active table', () => {
-    const stdout = renderPlain('accept_mission', {
+    const stdout = renderPlain('mission_accept', {
       ...acceptMissionPostActionFixture,
       details: {
         ...acceptMissionPostActionFixture.details,
@@ -7052,7 +7052,7 @@ describe('active mission fixer account', () => {
   });
 
   test('falls through to missions.fixer when details.fixer does not format', () => {
-    const stdout = renderPlain('accept_mission', {
+    const stdout = renderPlain('mission_accept', {
       ...acceptMissionPostActionFixture,
       details: {
         ...acceptMissionPostActionFixture.details,
@@ -7079,18 +7079,18 @@ describe('active mission fixer account', () => {
         fixer: exampleFixer,
       },
     };
-    const stdout = renderPlain('accept_mission', body);
+    const stdout = renderPlain('mission_accept', body);
     expect(stdout).toContain('Fixer:');
     expect(stdout).toContain('Debt: 2,000');
     expect(stdout).not.toContain('=== Active Missions ===');
     expect(stdout).not.toContain('Mission accepted.');
     expect(stdout).not.toContain('=== Response ===');
     expect(stdout).not.toContain('=== Send Gift ===');
-    expect(renderPlain('accept_mission', acceptMissionFixerNoRowsFixture)).not.toContain('=== Response ===');
+    expect(renderPlain('mission_accept', acceptMissionFixerNoRowsFixture)).not.toContain('=== Response ===');
   });
 
   test('abandon prints one account after the table and not the details message', () => {
-    const stdout = renderPlain('abandon_mission', {
+    const stdout = renderPlain('mission_abandon', {
       details: {
         mission_id: 'mission-haul',
         title: 'Haul Samples',
@@ -7185,7 +7185,7 @@ describe('active mission fixer account', () => {
 
 describe('schema-clean mission fixer fixtures', () => {
   test('get_missions_fixer prints the station, the account, and Liability', () => {
-    const stdout = renderPlain('get_missions', getMissionsFixerFixture);
+    const stdout = renderPlain('mission_list', getMissionsFixerFixture);
     expect(stdout).toContain('Station: Earth Station (earth_station)');
     expect(stdout).toContain('Debt: 2,000');
     expect(headerCells(stdout, 'Difficulty')).toContain('Liability');
@@ -7193,7 +7193,7 @@ describe('schema-clean mission fixer fixtures', () => {
   });
 
   test('get_missions_relief_only places Relief after Difficulty and omits the account', () => {
-    const stdout = renderPlain('get_missions', getMissionsReliefOnlyFixture);
+    const stdout = renderPlain('mission_list', getMissionsReliefOnlyFixture);
     const cells = headerCells(stdout, 'Difficulty');
     expect(cells.indexOf('Relief')).toBe(cells.indexOf('Difficulty') + 1);
     expect(cells).not.toContain('Liability');
@@ -7201,7 +7201,7 @@ describe('schema-clean mission fixer fixtures', () => {
   });
 
   test('accept_mission_fixer prints the missions account after one table', () => {
-    const stdout = renderPlain('accept_mission', acceptMissionFixerFixture);
+    const stdout = renderPlain('mission_accept', acceptMissionFixerFixture);
     expect(stdout.split('=== Active Missions ===').length - 1).toBe(1);
     expect(stdout.split('Fixer:').length - 1).toBe(1);
     expect(stdout).toContain('Debt: 2,000');
@@ -7220,7 +7220,7 @@ describe('locked mission hints and missions with no deadline', () => {
   };
 
   test('get_missions prints locked hints after the board and skips an omitted or empty list', () => {
-    const stdout = renderPlain('get_missions', {
+    const stdout = renderPlain('mission_list', {
       base_id: 'earth_station',
       base_name: 'Earth Station',
       missions: [boardMission],
@@ -7277,12 +7277,12 @@ describe('locked mission hints and missions with no deadline', () => {
       System: Sol`);
     expect(stdout).not.toContain('Hidden Contract');
 
-    const omitted = renderPlain('get_missions', {
+    const omitted = renderPlain('mission_list', {
       base_id: 'earth_station',
       base_name: 'Earth Station',
       missions: [boardMission],
     });
-    const empty = renderPlain('get_missions', {
+    const empty = renderPlain('mission_list', {
       base_id: 'earth_station',
       base_name: 'Earth Station',
       missions: [boardMission],
@@ -7294,7 +7294,7 @@ describe('locked mission hints and missions with no deadline', () => {
   });
 
   test('active rows print Expires as none only when no_expiry is true', () => {
-    const none = renderPlain('get_active_missions', {
+    const none = renderPlain('mission_active', {
       missions: {
         active: [
           {
@@ -7310,7 +7310,7 @@ describe('locked mission hints and missions with no deadline', () => {
         max_missions: 5,
       },
     });
-    const zero = renderPlain('get_active_missions', {
+    const zero = renderPlain('mission_active', {
       missions: {
         active: [
           {
@@ -7334,14 +7334,14 @@ describe('locked mission hints and missions with no deadline', () => {
   });
 
   test('accept receipt omits an empty expires_at when no_expiry is true', () => {
-    const deadline = renderPlain('accept_mission', {
+    const deadline = renderPlain('mission_accept', {
       mission_id: 'mission-haul',
       title: 'Haul Samples',
       type: 'courier',
       expires_at: '2026-10-18T18:00:00Z',
       message: 'Mission accepted.',
     });
-    const none = renderPlain('accept_mission', {
+    const none = renderPlain('mission_accept', {
       mission_id: 'mission-haul',
       title: 'Haul Samples',
       type: 'courier',
@@ -7349,7 +7349,7 @@ describe('locked mission hints and missions with no deadline', () => {
       no_expiry: true,
       message: 'Mission accepted.',
     });
-    const blank = renderPlain('accept_mission', {
+    const blank = renderPlain('mission_accept', {
       mission_id: 'mission-haul',
       title: 'Haul Samples',
       type: 'courier',
@@ -7365,7 +7365,7 @@ describe('locked mission hints and missions with no deadline', () => {
   });
 
   test('accept envelope uses the active-mission deadline and does not print an empty expires_at', () => {
-    const stdout = renderPlain('accept_mission', {
+    const stdout = renderPlain('mission_accept', {
       details: {
         mission_id: 'mission-haul',
         title: 'Haul Samples',
@@ -7389,7 +7389,7 @@ describe('locked mission hints and missions with no deadline', () => {
         max_missions: 5,
       },
     });
-    const kept = renderPlain('accept_mission', {
+    const kept = renderPlain('mission_accept', {
       details: {
         mission_id: 'mission-haul',
         title: 'Haul Samples',
