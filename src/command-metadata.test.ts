@@ -1356,6 +1356,25 @@ describe('command metadata', () => {
     expect(help).not.toContain('chat.emergency');
   });
 
+  test('distress_signal help documents a non-leader in_fleet tow', () => {
+    const config = COMMANDS.distress_signal;
+    expect(config).toBeDefined();
+    if (!config) throw new Error('distress_signal command is missing from COMMANDS');
+
+    const rule =
+      'A non-leader tow fails with in_fleet (gameserver 0.738.1). Run fleet leave first if that pilot wants a tow. The Galactic Salvage Authority does not tow an offline non-leader because the fleet carries that ship, so after a fleet jump that member is not flagged as docked at the station they left. The client does not decide who leads the fleet, does not refuse the call, and does not clear a dock flag. Docked output stays the sent docked_at.';
+    expect(config.description).toContain('cannot call a tow while held or in a battle');
+    expect(config.description).toContain(rule);
+    expect(CURATED_COMMAND_DESCRIPTIONS.distress_signal).toBe(config.description);
+    expect(config.description).not.toContain('`');
+
+    const help = captureHelp('distress_signal');
+    expect(help).toContain('cannot call a tow while held or in a battle');
+    expect(help).toContain(rule);
+    expect(help).toContain('gameserver 0.738.1');
+    expect(help).not.toContain('`');
+  });
+
   test('accept_mission help documents claiming a distress rescue from anywhere', () => {
     const config = COMMANDS.mission_accept;
     expect(config).toBeDefined();

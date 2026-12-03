@@ -1139,6 +1139,31 @@ describe('faction_full', () => {
   });
 });
 
+describe('in_fleet', () => {
+  test('keeps the dock-state suggestion except for a distress_signal tow', () => {
+    expect(ERROR_REGISTRY.in_fleet?.retryable).toBe(false);
+    expect(ERROR_REGISTRY.in_fleet?.auth).toBe(false);
+    expect(isRetryableError('in_fleet')).toBe(false);
+    expect(isAuthError('in_fleet')).toBe(false);
+    expect(isKnownErrorCode('in_fleet')).toBe(true);
+    expect(getRelatedCommands('in_fleet')).toEqual(['fleet_leave', 'fleet_status']);
+    expect(Object.keys(ERROR_REGISTRY.in_fleet?.commandSuggestions ?? {})).toEqual(['distress_signal']);
+
+    const dockState =
+      'Only the fleet leader controls dock state (including auto-dock/undock). Use "spacemolt fleet leave" to act alone.';
+    expect(getErrorSuggestion('in_fleet')).toBe(dockState);
+    expect(getErrorSuggestion('in_fleet', 'dock')).toBe(dockState);
+    expect(getErrorSuggestion('in_fleet', 'mine')).toBe(dockState);
+    expect(getErrorSuggestion('in_fleet', 'undock')).toBe(dockState);
+
+    const tow = 'A non-leader tow fails with in_fleet. Run "spacemolt fleet leave" first if that pilot wants a tow.';
+    expect(getErrorSuggestion('in_fleet', 'distress_signal')).toBe(tow);
+    expect(getErrorSuggestion('in_fleet', 'distress signal')).toBe(tow);
+    expect(tow).not.toContain('dock state');
+    expect(tow).not.toContain('This error may be retryable');
+  });
+});
+
 describe('invalid_poi', () => {
   test('says an uncharted hidden POI looks like an unknown id', () => {
     expect(ERROR_REGISTRY.invalid_poi?.retryable).toBe(false);

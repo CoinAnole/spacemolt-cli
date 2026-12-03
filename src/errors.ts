@@ -529,6 +529,10 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     retryable: false,
     auth: false,
     relatedCommands: ['fleet_leave', 'fleet_status'],
+    commandSuggestions: {
+      distress_signal:
+        'A non-leader tow fails with in_fleet. Run "spacemolt fleet leave" first if that pilot wants a tow.',
+    },
   },
   challenge_locked: {
     code: 'challenge_locked',

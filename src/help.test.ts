@@ -3451,6 +3451,31 @@ describe('help output branches', () => {
     expect(output).toContain('Suggestion:');
     expect(output).toContain('fleet leader');
     expect(output).toContain('spacemolt fleet leave');
+    expect(output).toContain('controls dock state');
+    expect(output).not.toContain('non-leader tow');
+  });
+
+  test('displayError gives distress_signal in_fleet a non-leader tow suggestion', () => {
+    const message = 'Only the fleet leader can change dock state while in a fleet.';
+    const capture = captureWriter();
+    displayError('distress_signal', { code: 'in_fleet', message }, { context: displayErrorContext(capture.writer) });
+
+    const output = capture.stderr.join('\n');
+    expect(output).toContain(`Error [in_fleet]: ${message}`);
+    expect(output).toContain('Suggestion:');
+    expect(output).toContain('A non-leader tow fails with in_fleet');
+    expect(output).toContain('spacemolt fleet leave');
+    expect(output).not.toContain('This error may be retryable.');
+    const suggestion = output.split('\n').find((line) => line.includes('Suggestion:'));
+    expect(suggestion).toContain('fleet leave');
+    expect(suggestion).not.toContain('controls dock state');
+
+    const grouped = captureWriter();
+    displayError('distress signal', { code: 'in_fleet', message }, { context: displayErrorContext(grouped.writer) });
+    const groupedOutput = grouped.stderr.join('\n');
+    expect(groupedOutput).toContain(`Error [in_fleet]: ${message}`);
+    expect(groupedOutput).toContain('A non-leader tow fails with in_fleet');
+    expect(groupedOutput.split('\n').find((line) => line.includes('Suggestion:'))).not.toContain('controls dock state');
   });
 
   test('displayError gives station_under_attack a wait-then-retry suggestion', () => {
