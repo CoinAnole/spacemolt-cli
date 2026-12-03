@@ -3119,6 +3119,10 @@ function previewOk(
       if (action === 'travel' || action === 'jump') {
         const destination = transitDestinationDetail(headline, data);
         if (destination !== undefined) details.push(destination);
+        if (action === 'jump') {
+          const fuel = formatFiniteNumberAsSent(data.fuel);
+          if (fuel !== undefined && !headline.includes(`fuel ${fuel}`)) details.push(`fuel ${fuel}`);
+        }
       } else {
         const destination = safeScalar(data.destination);
         if (destination !== undefined && !headline.includes(String(destination))) {

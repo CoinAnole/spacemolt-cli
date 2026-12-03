@@ -4140,6 +4140,150 @@ describe('notification formatting', () => {
         expect(preview.headline).not.toContain('Lacaille 9352');
       });
 
+      test('a jump departure prints finite fuel, including 0, and skips a headline that already says it', () => {
+        const started = formatNotificationPreview(
+          note('ok', {
+            action: 'Jump',
+            message: 'Jump started.',
+            destination: 'lacaille_9352',
+            destination_name: 'Lacaille 9352',
+            fuel: 40,
+            fuel_cost: 8,
+            max_fuel: 100,
+          }),
+        );
+        expect(started.tag).toBe('OK');
+        expect(started.headline).toBe('Jump started.');
+        expect(started.details).toEqual(['→ Lacaille 9352 (lacaille_9352)', 'fuel 40']);
+        expect(started.details).not.toContain('Use: get_status');
+
+        const zero = formatNotificationPreview(
+          note('ok', { action: 'jump', destination: 'sol', destination_name: 'Sol', fuel: 0 }),
+        );
+        expect(zero.headline).toBe('jump');
+        expect(zero.details).toEqual(['→ Sol (sol)', 'fuel 0']);
+
+        const negativeZero = formatNotificationPreview(note('ok', { action: 'jump', fuel: -0 }));
+        expect(negativeZero.headline).toBe('jump');
+        expect(negativeZero.details).toEqual(['fuel 0']);
+
+        const fraction = formatNotificationPreview(
+          note('ok', { action: 'jump', message: 'Jump started.', fuel: 11.25 }),
+        );
+        expect(fraction.headline).toBe('Jump started.');
+        expect(fraction.details).toEqual(['fuel 11.25']);
+
+        const already = formatNotificationPreview(
+          note('ok', {
+            action: 'jump',
+            message: 'Departing with fuel 40.',
+            destination: 'lacaille_9352',
+            destination_name: 'Lacaille 9352',
+            fuel: 40,
+          }),
+        );
+        expect(already.headline).toBe('Departing with fuel 40.');
+        expect(already.details).toEqual(['→ Lacaille 9352 (lacaille_9352)']);
+
+        const numberOnly = formatNotificationPreview(
+          note('ok', { action: 'jump', message: 'Departing, 40 left.', fuel: 40 }),
+        );
+        expect(numberOnly.headline).toBe('Departing, 40 left.');
+        expect(numberOnly.details).toEqual(['fuel 40']);
+
+        const notification = note('ok', {
+          action: 'jump',
+          message: 'Jump started.',
+          destination: 'lacaille_9352',
+          destination_name: 'Lacaille 9352',
+          fuel: 40,
+        });
+        const output = stripAnsi(formatNotification(notification, { noTimestamp: true }).join('\n'));
+        expect(output).toContain('[OK]');
+        expect(output).toContain('Jump started.');
+        expect(output).toContain('fuel 40');
+        expect(output).not.toContain('Use: get_status');
+        expectNoDiagnosticTokens(`${started.headline}\n${started.details.join('\n')}\n${output}`);
+      });
+
+      test('an omitted, non-number, or non-finite jump fuel adds nothing', () => {
+        const omitted = formatNotificationPreview(
+          note('ok', { action: 'jump', message: 'Jump started.', destination: 'sol' }),
+        );
+        expect(omitted.headline).toBe('Jump started.');
+        expect(omitted.details).toEqual(['→ sol']);
+
+        for (const fuel of [Number.NaN, Number.POSITIVE_INFINITY, '40', null, {}, true, 40n] as const) {
+          const preview = formatNotificationPreview(
+            note('ok', { action: 'jump', message: 'Jump started.', destination: 'sol', fuel }),
+          );
+          expect(preview.headline).toBe('Jump started.');
+          expect(preview.details).toEqual(['→ sol']);
+          expect(preview.details.join('\n')).not.toContain('fuel');
+        }
+      });
+
+      test('travel, arrival, fleet_jump, and the system jump line do not print departure fuel', () => {
+        const travel = formatNotificationPreview(
+          note('ok', { action: 'travel', destination: 'sol_earth', destination_name: 'Earth', fuel: 40 }),
+        );
+        expect(travel.headline).toBe('travel');
+        expect(travel.details).toEqual(['→ Earth (sol_earth)']);
+        expect(travel.details.join('\n')).not.toContain('fuel');
+
+        const arrived = formatNotificationPreview(
+          note('ok', { action: 'arrived', poi: 'Earth', poi_id: 'sol_earth', fuel: 0 }),
+        );
+        expect(arrived.headline).toBe('Arrived; POI Earth (sol_earth)');
+        expect(arrived.details).toEqual([]);
+        expect(arrived.headline).not.toContain('fuel');
+
+        const jumped = formatNotificationPreview(
+          note('ok', { action: 'jumped', system: 'Alpha Centauri', system_id: 'alpha_centauri', fuel: 40 }),
+        );
+        expect(jumped.headline).toBe('Jumped; system Alpha Centauri (alpha_centauri)');
+        expect(jumped.details).toEqual([]);
+        expect(jumped.headline).not.toContain('fuel');
+
+        const pathfinder = formatNotificationPreview(
+          note('ok', { action: 'pathfinder_arrival', system: 'Procyon', fuel: 11.25 }),
+        );
+        expect(pathfinder.headline).toBe('Pathfinder arrival; system Procyon');
+        expect(pathfinder.details).toEqual([]);
+        expect(pathfinder.headline).not.toContain('fuel');
+
+        const fleet = formatNotificationPreview(
+          note('ok', {
+            action: 'fleet_jump',
+            message: 'Your fleet is jumping.',
+            destination: 'lacaille_9352',
+            destination_name: 'Lacaille 9352',
+            arrival_tick: 900,
+            bearing: 45,
+            fuel: 40,
+            fuel_cost: 8,
+          }),
+        );
+        expect(fleet.tag).toBe('FLEET');
+        expect(fleet.headline).toBe('Your fleet is jumping.');
+        expect(fleet.details).toEqual(['→ Lacaille 9352 (lacaille_9352)', 'arrival tick 900', 'bearing 45']);
+        expect(fleet.details.join('\n')).not.toContain('fuel');
+
+        const system = formatNotificationPreview(
+          note('system', {
+            action: 'jump',
+            destination: 'lacaille_9352',
+            arrival_tick: 1433950,
+            fuel: 40,
+            fuel_cost: 8,
+          }),
+        );
+        expect(system.tag).toBe('SYSTEM');
+        expect(system.headline).toBe('jump → lacaille_9352 (arrival tick 1433950)');
+        expect(system.details).toEqual([]);
+        expect(system.headline).not.toContain('fuel');
+      });
+
       test('a newline in destination_name keeps only the first line', () => {
         const preview = formatNotificationPreview(
           note('ok', {
