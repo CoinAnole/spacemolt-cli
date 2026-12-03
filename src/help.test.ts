@@ -2781,8 +2781,16 @@ describe('help output branches', () => {
         expect(output).toContain('before boarding');
         expect(output).not.toContain('seller must refit');
         expect(output).toContain('A garage claim needs no shipyard.');
-        expect(output).toContain('A stored-ship swap at a station still requires shipyard service.');
+        expect(output).toContain('A stored-ship swap does not require shipyard service.');
+        expect(output).toContain(
+          'Cargo moves to station storage, or stays aboard the parked ship when the station has no storage.',
+        );
+        expect(output).toContain(
+          'At a station, cargo from your current ship moves to station storage, or stays aboard the parked ship when the station has no storage.',
+        );
+        expect(output).not.toContain('requires shipyard service');
         expect(output).toContain('No shipyard is required for that swap.');
+        expect(output).toContain('each ship keeps its cargo, modules, and crew');
         expect(output).toContain('the member holds its personal achievement');
         expect(output).toContain('the faction holds its faction achievement');
         expect(output).toContain('the member leads the faction');

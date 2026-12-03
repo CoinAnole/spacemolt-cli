@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `switch_ship` help says a stored-ship swap does not require shipyard service. Cargo moves to station storage, or stays aboard the parked ship when the station has no storage. A garage claim needs no shipyard. An undocked carrier-bay swap keeps each ship's cargo, modules, and crew and needs no shipyard. The client does not check for a shipyard, does not check for storage, and does not move cargo locally. No service list is added for a station without a shipyard (gameserver 0.740.1).
+
 ## 2.11.0 — 2026-11-30
 
 Large release since **2.10.0** (2026-10-24). Bundled OpenAPI metadata tracks gameserver through **v0.735.1**.
