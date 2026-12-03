@@ -2898,6 +2898,8 @@ describe('help output branches', () => {
     expect(generatedSection).not.toContain('facility_reset_contraband');
     expect(generatedSection).not.toContain('station set_contraband');
     expect(generatedSection).not.toContain('station reset_contraband');
+    expect(generatedSection).not.toContain('facility set_upkeep_bucket');
+    expect(generatedSection).not.toContain('facility_set_upkeep_bucket');
   });
 
   test('showFullHelp emphasizes local help command discovery before server help', () => {

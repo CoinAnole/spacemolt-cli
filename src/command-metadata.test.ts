@@ -5110,11 +5110,73 @@ describe('command metadata', () => {
     expect(COMMANDS.station_info?.description).toContain('not treated as no');
     expect(COMMANDS.station_info?.description).toContain('Upkeep short');
     expect(COMMANDS.station_info?.description).toContain('in key order');
+    expect(COMMANDS.station_info?.description).toContain('Upkeep bucket');
+    expect(COMMANDS.station_info?.description).toContain('An omitted line means faction main storage');
     expect(COMMANDS.get_base?.description).not.toContain('Upkeep short');
+    expect(COMMANDS.get_base?.description).not.toContain('Upkeep bucket');
     expect(COMMANDS.get_base?.description).toContain('one Jump gate line');
     expect(COMMANDS.get_base?.description).toContain('An outpost without gate is not a gate');
     expect(COMMANDS.get_base?.description).not.toContain('allies only');
     expect(COMMANDS.found_gate_site?.description).not.toContain('allies only');
+  });
+
+  test('station set_upkeep_bucket claims the facility route and stays a named field', () => {
+    const action = BUNDLED_COMMAND_REGISTRY.commandGroups.station?.actions.set_upkeep_bucket;
+    const config = action?.config;
+    const generated = GENERATED_API_ROUTES['POST /api/v2/spacemolt_facility/set_upkeep_bucket'];
+    expect(action?.command).toBe('station_set_upkeep_bucket');
+    expect(action?.displayName).toBe('station set_upkeep_bucket');
+    expect(config?.category).toBe('Station management');
+    expect(config?.usage).toBe('[bucket=...]');
+    expect(config?.args).toEqual([]);
+    expect(config?.required).toBeUndefined();
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.station_set_upkeep_bucket?.positionals).toEqual([]);
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.station_set_upkeep_bucket?.schemaExtensions).toBeUndefined();
+    expect(config?.route).toEqual({
+      tool: 'spacemolt_facility',
+      action: 'set_upkeep_bucket',
+      method: 'POST',
+    });
+    expect(config?.stateSections).toEqual(['location']);
+    expect(config?.schema?.bucket?.type).toBe('string');
+    expect(config?.schema?.bucket?.description).toBe(generated?.schema?.bucket?.description);
+    expect(config?.discoverWith).toEqual(['station_info']);
+    expect(config?.seeAlso).toEqual(['station_info']);
+    const phrases = [
+      'traders cannot spend the upkeep stock',
+      'facility upkeep and turret reloads draw only from that bucket',
+      'bucket name or id',
+      'Omit bucket, or send it empty',
+      'faction main storage',
+      'being dismantled or is gone',
+      'manage_bases',
+      "docked at your faction's station",
+      'does not resolve a name to an id',
+      'does not check the bucket, the permission, or the dock',
+      'does not refuse the call',
+      'The server message prints as sent',
+    ];
+    const help = captureHelp('station set_upkeep_bucket');
+    for (const text of [config?.description, help]) {
+      for (const phrase of phrases) expect(text).toContain(phrase);
+    }
+    expect(help).toContain('spacemolt station set_upkeep_bucket [bucket=...]');
+    expect(help).toContain('bucket=BuildMat');
+    expect(help).toContain('bucket=');
+    expect(help).not.toContain('<bucket>');
+    expect(help).not.toContain('station_set_upkeep_bucket');
+    expect(config?.description).not.toContain('`');
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.set_upkeep_bucket).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.facility_set_upkeep_bucket).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.facility_set_upkeep_bucket).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.station_set_upkeep_bucket).toBeUndefined();
+    expect(COMMANDS.station_set_upkeep_bucket).toBeDefined();
+    const info = captureHelp('station info');
+    expect(info).toContain('Upkeep bucket');
+    expect(info).toContain('An omitted line means faction main storage');
+    expect(info).toContain('name (id)');
+    expect(info).toContain('is not the words main storage');
+    expect(COMMANDS.get_base?.description).not.toContain('Upkeep bucket');
   });
 
   test('storage deposit/withdraw help documents auto-docking, fleets, special targets, and ship towing', () => {

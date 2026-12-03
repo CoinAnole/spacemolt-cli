@@ -1706,6 +1706,30 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(validateInternalRequiredArgs('station_reset_contraband', {})).toBeNull();
   });
 
+  test('station set_upkeep_bucket sends a named bucket and does not take a positional', () => {
+    expect(parseInternalOk(['station_set_upkeep_bucket']).payload).toEqual({});
+    expect(parseInternalOk(['station_set_upkeep_bucket', 'bucket=BuildMat']).payload).toEqual({
+      bucket: 'BuildMat',
+    });
+    expect(parseInternalOk(['station_set_upkeep_bucket', 'bucket=']).payload).toEqual({ bucket: '' });
+    expect(
+      convertInternalPayloadTypes(
+        parseInternalOk(['station_set_upkeep_bucket', 'bucket=']).payload,
+        'station_set_upkeep_bucket',
+      ),
+    ).toEqual({ bucket: '' });
+    expect(validatePayloadAgainstSchema('station_set_upkeep_bucket', { bucket: '' }, internalCommandRegistry)).toEqual(
+      [],
+    );
+    expect(validateInternalRequiredArgs('station_set_upkeep_bucket', {})).toBeNull();
+    const positional = parseInternalArgs(['station_set_upkeep_bucket', 'BuildMat']);
+    expect(positional.ok).toBe(false);
+    if (!positional.ok) {
+      expect(positional.errors.some((error) => error.field === 'id')).toBe(true);
+      expect(positional.errors.some((error) => error.field === 'bucket')).toBe(false);
+    }
+  });
+
   test('pay_bounty accepts id/source positionals and empire aliases', () => {
     expect(parseOk(['pay_bounty', 'solarian']).payload).toEqual({ id: 'solarian' });
     expect(parseOk(['pay_bounty', 'solarian', 'faction']).payload).toEqual({

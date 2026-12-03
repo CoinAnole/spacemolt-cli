@@ -601,6 +601,13 @@ export function emitStationConfig(result: Record<string, unknown>): boolean {
   emitIdList('Allowed factions', result.allowed_factions);
   emitIdList('Banned players', result.banned_players, playerIdWithUsername);
   emitServiceAccess(result.service_access);
+  const upkeepName = isPrintableId(result.upkeep_bucket_name) ? result.upkeep_bucket_name : undefined;
+  const upkeepId = isPrintableId(result.upkeep_bucket_id) ? result.upkeep_bucket_id : undefined;
+  if (upkeepName && upkeepId) {
+    emitLine(upkeepName === upkeepId ? `Upkeep bucket: ${upkeepName}` : `Upkeep bucket: ${upkeepName} (${upkeepId})`);
+  } else if (upkeepName || upkeepId) {
+    emitLine(`Upkeep bucket: ${upkeepName ?? upkeepId}`);
+  }
   emitStationJumpGate(result.gate);
 
   if (typeof result.message === 'string') {

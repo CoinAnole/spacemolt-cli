@@ -3501,6 +3501,115 @@ test('get_base prints one jump gate line and does not treat every outpost as a g
   expect(unnamed).not.toContain('Jump gate');
 });
 
+test('station info prints the upkeep bucket after service access and before the jump gate', () => {
+  const both = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoContrabandFixture,
+      gate: {
+        ...buildingJumpGate,
+        upkeep_bucket_id: 'gate-bucket',
+        upkeep_bucket_name: 'Gate Stock',
+      },
+      upkeep_bucket_id: 'bucket-1',
+      upkeep_bucket_name: 'BuildMat',
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(both).toContain('Service access:');
+  expect(both).toContain('Upkeep bucket: BuildMat (bucket-1)');
+  expect(both).toContain('Jump gate:');
+  expect(both.indexOf('Upkeep bucket:')).toBeGreaterThan(both.lastIndexOf('Service access:'));
+  expect(both.indexOf('Jump gate:')).toBeGreaterThan(both.indexOf('Upkeep bucket:'));
+  expect(both).not.toContain('Gate Stock');
+  expect(both).not.toContain('gate-bucket');
+  expect(both).not.toContain('main storage');
+
+  const same = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoContrabandFixture,
+      upkeep_bucket_id: ' BuildMat ',
+      upkeep_bucket_name: ' BuildMat ',
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(same).toContain('Upkeep bucket:  BuildMat ');
+  expect(same).not.toContain('BuildMat (');
+  expect(same).not.toContain('main storage');
+
+  const nameOnly = renderStructuredResult(
+    'station_info',
+    { ...stationInfoContrabandFixture, upkeep_bucket_name: 'BuildMat' },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(nameOnly).toContain('Upkeep bucket: BuildMat');
+  expect(nameOnly).not.toContain('Upkeep bucket: BuildMat (');
+
+  const idOnly = renderStructuredResult(
+    'station_info',
+    { ...stationInfoContrabandFixture, upkeep_bucket_id: 'bucket-1', upkeep_bucket_name: '   ' },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(idOnly).toContain('Upkeep bucket: bucket-1');
+  expect(idOnly).not.toContain('Upkeep bucket: bucket-1 (');
+  expect(idOnly).not.toContain('main storage');
+
+  for (const fields of [
+    {},
+    { upkeep_bucket_id: '', upkeep_bucket_name: '' },
+    { upkeep_bucket_id: '   ', upkeep_bucket_name: ' \t ' },
+    { upkeep_bucket_id: 1, upkeep_bucket_name: null },
+    { upkeep_bucket_id: 'bad\nid', upkeep_bucket_name: 'bad\nname' },
+    { upkeep_bucket_name: false },
+  ]) {
+    const quiet = renderStructuredResult(
+      'station_info',
+      { ...stationInfoContrabandFixture, ...fields },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(quiet).toContain('Service access:');
+    expect(quiet).not.toContain('Upkeep bucket');
+    expect(quiet).not.toContain('main storage');
+  }
+
+  const fromGate = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoContrabandFixture,
+      gate: { ...buildingJumpGate, upkeep_bucket_id: 'bucket-1', upkeep_bucket_name: 'BuildMat' },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(fromGate).toContain('Jump gate:');
+  expect(fromGate).not.toContain('Upkeep bucket');
+  expect(fromGate).not.toContain('BuildMat');
+
+  const base = renderStructuredResult(
+    'get_base',
+    {
+      ...baseFixture,
+      upkeep_bucket_id: 'bucket-1',
+      upkeep_bucket_name: 'BuildMat',
+      base: {
+        ...baseFixture.base,
+        upkeep_bucket_id: 'bucket-1',
+        upkeep_bucket_name: 'BuildMat',
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(base).not.toContain('Upkeep bucket');
+  expect(base).not.toContain('BuildMat');
+});
+
 test('station info lists upkeep short only on a built jump gate', () => {
   const short = renderStructuredResult(
     'station_info',

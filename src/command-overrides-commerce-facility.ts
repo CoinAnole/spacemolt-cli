@@ -1150,7 +1150,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   station_info: {
     description:
-      "Show the current configuration for your faction's station or outpost. Table output prints Base ID, access, fees, dock lists, build_access, and the contraband policy. Contraband mode and Contraband items use the same lines as get_base. default uses the general rules. custom replaces them with the item ids. Null items are the default rules. An empty list in custom mode allows all items. Smuggling skill still bypasses listed items. Empire customs still apply in empire territory, including aboard a mobile base. Change the list with station set_contraband. station reset_contraband restores the default rules. When gate is an object, table output prints a Jump gate block: far system name and id, online, faction only, allies only, toll including 0, built, partner built, and partner base id when sent. Allies only prints yes or no when allies_only is a boolean, including false, after faction only. An omitted allies_only prints nothing and is not treated as no. While phase is a number it prints phase, phase name, phases total, cycles done, cycles, labor per cycle including 0, and materials left as item id and quantity including 0. An empty or omitted materials object prints nothing. When built is true, entangler due and upkeep cycles covered print when those keys are numbers, including 0. Upkeep short lists each kept upkeep_short entry as item id and quantity, including 0, in key order. An omitted key, a non-object, or an object with no kept line prints nothing. It does not print when built is not true. An omitted gate prints nothing.",
+      "Show the current configuration for your faction's station or outpost. Table output prints Base ID, access, fees, dock lists, build_access, and the contraband policy. Contraband mode and Contraband items use the same lines as get_base. default uses the general rules. custom replaces them with the item ids. Null items are the default rules. An empty list in custom mode allows all items. Smuggling skill still bypasses listed items. Empire customs still apply in empire territory, including aboard a mobile base. Change the list with station set_contraband. station reset_contraband restores the default rules. After service access and before the jump gate, table output prints Upkeep bucket from upkeep_bucket_id and upkeep_bucket_name. It uses the same printable-id rule as the other station config ids. When both print and differ, it prints name (id). When they are the same, it prints that text once. When only one prints, it prints that one. An omitted key, a blank or whitespace-only string, or a non-string prints nothing and is not the words main storage. An omitted line means faction main storage. It does not read those fields from the gate object. When gate is an object, table output prints a Jump gate block: far system name and id, online, faction only, allies only, toll including 0, built, partner built, and partner base id when sent. Allies only prints yes or no when allies_only is a boolean, including false, after faction only. An omitted allies_only prints nothing and is not treated as no. While phase is a number it prints phase, phase name, phases total, cycles done, cycles, labor per cycle including 0, and materials left as item id and quantity including 0. An empty or omitted materials object prints nothing. When built is true, entangler due and upkeep cycles covered print when those keys are numbers, including 0. Upkeep short lists each kept upkeep_short entry as item id and quantity, including 0, in key order. An omitted key, a non-object, or an object with no kept line prints nothing. It does not print when built is not true. An omitted gate prints nothing.",
     example: 'spacemolt station_info',
     discoverWith: ['get_status', 'get_base'],
     seeAlso: [
@@ -1268,6 +1268,17 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/set_repair_price',
     positionals: ['price'],
+  },
+  station_set_upkeep_bucket: {
+    usage: '[bucket=...]',
+    description:
+      "Pick one Storage Extension bucket for facility upkeep so traders cannot spend the upkeep stock. When a bucket is set, facility upkeep and turret reloads draw only from that bucket. bucket is that bucket name or id. Omit bucket, or send it empty, to use faction main storage again. If that Storage Extension is being dismantled or is gone, upkeep falls back to main storage. Requires manage_bases while docked at your faction's station. The client does not resolve a name to an id, does not check the bucket, the permission, or the dock, and does not refuse the call. The server message prints as sent.",
+    example: 'spacemolt station_set_upkeep_bucket bucket=BuildMat; spacemolt station_set_upkeep_bucket bucket=',
+    discoverWith: ['station_info'],
+    seeAlso: ['station_info'],
+    category: 'Station management',
+    apiRoute: 'POST /api/v2/spacemolt_facility/set_upkeep_bucket',
+    positionals: [],
   },
   facility_set_gate_access: {
     usage: '<access>',
