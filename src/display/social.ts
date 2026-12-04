@@ -1320,6 +1320,11 @@ function emitMobileBaseCommission(source: Record<string, unknown>): void {
   emitMobileBaseText('  ', 'Archetype', source.archetype_id);
 }
 
+function chatHistoryId(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value.trim();
+}
+
 function formatChatSender(message: Record<string, unknown>): string | undefined {
   const sender = message.sender ?? message.username ?? message.sender_name ?? message.sender_id;
   const verified = message.empire_official === true ? ' [empire_official]' : '';
@@ -1521,6 +1526,7 @@ export const socialFormatters = [
       if (!Array.isArray(r.messages)) return false;
       const rows = r.messages.filter(isRecord).map((message) => ({
         ...message,
+        chat_id: chatHistoryId(message.id),
         timestamp_preview: formatTimestampPreview(
           message.timestamp_utc ?? message.timestamp ?? message.created_at ?? message.sent_at,
         ),
@@ -1531,6 +1537,7 @@ export const socialFormatters = [
         'Messages',
         rows,
         [
+          ['Id', ['chat_id']],
           ['Timestamp', ['timestamp_preview', 'timestamp', 'created_at', 'sent_at']],
           ['Sender', ['sender_display', 'sender', 'username', 'sender_name']],
           ['Message', ['content', 'message', 'text']],

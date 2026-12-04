@@ -8313,6 +8313,77 @@ test('get_chat_history with has_more false does not print More messages availabl
   expect(stdout).not.toContain('More messages available.');
 });
 
+function chatHistoryStdout(messages: Array<Record<string, unknown>>): string {
+  const rendered = renderStructuredResult(
+    'get_chat_history',
+    { channel: 'local', has_more: false, messages },
+    options,
+    context,
+  );
+  expect(rendered.success).toBe(true);
+  return rendered.stdout.join('\n');
+}
+
+function chatHistoryRows(stdout: string): string[][] {
+  return stdout
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.includes(' | '))
+    .map((line) => line.split('|').map((cell) => cell.trim()));
+}
+
+test('get_chat_history prints Id before Timestamp and leaves a blank id empty', () => {
+  const stdout = chatHistoryStdout([
+    {
+      id: ' chat-1 ',
+      sender: 'Ibis',
+      content: 'Hello',
+      timestamp_utc: '2026-05-23T15:04:05.000Z',
+    },
+    {
+      id: '',
+      sender: 'Ada',
+      content: 'Blank',
+      timestamp_utc: '2026-05-23T15:04:06.000Z',
+    },
+    {
+      id: '   ',
+      sender: 'Bea',
+      content: 'Spaces',
+      timestamp_utc: '2026-05-23T15:04:07.000Z',
+    },
+    {
+      sender: 'Cy',
+      sender_id: 'player-secret',
+      content: 'Omitted',
+      timestamp_utc: '2026-05-23T15:04:08.000Z',
+    },
+    {
+      id: 12,
+      sender: 'Dee',
+      content: 'Number',
+      timestamp_utc: '2026-05-23T15:04:09.000Z',
+    },
+  ]);
+  const rows = chatHistoryRows(stdout);
+  expect(rows[0]).toEqual(['Id', 'Timestamp', 'Sender', 'Message']);
+  expect(rows[1]?.[0]).toBe('chat-1');
+  expect(rows[2]?.[0]).toBe('');
+  expect(rows[3]?.[0]).toBe('');
+  expect(rows[4]?.[0]).toBe('');
+  expect(rows[5]?.[0]).toBe('');
+  expect(rows[4]?.[2]).toBe('Cy');
+  expect(stdout).not.toContain('player-secret');
+  expect(stdout).not.toContain('report_message');
+
+  const blankOnly = chatHistoryRows(
+    chatHistoryStdout([{ id: '   ', sender: 'Ada', content: 'Blank', timestamp_utc: '2026-05-23T15:04:06.000Z' }]),
+  );
+  expect(blankOnly[0]?.[0]).toBe('Id');
+  expect(blankOnly[1]?.[0]).toBe('');
+  expect(blankOnly[1]?.[2]).toBe('Ada');
+});
+
 test('chat confirmation formats documented numeric sent_at as UTC', () => {
   const rendered = renderStructuredResult(
     'chat',

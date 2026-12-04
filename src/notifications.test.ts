@@ -9702,6 +9702,69 @@ describe('notification formatting', () => {
       expect(JSON.stringify(verbose)).not.toContain('Dust Devil');
     });
 
+    test('chat_message preview adds a trimmed id on every channel and does not file a report', () => {
+      for (const channel of ['local', 'system', 'faction', 'private', 'emergency', 'Emergency']) {
+        const preview = formatNotificationPreview({
+          type: 'chat',
+          msg_type: 'chat_message',
+          id: 'envelope-id',
+          data: { channel, sender: 'Ibis', content: 'Hello', id: ' chat-9 ', sender_id: 'player-secret' },
+        });
+        expect(preview.tag).toBe(`CHAT:${channel}`);
+        expect(preview.headline).toBe('Ibis: Hello');
+        expect(preview.details).toEqual(['id=chat-9']);
+        const text = `${preview.headline}\n${preview.details.join('\n')}`;
+        expect(text).not.toContain('report_message');
+        expect(text).not.toContain('report_post');
+        expect(text).not.toContain('player-secret');
+        expect(text).not.toContain('envelope-id');
+      }
+    });
+
+    test('chat_message emergency preview keeps the mission_id detail beside id', () => {
+      const preview = formatNotificationPreview({
+        type: 'chat',
+        msg_type: 'chat_message',
+        data: {
+          channel: 'emergency',
+          sender: 'Phoenix',
+          content: 'MAYDAY: need fuel.',
+          distress_type: 'fuel',
+          system: 'Sol',
+          mission_id: 'abc',
+          id: 'chat-9',
+        },
+      });
+      expect(preview.tag).toBe('CHAT:emergency');
+      expect(preview.headline).toBe('fuel in Sol · mission_id=abc — Phoenix: MAYDAY: need fuel.');
+      expect(preview.details).toEqual(['id=chat-9', 'Use: mission accept id=abc']);
+      expect(preview.details.join('\n')).not.toContain('report_message');
+    });
+
+    test('chat_message preview adds nothing when id is omitted, blank, or not a string', () => {
+      for (const id of [undefined, '', '   ', 12, null] as const) {
+        const data: Record<string, unknown> = {
+          channel: 'faction',
+          sender: 'Ibis',
+          content: 'Hello',
+          sender_id: 'player-secret',
+        };
+        if (id !== undefined) data.id = id;
+        const preview = formatNotificationPreview({
+          type: 'chat',
+          msg_type: 'chat_message',
+          id: 'envelope-id',
+          data,
+        });
+        expect(preview.headline).toBe('Ibis: Hello');
+        expect(preview.details).toEqual([]);
+        const text = JSON.stringify(preview);
+        expect(text).not.toContain('player-secret');
+        expect(text).not.toContain('envelope-id');
+        expect(text).not.toContain('report_message');
+      }
+    });
+
     test('chat_message emergency preview prints distress fields and accept_mission', () => {
       const notification = {
         type: 'chat',

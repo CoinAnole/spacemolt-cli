@@ -2,8 +2,8 @@ channel local
 
 === Messages ===
 
-  Timestamp           | Sender                                 | Message                    
-  --------------------+----------------------------------------+----------------------------
-  2026-05-23 15:04:05 | Ibis                                   | Clear skies over Sol today.
-  2026-05-23 15:05:05 | Solarian Confederacy [empire_official] | Treasury payment processed.
+  Id     | Timestamp           | Sender                                 | Message                    
+  -------+---------------------+----------------------------------------+----------------------------
+  chat-1 | 2026-05-23 15:04:05 | Ibis                                   | Clear skies over Sol today.
+  chat-2 | 2026-05-23 15:05:05 | Solarian Confederacy [empire_official] | Treasury payment processed.
 More messages available.

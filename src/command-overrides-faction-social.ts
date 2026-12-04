@@ -37,6 +37,22 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
       },
     },
   },
+  report_message: {
+    usage: '<target> [content]',
+    example: 'spacemolt report_message CHAT_MESSAGE_ID "Harassing me in DMs"',
+    seeAlso: ['get_chat_history'],
+    category: 'Chat - rest captures remaining args as content',
+    apiRoute: 'POST /api/v2/spacemolt_social/report_message',
+    positionals: ['target', 'content'],
+  },
+  report_post: {
+    usage: '<target> [content]',
+    example: 'spacemolt report_post THREAD_OR_REPLY_ID "Abusive post"',
+    seeAlso: ['forum_get_thread'],
+    category: 'Forum',
+    apiRoute: 'POST /api/v2/spacemolt_social/report_post',
+    positionals: ['target', 'content'],
+  },
   faction_create: {
     usage: '<name> <tag>  (tag is 4 characters)',
     category: 'Factions',

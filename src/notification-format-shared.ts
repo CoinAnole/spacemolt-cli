@@ -1676,9 +1676,11 @@ function previewChatMessage(
   const content = data.content === undefined || data.content === null ? '' : String(data.content);
   const body = `${sender}: ${content}`;
   const tag = `CHAT:${channel}`;
+  const messageId = nonEmptyString(data.id);
+  const idDetail = messageId === undefined ? undefined : `id=${messageId}`;
 
   if (channel !== 'emergency') {
-    return headlinePreview(tag, body, options);
+    return idDetail === undefined ? headlinePreview(tag, body, options) : detailPreview(tag, body, [idDetail], options);
   }
 
   // Emergency-only OpenAPI fields; empty mission_id omits the claim prompt.
@@ -1693,7 +1695,9 @@ function previewChatMessage(
   if (missionId !== undefined) identity.push(`mission_id=${missionId}`);
 
   const headline = identity.length > 0 ? `${identity.join(' · ')} — ${body}` : body;
-  const details = missionId !== undefined ? [`Use: mission accept id=${missionId}`] : [];
+  const details: string[] = [];
+  if (idDetail !== undefined) details.push(idDetail);
+  if (missionId !== undefined) details.push(`Use: mission accept id=${missionId}`);
   return details.length > 0 ? detailPreview(tag, headline, details, options) : headlinePreview(tag, headline, options);
 }
 

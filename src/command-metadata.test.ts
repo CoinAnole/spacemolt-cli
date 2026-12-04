@@ -6,6 +6,7 @@ import {
   normalizeParsedPayload,
   parseArgs,
   validatePayloadAgainstSchema,
+  validateRequiredArgs,
 } from './args';
 import { CURATED_COMMAND_DESCRIPTIONS, READ_REPEAT_LIMITED_HELP } from './command-descriptions.ts';
 import { commandGroup, type GroupedCommandName } from './command-groups';
@@ -1580,6 +1581,98 @@ describe('command metadata', () => {
     for (const phrase of forbidden) {
       expect(help).not.toContain(phrase);
     }
+  });
+
+  test('report_message and report_post claim the social report routes', () => {
+    const message =
+      'Report a chat message to the DevTeam (gameserver 0.741.0). target is the chat message id from get_chat_history. content is an optional reason, max 500 characters. The client does not check the id or the length and does not refuse the call.';
+    const post =
+      'Report a forum thread or reply to the DevTeam (gameserver 0.741.0). target is a forum thread or reply id. content is an optional reason, max 500 characters. The client does not check the id or the length and does not refuse the call.';
+
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_message?.description).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_post?.description).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_message?.positionals).toEqual(['target', 'content']);
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_post?.positionals).toEqual(['target', 'content']);
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_message?.aliases).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_post?.aliases).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_message?.required).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_post?.required).toBeUndefined();
+    expect(CURATED_COMMAND_DESCRIPTIONS.report_message).toBe(message);
+    expect(CURATED_COMMAND_DESCRIPTIONS.report_post).toBe(post);
+
+    expect(COMMANDS.report_message?.usage).toBe('<target> [content]');
+    expect(COMMANDS.report_post?.usage).toBe('<target> [content]');
+    expect(COMMANDS.report_message?.description).toBe(message);
+    expect(COMMANDS.report_post?.description).toBe(post);
+    expect(COMMANDS.report_message?.args).toEqual(['target', 'content']);
+    expect(COMMANDS.report_post?.args).toEqual(['target', 'content']);
+    expect(COMMANDS.report_message?.required).toEqual(['target']);
+    expect(COMMANDS.report_post?.required).toEqual(['target']);
+    expect(COMMANDS.report_message?.seeAlso).toEqual(['get_chat_history']);
+    expect(COMMANDS.report_post?.seeAlso).toEqual(['forum_get_thread']);
+    expect(COMMANDS.report_message?.example).toBe('spacemolt report_message CHAT_MESSAGE_ID "Harassing me in DMs"');
+    expect(COMMANDS.report_post?.example).toBe('spacemolt report_post THREAD_OR_REPLY_ID "Abusive post"');
+    expect(COMMANDS.report_message?.route).toEqual({
+      tool: 'spacemolt_social',
+      action: 'report_message',
+      method: 'POST',
+    });
+    expect(COMMANDS.report_post?.route).toEqual({
+      tool: 'spacemolt_social',
+      action: 'report_post',
+      method: 'POST',
+    });
+    expect(BUNDLED_COMMAND_REGISTRY.commands.social_report_message).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.social_report_post).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.social_report_message).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.social_report_post).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.report_message?.description).toBe(message);
+    expect(BUNDLED_COMMAND_REGISTRY.commands.report_post?.description).toBe(post);
+
+    const messageHelp = captureHelp('report_message');
+    expect(messageHelp).toContain('chat message id from get_chat_history');
+    expect(messageHelp).toContain('max 500 characters');
+    expect(messageHelp).toContain('does not check the id or the length and does not refuse the call');
+    expect(messageHelp).toContain('spacemolt report_message <target> [content]');
+    expect(messageHelp).toContain('See also: get_chat_history');
+    expect(messageHelp).not.toContain('social_report_message');
+    expect(messageHelp).not.toContain('`');
+
+    const postHelp = captureHelp('report_post');
+    expect(postHelp).toContain('forum thread or reply id');
+    expect(postHelp).toContain('max 500 characters');
+    expect(postHelp).toContain('does not check the id or the length and does not refuse the call');
+    expect(postHelp).toContain('spacemolt report_post <target> [content]');
+    expect(postHelp).toContain('See also: forum get_thread');
+    expect(postHelp).not.toContain('social_report_post');
+    expect(postHelp).not.toContain('`');
+
+    expect(validateRequiredArgs('report_message', {}, internalCommandRegistry)).toBe('target');
+    expect(validateRequiredArgs('report_post', {}, internalCommandRegistry)).toBe('target');
+    expect(validateRequiredArgs('report_message', { target: 'chat-1' }, internalCommandRegistry)).toBeNull();
+    expect(validateRequiredArgs('report_post', { target: 'thread-1' }, internalCommandRegistry)).toBeNull();
+    expect(parseArgs(['report_message', 'chat-1'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'report_message',
+      payload: { target: 'chat-1' },
+    });
+    const longReason = 'x'.repeat(501);
+    const reported = parseArgs(['report_message', 'not-a-uuid', longReason], { registry: internalCommandRegistry });
+    expect(reported).toEqual({
+      ok: true,
+      command: 'report_message',
+      payload: { target: 'not-a-uuid', content: longReason },
+    });
+    if (!reported.ok) throw new Error('report_message should accept an unchecked id and reason');
+    expect(validatePayloadAgainstSchema('report_message', reported.payload, internalCommandRegistry)).toEqual([]);
+    const posted = parseArgs(['report_post', 'thread-1', longReason], { registry: internalCommandRegistry });
+    expect(posted).toEqual({
+      ok: true,
+      command: 'report_post',
+      payload: { target: 'thread-1', content: longReason },
+    });
+    if (!posted.ok) throw new Error('report_post should accept an unchecked id and reason');
+    expect(validatePayloadAgainstSchema('report_post', posted.payload, internalCommandRegistry)).toEqual([]);
   });
 
   test('attack help documents persistent battle semantics and repeat-attack risks', () => {
