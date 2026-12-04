@@ -1746,6 +1746,34 @@ test('scalar action dump prints OK when action is the only entry', () => {
   expect(lines[actionAt + 1]).toBe('OK');
 });
 
+test('set_status scalar dump prints username and next_rename_at as sent', () => {
+  const renamed = renderStructuredResult(
+    'set_status',
+    {
+      action: 'set_status',
+      username: 'Nova',
+      next_rename_at: '2026-12-11T17:52:00+00:00',
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(renamed).toContain('Username: Nova');
+  expect(renamed).toContain('Next Rename At: 2026-12-11T17:52:00+00:00');
+
+  const statusOnly = renderStructuredResult('set_status', { action: 'set_status' }, options, context).stdout.join('\n');
+  expect(statusOnly).not.toContain('Username:');
+  expect(statusOnly).not.toContain('Next Rename At:');
+
+  const nameOnly = renderStructuredResult(
+    'set_status',
+    { action: 'set_status', username: 'Nova' },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(nameOnly).toContain('Username: Nova');
+  expect(nameOnly).not.toContain('Next Rename At:');
+});
+
 test.each(['mission_accept', 'mission_abandon'])('does not peel a record fixer on a flat %s body', (command) => {
   const stdout = renderStructuredResult(
     command,

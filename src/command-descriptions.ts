@@ -206,7 +206,8 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   ship_market_sell_to_order:
     'Sell a stored ship directly into a buy order at this station. A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first. The server refuses a prestige hull. The client does not refuse it and does not keep a list of hull ids.',
   set_home_base: 'Set your home station for respawning',
-  set_status: 'Set your status message and clan tag',
+  set_status:
+    'Set your status message and clan tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. When username is set, an omitted status message and clan tag are kept. The client does not check the 7 days, does not compute next_rename_at, and does not refuse the call.',
   storage: 'Run station and faction storage actions.',
   storage_view: 'View personal or faction station storage.',
   storage_deposit:

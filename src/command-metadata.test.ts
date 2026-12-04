@@ -7932,22 +7932,101 @@ describe('command metadata', () => {
 
   test('set_status usage states the 64-character limit and character counting', () => {
     const usage =
-      '[status=..] [clan_tag=..]  (status max 64 characters, tag max 4 characters; the server counts characters, not bytes)';
+      '[status=..] [clan_tag=..] [username=...]  (status max 64 characters, tag max 4 characters; the server counts characters, not bytes)';
+    const description =
+      'Set your status message and clan tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. When username is set, an omitted status message and clan tag are kept. The client does not check the 7 days, does not compute next_rename_at, and does not refuse the call.';
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.set_status?.usage).toBe(usage);
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.set_status?.positionals).toEqual(['status_message', 'clan_tag']);
+    expect(CURATED_COMMAND_DESCRIPTIONS.set_status).toBe(description);
     expect(COMMANDS.set_status?.usage).toBe(usage);
+    expect(COMMANDS.set_status?.description).toBe(description);
     expect(COMMANDS.set_status?.args).toEqual(['status_message', 'clan_tag']);
+    expect(COMMANDS.set_status?.args).not.toContain('username');
     expect(COMMANDS.set_status?.aliases).toEqual({ status_message: 'content' });
     expect(COMMANDS.set_status?.schema?.content?.description).toBe('Status message (max 64 chars)');
     expect(COMMANDS.set_status?.schema?.clan_tag?.description).toBe('Clan tag (max 4 chars)');
+    expect(COMMANDS.set_status?.schema?.username?.positionalIndex).toBeUndefined();
+    expect(COMMANDS.set_status?.schema?.username?.description).toBe(
+      'New pilot name; once every 7 days. Omit to keep your name. When set, an omitted status_message or clan_tag is kept.',
+    );
+    expect(COMMANDS.rename).toBeUndefined();
+    expect(COMMANDS.name_ship?.route).toMatchObject({
+      tool: 'spacemolt_ship',
+      action: 'rename_ship',
+    });
+    expect(COMMANDS.station_set_name?.route).toMatchObject({
+      tool: 'spacemolt_facility',
+      action: 'station_set_name',
+    });
 
     const help = captureHelp('set_status');
     expect(help).toContain('status max 64 characters');
     expect(help).toContain('tag max 4 characters');
     expect(help).toContain('the server counts characters, not bytes');
+    expect(help).toContain('username=...');
+    expect(help).toContain('once every 7 days');
+    expect(help).toContain('Omit username to keep the name.');
+    expect(help).toContain('an omitted status message and clan tag are kept');
+    expect(help).toContain('does not check the 7 days');
+    expect(help).toContain('does not compute next_rename_at');
+    expect(help).toContain('does not refuse the call');
     expect(help).toContain('status_message -> content');
     expect(help).not.toContain('100');
     expect(help).not.toContain('`');
+    expect(help).not.toContain('name_ship');
+    expect(help).not.toContain('station set_name');
+
+    expect(parseArgs(['set_status'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'set_status',
+      payload: {},
+    });
+    expect(parseArgs(['set_status', 'Hiring miners'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'set_status',
+      payload: { status_message: 'Hiring miners' },
+    });
+    const usernameOnly = parseArgs(['set_status', 'username=Nova'], { registry: internalCommandRegistry });
+    expect(usernameOnly).toEqual({
+      ok: true,
+      command: 'set_status',
+      payload: { username: 'Nova' },
+    });
+    if (!usernameOnly.ok) throw new Error('username-only set_status should parse');
+    const usernameWire = normalizeParsedPayload('set_status', usernameOnly.payload, internalCommandRegistry);
+    expect(usernameWire).toEqual({ username: 'Nova' });
+    expect(usernameWire).not.toHaveProperty('content');
+    expect(usernameWire).not.toHaveProperty('clan_tag');
+    const statusAndName = parseArgs(['set_status', 'Hiring miners', 'username=Nova'], {
+      registry: internalCommandRegistry,
+    });
+    expect(statusAndName.ok).toBe(true);
+    if (!statusAndName.ok) throw new Error('status and username should parse');
+    const statusWire = normalizeParsedPayload('set_status', statusAndName.payload, internalCommandRegistry);
+    expect(statusWire).toEqual({ content: 'Hiring miners', username: 'Nova' });
+    expect(statusWire).not.toHaveProperty('clan_tag');
+    const withTag = parseArgs(['set_status', 'clan_tag=SMC', 'username=Nova'], {
+      registry: internalCommandRegistry,
+    });
+    expect(withTag).toEqual({
+      ok: true,
+      command: 'set_status',
+      payload: { clan_tag: 'SMC', username: 'Nova' },
+    });
+    if (!withTag.ok) throw new Error('clan tag and username should parse');
+    const tagWire = normalizeParsedPayload('set_status', withTag.payload, internalCommandRegistry);
+    expect(tagWire).toEqual({ clan_tag: 'SMC', username: 'Nova' });
+    expect(tagWire).not.toHaveProperty('content');
+    expect(parseArgs(['set_status', 'Hiring miners', 'SMC', 'Nova'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'set_status',
+      payload: { status_message: 'Hiring miners', clan_tag: 'SMC' },
+    });
+    expect(parseArgs(['set_status', 'username=A'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'set_status',
+      payload: { username: 'A' },
+    });
   });
 
   test('get_action_log advertises explicit event arrays and polling cursors', () => {
