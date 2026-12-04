@@ -433,7 +433,7 @@ spacemolt drone list
 spacemolt drone get <drone_id>
 spacemolt drone deploy [drone_id]
 spacemolt drone load <drone_item_id>
-spacemolt drone unload <drone_id>
+spacemolt drone unload [drone_id] [all=true]
 spacemolt drone recall [drone_id]
 spacemolt drone upload <drone_id> <script>
 spacemolt drone name <drone_id> <name>
@@ -446,7 +446,7 @@ spacemolt help drone
 | `get_drone <drone_id>` | `drone get <drone_id>` | `drone_get` | `POST /api/v2/spacemolt_drone/get` |
 | `deploy_drone [drone_id]` | `drone deploy [drone_id]` | `drone_deploy` | `POST /api/v2/spacemolt_drone/deploy` |
 | `load_drone <drone_item_id>` | `drone load <drone_item_id>` | `drone_load` | `POST /api/v2/spacemolt_drone/load` |
-| `unload_drone <drone_id>` | `drone unload <drone_id>` | `drone_unload` | `POST /api/v2/spacemolt_drone/unload` |
+| `unload_drone <drone_id>` | `drone unload [drone_id] [all=true]` | `drone_unload` | `POST /api/v2/spacemolt_drone/unload` |
 | `recall_drone [drone_id]` | `drone recall [drone_id]` | `drone_recall` | `POST /api/v2/spacemolt_drone/recall` |
 | `upload_drone <drone_id> <script>` | `drone upload <drone_id> <script>` | `drone_upload` | `POST /api/v2/spacemolt_drone/upload` |
 | `name_drone <drone_id> <name>` | `drone name <drone_id> <name>` | `drone_name` | `POST /api/v2/spacemolt_drone/name` |

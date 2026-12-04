@@ -60,7 +60,8 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   drone_load: 'Load a drone from cargo into your drone bay',
   drone_name: 'Set or clear a display name for a drone.',
   drone_recall: 'Recall a deployed drone back to your bay',
-  drone_unload: 'Return a drone from your bay back to cargo',
+  drone_unload:
+    'Return a drone from your bay back to cargo. all=true returns every in-bay drone in one tick and skips drones that do not fit in cargo. A drone id returns that one drone. The client does not check the bay or cargo and does not skip locally.',
   market_estimate_purchase:
     'Preview what buying would cost without executing. The response returns sales_tax and sales_tax_rate_bps. At a pirate stronghold or a player station those values are the station market fee. The client does not rename the label and does not add a market-fee line.',
   faction_accept_invite: 'Accept a faction invitation.',

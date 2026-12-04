@@ -6349,6 +6349,57 @@ describe('command metadata', () => {
     expect(help).not.toContain('storage_view');
   });
 
+  test('drone unload help returns one bay drone or every in-bay drone', () => {
+    const description =
+      'Return a drone from your bay back to cargo. all=true returns every in-bay drone in one tick and skips drones that do not fit in cargo. A drone id returns that one drone. The client does not check the bay or cargo and does not skip locally.';
+    const config = BUNDLED_COMMAND_REGISTRY.commandGroups.drone?.actions.unload?.config;
+    expect(BUNDLED_COMMAND_REGISTRY.commands.unload_drone).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.drone_unload).toBeUndefined();
+    expect(CURATED_COMMAND_DESCRIPTIONS.drone_unload).toBe(description);
+    expect(config?.description).toBe(description);
+    expect(config?.usage).toBe('[drone_id] [all=true]');
+    expect(config?.required).toBeUndefined();
+    expect(config?.args).toEqual(['drone_id']);
+    expect(config?.schema?.all?.type).toBe('boolean');
+    expect(config?.schema?.all?.description).toBe(
+      'Set to true to return every in-bay drone to cargo in a single tick. Drones that do not fit in cargo are skipped.',
+    );
+    expect(config?.description).not.toContain('both');
+    expect(config?.description).not.toContain('drone_id and all');
+
+    const help = captureHelp('drone unload');
+    expect(help).toContain(description);
+    expect(help).toContain('spacemolt drone unload [drone_id] [all=true]');
+    expect(help).toContain('all=true returns every in-bay drone in one tick');
+    expect(help).toContain('skips drones that do not fit in cargo');
+    expect(help).toContain('A drone id returns that one drone.');
+    expect(help).toContain('does not check the bay or cargo');
+    expect(help).toContain('does not skip locally');
+    expect(help).not.toContain('<drone_id>');
+    expect(help).not.toContain('unload_drone');
+    expect(help).not.toContain('both');
+
+    expect(parseArgs(['drone_unload'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'drone_unload',
+      payload: {},
+    });
+    expect(parseArgs(['drone_unload', 'drone_1'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'drone_unload',
+      payload: { drone_id: 'drone_1' },
+    });
+    expect(normalizeParsedPayload('drone_unload', { drone_id: 'drone_1' }, internalCommandRegistry)).toEqual({
+      id: 'drone_1',
+    });
+    expect(parseArgs(['drone_unload', 'all=true'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'drone_unload',
+      payload: { all: 'true' },
+    });
+    expect(convertPayloadTypes({ all: 'true' }, 'drone_unload', internalCommandRegistry)).toEqual({ all: true });
+  });
+
   test('drone deploy help advertises bulk deploy mode', () => {
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.drone?.actions.deploy?.config;
     expect(BUNDLED_COMMAND_REGISTRY.commands.deploy_drone).toBeUndefined();

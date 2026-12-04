@@ -636,7 +636,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     },
   },
   drone_unload: {
-    usage: '<drone_id>',
+    usage: '[drone_id] [all=true]',
     category: 'Drones',
     apiRoute: 'POST /api/v2/spacemolt_drone/unload',
     positionals: ['drone_id'],
