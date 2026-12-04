@@ -1975,6 +1975,12 @@ describe('command metadata', () => {
     expect(nearby?.description).toContain('every unit in the system turns on that pilot');
     expect(nearby?.description).toContain('Monoliths at the Threshold');
     expect(nearby?.description).toContain('seam glass or Repeater parts');
+    expect(nearby?.description).toContain('total_players');
+    expect(nearby?.description).toContain('every other player at this POI you can see, listed or not');
+    expect(nearby?.description).toContain('nearby holds at most 50');
+    expect(nearby?.description).toContain(
+      'total_players - count - offline_collapsed players are at the POI but cut from the list by that cap',
+    );
     expect(nearby?.description).not.toContain('loot');
     expect(nearby?.description).not.toContain('`');
     expect(nearby?.seeAlso).toEqual(expect.arrayContaining(['scan', 'hunt', 'attack', 'claim_prize']));
@@ -1988,6 +1994,12 @@ describe('command metadata', () => {
     expect(help).toContain('primary_color');
     expect(help).toContain('secondary_color');
     expect(help).toContain('seam glass or Repeater parts');
+    expect(help).toContain('total_players');
+    expect(help).toContain('every other player at this POI you can see, listed or not');
+    expect(help).toContain('nearby holds at most 50');
+    expect(help).toContain(
+      'total_players - count - offline_collapsed players are at the POI but cut from the list by that cap',
+    );
     expect(help).toContain('Monoliths at the Threshold');
     expect(help).not.toContain('captor_kind');
     expect(CURATED_COMMAND_DESCRIPTIONS.get_nearby).toContain('intact prizes');

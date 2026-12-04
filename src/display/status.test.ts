@@ -6360,8 +6360,147 @@ test('get_nearby omits offline collapsed when the field is absent or a string', 
 
   expect(absent).toContain('Marlowe');
   expect(absent).not.toContain('offline collapsed');
+  expect(absent).not.toContain('Players visible');
+  expect(absent).not.toContain('Not listed');
   expect(stringValue).toContain('Marlowe');
   expect(stringValue).not.toContain('offline collapsed');
+});
+
+test('get_nearby prints Players visible after offline collapsed and Not listed for a positive cut', () => {
+  const stdout = renderNearbyTable('get_nearby', {
+    nearby: [{ username: 'Marlowe' }],
+    nearby_player_count: 3,
+    count: 1,
+    offline_collapsed: 0,
+    total_players: 8,
+    pirates: [{ pirate_id: 'pirate-1', name: 'Raider' }],
+    pirate_count: 1,
+  });
+  const lines = stdout.split('\n');
+  const offline = lines.findIndex((line) => line.includes('offline collapsed 0'));
+  const visible = lines.findIndex((line) => line.includes('Players visible: 8'));
+  const notListed = lines.findIndex((line) => line.includes('Not listed: 7'));
+  const pirates = lines.findIndex((line) => line.includes('Pirates ('));
+
+  expect(stdout).toContain('Players (3):');
+  expect(stdout).not.toContain('Players (8):');
+  expect(stdout).toContain('... and 2 more');
+  expect(stdout).not.toContain('50');
+  expect(offline).toBeGreaterThan(-1);
+  expect(visible).toBe(offline + 1);
+  expect(notListed).toBe(visible + 1);
+  expect(pirates).toBeGreaterThan(notListed);
+});
+
+test('get_nearby prints Players visible for 0 and for a negative integer', () => {
+  const zero = renderNearbyTable('get_nearby', {
+    nearby: [],
+    count: 0,
+    offline_collapsed: 0,
+    total_players: 0,
+  });
+  expect(zero).toContain('Players (0):');
+  expect(zero).toContain('offline collapsed 0');
+  expect(zero).toContain('Players visible: 0');
+  expect(zero).not.toContain('Not listed');
+  expect(zero.indexOf('offline collapsed 0')).toBeLessThan(zero.indexOf('Players visible: 0'));
+
+  const negative = renderNearbyTable('get_nearby', {
+    nearby: [{ username: 'Marlowe' }],
+    count: 1,
+    offline_collapsed: 0,
+    total_players: -3,
+  });
+  expect(negative).toContain('Players (1):');
+  expect(negative).toContain('Players visible: -3');
+  expect(negative).not.toContain('Not listed');
+});
+
+test('get_nearby omits Not listed when the difference is 0, negative, or an operand is not a finite integer', () => {
+  const cases = [
+    { total_players: 8, count: 1 },
+    { total_players: 8, offline_collapsed: 1 },
+    { total_players: 8, count: 1.5, offline_collapsed: 1 },
+    { total_players: 8, count: 1, offline_collapsed: '2' },
+    { total_players: 5, count: 3, offline_collapsed: 2 },
+    { total_players: 2, count: 3, offline_collapsed: 2 },
+    { total_players: 8, count: Number.NaN, offline_collapsed: 1 },
+    { total_players: 8, count: 1, offline_collapsed: Number.POSITIVE_INFINITY },
+    { total_players: 8, count: 4n, offline_collapsed: 1 },
+  ];
+  for (const extra of cases) {
+    const stdout = renderNearbyTable('get_nearby', { nearby: [{ username: 'Marlowe' }], ...extra });
+    expect(stdout).toContain(`Players visible: ${extra.total_players}`);
+    expect(stdout).not.toContain('Not listed');
+    expect(stdout).not.toContain('50');
+  }
+});
+
+test('get_nearby prints nothing new when total_players is omitted or not a finite integer', () => {
+  const omitted = renderNearbyTable('get_nearby', {
+    nearby: [{ username: 'Marlowe' }],
+    count: 1,
+    offline_collapsed: 0,
+  });
+  expect(omitted).toContain('Players (1):');
+  expect(omitted).toContain('offline collapsed 0');
+  expect(omitted).not.toContain('Players visible');
+  expect(omitted).not.toContain('Not listed');
+
+  for (const total_players of [
+    null,
+    '12',
+    12.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    true,
+    12n,
+    { n: 12 },
+    [12],
+  ]) {
+    const stdout = renderNearbyTable('get_nearby', {
+      nearby: [{ username: 'Marlowe' }],
+      count: 1,
+      offline_collapsed: 0,
+      total_players,
+    });
+    expect(stdout).toContain('Players (1):');
+    expect(stdout).toContain('Marlowe');
+    expect(stdout).not.toContain('Players visible');
+    expect(stdout).not.toContain('Not listed');
+    expect(stdout).not.toContain('NaN');
+    expect(stdout).not.toContain('Infinity');
+  }
+});
+
+test('subscribe_observation, get_status, and get_system_agents do not print total_players lines', () => {
+  const observation = renderNearbyTable('subscribe_observation', {
+    nearby: [{ username: 'Marlowe' }],
+    count: 1,
+    offline_collapsed: 2,
+    total_players: 9,
+  });
+  expect(observation).toContain('Players (1):');
+  expect(observation).toContain('offline collapsed 2');
+  expect(observation).not.toContain('Players visible');
+  expect(observation).not.toContain('Not listed');
+
+  const status = structuredClone(getStatusFixture) as { location: Record<string, unknown>; total_players?: unknown };
+  status.total_players = 9;
+  status.location.total_players = 9;
+  status.location.offline_collapsed = 2;
+  const statusOut = renderStructuredResult('get_status', status, options, context).stdout.join('\n');
+  expect(statusOut).toContain('offline collapsed 2');
+  expect(statusOut).not.toContain('Players visible');
+  expect(statusOut).not.toContain('Not listed');
+
+  const agents = cloneSystemAgents();
+  agents.total_players = 9;
+  const agentsOut = renderSystemAgents(agents);
+  expect(agentsOut).toContain('offline collapsed');
+  expect(agentsOut).not.toContain('Players visible');
+  expect(agentsOut).not.toContain('Not listed');
 });
 
 test('get_nearby prints every empire NPC row when the header is the array length', () => {

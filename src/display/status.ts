@@ -1595,6 +1595,24 @@ function emitInteractPoi(r: Record<string, unknown>): boolean {
   return printed;
 }
 
+function finiteInteger(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) ? value : undefined;
+}
+
+function emitGetNearbyPlayerVisibility(result: Record<string, unknown>): void {
+  const totalPlayers = finiteInteger(result.total_players);
+  if (totalPlayers === undefined) return;
+  const visible = formatFiniteNumberAsSent(totalPlayers);
+  if (visible !== undefined) emitLine(`Players visible: ${visible}`);
+  const count = finiteInteger(result.count);
+  const offlineCollapsed = finiteInteger(result.offline_collapsed);
+  if (count === undefined || offlineCollapsed === undefined) return;
+  const notListed = totalPlayers - count - offlineCollapsed;
+  if (!Number.isInteger(notListed) || notListed <= 0) return;
+  const notListedText = formatFiniteNumberAsSent(notListed);
+  if (notListedText !== undefined) emitLine(`Not listed: ${notListedText}`);
+}
+
 export const statusFormatters = [
   formatter((r) => emitQueue(r.queue), { commands: ['get_queue'] }),
 
@@ -2057,6 +2075,7 @@ export const statusFormatters = [
       if (playerCount > players.length) emitLine(`  ... and ${playerCount - players.length} more`);
       const offlineCollapsed = formatOfflineCollapsedText(r.offline_collapsed);
       if (offlineCollapsed !== undefined) emitLine(`${c.dim}${offlineCollapsed}${c.reset}`);
+      if (commandNameEquals(command, 'get_nearby')) emitGetNearbyPlayerVisibility(r);
 
       if (pirateCount > 0) {
         emitLine(`\n${c.red}Pirates (${pirateCount}):${c.reset}`);
