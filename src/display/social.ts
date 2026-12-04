@@ -1761,12 +1761,16 @@ export const socialFormatters = [
         const pirateDestroyed = eventType === 'combat.pirate_destroyed';
         const creditsEarned = pirateDestroyed ? scalarFrom('credits_earned') : undefined;
         const creditsDisplay = formatActionLogCredits(creditsEarned);
-        // escrow_credits and refunded_credits are generic keys. Only these two events lift them.
-        // crafting.cancelled adds no credit column. Do not read labor, fee, or the summary.
+        // escrow_credits and refunded_credits are generic keys.
+        // Refunded is crafting.completed, crafting.cancelled, and trading.escrow_refunded only.
+        // An omitted key is not 0. Do not read labor, fee, materials, or the summary.
         const craftingQueued = eventType === 'crafting.queued';
-        const craftingCompleted = eventType === 'crafting.completed';
+        const refundedEvent =
+          eventType === 'crafting.completed' ||
+          eventType === 'crafting.cancelled' ||
+          eventType === 'trading.escrow_refunded';
         const escrowDisplay = craftingQueued ? formatActionLogCredits(scalarFrom('escrow_credits')) : undefined;
-        const refundedDisplay = craftingCompleted ? formatActionLogCredits(scalarFrom('refunded_credits')) : undefined;
+        const refundedDisplay = refundedEvent ? formatActionLogCredits(scalarFrom('refunded_credits')) : undefined;
         // credits_owed, missed_cycles, grace_cycles, and facilities_behind are generic
         // keys; only the two rent-warning event types lift them.
         const rentWarning = eventType === 'other.rent_warning' || eventType === 'faction.rent_warning';

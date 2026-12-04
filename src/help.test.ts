@@ -1169,8 +1169,15 @@ describe('help output branches', () => {
     expect(output).toContain('Table column Escrow');
     expect(output).toContain('Table column Refunded');
     expect(output).toContain('column Escrow only on crafting.queued');
-    expect(output).toContain('column Refunded only on crafting.completed');
-    expect(output).toContain('crafting.cancelled adds no credit column');
+    expect(output).toContain(
+      'Table column Refunded appears on crafting.completed, crafting.cancelled, and trading.escrow_refunded',
+    );
+    expect(output).toContain('column Refunded on crafting.completed, crafting.cancelled, and trading.escrow_refunded');
+    expect(output).toContain('An omitted key is not 0');
+    expect(output).toContain('an omitted key is not 0');
+    expect(output).toContain('gameserver 0.747.3');
+    expect(output).not.toContain('column Refunded only on crafting.completed');
+    expect(output).not.toContain('crafting.cancelled adds no credit column');
     expect(output).toContain('Other events do not gain these columns');
     expect(output).toContain('An omitted key stays blank and does not open the column');
     expect(output).toContain('A boolean, a non-digit string, or a non-integer number stays blank');
@@ -1185,7 +1192,12 @@ describe('help output branches', () => {
     expect(description).toContain('escrow_credits');
     expect(description).toContain('refunded_credits');
     expect(description).toContain('Table column Escrow');
-    expect(description).toContain('crafting.cancelled adds no credit column');
+    expect(description).toContain(
+      'Table column Refunded appears on crafting.completed, crafting.cancelled, and trading.escrow_refunded',
+    );
+    expect(description).toContain('An omitted key is not 0');
+    expect(description).toContain('gameserver 0.747.3');
+    expect(description).not.toContain('crafting.cancelled adds no credit column');
     expect(description).toContain('gameserver 0.734.4');
     expect(output).not.toContain('5 ticks');
     expect(description).toContain('combat.customs_inspection');

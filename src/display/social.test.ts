@@ -1166,7 +1166,7 @@ test('inserts Credits after Shortfall and before Base', () => {
   expect(columns.slice(cost, cost + 5)).toEqual(['Cost', 'Station paid', 'Shortfall', 'Credits', 'Base']);
 });
 
-test('renders crafting.queued escrow and crafting.completed refund from action-log data', () => {
+test('renders crafting.queued escrow and crafting completed and cancelled refunds from action-log data', () => {
   const stdout = renderActionLog(
     actionLogPage(
       [
@@ -1206,12 +1206,11 @@ test('renders crafting.queued escrow and crafting.completed refund from action-l
   expect(actionLogCell(stdout, 'Craft finished.', 'Refunded')).toBe('0cr');
   expect(actionLogCell(stdout, 'Craft cancelled.', 'Event')).toBe('crafting.cancelled');
   expect(actionLogCell(stdout, 'Craft cancelled.', 'Escrow')).toBe('');
-  expect(actionLogCell(stdout, 'Craft cancelled.', 'Refunded')).toBe('');
+  expect(actionLogCell(stdout, 'Craft cancelled.', 'Refunded')).toBe('40cr');
   expect(stdout).not.toContain('123456');
   expect(stdout).not.toContain('123,456');
   expect(stdout).not.toContain('654321');
   expect(stdout).not.toContain('654,321');
-  expect(stdout).not.toContain('40cr');
 });
 
 test('omits Escrow and Refunded when the crafting receipt omits those keys', () => {
@@ -1310,14 +1309,6 @@ test('does not lift crafting treasury amounts off the wrong event or out of the 
           { refunded_credits: 40, credits_earned: 80 },
           { id: 946, summary: 'Queued only.' },
         ),
-        {
-          id: 947,
-          created_at: '2026-11-24T12:10:00.000Z',
-          summary: 'Escrow refunded 9999 credits.',
-          category: 'trading',
-          event_type: 'trading.escrow_refunded',
-          data: { refunded_credits: 9999, escrow_credits: 9999 },
-        },
         pirateEntry({ credits_earned: 1500, escrow_credits: 30, refunded_credits: 30 }, { id: 948 }),
       ],
       'crafting',
@@ -1330,7 +1321,6 @@ test('does not lift crafting treasury amounts off the wrong event or out of the 
   expect(columns).not.toContain('Labor');
   expect(columns).not.toContain('Fee');
   expect(actionLogCell(other, 'Destroyed pirate Corsair.', 'Credits')).toBe('1,500cr');
-  expect(other).toContain('Escrow refunded 9999 credits.');
   expect(other).not.toContain('9,999');
   expect(other).not.toContain('30cr');
   expect(other).not.toContain('40cr');
@@ -1355,6 +1345,102 @@ test('does not lift crafting treasury amounts off the wrong event or out of the 
   expect(summaryOnly).toContain('Refunded 8888 credits.');
   expect(summaryOnly).not.toContain('9,999');
   expect(summaryOnly).not.toContain('8,888');
+});
+
+test('renders Refunded on crafting.cancelled and trading.escrow_refunded, including 0', () => {
+  const stdout = renderActionLog(
+    actionLogPage([
+      craftingLogEntry(
+        'crafting.cancelled',
+        { refunded_credits: 0, escrow_credits: 1500 },
+        { id: 943, summary: 'Craft cancelled.' },
+      ),
+      craftingLogEntry('crafting.cancelled', {}, { id: 944, summary: 'Cancel omitted.' }),
+      {
+        id: 947,
+        created_at: '2026-11-24T12:10:00.000Z',
+        summary: 'Escrow refunded.',
+        category: 'trading',
+        event_type: 'trading.escrow_refunded',
+        data: { refunded_credits: 9999, escrow_credits: 9999 },
+      },
+      {
+        id: 952,
+        created_at: '2026-11-24T12:11:00.000Z',
+        summary: 'Zero refund.',
+        category: 'trading',
+        event_type: 'trading.escrow_refunded',
+        data: { refunded_credits: 0 },
+      },
+      {
+        id: 953,
+        created_at: '2026-11-24T12:12:00.000Z',
+        summary: 'Refund omitted.',
+        category: 'trading',
+        event_type: 'trading.escrow_refunded',
+        data: { escrow_credits: 10 },
+      },
+      pirateEntry({ refunded_credits: 30, escrow_credits: 30 }, { id: 948 }),
+      craftingLogEntry(
+        'crafting.queued',
+        { refunded_credits: 40, escrow_credits: 10 },
+        { id: 941, summary: 'Queued only.' },
+      ),
+    ]),
+  );
+  expect(actionLogHeaderColumns(stdout)).toContain('Refunded');
+  expect(actionLogHeaderColumns(stdout)).toContain('Escrow');
+  expect(actionLogCell(stdout, 'Craft cancelled.', 'Refunded')).toBe('0cr');
+  expect(actionLogCell(stdout, 'Craft cancelled.', 'Escrow')).toBe('');
+  expect(actionLogCell(stdout, 'Cancel omitted.', 'Refunded')).toBe('');
+  expect(actionLogCell(stdout, 'Escrow refunded.', 'Refunded')).toBe('9,999cr');
+  expect(actionLogCell(stdout, 'Escrow refunded.', 'Escrow')).toBe('');
+  expect(actionLogCell(stdout, 'Zero refund.', 'Refunded')).toBe('0cr');
+  expect(actionLogCell(stdout, 'Refund omitted.', 'Refunded')).toBe('');
+  expect(actionLogCell(stdout, 'Destroyed pirate Corsair.', 'Refunded')).toBe('');
+  expect(actionLogCell(stdout, 'Queued only.', 'Refunded')).toBe('');
+  expect(actionLogCell(stdout, 'Queued only.', 'Escrow')).toBe('10cr');
+  expect(stdout).not.toContain('40cr');
+  expect(stdout).not.toContain('30cr');
+  expect(stdout).not.toContain('1,500cr');
+
+  const omittedTrade = renderActionLog(
+    actionLogPage([
+      {
+        id: 954,
+        created_at: '2026-11-24T12:14:00.000Z',
+        summary: 'Trade omitted.',
+        category: 'trading',
+        event_type: 'trading.escrow_refunded',
+      },
+    ]),
+  );
+  expect(actionLogHeaderColumns(omittedTrade)).not.toContain('Refunded');
+  expect(actionLogHeaderColumns(omittedTrade)).not.toContain('Escrow');
+
+  const otherEvents = [
+    'crafting.cancelled.extra',
+    'CRAFTING.CANCELLED',
+    'trading.escrow_refunded.extra',
+    'shipping.refund',
+  ];
+  for (const eventType of otherEvents) {
+    const missed = renderActionLog(
+      actionLogPage([
+        {
+          id: 960,
+          created_at: '2026-11-24T12:13:00.000Z',
+          summary: 'Near miss.',
+          category: 'trading',
+          event_type: eventType,
+          data: { refunded_credits: 77, escrow_credits: 77 },
+        },
+      ]),
+    );
+    expect(actionLogHeaderColumns(missed), eventType).not.toContain('Refunded');
+    expect(actionLogHeaderColumns(missed), eventType).not.toContain('Escrow');
+    expect(missed, eventType).not.toContain('77');
+  }
 });
 
 test('prefers entry-level crafting treasury amounts and does not treat a near event type as a match', () => {
