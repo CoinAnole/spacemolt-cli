@@ -1237,8 +1237,8 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
 
   ${c.cyan}Market / Exchange:${c.reset}
     market view [item_id] [category] [company_store=true] [base_id=...]  Order book at this station or another charted station; company_store=true narrows to only your faction's Company Store; prints each item's category
-    market subscribe                  Subscribe once; --follow for live public liquidity market_update (not Company Store); snapshot and market_update include category
-    market unsubscribe                Stop live market updates (manual fallback after interrupted follow)
+    market subscribe [base_id]        Subscribe once; --follow for live public liquidity market_update (not Company Store); snapshot and market_update include category
+    market unsubscribe [base_id]      Stop one station, or all when base_id is omitted; manual fallback after interrupted follow
     market orders [station_id]        Your orders at station
     market create_sell_order <item> <qty> <price>  List items for sale
     market create_buy_order <item> <qty> <price>   Place a buy offer

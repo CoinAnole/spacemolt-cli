@@ -3959,7 +3959,7 @@ describe('command metadata', () => {
 
   test('subscribe_market help teaches public liquidity', () => {
     const description =
-      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use market view company_store=true for your Company Store. Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.';
+      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use market view company_store=true for your Company Store. Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it. Each call adds one charted station. base_id is a station base ID or station POI ID. Omit it for the current station. The access rules match market view. Subscriptions stop on undock, disconnect, or docking at a different station. The client does not check that the caller is docked, does not decide which stations are charted, does not drop subscriptions locally, and does not refuse the call.';
     const subscribe = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.subscribe?.config;
     expect(subscribe?.description).toBe(description);
     expect(subscribe?.description).toContain('public liquidity');
@@ -3981,6 +3981,58 @@ describe('command metadata', () => {
     );
     expect(subscribeHelp).not.toContain('fuel, contraband, and Company Store excluded');
     expect(subscribeHelp).not.toContain('incremental diff');
+    expect(subscribe?.usage).toBe('[base_id]');
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.market_subscribe?.positionals).toBeUndefined();
+    expect(subscribe?.args).toEqual(['base_id']);
+    expect(
+      parseArgs(['market_subscribe', 'base_id=sirius_observatory_station'], { registry: internalCommandRegistry }),
+    ).toEqual({
+      ok: true,
+      command: 'market_subscribe',
+      payload: { base_id: 'sirius_observatory_station' },
+    });
+    expect(
+      parseArgs(['market_subscribe', 'sirius_observatory_station'], { registry: internalCommandRegistry }),
+    ).toEqual({
+      ok: true,
+      command: 'market_subscribe',
+      payload: { base_id: 'sirius_observatory_station' },
+    });
+    expect(subscribeHelp).toContain('spacemolt market subscribe [base_id]');
+    expect(subscribeHelp).toContain('Each call adds one charted station.');
+    expect(subscribeHelp).toContain('Omit it for the current station.');
+    expect(subscribeHelp).toContain('The access rules match market view.');
+    expect(subscribeHelp).toContain('Subscriptions stop on undock, disconnect, or docking at a different station.');
+    expect(subscribeHelp).toContain('does not drop subscriptions locally');
+    expect(subscribeHelp).toContain('does not refuse the call');
+  });
+
+  test('unsubscribe_market help stops one station or all', () => {
+    const description =
+      'Cancel live market subscriptions. One base_id stops that station. Omit it to stop all. The client does not check that the caller is docked, does not decide which stations are charted, does not drop subscriptions locally, and does not refuse the call.';
+    const unsubscribe = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.unsubscribe?.config;
+    expect(unsubscribe?.description).toBe(description);
+    expect(unsubscribe?.usage).toBe('[base_id]');
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.market_unsubscribe?.positionals).toBeUndefined();
+    expect(unsubscribe?.args).toEqual(['base_id']);
+    expect(parseArgs(['market_unsubscribe'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'market_unsubscribe',
+      payload: {},
+    });
+    expect(
+      parseArgs(['market_unsubscribe', 'base_id=sirius_observatory_station'], { registry: internalCommandRegistry }),
+    ).toEqual({
+      ok: true,
+      command: 'market_unsubscribe',
+      payload: { base_id: 'sirius_observatory_station' },
+    });
+
+    const unsubscribeHelp = captureHelp('market unsubscribe');
+    expect(unsubscribeHelp).toContain(description);
+    expect(unsubscribeHelp).toContain('spacemolt market unsubscribe [base_id]');
+    expect(unsubscribeHelp).toContain('One base_id stops that station.');
+    expect(unsubscribeHelp).toContain('Omit it to stop all.');
   });
 
   test('analyze_market help teaches 0.618.0 insight limits and drops item_id and page', () => {

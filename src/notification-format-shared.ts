@@ -365,7 +365,7 @@ function formatDepth(label: string, value: unknown): string | undefined {
 }
 
 function formatMarketUpdateMessage(data: Record<string, unknown>): string {
-  const station = data.base_name ?? data.base_id ?? 'current station';
+  const station = formatNameId(nonEmptyString(data.base_name), nonEmptyString(data.base_id)) ?? 'current station';
   const items = records(data.items);
   const plural = items.length === 1 ? '' : 's';
   const tick = data.tick === undefined || data.tick === null ? '' : ` tick ${data.tick}`;

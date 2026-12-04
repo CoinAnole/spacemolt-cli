@@ -529,15 +529,20 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     clientOnlyFields: ['search'],
   },
   market_subscribe: {
+    usage: '[base_id]',
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/subscribe_market',
     description:
-      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use market view company_store=true for your Company Store. Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.',
-    example: 'spacemolt market subscribe --follow',
+      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use market view company_store=true for your Company Store. Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it. Each call adds one charted station. base_id is a station base ID or station POI ID. Omit it for the current station. The access rules match market view. Subscriptions stop on undock, disconnect, or docking at a different station. The client does not check that the caller is docked, does not decide which stations are charted, does not drop subscriptions locally, and does not refuse the call.',
+    example: 'spacemolt market subscribe --follow; spacemolt market subscribe base_id=sirius_observatory_station',
     discoverWith: ['market_view'],
     seeAlso: ['market_view', 'market_unsubscribe'],
   },
   market_unsubscribe: {
+    usage: '[base_id]',
+    description:
+      'Cancel live market subscriptions. One base_id stops that station. Omit it to stop all. The client does not check that the caller is docked, does not decide which stations are charted, does not drop subscriptions locally, and does not refuse the call.',
+    example: 'spacemolt market unsubscribe; spacemolt market unsubscribe base_id=sirius_observatory_station',
     category: 'Exchange',
     apiRoute: 'POST /api/v2/spacemolt_market/unsubscribe_market',
     discoverWith: ['market_view'],

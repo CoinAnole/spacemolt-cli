@@ -159,7 +159,7 @@ describe('notification formatting', () => {
       // Pure PREVIEW_HANDLERS: table Message quality (first item + +N more).
       snippets: [
         '[MARKET]',
-        'Haven Exchange tick 901337: 2 item updates',
+        'Haven Exchange (haven_exchange) tick 901337: 2 item updates',
         'Iron Ore sell 40 @ 12, buy 25 @ 9',
         '+1 more',
       ],
@@ -13421,7 +13421,12 @@ describe('notification formatting', () => {
             ],
           },
         },
-        snippets: ['Haven Exchange tick 901337: 1 item update', 'Iron Ore', 'sell 40 @ 12', 'buy 25 @ 9'],
+        snippets: [
+          'Haven Exchange (haven_exchange) tick 901337: 1 item update',
+          'Iron Ore',
+          'sell 40 @ 12',
+          'buy 25 @ 9',
+        ],
         absent: ['Iron Ore ('],
       },
       {
@@ -13444,7 +13449,9 @@ describe('notification formatting', () => {
             ],
           },
         },
-        snippets: ['Haven Exchange tick 901337: 1 item update; Iron Ore (ore) sell 40 @ 12, buy 25 @ 9'],
+        snippets: [
+          'Haven Exchange (haven_exchange) tick 901337: 1 item update; Iron Ore (ore) sell 40 @ 12, buy 25 @ 9',
+        ],
       },
       {
         name: 'market_update multi item + more',
@@ -14203,6 +14210,35 @@ describe('notification formatting', () => {
         data: { base_id: 'haven_exchange', items: [] },
       };
       expect(formatNotificationMessage(notification)).toBe('haven_exchange: 0 item updates');
+      expect(formatNotificationMessage(notification)).not.toContain('current station');
+    });
+
+    test('market update with both station name and id', () => {
+      const notification = {
+        type: 'market',
+        msg_type: 'market_update',
+        data: { base_name: 'Haven Exchange', base_id: 'haven_exchange', items: [] },
+      };
+      expect(formatNotificationMessage(notification)).toBe('Haven Exchange (haven_exchange): 0 item updates');
+    });
+
+    test('market update with the same station name and id prints once', () => {
+      const notification = {
+        type: 'market',
+        msg_type: 'market_update',
+        data: { base_name: 'haven_exchange', base_id: 'haven_exchange', items: [] },
+      };
+      expect(formatNotificationMessage(notification)).toBe('haven_exchange: 0 item updates');
+    });
+
+    test('market update with a blank station name keeps base_id', () => {
+      const notification = {
+        type: 'market',
+        msg_type: 'market_update',
+        data: { base_name: '  ', base_id: 'haven_exchange', items: [] },
+      };
+      expect(formatNotificationMessage(notification)).toBe('haven_exchange: 0 item updates');
+      expect(formatNotificationMessage(notification)).not.toContain('current station');
     });
 
     test('market item with no name or id', () => {

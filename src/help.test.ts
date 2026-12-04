@@ -2940,8 +2940,8 @@ describe('help output branches', () => {
     showFullHelp(capture.writer);
 
     const output = capture.stdout.join('\n');
-    expect(output).toContain('market subscribe');
-    expect(output).toContain('market unsubscribe');
+    expect(output).toContain('market subscribe [base_id]');
+    expect(output).toContain('market unsubscribe [base_id]');
     expect(output).toContain('market_update');
     expect(output).toContain('public liquidity');
   });

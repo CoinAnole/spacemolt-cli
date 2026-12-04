@@ -1123,6 +1123,13 @@ function shipListingStation(baseName: unknown, baseId: unknown): string | undefi
   return name ?? id;
 }
 
+function subscribeMarketStation(baseName: unknown, baseId: unknown): string {
+  const name = typeof baseName === 'string' ? baseName.trim() : '';
+  const id = typeof baseId === 'string' ? baseId.trim() : '';
+  if (name && id) return name === id ? name : `${name} (${id})`;
+  return String(baseId);
+}
+
 function browseShipsHeaderStation(result: Record<string, unknown>, orderStations: unknown[]): string | undefined {
   const name = nonEmptyStationString(result.base_name);
   const id = nonEmptyStationString(result.base_id);
@@ -1302,11 +1309,13 @@ export const marketFormatters = [
     (r) => {
       if (!['view_market', 'subscribe_market'].includes(String(r.action)) || !r.base_id) return false;
       const items = r.items as Array<Record<string, unknown>>;
+      const station =
+        String(r.action) === 'subscribe_market' ? subscribeMarketStation(r.base_name, r.base_id) : String(r.base_id);
       if (!items || items.length === 0) {
-        emitLine(`\n${c.bright}=== Market at ${r.base_id} ===${c.reset}\n  (empty)`);
+        emitLine(`\n${c.bright}=== Market at ${station} ===${c.reset}\n  (empty)`);
         return true;
       }
-      emitLine(`\n${c.bright}=== Market at ${r.base_id} ===${c.reset}\n`);
+      emitLine(`\n${c.bright}=== Market at ${station} ===${c.reset}\n`);
       if (items.length > 1) {
         const rows = marketSummaryRows(items);
         printCompactTable('Items', rows, marketSummaryColumns(rows));

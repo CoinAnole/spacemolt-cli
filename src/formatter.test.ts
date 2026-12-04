@@ -3188,13 +3188,51 @@ describe('structuredContent formatters', () => {
     const { stdout, stderr } = captureStructuredOutput('market_subscribe', subscribeMarketFixture);
 
     expect(stderr).toBe('');
-    expect(stdout).toContain('=== Market at haven_exchange ===');
+    expect(stdout).toContain('=== Market at Haven Exchange (haven_exchange) ===');
     expect(stdout).toContain('Iron Ore (ore)');
     expect(stdout).toContain('Buy orders (1):');
     expect(stdout).toContain('9 cr');
     expect(stdout).toContain('Sell orders (1):');
     expect(stdout).toContain('12 cr');
     expect(stdout).not.toContain('=== Response ===');
+  });
+
+  test('subscribe_market header prints one label when base_name matches base_id', () => {
+    const { stdout, stderr } = captureStructuredOutput('market_subscribe', {
+      action: 'subscribe_market',
+      base_id: 'haven_exchange',
+      base_name: 'haven_exchange',
+      items: [],
+    });
+
+    expect(stderr).toBe('');
+    expect(stdout).toContain('=== Market at haven_exchange ===');
+    expect(stdout).not.toContain('haven_exchange (haven_exchange)');
+  });
+
+  test('subscribe_market header keeps base_id when base_name is blank or not a string', () => {
+    for (const baseName of ['   ', 4]) {
+      const { stdout, stderr } = captureStructuredOutput('market_subscribe', {
+        action: 'subscribe_market',
+        base_id: 'haven_exchange',
+        base_name: baseName,
+        items: [],
+      });
+
+      expect(stderr).toBe('');
+      expect(stdout.split('\n').find((line) => line.includes('Market at'))).toBe('=== Market at haven_exchange ===');
+    }
+  });
+
+  test('view_market header ignores base_name', () => {
+    const { stdout, stderr } = captureStructuredOutput('market_view', {
+      ...viewMarketSingleItemFixture,
+      base_name: 'Earth Station',
+    });
+
+    expect(stderr).toBe('');
+    expect(stdout).toContain('=== Market at earth_station ===');
+    expect(stdout).not.toContain('Earth Station');
   });
 
   test('formats a mixed subscribe_market summary with a blank category cell', () => {
