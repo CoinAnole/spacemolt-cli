@@ -476,10 +476,11 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
   invalid_username: {
     code: 'invalid_username',
     message: 'Invalid username.',
-    suggestion: 'Username must be 3-20 alphanumeric characters.',
+    suggestion:
+      'The server message is the reason. A username can be rejected for the register character rules, for profanity, sexual content, or hate speech, or for a staff-like name.',
     retryable: true,
     auth: false,
-    relatedCommands: ['register'],
+    relatedCommands: ['register', 'set_status'],
   },
   empire_restricted: {
     code: 'empire_restricted',

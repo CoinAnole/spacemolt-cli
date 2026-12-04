@@ -3467,6 +3467,22 @@ describe('help output branches', () => {
     expect(output).not.toContain('non-leader tow');
   });
 
+  test('displayError keeps the invalid_username server message', () => {
+    const message = 'Names cannot include staff wording.';
+    const suggestion =
+      'The server message is the reason. A username can be rejected for the register character rules, for profanity, sexual content, or hate speech, or for a staff-like name.';
+    for (const command of ['register', 'set_status', 'set status']) {
+      const capture = captureWriter();
+      displayError(command, { code: 'invalid_username', message }, { context: displayErrorContext(capture.writer) });
+      const output = capture.stderr.join('\n');
+      expect(output).toContain(`Error [invalid_username]: ${message}`);
+      expect(output.split('\n').find((line) => line.includes('Suggestion:'))).toBe(`Suggestion: ${suggestion}`);
+      expect(output).not.toContain('3-20');
+      expect(output).not.toContain('alphanumeric');
+      expect(output).not.toContain('status message');
+    }
+  });
+
   test('displayError gives distress_signal in_fleet a non-leader tow suggestion', () => {
     const message = 'Only the fleet leader can change dock state while in a fleet.';
     const capture = captureWriter();

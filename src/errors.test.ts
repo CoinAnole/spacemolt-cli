@@ -1139,6 +1139,36 @@ describe('faction_full', () => {
   });
 });
 
+describe('invalid_username', () => {
+  test('points at the server message for register and set_status', () => {
+    expect(ERROR_REGISTRY.invalid_username?.retryable).toBe(true);
+    expect(ERROR_REGISTRY.invalid_username?.auth).toBe(false);
+    expect(isRetryableError('invalid_username')).toBe(true);
+    expect(isAuthError('invalid_username')).toBe(false);
+    expect(isKnownErrorCode('invalid_username')).toBe(true);
+    expect(ERROR_REGISTRY.invalid_username?.commandSuggestions).toBeUndefined();
+    expect(getRelatedCommands('invalid_username')).toEqual(['register', 'set_status']);
+
+    const suggestion =
+      'The server message is the reason. A username can be rejected for the register character rules, for profanity, sexual content, or hate speech, or for a staff-like name.';
+    expect(getErrorSuggestion('invalid_username')).toBe(suggestion);
+    expect(getErrorSuggestion('invalid_username', 'register')).toBe(suggestion);
+    expect(getErrorSuggestion('invalid_username', 'set_status')).toBe(suggestion);
+    expect(getErrorSuggestion('invalid_username', 'set status')).toBe(suggestion);
+    expect(suggestion).not.toContain('3-20');
+    expect(suggestion).not.toContain('alphanumeric');
+    expect(suggestion).not.toContain('status message');
+    expect(suggestion).not.toMatch(/client checks/i);
+
+    for (const code of ['invalid_name', 'invalid_tag', 'invalid_status', 'rename_cooldown'] as const) {
+      expect(ERROR_REGISTRY[code]).toBeUndefined();
+      expect(getErrorSuggestion(code)).toBeUndefined();
+      expect(getErrorSuggestion(code, 'set_status')).toBeUndefined();
+      expect(getRelatedCommands(code)).toEqual([]);
+    }
+  });
+});
+
 describe('in_fleet', () => {
   test('keeps the dock-state suggestion except for a distress_signal tow', () => {
     expect(ERROR_REGISTRY.in_fleet?.retryable).toBe(false);
