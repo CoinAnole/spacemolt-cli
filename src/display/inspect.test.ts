@@ -6773,6 +6773,92 @@ test('renders nested base tourism from GetBaseResponse, including 0', () => {
   expect(nestedOnly).not.toContain('Tourism revenue');
 });
 
+test('renders nested base role, category modifiers, and role effects from GetBaseResponse', () => {
+  const rendered = renderStructuredResult(
+    'inspect',
+    {
+      id: 'nova_terra_central',
+      kind: 'base',
+      base: {
+        base: {
+          id: 'nova_terra_central',
+          name: 'Nova Terra Central',
+          empire: 'solarian',
+          facilities: ['market_hall'],
+          specialization: { role: 'foundry', facility_name: 'Nested', facility_id: 'nested', tier: 3 },
+          category_modifiers: [{ category: 'Nested Cooking', extra_output_pct: 2, labor_pct: 0, sources: ['anchor'] }],
+          role_effects: { tourism_appeal_pct: 9 },
+        },
+        services: ['market'],
+        dining_points: 1,
+        location_effects: [{ category: 'Should Not Print', extra_output_pct: 1, labor_pct: 0, speed_pct: 0 }],
+        specialization: {
+          role: 'promenade',
+          facility_name: 'Founders Gallery',
+          facility_id: 'fac-1',
+          tier: 1,
+        },
+        category_modifiers: [
+          {
+            category: 'Hydroponic Farming',
+            extra_output_pct: 4,
+            labor_pct: 0,
+            speed_pct: 50,
+            sources: ['star', 'anchor'],
+          },
+        ],
+        role_effects: { tourism_appeal_pct: 0 },
+      },
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+
+  expect(rendered.success).toBe(true);
+  expect(stdout).toContain('Station: Nova Terra Central');
+  expect(stdout).not.toContain('=== Station: Nova Terra Central ===');
+  expect(stdout).toContain('Specialization:\n  Role: promenade');
+  expect(stdout).toContain('  Facility: Founders Gallery (fac-1)');
+  expect(stdout).toContain('  Tier: 1');
+  expect(stdout).toMatch(/Hydroponic Farming\s+\|\s+4\s+\|\s+0\s+\|\s+50\s+\|\s+star, anchor/);
+  expect(stdout).toContain('Role effects:\n  Tourism appeal %: 0');
+  expect(stdout).not.toContain('foundry');
+  expect(stdout).not.toContain('Nested');
+  expect(stdout).not.toContain('Location effects');
+  expect(stdout).not.toContain('Should Not Print');
+  expect(stdout).not.toContain('no role');
+  const servicesAt = stdout.indexOf('Services: market');
+  const specializationAt = stdout.indexOf('Specialization:');
+  const diningAt = stdout.indexOf('Dining: 1');
+  const facilitiesAt = stdout.indexOf('Facilities:');
+  expect(specializationAt).toBeGreaterThan(servicesAt);
+  expect(diningAt).toBeGreaterThan(stdout.indexOf('Role effects:'));
+  expect(facilitiesAt).toBeGreaterThan(diningAt);
+
+  const poi = renderStructuredResult(
+    'inspect',
+    {
+      id: 'main_belt',
+      kind: 'poi',
+      poi: {
+        summary: { id: 'main_belt', name: 'Main Belt', class: 'asteroid_belt' },
+        detail: {
+          poi: { id: 'main_belt', name: 'Main Belt', class: 'asteroid_belt' },
+          resources: [{ resource_id: 'iron_ore', remaining: 10, richness: 1 }],
+          location_effects: [{ category: 'Hydroponic Farming', extra_output_pct: 4, labor_pct: 0, speed_pct: 50 }],
+        },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(poi).toContain('POI: Main Belt');
+  expect(poi).toContain('iron_ore');
+  expect(poi).not.toContain('Location effects');
+  expect(poi).not.toContain('Hydroponic Farming');
+});
+
 test('omits Services when a station services array is empty', () => {
   const rendered = renderStructuredResult(
     'inspect',

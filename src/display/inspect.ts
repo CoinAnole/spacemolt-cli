@@ -24,6 +24,7 @@ import {
   emitStationLifeSupport,
   emitStationPower,
   emitStationRepairs,
+  emitStationRoleReport,
   emitStationTourism,
   formatDeepCoreLine,
   formatIntegerText,
@@ -343,6 +344,7 @@ function emitBase(basePayload: Record<string, unknown>): void {
   const services = basePayload.services;
   if (Array.isArray(services) && services.length) emitLine(`Services: ${services.join(', ')}`);
 
+  emitStationRoleReport(basePayload);
   emitStationTourism(basePayload);
 
   const facilities = base.facilities;

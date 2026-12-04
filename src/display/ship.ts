@@ -20,6 +20,7 @@ import {
   emitStationLifeSupport,
   emitStationPower,
   emitStationRepairs,
+  emitStationRoleReport,
   emitStationTourism,
   finiteNumber,
   firstArray,
@@ -841,6 +842,7 @@ export const shipFormatters = [
       const services = r.services as unknown;
       if (Array.isArray(services) && services.length) emitLine(`Services: ${services.join(', ')}`);
 
+      emitStationRoleReport(r);
       emitStationTourism(r);
 
       const facilities = base.facilities as unknown;

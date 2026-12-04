@@ -3610,6 +3610,29 @@ test('station info prints the upkeep bucket after service access and before the 
   expect(base).not.toContain('BuildMat');
 });
 
+test('station info does not print station role, category modifiers, or location effects', () => {
+  const stdout = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoContrabandFixture,
+      specialization: { role: 'promenade', facility_name: 'Gallery', facility_id: 'fac-1', tier: 2 },
+      category_modifiers: [{ category: 'Cooking', extra_output_pct: 2, labor_pct: 0, speed_pct: 0, sources: ['role'] }],
+      role_effects: { tourism_appeal_pct: 30 },
+      location_effects: [{ category: 'Hydroponic Farming', extra_output_pct: 4, labor_pct: 0, speed_pct: 50 }],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('=== Station Config:');
+  expect(stdout).not.toContain('Specialization:');
+  expect(stdout).not.toContain('Category modifiers');
+  expect(stdout).not.toContain('Role effects:');
+  expect(stdout).not.toContain('Location effects');
+  expect(stdout).not.toContain('Hydroponic Farming');
+  expect(stdout).not.toContain('promenade');
+});
+
 test('station info lists upkeep short only on a built jump gate', () => {
   const short = renderStructuredResult(
     'station_info',

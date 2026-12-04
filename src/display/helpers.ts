@@ -914,6 +914,119 @@ export function emitStationTourism(result: Record<string, unknown>): boolean {
   return true;
 }
 
+const STATION_CATEGORY_COLUMNS: Array<[string, string[]]> = [
+  ['Category', ['category']],
+  ['Extra output %', ['extra_output_pct']],
+  ['Labor %', ['labor_pct']],
+  ['Speed %', ['speed_pct']],
+];
+
+const STATION_ROLE_EFFECT_LINES: ReadonlyArray<[string, string]> = [
+  ['armor_bonus', 'Armor bonus'],
+  ['authenticator_bill_pct', 'Authenticator bill %'],
+  ['hire_pool_pct', 'Hire pool %'],
+  ['hire_price_pct', 'Hire price %'],
+  ['hull_shield_pct', 'Hull and shield %'],
+  ['tourism_appeal_pct', 'Tourism appeal %'],
+];
+
+function printableStationText(value: unknown): string | undefined {
+  return isPrintableId(value) ? value : undefined;
+}
+
+function formatRoleFacility(name: unknown, id: unknown): string | undefined {
+  const facilityName = printableStationText(name);
+  const facilityId = printableStationText(id);
+  if (facilityName && facilityId) {
+    return facilityName === facilityId ? facilityName : `${facilityName} (${facilityId})`;
+  }
+  return facilityName ?? facilityId;
+}
+
+function joinedSentStrings(value: unknown): string | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const parts = value.filter(isPrintableId);
+  return parts.length ? parts.join(', ') : undefined;
+}
+
+function categoryEffectRows(value: unknown, includeSources: boolean): Array<Record<string, unknown>> {
+  if (!Array.isArray(value)) return [];
+  const rows: Array<Record<string, unknown>> = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    const category = printableStationText(entry.category);
+    if (!category) continue;
+    const row: Record<string, unknown> = { category };
+    const extra = formatExactGroupedInteger(entry.extra_output_pct);
+    if (extra !== undefined) row.extra_output_pct = extra;
+    const labor = formatExactGroupedInteger(entry.labor_pct);
+    if (labor !== undefined) row.labor_pct = labor;
+    const speed = formatExactGroupedInteger(entry.speed_pct);
+    if (speed !== undefined) row.speed_pct = speed;
+    if (includeSources) {
+      const sources = joinedSentStrings(entry.sources);
+      if (sources !== undefined) row.sources = sources;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+function emitStationSpecialization(result: Record<string, unknown>): boolean {
+  const specialization = result.specialization;
+  if (!isRecord(specialization)) return false;
+  const lines: string[] = [];
+  const role = printableStationText(specialization.role);
+  if (role) lines.push(`Role: ${role}`);
+  const facility = formatRoleFacility(specialization.facility_name, specialization.facility_id);
+  if (facility) lines.push(`Facility: ${facility}`);
+  const tier = formatExactGroupedInteger(specialization.tier);
+  if (tier !== undefined) lines.push(`Tier: ${tier}`);
+  emitLine('Specialization:');
+  for (const line of lines) emitLine(`  ${line}`);
+  return true;
+}
+
+function emitStationCategoryModifiers(result: Record<string, unknown>): boolean {
+  const rows = categoryEffectRows(result.category_modifiers, true);
+  if (!rows.length) return false;
+  printCompactTable('Category modifiers', rows, [...STATION_CATEGORY_COLUMNS, ['Sources', ['sources']]], {
+    maxCellWidth: 64,
+  });
+  return true;
+}
+
+function emitStationRoleEffects(result: Record<string, unknown>): boolean {
+  const effects = result.role_effects;
+  if (!isRecord(effects)) return false;
+  const lines: string[] = [];
+  for (const [key, label] of STATION_ROLE_EFFECT_LINES) {
+    if (!Object.hasOwn(effects, key)) continue;
+    const text = formatExactGroupedInteger(effects[key]);
+    if (text === undefined) continue;
+    lines.push(`${label}: ${text}`);
+  }
+  emitLine('Role effects:');
+  for (const line of lines) emitLine(`  ${line}`);
+  return true;
+}
+
+// GetBaseResponse only. Omitted objects print nothing. Do not read the nested station.
+export function emitStationRoleReport(result: Record<string, unknown>): boolean {
+  const specialization = emitStationSpecialization(result);
+  const modifiers = emitStationCategoryModifiers(result);
+  const effects = emitStationRoleEffects(result);
+  return specialization || modifiers || effects;
+}
+
+// GetPOIResponse.location_effects only. No sources column, and not the docked station.
+export function emitPoiLocationEffects(result: Record<string, unknown>): boolean {
+  const rows = categoryEffectRows(result.location_effects, false);
+  if (!rows.length) return false;
+  printCompactTable('Location effects', rows, STATION_CATEGORY_COLUMNS, { maxCellWidth: 64 });
+  return true;
+}
+
 function nonEmptyString(value: unknown): string | undefined {
   return typeof value === 'string' && value ? value : undefined;
 }

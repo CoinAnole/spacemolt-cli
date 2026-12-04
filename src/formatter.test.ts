@@ -10466,6 +10466,208 @@ describe('structuredContent formatters', () => {
     expect(jsonOut.stdout).not.toContain('Tourism revenue:');
   });
 
+  test('get_base prints specialization, category modifiers, and role effects', () => {
+    const printed = captureStructuredOutput('get_base', {
+      ...baseFixture,
+      dining_points: 1,
+      location_effects: [{ category: 'Should Not Print', extra_output_pct: 1, labor_pct: 0 }],
+      specialization: {
+        role: 'promenade',
+        facility_name: "Founders' Gallery",
+        facility_id: 'fac-1',
+        tier: 1,
+      },
+      category_modifiers: [
+        null,
+        'not-a-row',
+        { category: '' },
+        { category: '   ' },
+        { extra_output_pct: 9, labor_pct: 9, sources: ['role'] },
+        {
+          category: 'Hydroponic Farming',
+          extra_output_pct: 4,
+          labor_pct: 0,
+          speed_pct: 50,
+          sources: ['role', 'nebula', 'star'],
+        },
+        { category: 'Cooking', extra_output_pct: 2, labor_pct: 3, sources: ['anchor'] },
+        { category: 'Brewing', labor_pct: 0, speed_pct: 0, sources: ['role'] },
+        {
+          category: 'Smelting',
+          extra_output_pct: 4,
+          labor_pct: 2,
+          sources: ['anchor', 1, 'star'],
+        },
+        {
+          category: 'Electronics',
+          extra_output_pct: 0,
+          labor_pct: 0,
+          speed_pct: 0,
+          sources: ['role'],
+        },
+        {
+          category: 'Rendering',
+          extra_output_pct: 1.5,
+          labor_pct: '2',
+          speed_pct: null,
+          sources: 'role',
+        },
+      ],
+      role_effects: {
+        armor_bonus: 0,
+        authenticator_bill_pct: -5,
+        hire_pool_pct: 10,
+        hire_price_pct: -15,
+        hull_shield_pct: 20,
+        tourism_appeal_pct: 30,
+        foundry: 9,
+      },
+    });
+    expect(printed.stderr).toBe('');
+    expect(printed.stdout).toContain('Specialization:\n  Role: promenade');
+    expect(printed.stdout).toContain("  Facility: Founders' Gallery (fac-1)");
+    expect(printed.stdout).toContain('  Tier: 1');
+    expect(printed.stdout).toContain('=== Category modifiers ===');
+    expect(printed.stdout).toContain('Extra output %');
+    expect(printed.stdout).toContain('Labor %');
+    expect(printed.stdout).toContain('Speed %');
+    expect(printed.stdout).toContain('Sources');
+    expect(printed.stdout).toMatch(/Hydroponic Farming\s+\|\s+4\s+\|\s+0\s+\|\s+50\s+\|\s+role, nebula, star/);
+    expect(printed.stdout).toMatch(/Cooking\s+\|\s+2\s+\|\s+3\s+\|\s+\|\s+anchor/);
+    expect(printed.stdout).toMatch(/Brewing\s+\|\s+\|\s+0\s+\|\s+0\s+\|\s+role/);
+    expect(printed.stdout).toMatch(/Smelting\s+\|\s+4\s+\|\s+2\s+\|\s+\|\s+anchor, star/);
+    expect(printed.stdout).toMatch(/Electronics\s+\|\s+0\s+\|\s+0\s+\|\s+0\s+\|\s+role/);
+    const rendering = printed.stdout.split('\n').find((line) => line.includes('Rendering'));
+    expect(rendering).toBeDefined();
+    expect(rendering).not.toContain('1.5');
+    expect(rendering).not.toContain('role');
+    expect(printed.stdout).not.toContain('not-a-row');
+    expect(printed.stdout).not.toContain('Should Not Print');
+    expect(printed.stdout).not.toContain('Location effects');
+    expect(printed.stdout).not.toContain('foundry');
+    expect(printed.stdout).not.toContain('no role');
+    const smelting = printed.stdout.split('\n').find((line) => line.includes('Smelting'));
+    expect(smelting).toBeDefined();
+    expect(smelting).not.toContain('1');
+    expect(printed.stdout).toContain(
+      [
+        'Role effects:',
+        '  Armor bonus: 0',
+        '  Authenticator bill %: -5',
+        '  Hire pool %: 10',
+        '  Hire price %: -15',
+        '  Hull and shield %: 20',
+        '  Tourism appeal %: 30',
+      ].join('\n'),
+    );
+    const servicesAt = printed.stdout.indexOf('Services:');
+    const specializationAt = printed.stdout.indexOf('Specialization:');
+    const modifiersAt = printed.stdout.indexOf('=== Category modifiers ===');
+    const effectsAt = printed.stdout.indexOf('Role effects:');
+    const diningAt = printed.stdout.indexOf('Dining: 1');
+    const facilitiesAt = printed.stdout.indexOf('Facilities:');
+    expect(specializationAt).toBeGreaterThan(servicesAt);
+    expect(modifiersAt).toBeGreaterThan(specializationAt);
+    expect(effectsAt).toBeGreaterThan(modifiersAt);
+    expect(diningAt).toBeGreaterThan(effectsAt);
+    expect(facilitiesAt).toBeGreaterThan(diningAt);
+
+    const sameFacility = captureStructuredOutput('get_base', {
+      ...baseFixture,
+      specialization: { facility_name: 'Foundry', facility_id: 'Foundry', tier: 2n },
+    });
+    expect(sameFacility.stdout).toContain('Facility: Foundry');
+    expect(sameFacility.stdout).not.toContain('Foundry (Foundry)');
+    expect(sameFacility.stdout).toContain('Tier: 2');
+
+    const nameOnly = captureStructuredOutput('get_base', {
+      ...baseFixture,
+      specialization: { facility_name: 'Foundry', facility_id: '   ' },
+    });
+    expect(nameOnly.stdout).toContain('Facility: Foundry');
+    expect(nameOnly.stdout).not.toContain('Foundry (');
+
+    const idOnly = captureStructuredOutput('get_base', {
+      ...baseFixture,
+      specialization: { facility_id: 'fac-1', role: '' },
+    });
+    expect(idOnly.stdout).toContain('Facility: fac-1');
+    expect(idOnly.stdout).not.toContain('Role:');
+    expect(idOnly.stdout).not.toContain('Tier:');
+
+    const emptyObject = captureStructuredOutput('get_base', {
+      ...baseFixture,
+      specialization: {},
+      role_effects: {},
+    });
+    expect(emptyObject.stdout).toContain('Specialization:');
+    expect(emptyObject.stdout).toContain('Role effects:');
+    expect(emptyObject.stdout).not.toContain('Role:');
+    expect(emptyObject.stdout).not.toContain('Facility:');
+    expect(emptyObject.stdout).not.toContain('Tier:');
+    expect(emptyObject.stdout).not.toContain('Armor bonus');
+    expect(emptyObject.stdout).not.toContain('no role');
+
+    const junkEffects = captureStructuredOutput('get_base', {
+      ...baseFixture,
+      role_effects: { armor_bonus: 1.5, hire_pool_pct: '0', tourism_appeal_pct: 0 },
+    });
+    expect(junkEffects.stdout).toContain('Role effects:');
+    expect(junkEffects.stdout).toContain('Tourism appeal %: 0');
+    expect(junkEffects.stdout).not.toContain('Armor bonus');
+    expect(junkEffects.stdout).not.toContain('Hire pool');
+    expect(junkEffects.stdout).not.toContain('1.5');
+
+    const nestedOnly = captureStructuredOutput('get_base', {
+      ...baseFixture,
+      base: {
+        ...baseFixture.base,
+        specialization: { role: 'promenade', facility_name: 'Gallery', facility_id: 'fac-9', tier: 2 },
+        category_modifiers: [{ category: 'Cooking', extra_output_pct: 2, labor_pct: 0, sources: ['anchor'] }],
+        role_effects: { tourism_appeal_pct: 30 },
+      },
+    });
+    expect(nestedOnly.stdout).not.toContain('Specialization:');
+    expect(nestedOnly.stdout).not.toContain('Category modifiers');
+    expect(nestedOnly.stdout).not.toContain('Role effects:');
+    expect(nestedOnly.stdout).not.toContain('promenade');
+
+    for (const fields of [
+      {},
+      { specialization: 'promenade', category_modifiers: [], role_effects: null },
+      { category_modifiers: [null, { category: '  ' }] },
+      { specialization: [], category_modifiers: { category: 'Cooking' } },
+    ]) {
+      const quiet = captureStructuredOutput('get_base', { ...baseFixture, ...fields });
+      expect(quiet.stdout).not.toContain('Specialization:');
+      expect(quiet.stdout).not.toContain('Category modifiers');
+      expect(quiet.stdout).not.toContain('Role effects:');
+      expect(quiet.stdout).not.toContain('no role');
+      expect(quiet.stdout).not.toContain('Location effects');
+    }
+
+    const json = captureStructuredOutput(
+      'get_base',
+      {
+        ...baseFixture,
+        specialization: { role: 'promenade', facility_name: 'Gallery', facility_id: 'fac-1', tier: 1 },
+        category_modifiers: [{ category: 'Cooking', extra_output_pct: 0, labor_pct: 0, sources: ['anchor'] }],
+        role_effects: { armor_bonus: 0 },
+      },
+      { format: 'json' },
+    );
+    const parsed = JSON.parse(json.stdout) as {
+      specialization: { role: string; tier: number };
+      category_modifiers: Array<{ extra_output_pct: number }>;
+      role_effects: { armor_bonus: number };
+    };
+    expect(parsed.specialization.role).toBe('promenade');
+    expect(parsed.specialization.tier).toBe(1);
+    expect(parsed.category_modifiers[0]?.extra_output_pct).toBe(0);
+    expect(parsed.role_effects.armor_bonus).toBe(0);
+    expect(json.stdout).not.toContain('Specialization:');
+  });
+
   test('get_base omits sovereign mint when the mint object is empty', () => {
     const { stdout, stderr } = captureStructuredOutput('get_base', {
       ...baseFixture,

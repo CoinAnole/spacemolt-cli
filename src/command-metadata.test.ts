@@ -4188,6 +4188,16 @@ describe('command metadata', () => {
     expect(help).toContain('wildlife_corral');
     expect(help).toContain('cannot be ranched there again');
     expect(help).toMatch(/Arguments:\n {2}facility_type, bucket\n/);
+    expect(config?.description).toContain(
+      'A faction can build one role facility here and upgrade it through tiers 1 to 3 with faction_upgrade, using the facility_id from get_base.',
+    );
+    expect(config?.description).toContain(
+      'The client does not check the one-facility limit, the tier, the role, or the dock, and does not refuse the call.',
+    );
+    expect(help).toContain('one role facility');
+    expect(help).toContain('tiers 1 to 3');
+    expect(help).toContain('faction_upgrade');
+    expect(help).toContain('facility_id from get_base');
     expect(help).not.toContain('`');
   });
 
@@ -5674,6 +5684,14 @@ describe('command metadata', () => {
     expect(help).toContain('pirate_recovery');
     expect(help).toContain('materials_ready');
     expect(help).toContain('sell into public station buy orders');
+    expect(COMMANDS.get_base?.description).toContain('Specialization');
+    expect(COMMANDS.get_base?.description).toContain('Category modifiers');
+    expect(COMMANDS.get_base?.description).toContain('Role effects');
+    expect(COMMANDS.get_base?.description).toContain('An omitted specialization means no working role facility');
+    expect(help).toContain('Specialization');
+    expect(help).toContain('Category modifiers');
+    expect(help).toContain('Role effects');
+    expect(help).toContain('An omitted specialization means no working role facility');
     expect(help).not.toContain('`');
   });
 
@@ -5715,6 +5733,11 @@ describe('command metadata', () => {
       'When a station is present, table output prints the same Contraband mode and Contraband items lines as get_base. Smuggling skill still bypasses listed items.';
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_poi?.description).toContain(sentence);
     expect(COMMANDS.get_poi?.description).toContain(sentence);
+    const locationEffects =
+      "location_effects is what a station anchored at this POI would get, not the docked station's modifiers.";
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_poi?.description).toContain(locationEffects);
+    expect(COMMANDS.get_poi?.description).toContain(locationEffects);
+    expect(captureHelp('get_poi')).toContain(locationEffects);
     expect(CURATED_COMMAND_DESCRIPTIONS.get_poi).toBe('Get your current POI details');
     expect(captureHelp('get_poi')).not.toContain('`');
   });

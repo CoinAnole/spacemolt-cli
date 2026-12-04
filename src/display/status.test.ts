@@ -2259,6 +2259,86 @@ test('get_poi does not print station tourism lines', () => {
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('get_poi prints location effects after resources and before the station', () => {
+  const stdout = renderStructuredResult(
+    'get_poi',
+    {
+      ...structuredClone(stationPoiInfoFixture),
+      resources: [{ resource_id: 'ore_iron', name: 'Iron Ore', richness: 3, remaining: 10 }],
+      specialization: { role: 'promenade', facility_name: 'Gallery', facility_id: 'fac-1', tier: 2 },
+      category_modifiers: [{ category: 'Cooking', extra_output_pct: 2, labor_pct: 0, sources: ['role'] }],
+      role_effects: { tourism_appeal_pct: 30 },
+      location_effects: [
+        null,
+        { category: ' ' },
+        {
+          category: 'Hydroponic Farming',
+          extra_output_pct: 4,
+          labor_pct: 0,
+          speed_pct: 50,
+          sources: ['anchor'],
+        },
+        { category: 'Cooking', extra_output_pct: 2, labor_pct: 0 },
+      ],
+      poi: {
+        ...stationPoiInfoFixture.poi,
+        location_effects: [{ category: 'Nested Farming', extra_output_pct: 1, labor_pct: 0, speed_pct: 0 }],
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('=== Location effects ===');
+  expect(stdout).toContain('Extra output %');
+  expect(stdout).toContain('Labor %');
+  expect(stdout).toContain('Speed %');
+  expect(stdout).toMatch(/Hydroponic Farming\s+\|\s+4\s+\|\s+0\s+\|\s+50/);
+  expect(stdout).toMatch(/Cooking\s+\|\s+2\s+\|\s+0\s+\|/);
+  const effectsAt = stdout.indexOf('=== Location effects ===');
+  const stationAt = stdout.indexOf('Station: Earth Station');
+  const block = stdout.slice(effectsAt, stationAt);
+  expect(stdout.indexOf('Iron Ore')).toBeLessThan(effectsAt);
+  expect(stationAt).toBeGreaterThan(effectsAt);
+  expect(block).not.toContain('Sources');
+  expect(block).not.toContain('anchor');
+  expect(stdout).not.toContain('Specialization:');
+  expect(stdout).not.toContain('Category modifiers');
+  expect(stdout).not.toContain('Role effects:');
+  expect(stdout).not.toContain('Nested Farming');
+  expect(stdout).not.toContain('promenade');
+  expect(stdout).not.toContain('=== Response ===');
+
+  const onPoiOnly = renderStructuredResult(
+    'get_poi',
+    {
+      ...structuredClone(poiInfoFixture),
+      poi: {
+        ...poiInfoFixture.poi,
+        location_effects: [{ category: 'Hydroponic Farming', extra_output_pct: 4, labor_pct: 0, speed_pct: 0 }],
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(onPoiOnly).toContain('Iron Ore');
+  expect(onPoiOnly).not.toContain('Location effects');
+  expect(onPoiOnly).not.toContain('Hydroponic Farming');
+
+  const omitted = renderStructuredResult('get_poi', structuredClone(poiInfoFixture), options, context).stdout.join(
+    '\n',
+  );
+  expect(omitted).not.toContain('Location effects');
+
+  const empty = renderStructuredResult(
+    'get_poi',
+    { ...structuredClone(poiInfoFixture), location_effects: [] },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(empty).not.toContain('Location effects');
+});
+
 test('get_poi indents station contraband lines and skips them without a nested base', () => {
   const stdout = renderStructuredResult(
     'get_poi',

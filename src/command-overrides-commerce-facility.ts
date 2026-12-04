@@ -1076,7 +1076,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       'Build a faction facility at the current station. Pass bucket to source build materials from a Storage Extension bucket instead of the faction main store. Optionally source materials from sealed packages with package_ids (each package must contain exactly what is still needed of an item; storage/cargo still backfill any shortfall). ' +
       FACILITY_COPY_LIMIT_HELP +
       ' ' +
-      FACTION_BUILD_RANCH_HELP,
+      FACTION_BUILD_RANCH_HELP +
+      ' A faction can build one role facility here and upgrade it through tiers 1 to 3 with faction_upgrade, using the facility_id from get_base. The client does not check the one-facility limit, the tier, the role, or the dock, and does not refuse the call.',
     example: 'spacemolt faction_build ore_refinery bucket=BuildMat package_ids=pkg-tier1',
     discoverWith: ['facility_types', 'faction_facility_list'],
     seeAlso: ['facility_types', 'faction_facility_list', 'faction_dismantle'],
