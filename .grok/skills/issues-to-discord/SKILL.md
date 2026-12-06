@@ -37,6 +37,7 @@ One Discord post per contradiction or functional OpenAPI gap. Split a note that 
 - Functional gap: lead with the operation or schema and the missing piece. State what a client cannot send or parse. Ask `openapi.json` to name that piece. Do not ask a guide to add a paragraph.
 - Do not explain the mechanic, tour unrelated fields, or invent an error code, response field, or live payload. If the note says a value was not captured, ask the spec to name it.
 - Cite the gameserver version from the note, or from `changelog.json` `current_version` and OpenAPI `info.x-gameserver-version` when you recheck a quote.
+- Cite each file by its path in the upstream docs repo. Drop the `spacemolt-docs/` prefix. That checkout is a private mirror the gameserver authors do not know about. Write `docs/accounts.md`, not `spacemolt-docs/docs/accounts.md`.
 - Discord markdown: a heading, short bullets, inline code for paths and fields.
 
 ## Files
