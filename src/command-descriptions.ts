@@ -15,6 +15,9 @@ export const FACILITY_JOB_LIST_DESCRIPTION =
 export const USE_ITEM_DESCRIPTION =
   'Use a consumable from cargo. Works in battle and mid-flight. While a boarding party is attached or still withdrawing, on your ship or on the ship you are boarding, emergency_warp_device (emergency jump device) refuses with boarding_locked. The emergency warp stabilizer and emergency cloak modules are skipped silently and do not report that lock. Flee makes no progress until the latch clears. id is a consumable item id or the module instance id of a fitted mine launcher or mine clearer. A launcher places mines at your POI. A clearer clears one mine you can see there. A launcher or clearer call is undocked and out of combat only. get_poi lists the mines your ship can see. The client does not check the dock, the battle, the fitted module, or the magazine, and it does not refuse the call. An exact cached item id or item name still resolves. A value that is not an exact cached item id or name is sent unchanged. clear_outcome is recovered, failed, safe_detonation, or detonated, printed as sent. recovered puts the mine in cargo. failed leaves it. safe_detonation destroys it with no blast. detonated sets it off on your ship. An omitted key prints nothing. mine_place prints quantity_used as mines placed and quantity_remaining as mines left in the launcher when those keys are sent, including 0. On mine_place, item_id is the mine ammo. mine_clear prints quantity_used 0 when the server sends 0. damage_taken is shield plus hull damage when a mine detonates on your ship, and it prints when sent, including 0. mine_type and mines_placed print when sent. mines_placed includes 0. They are omitted for other effects. placer is the username of the pilot who placed a recovered mine, and it prints only when sent. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing. gameserver 0.755.0.';
 
+export const JETTISON_DOCKED_DESTROY_HELP =
+  'Docked, a jettison destroys the cargo, makes no container and no conversion, recovers nothing, and leaves you docked. Undock first to drop a container. The client does not check the dock, does not undock, and does not refuse the call. The server message prints as sent. Gameserver 0.752.0.';
+
 export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   mission_abandon:
     'Abandon an active mission. Missing cargo becomes fixer debt only on a smuggling courier. Other missions charge the wallet, capped at the balance, with no debt.',
@@ -171,7 +174,9 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   install_mod:
     'Install a module on your ship. The module must be in cargo. You must be docked, have a Ship Maintenance Bay fitted, or be at the same POI as an undocked faction-mate whose ship has one. A module that reduces cargo capacity is refused with cargo_capacity_exceeded when the hold is over the reduced capacity. Skills do not gate fitting a module you own. Slots, CPU, power, and module-specific limits such as one boarding-contact defense decide the fit. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
   jettison:
-    'Dump cargo into a lootable container. At a POI, water, nitrogen, ammonia, and methane convert at 4 to 3, oxygen at 4 to 2, and coolant at 3 to 1 water ice; a partial batch is lost. Output is conversion.output_item_id and conversion.output_quantity, including 0. Matching ore settles back into the belt when the container despawns.',
+    'Dump cargo into a lootable container. ' +
+    JETTISON_DOCKED_DESTROY_HELP +
+    ' At a POI, water, nitrogen, ammonia, and methane convert at 4 to 3, oxygen at 4 to 2, and coolant at 3 to 1 water ice; a partial batch is lost. Output is conversion.output_item_id and conversion.output_quantity, including 0. Matching ore settles back into the belt when the container despawns.',
   ship_market_list_for_sale:
     'List a stored ship for sale on the exchange. Charges a 1% listing fee (non-refundable). A docked market_fee_discount reduces it. The response field is fee. The client does not compute the discount. A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first. The server refuses a prestige hull. The client does not refuse it and does not keep a list of hull ids.',
   list_ships:
@@ -223,7 +228,9 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   storage_loot:
     'Loot wreck cargo into your hold, or loot a wreck module into cargo as unfitted with module_id= (fit later with install_mod), via spacemolt_storage/loot. A wreck at another POI returns not_found, the same as a wreck that is already gone.',
   storage_jettison:
-    'Jettison items via spacemolt_storage/jettison. At a POI, water, nitrogen, ammonia, and methane convert at 4 to 3, oxygen at 4 to 2, and coolant at 3 to 1 water ice; a partial batch is lost. Output is conversion.output_item_id and conversion.output_quantity, including 0.',
+    'Jettison items via spacemolt_storage/jettison. ' +
+    JETTISON_DOCKED_DESTROY_HELP +
+    ' At a POI, water, nitrogen, ammonia, and methane convert at 4 to 3, oxygen at 4 to 2, and coolant at 3 to 1 water ice; a partial batch is lost. Output is conversion.output_item_id and conversion.output_quantity, including 0.',
   commission_supply:
     'Donate one material type to a stuck commission from cargo then station storage. Table output lists material names with needed/gathered progress.',
   survey_system: 'Read ore at charted POIs and scan the current system for hidden POIs',

@@ -1242,8 +1242,11 @@ describe('command metadata', () => {
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.jettison?.description).toContain(sentence);
     expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('settles back into the belt');
     expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('conversion.output_quantity');
+    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('leaves you docked');
     expect(CURATED_COMMAND_DESCRIPTIONS.storage_jettison).toContain('partial batch is lost');
+    expect(CURATED_COMMAND_DESCRIPTIONS.storage_jettison).toContain('Undock first to drop a container');
     expect(CURATED_COMMAND_DESCRIPTIONS.jettison).not.toContain(sentence);
+    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).not.toContain('always destroyed');
     expect(CORE_COMMAND_OVERRIDES.install_mod?.description).toBeUndefined();
     expect(CORE_COMMAND_OVERRIDES.uninstall_mod?.description).toBeUndefined();
 
@@ -3487,7 +3490,10 @@ describe('command metadata', () => {
     expect(jettison?.discoverWith).toEqual(expect.arrayContaining(['get_cargo']));
     expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('settles back into the belt');
     expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('conversion.output_quantity');
+    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('Docked, a jettison destroys the cargo');
+    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).not.toContain('always destroyed');
     expect(CURATED_COMMAND_DESCRIPTIONS.storage_jettison).toContain('partial batch is lost');
+    expect(CURATED_COMMAND_DESCRIPTIONS.storage_jettison).toContain('leaves you docked');
 
     const jettisonHelp = captureHelp('jettison');
     expect(jettisonHelp).toContain('container');
@@ -3503,6 +3509,15 @@ describe('command metadata', () => {
     expect(jettisonHelp).toContain('including 0');
     expect(jettisonHelp).toContain('[items=JSON]');
     expect(jettisonHelp).toContain('Bulk mode');
+    expect(jettisonHelp).toContain('Docked, a jettison destroys the cargo');
+    expect(jettisonHelp).toContain('makes no container and no conversion');
+    expect(jettisonHelp).toContain('recovers nothing');
+    expect(jettisonHelp).toContain('leaves you docked');
+    expect(jettisonHelp).toContain('Undock first to drop a container');
+    expect(jettisonHelp).toContain(
+      'The client does not check the dock, does not undock, and does not refuse the call.',
+    );
+    expect(jettisonHelp).toContain('The server message prints as sent.');
     expect(jettisonHelp).not.toContain('always destroyed');
     expect(jettisonHelp).not.toContain('destroyed on despawn');
     expect(jettisonHelp).not.toContain('10 minutes');
@@ -3520,6 +3535,16 @@ describe('command metadata', () => {
     expect(storageJettisonHelp).toContain('partial batch is lost');
     expect(storageJettisonHelp).toContain('conversion.output_quantity');
     expect(storageJettisonHelp).toContain('including 0');
+    expect(storageJettisonHelp).toContain('Docked, a jettison destroys the cargo');
+    expect(storageJettisonHelp).toContain('makes no container and no conversion');
+    expect(storageJettisonHelp).toContain('recovers nothing');
+    expect(storageJettisonHelp).toContain('leaves you docked');
+    expect(storageJettisonHelp).toContain('Undock first to drop a container');
+    expect(storageJettisonHelp).toContain(
+      'The client does not check the dock, does not undock, and does not refuse the call.',
+    );
+    expect(storageJettisonHelp).toContain('The server message prints as sent.');
+    expect(storageJettisonHelp).not.toContain('always destroyed');
     expect(storageJettisonHelp).not.toContain('other.jettison_dispersed');
 
     const mineHelp = captureHelp('mine');

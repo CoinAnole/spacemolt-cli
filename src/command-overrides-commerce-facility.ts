@@ -1,4 +1,8 @@
-import { FACILITY_JOB_LIST_DESCRIPTION, READ_REPEAT_LIMITED_HELP } from './command-descriptions.ts';
+import {
+  FACILITY_JOB_LIST_DESCRIPTION,
+  JETTISON_DOCKED_DESTROY_HELP,
+  READ_REPEAT_LIMITED_HELP,
+} from './command-descriptions.ts';
 import { RENTED_FUEL_BUNKER_FULL_HELP, RENTED_FUEL_BUNKER_RULE } from './command-overrides-core';
 import type { CommandOverride } from './commands';
 
@@ -331,7 +335,9 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   jettison: {
     usage: '[item_id] [quantity] [items=JSON]  (bulk: pass items=[{item_id,quantity}, ...] and omit item_id/quantity)',
     description:
-      'Dump cargo into a lootable container at your current POI; repeated dumps at the same POI share one container. Mid-flight (jump or Pathfinder drift) still jettisons, but there is no POI to anchor a container — the cargo is destroyed and the response says so. When a container despawns, cargo that matches a mineable deposit at that POI settles back into it up to capacity, so dumping unwanted ore does not strip it out of the belt; cargo the POI does not mine is lost. Despawn receipts are get_action_log event_type=other.jettison_dispersed. ' +
+      'Dump cargo into a lootable container at your current POI; repeated dumps at the same POI share one container. Mid-flight (jump or Pathfinder drift) still jettisons, but there is no POI to anchor a container — the cargo is destroyed and the response says so. ' +
+      JETTISON_DOCKED_DESTROY_HELP +
+      ' When a container despawns, cargo that matches a mineable deposit at that POI settles back into it up to capacity, so dumping unwanted ore does not strip it out of the belt; cargo the POI does not mine is lost. Despawn receipts are get_action_log event_type=other.jettison_dispersed. ' +
       JETTISON_POI_CONVERSION_HELP +
       ' When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
     example: 'spacemolt jettison items=\'[{"item_id":"iron_ore","quantity":50}]\'',
@@ -458,6 +464,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       '[item_id] [quantity] [items=JSON]  (item_id/quantity required unless items=JSON; same style as cargo jettison)',
     description:
       'Jettison items via spacemolt_storage/jettison. Prefer top-level jettison (spacemolt/jettison) for ordinary cargo dumps unless you specifically need this path. Same container, mid-flight destruction, and deposit-settle rules as top-level jettison. ' +
+      JETTISON_DOCKED_DESTROY_HELP +
+      ' ' +
       JETTISON_POI_CONVERSION_HELP +
       ' When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
     example: 'spacemolt storage_jettison items=\'[{"item_id":"ore_iron","quantity":50}]\'',

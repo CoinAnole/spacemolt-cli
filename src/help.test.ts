@@ -883,6 +883,12 @@ describe('help output branches', () => {
     expect(jettisonLine).toContain('4 input to 3');
     expect(jettisonLine).toContain('partial batch is lost');
     expect(jettisonLine).toContain('other.jettison_dispersed');
+    expect(jettisonLine).toContain('leaves you docked');
+    expect(jettisonLine).toContain('Undock first to drop a container');
+    expect(jettisonLine).not.toContain('always destroyed');
+    expect(storageJettisonLine).toContain('leaves you docked');
+    expect(storageJettisonLine).toContain('Undock first to drop a container');
+    expect(storageJettisonLine).not.toContain('always destroyed');
   });
 
   test('help ship lists buy_ship_license without recategorizing it', () => {
