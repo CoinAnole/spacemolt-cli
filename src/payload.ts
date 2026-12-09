@@ -185,8 +185,11 @@ function resolveCachedIdsForPayload(
   const resolvedPayload: Record<string, unknown> = { ...payload };
   const hints = loadIdCacheSync(sessionPath);
   const fuzzyIds = Boolean(options.fuzzyIds);
-  const policyFor = (kind: IdKind): IdResolutionPolicy =>
-    fuzzyIds ? softIdResolutionPolicy(kind) : STRICT_ID_RESOLUTION_POLICY;
+  const policyFor = (kind: IdKind): IdResolutionPolicy => {
+    // The same id is a module instance id when it is not an exact cached item. Do not prefix-match it.
+    if (command === 'use_item') return STRICT_ID_RESOLUTION_POLICY;
+    return fuzzyIds ? softIdResolutionPolicy(kind) : STRICT_ID_RESOLUTION_POLICY;
+  };
   const reportResolution = (
     field: string,
     query: string,

@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `use_item` still uses a cargo consumable in battle and mid-flight, including `boarding_locked` on `emergency_warp_device`. The same `id` also accepts the module instance id of a fitted mine launcher or mine clearer. That call places mines at your POI, or clears one mine you can see there, and it is undocked and out of combat only. `get_poi` lists the mines your ship can see. The client does not check the dock, the battle, the fitted module, or the magazine, and it does not refuse the call. An exact cached item id or name still resolves. Any other value is sent unchanged, including when fuzzy ids are on. Human output keeps the scalar dump. `clear_outcome` prints `recovered`, `failed`, `safe_detonation`, or `detonated` as sent, and an omitted key prints nothing. `mine_place` prints `quantity_used` and `quantity_remaining` when sent, including 0. `mine_clear` prints `quantity_used` 0 when the server sends 0. `placer` prints only when sent (gameserver 0.755.0).
+
 ## 2.12.0 — 2026-12-06
 
 Release since **2.11.0** (2026-11-30). Bundled OpenAPI metadata tracks gameserver through **v0.751.0**.

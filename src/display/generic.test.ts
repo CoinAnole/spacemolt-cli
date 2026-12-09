@@ -1774,6 +1774,103 @@ test('set_status scalar dump prints username and next_rename_at as sent', () => 
   expect(nameOnly).not.toContain('Next Rename At:');
 });
 
+test('use_item mine_place scalar dump prints sent quantities including 0', () => {
+  const stdout = renderStructuredResult(
+    'use_item',
+    {
+      details: {
+        action: 'use_item',
+        effect_type: 'mine_place',
+        item_id: 'scrap_mines',
+        item_name: 'Scrap Mines',
+        quantity_used: 0,
+        quantity_remaining: 0,
+        mine_type: 'scrap_mines',
+        mines_placed: 0,
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('=== Use Item ===');
+  expect(stdout).toContain('Effect Type: mine_place');
+  expect(stdout).toContain('Item Id: scrap_mines');
+  expect(stdout).toContain('Quantity Used: 0');
+  expect(stdout).toContain('Quantity Remaining: 0');
+  expect(stdout).toContain('Mine Type: scrap_mines');
+  expect(stdout).toContain('Mines Placed: 0');
+  expect(stdout).not.toContain('Clear Outcome');
+  expect(stdout).not.toContain('Placer');
+  expect(stdout).not.toContain('Damage Taken');
+  expect(stdout).not.toContain('=== Response ===');
+  expect(stdout).not.toMatch(/puts the mine|leaves it|no blast|sets it off/);
+});
+
+test('use_item mine_clear prints quantity_used 0 and placer only when sent', () => {
+  function clearStdout(details: Record<string, unknown>): string {
+    return renderStructuredResult('use_item', { details }, options, context).stdout.join('\n');
+  }
+
+  const recovered = clearStdout({
+    action: 'use_item',
+    effect_type: 'mine_clear',
+    item_id: 'scrap_mines',
+    item_name: 'Scrap Mines',
+    quantity_used: 0,
+    quantity_remaining: 1,
+    clear_outcome: 'recovered',
+    mine_type: 'scrap_mines',
+    placer: 'ada',
+  });
+  expect(recovered).toContain('Effect Type: mine_clear');
+  expect(recovered).toContain('Quantity Used: 0');
+  expect(recovered).toContain('Clear Outcome: recovered');
+  expect(recovered).toContain('Placer: ada');
+  expect(recovered).not.toMatch(/puts the mine|leaves it|no blast|sets it off/);
+
+  const failed = clearStdout({
+    action: 'use_item',
+    effect_type: 'mine_clear',
+    item_id: 'scrap_mines',
+    item_name: 'Scrap Mines',
+    quantity_used: 0,
+    quantity_remaining: 0,
+    clear_outcome: 'failed',
+    mine_type: 'scrap_mines',
+  });
+  expect(failed).toContain('Quantity Used: 0');
+  expect(failed).toContain('Clear Outcome: failed');
+  expect(failed).not.toContain('Placer');
+
+  const detonated = clearStdout({
+    action: 'use_item',
+    effect_type: 'mine_clear',
+    item_id: 'scrap_mines',
+    item_name: 'Scrap Mines',
+    quantity_used: 0,
+    quantity_remaining: 0,
+    clear_outcome: 'detonated',
+    damage_taken: 0,
+  });
+  expect(detonated).toContain('Clear Outcome: detonated');
+  expect(detonated).toContain('Damage Taken: 0');
+  expect(detonated).toContain('Quantity Used: 0');
+  expect(detonated).not.toContain('Placer');
+
+  const omitted = clearStdout({
+    action: 'use_item',
+    effect_type: 'mine_clear',
+    item_id: 'scrap_mines',
+    item_name: 'Scrap Mines',
+    quantity_remaining: 0,
+  });
+  expect(omitted).not.toContain('Clear Outcome');
+  expect(omitted).not.toContain('Placer');
+  expect(omitted).not.toContain('Quantity Used');
+  expect(omitted).not.toContain('Damage Taken');
+});
+
 test.each(['mission_accept', 'mission_abandon'])('does not peel a record fixer on a flat %s body', (command) => {
   const stdout = renderStructuredResult(
     command,

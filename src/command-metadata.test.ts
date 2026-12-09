@@ -9083,7 +9083,35 @@ describe('command metadata', () => {
     expect(config.schema?.id?.description).not.toContain('shield_cell');
 
     expect(config.discoverWith).toEqual(['get_cargo']);
-    expect(config.seeAlso).toEqual(['get_cargo', 'get_battle_status', 'battle_stance']);
+    expect(config.usage).toMatch(/^<item_id> \[quantity\]/);
+    expect(config.args).toEqual(['item_id', 'quantity']);
+    expect(config.required).toEqual(['item_id']);
+    expect(config.aliases).toEqual({ item_id: 'id' });
+    expect(config.schema?.id?.positionalIndex).toBe(0);
+    expect(config.description).toContain('consumable item id or the module instance id');
+    expect(config.description).toContain('fitted mine launcher or mine clearer');
+    expect(config.description).toContain('undocked and out of combat only');
+    expect(config.description).toContain('get_poi lists the mines your ship can see');
+    expect(config.description).toContain(
+      'does not check the dock, the battle, the fitted module, or the magazine, and it does not refuse the call',
+    );
+    expect(config.description).toContain('exact cached item id or item name still resolves');
+    expect(config.description).toContain('is sent unchanged');
+    expect(config.description).toContain('recovered, failed, safe_detonation, or detonated');
+    expect(config.description).toContain('printed as sent');
+    expect(config.description).toContain('An omitted key prints nothing');
+    expect(config.description).toContain(
+      'mine_place prints quantity_used as mines placed and quantity_remaining as mines left in the launcher when those keys are sent, including 0',
+    );
+    expect(config.description).toContain('mine_clear prints quantity_used 0 when the server sends 0');
+    expect(config.description).toContain('prints only when sent');
+    expect(config.description).not.toContain('reload');
+    expect(config.description).not.toContain('module_id');
+    expect(config.schema?.id?.description).toContain(
+      'or the module instance id of a fitted mine launcher or mine clearer',
+    );
+    expect(config.schema?.id?.description).toContain('undocked and out of combat only');
+    expect(config.seeAlso).toEqual(['get_cargo', 'get_poi', 'get_battle_status', 'battle_stance']);
     for (const related of [...(config.discoverWith ?? []), ...(config.seeAlso ?? [])]) {
       expect(registryHasRelatedCommand(related), `use_item related command "${related}"`).toBe(true);
     }
@@ -9094,6 +9122,11 @@ describe('command metadata', () => {
     expect(help).toContain('emergency jump');
     expect(help).toContain('get_battle_status');
     expect(help).toContain('battle stance');
+    expect(help).toContain('module instance id of a fitted mine launcher or mine clearer');
+    expect(help).toContain('get_poi');
+    expect(help).toContain('safe_detonation');
+    expect(help).toContain('An omitted key prints nothing');
+    expect(help).not.toContain('reload');
     expect(help).not.toContain('`');
   });
 

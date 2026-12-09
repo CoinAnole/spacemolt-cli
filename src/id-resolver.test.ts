@@ -311,6 +311,33 @@ describe('cached ID payload resolver', () => {
     expect(stderr.join('\n')).toContain('resolved sell.id "iron" → "ore_iron" (prefix)');
   });
 
+  test('use_item resolves an exact cached item id or name and sends any other value unchanged', async () => {
+    const sessionPath = useTempSession();
+    await cacheIdsFromResponse('get_cargo', { structuredContent: cargoFixture }, sessionPath);
+
+    expect(preparePayload('use_item', { item_id: 'ore_iron' }, options(), sessionPath)).toEqual({
+      type: 'payload',
+      payload: { id: 'ore_iron' },
+    });
+    expect(preparePayload('use_item', { item_id: 'Iron Ore' }, options({ fuzzyIds: true }), sessionPath)).toEqual({
+      type: 'payload',
+      payload: { id: 'ore_iron' },
+    });
+
+    for (const fuzzyIds of [false, true]) {
+      expect(
+        preparePayload('use_item', { item_id: 'iron', quantity: '2' }, options({ fuzzyIds }), sessionPath),
+      ).toEqual({
+        type: 'payload',
+        payload: { id: 'iron', quantity: 2 },
+      });
+      expect(preparePayload('use_item', { id: 'module-launcher-1' }, options({ fuzzyIds }), sessionPath)).toEqual({
+        type: 'payload',
+        payload: { id: 'module-launcher-1' },
+      });
+    }
+  });
+
   test('quiet suppresses soft-resolution notices but still rewrites', async () => {
     const sessionPath = useTempSession();
     await cacheIdsFromResponse('get_cargo', { structuredContent: cargoFixture }, sessionPath);

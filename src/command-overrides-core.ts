@@ -1,4 +1,4 @@
-import { JOB_QUEUE_PAUSE_HELP } from './command-descriptions.ts';
+import { JOB_QUEUE_PAUSE_HELP, USE_ITEM_DESCRIPTION } from './command-descriptions.ts';
 import type { CommandOverride } from './commands';
 
 export const WILDLIFE_FLEE_WINDOW_HELP =
@@ -459,17 +459,17 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   },
   use_item: {
     usage: '<item_id> [quantity]  (consumables: repair_kit, shield_charge, emergency_warp_device, etc.)',
-    description:
-      'Use a consumable from cargo. Works in battle and mid-flight. While a boarding party is attached or still withdrawing, on your ship or on the ship you are boarding, emergency_warp_device (emergency jump device) refuses with boarding_locked. The emergency warp stabilizer and emergency cloak modules are skipped silently and do not report that lock. Flee makes no progress until the latch clears. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
+    description: USE_ITEM_DESCRIPTION,
     example: 'spacemolt use_item repair_kit; spacemolt use_item emergency_warp_device',
     discoverWith: ['get_cargo'],
-    seeAlso: ['get_cargo', 'get_battle_status', 'battle_stance'],
+    seeAlso: ['get_cargo', 'get_poi', 'get_battle_status', 'battle_stance'],
     category: 'Ship management',
     apiRoute: 'POST /api/v2/spacemolt/use_item',
     positionals: ['item_id', 'quantity'],
     schemaExtensions: {
       id: {
-        description: 'ID of the consumable item to use (e.g., repair_kit, shield_charge, emergency_warp_device)',
+        description:
+          'A consumable item id (e.g., repair_kit, shield_charge, emergency_warp_device), or the module instance id of a fitted mine launcher or mine clearer. A launcher or clearer call is undocked and out of combat only.',
       },
     },
   },
