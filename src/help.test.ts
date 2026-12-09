@@ -1137,6 +1137,28 @@ describe('help output branches', () => {
     expect(output).toContain('Outcome is not mapped to a sentence');
     expect(output).toContain('combat.customs_seizure adds no columns');
     expect(output).toContain('The summary still prints');
+    expect(output).toContain('combat.mine_placed');
+    expect(output).toContain('combat.mine_clear');
+    expect(output).toContain('combat.mine_lost');
+    expect(output).toContain('Table column Mines');
+    expect(output).toContain('Table column Module');
+    expect(output).toContain('Table column Rounds');
+    expect(output).toContain('Table column Placer');
+    expect(output).toContain('Table column Damage');
+    expect(output).toContain('Table column Reason');
+    expect(output).toContain('existing customs-inspection Outcome cell stays as sent too');
+    expect(output).toContain('not the battle-log damage total');
+    expect(output).toContain('POI prints poi_id on these three events and on combat.customs_inspection, as sent');
+    expect(output).toContain('Other events do not gain these cells');
+    expect(output).toContain('A missing poi_id is not treated as an empire sweeper');
+    expect(output).toContain('placer_id and module_instance_id are not looked up');
+    expect(output).toContain('gameserver 0.755.0');
+    expect(output).toContain('Bounty, Officer, Empire, and System are omitted when no inspection row sends them');
+    expect(output).toContain(
+      'Outcome also prints on combat.mine_clear, and POI also prints on combat.mine_placed, combat.mine_clear, and combat.mine_lost',
+    );
+    expect(output).not.toContain('each column is omitted when no inspection row sends it');
+    expect(description).not.toContain('each column is omitted when no inspection row sends it');
     expect(output).toContain('gameserver 0.711.0');
     expect(output).toContain('shipping.posted');
     expect(output).toContain('shipping.payout');

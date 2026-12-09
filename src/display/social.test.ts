@@ -2520,6 +2520,557 @@ test('keeps customs columns off seizure, credits, and a player hold source', () 
   expect(stdout).not.toContain('99');
 });
 
+const MINE_COLUMNS = ['Mines', 'Module', 'Rounds', 'Placer', 'Damage', 'Reason'] as const;
+
+function mineLogEntry(
+  eventType: string,
+  data: Record<string, unknown> | undefined,
+  extra: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    id: 981,
+    created_at: '2026-12-09T12:00:00.000Z',
+    event_type: eventType,
+    category: 'combat',
+    summary: 'Minefield log.',
+    ...(data === undefined ? {} : { data }),
+    ...extra,
+  };
+}
+
+function expectNoMineColumns(stdout: string): void {
+  const columns = actionLogHeaderColumns(stdout);
+  for (const column of MINE_COLUMNS) expect(columns, column).not.toContain(column);
+}
+
+test('prints mine columns on the three mine events, including 0', () => {
+  const stdout = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry(
+          'combat.mine_placed',
+          {
+            item_id: 'scrap_mine',
+            quantity: 0,
+            mines: 0,
+            poi_id: '  belt-1  ',
+            module_instance_id: '  mod-1  ',
+            rounds_remaining: 0n,
+          },
+          { id: 1, summary: 'Placed mines.' },
+        ),
+        mineLogEntry(
+          'combat.mine_clear',
+          {
+            outcome: '  recovered  ',
+            item_id: 'scrap_mine',
+            quantity: 1,
+            poi_id: 'belt-2',
+            placer_id: '  placer-9  ',
+            damage: 0,
+          },
+          { id: 2, summary: 'Cleared a mine.' },
+        ),
+        mineLogEntry(
+          'combat.mine_lost',
+          {
+            item_id: 'scrap_mine',
+            mines: 9007199254740993n,
+            reason: '  swept  ',
+            poi_id: 'belt-3',
+          },
+          { id: 3, summary: 'Lost a mine.' },
+        ),
+      ],
+      'combat',
+    ),
+  );
+  expectHeaderColumnsInOrder(actionLogHeader(stdout), [
+    'Item ID',
+    'Quantity',
+    'Mines',
+    'Module',
+    'Rounds',
+    'Outcome',
+    'Placer',
+    'Damage',
+    'Reason',
+    'POI',
+  ]);
+  expect(actionLogHeaderColumns(stdout).filter((column) => column === 'Item ID')).toEqual(['Item ID']);
+  expect(actionLogHeaderColumns(stdout).filter((column) => column === 'Quantity')).toEqual(['Quantity']);
+  expect(actionLogHeaderColumns(stdout)).not.toContain('Credits');
+  expect(actionLogHeaderColumns(stdout)).not.toContain('Bounty');
+  expect(actionLogCell(stdout, 'Placed mines.', 'Item ID')).toBe('scrap_mine');
+  expect(actionLogCell(stdout, 'Placed mines.', 'Quantity')).toBe('0');
+  expect(actionLogCell(stdout, 'Placed mines.', 'Mines')).toBe('0');
+  expect(actionLogCell(stdout, 'Placed mines.', 'Module')).toBe('mod-1');
+  expect(stdout).toContain('  mod-1  ');
+  expect(actionLogCell(stdout, 'Placed mines.', 'Rounds')).toBe('0');
+  expect(actionLogCell(stdout, 'Placed mines.', 'Outcome')).toBe('');
+  expect(actionLogCell(stdout, 'Placed mines.', 'Placer')).toBe('');
+  expect(actionLogCell(stdout, 'Placed mines.', 'Damage')).toBe('');
+  expect(actionLogCell(stdout, 'Placed mines.', 'Reason')).toBe('');
+  expect(actionLogCell(stdout, 'Placed mines.', 'POI')).toBe('belt-1');
+  expect(stdout).toContain('  belt-1  ');
+  expect(actionLogCell(stdout, 'Cleared a mine.', 'Quantity')).toBe('1');
+  expect(actionLogCell(stdout, 'Cleared a mine.', 'Mines')).toBe('');
+  expect(actionLogCell(stdout, 'Cleared a mine.', 'Module')).toBe('');
+  expect(actionLogCell(stdout, 'Cleared a mine.', 'Rounds')).toBe('');
+  expect(actionLogCell(stdout, 'Cleared a mine.', 'Outcome')).toBe('recovered');
+  expect(stdout).toContain('  recovered  ');
+  expect(stdout).not.toContain('Mine recovered');
+  expect(actionLogCell(stdout, 'Cleared a mine.', 'Placer')).toBe('placer-9');
+  expect(stdout).toContain('  placer-9  ');
+  expect(actionLogCell(stdout, 'Cleared a mine.', 'Damage')).toBe('0');
+  expect(actionLogCell(stdout, 'Cleared a mine.', 'Reason')).toBe('');
+  expect(actionLogCell(stdout, 'Cleared a mine.', 'POI')).toBe('belt-2');
+  expect(stdout).not.toContain('0cr');
+  expect(actionLogCell(stdout, 'Lost a mine.', 'Mines')).toBe('9007199254740993');
+  expect(stdout).not.toContain('9007199254740992');
+  expect(stdout).not.toContain('9,007');
+  expect(actionLogCell(stdout, 'Lost a mine.', 'Reason')).toBe('swept');
+  expect(stdout).toContain('  swept  ');
+  expect(stdout).not.toContain('empire sweeper');
+  expect(actionLogCell(stdout, 'Lost a mine.', 'Outcome')).toBe('');
+  expect(actionLogCell(stdout, 'Lost a mine.', 'Placer')).toBe('');
+  expect(actionLogCell(stdout, 'Lost a mine.', 'Damage')).toBe('');
+  expect(actionLogCell(stdout, 'Lost a mine.', 'Module')).toBe('');
+  expect(actionLogCell(stdout, 'Lost a mine.', 'Rounds')).toBe('');
+  expect(actionLogCell(stdout, 'Lost a mine.', 'POI')).toBe('belt-3');
+  expect(stdout).not.toContain('mines_display');
+});
+
+test('omits a mine column when no qualifying row sends a printable value', () => {
+  const blank = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry('combat.mine_placed', {}),
+        mineLogEntry('combat.mine_clear', {}, { id: 2 }),
+        mineLogEntry('combat.mine_lost', {}, { id: 3 }),
+      ],
+      'combat',
+    ),
+  );
+  expectNoMineColumns(blank);
+  expect(actionLogHeaderColumns(blank)).not.toContain('Outcome');
+  expect(actionLogHeaderColumns(blank)).not.toContain('POI');
+  expect(blank).toContain('Minefield log.');
+  expect(blank).not.toContain('sweeper');
+
+  const summary = 'mines 4 outcome recovered damage 80';
+  const summaryOnly = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry('combat.mine_placed', undefined, { summary }),
+        mineLogEntry('combat.mine_clear', undefined, { id: 2, summary }),
+        mineLogEntry('combat.mine_lost', undefined, { id: 3, summary: 'Mine left the field.' }),
+      ],
+      'combat',
+    ),
+  );
+  expectNoMineColumns(summaryOnly);
+  expect(actionLogHeaderColumns(summaryOnly)).not.toContain('Outcome');
+  expect(actionLogHeaderColumns(summaryOnly)).not.toContain('POI');
+  expect(summaryOnly).toContain(summary);
+  expect(summaryOnly).not.toContain('sweeper');
+
+  const partial = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry('combat.mine_placed', { mines: 2 }, { id: 1, summary: 'Has mines.' }),
+        mineLogEntry('combat.mine_placed', { module_instance_id: 'mod-2' }, { id: 2, summary: 'Has module.' }),
+        mineLogEntry('combat.mine_lost', {}, { id: 3, summary: 'No poi.' }),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogHeaderColumns(partial)).toEqual(expect.arrayContaining(['Mines', 'Module']));
+  expect(actionLogHeaderColumns(partial)).not.toContain('Rounds');
+  expect(actionLogHeaderColumns(partial)).not.toContain('POI');
+  expect(actionLogHeaderColumns(partial)).not.toContain('Reason');
+  expect(actionLogCell(partial, 'Has mines.', 'Mines')).toBe('2');
+  expect(actionLogCell(partial, 'Has module.', 'Mines')).toBe('');
+  expect(actionLogCell(partial, 'No poi.', 'Mines')).toBe('');
+  expect(partial).not.toContain('sweeper');
+});
+
+test('prints mine outcome and reason as sent, including 0', () => {
+  const stdout = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry('combat.mine_clear', { outcome: false, damage: 0n }, { summary: 'Boolean outcome.' }),
+        mineLogEntry('combat.mine_clear', { outcome: 0 }, { id: 2, summary: 'Zero outcome.' }),
+        mineLogEntry('combat.mine_lost', { reason: false }, { id: 3, summary: 'Boolean reason.' }),
+        mineLogEntry('combat.mine_lost', { reason: 0 }, { id: 4, summary: 'Zero reason.' }),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogCell(stdout, 'Boolean outcome.', 'Outcome')).toBe('false');
+  expect(actionLogCell(stdout, 'Zero outcome.', 'Outcome')).toBe('0');
+  expect(actionLogCell(stdout, 'Boolean outcome.', 'Damage')).toBe('0');
+  expect(actionLogCell(stdout, 'Zero outcome.', 'Damage')).toBe('');
+  expect(actionLogCell(stdout, 'Boolean reason.', 'Reason')).toBe('false');
+  expect(actionLogCell(stdout, 'Zero reason.', 'Reason')).toBe('0');
+  expect(stdout).not.toContain('The mine');
+});
+
+test('does not lift mine cells off other events or non-printable values', () => {
+  const fields = {
+    mines: 3,
+    module_instance_id: 'mod-1',
+    rounds_remaining: 4,
+    outcome: 'recovered',
+    placer_id: 'placer-1',
+    damage: 12,
+    reason: 'swept',
+    poi_id: 'belt',
+    item_id: 'scrap_mine',
+    quantity: 1,
+    credits_earned: 12,
+  };
+  for (const eventType of [
+    'combat.customs_seizure',
+    'combat.pirate_destroyed',
+    'crafting.completed',
+    'combat.mine_placed.extra',
+    'COMBAT.MINE_PLACED',
+    'combat.mine_clear.extra',
+    'combat.mine_lost.extra',
+  ]) {
+    const stdout = renderActionLog(
+      actionLogPage([mineLogEntry(eventType, fields, { summary: `${eventType} summary` })], 'combat'),
+    );
+    expectNoMineColumns(stdout);
+    expect(actionLogHeaderColumns(stdout), eventType).not.toContain('Outcome');
+    expect(actionLogHeaderColumns(stdout), eventType).not.toContain('POI');
+    if (eventType === 'combat.pirate_destroyed') {
+      expect(actionLogCell(stdout, eventType, 'Credits'), eventType).toBe('12cr');
+    } else {
+      expect(actionLogHeaderColumns(stdout), eventType).not.toContain('Credits');
+    }
+    expect(stdout, eventType).toContain(`${eventType} summary`);
+    expect(actionLogCell(stdout, eventType, 'Item ID'), eventType).toBe('scrap_mine');
+    expect(actionLogCell(stdout, eventType, 'Quantity'), eventType).toBe('1');
+  }
+
+  const badIntegers: unknown[] = ['0', '3', true, false, 1.5, Number.NaN, Number.POSITIVE_INFINITY, {}, [], null];
+  for (const value of badIntegers) {
+    const label = typeof value === 'number' ? String(value) : JSON.stringify(value);
+    const placed = renderActionLog(
+      actionLogPage([mineLogEntry('combat.mine_placed', { mines: value, rounds_remaining: value })], 'combat'),
+    );
+    expect(actionLogHeaderColumns(placed), label).not.toContain('Mines');
+    expect(actionLogHeaderColumns(placed), label).not.toContain('Rounds');
+    expect(actionLogHeaderColumns(placed), label).not.toContain('Module');
+
+    const cleared = renderActionLog(
+      actionLogPage(
+        [
+          mineLogEntry('combat.mine_clear', {
+            damage: value,
+            placer_id: value,
+            outcome: value === 1.5 ? 'recovered' : '',
+          }),
+        ],
+        'combat',
+      ),
+    );
+    expect(actionLogHeaderColumns(cleared), `damage ${label}`).not.toContain('Damage');
+    if (typeof value === 'string' && value.trim() !== '') {
+      expect(actionLogCell(cleared, 'Minefield log.', 'Placer'), label).toBe(value);
+    } else {
+      expect(actionLogHeaderColumns(cleared), `placer ${label}`).not.toContain('Placer');
+    }
+  }
+
+  const zeroIds = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry('combat.mine_placed', { module_instance_id: '0', mines: 1 }),
+        mineLogEntry('combat.mine_clear', { placer_id: '0', damage: 2 }, { id: 2, summary: 'Zero ids.' }),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogCell(zeroIds, 'Minefield log.', 'Module')).toBe('0');
+  expect(actionLogCell(zeroIds, 'Zero ids.', 'Placer')).toBe('0');
+  expect(actionLogCell(zeroIds, 'Zero ids.', 'Damage')).toBe('2');
+
+  for (const value of [7, true, false, '   ', '', null, {}, []] as const) {
+    const label = typeof value === 'string' ? JSON.stringify(value) : String(value);
+    const placed = renderActionLog(
+      actionLogPage([mineLogEntry('combat.mine_placed', { module_instance_id: value, mines: 1 })], 'combat'),
+    );
+    expect(actionLogHeaderColumns(placed), label).toContain('Mines');
+    expect(actionLogHeaderColumns(placed), label).not.toContain('Module');
+  }
+
+  const negativeZero = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry('combat.mine_placed', { mines: -0, rounds_remaining: -0 }),
+        mineLogEntry('combat.mine_clear', { damage: -0, outcome: 'detonated' }, { id: 2, summary: 'Detonated.' }),
+        mineLogEntry('combat.mine_lost', { mines: 0n }, { id: 3, summary: 'Zero lost.' }),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogCell(negativeZero, 'Minefield log.', 'Mines')).toBe('0');
+  expect(actionLogCell(negativeZero, 'Minefield log.', 'Rounds')).toBe('0');
+  expect(actionLogCell(negativeZero, 'Detonated.', 'Damage')).toBe('0');
+  expect(actionLogCell(negativeZero, 'Detonated.', 'Outcome')).toBe('detonated');
+  expect(negativeZero).not.toContain('The mine detonated');
+  expect(actionLogCell(negativeZero, 'Zero lost.', 'Mines')).toBe('0');
+
+  const whitespace = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry('combat.mine_placed', { module_instance_id: '   ', mines: 1 }),
+        mineLogEntry('combat.mine_clear', { placer_id: '   ', outcome: '   ' }, { id: 2, summary: 'Blank placer.' }),
+        mineLogEntry('combat.mine_lost', { reason: '' }, { id: 3, summary: 'Blank reason.' }),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogHeaderColumns(whitespace)).toContain('Mines');
+  expect(actionLogHeaderColumns(whitespace)).not.toContain('Module');
+  expect(actionLogHeaderColumns(whitespace)).not.toContain('Placer');
+  expect(actionLogHeaderColumns(whitespace)).toContain('Outcome');
+  expect(actionLogCell(whitespace, 'Blank placer.', 'Outcome')).toBe('');
+  expect(whitespace).toContain('   ');
+  expect(actionLogHeaderColumns(whitespace)).not.toContain('Reason');
+});
+
+test('lifts mine fields from the entry or its data, including a trimmed event type', () => {
+  const entryWins = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry(
+          'combat.mine_placed',
+          {
+            mines: 1,
+            module_instance_id: 'data-mod',
+            rounds_remaining: 1,
+            poi_id: 'data-poi',
+            item_id: 'data-item',
+            quantity: 1,
+          },
+          {
+            mines: 0,
+            module_instance_id: '  entry-mod  ',
+            rounds_remaining: 0n,
+            poi_id: 'entry-poi',
+            item_id: 'entry-item',
+            quantity: 0,
+          },
+        ),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogCell(entryWins, 'Minefield log.', 'Mines')).toBe('0');
+  expect(actionLogCell(entryWins, 'Minefield log.', 'Module')).toBe('entry-mod');
+  expect(entryWins).toContain('  entry-mod  ');
+  expect(actionLogCell(entryWins, 'Minefield log.', 'Rounds')).toBe('0');
+  expect(actionLogCell(entryWins, 'Minefield log.', 'POI')).toBe('entry-poi');
+  expect(actionLogCell(entryWins, 'Minefield log.', 'Item ID')).toBe('entry-item');
+  expect(actionLogCell(entryWins, 'Minefield log.', 'Quantity')).toBe('0');
+
+  const nullFalls = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry(
+          'combat.mine_clear',
+          {
+            outcome: 'recovered',
+            placer_id: 'data-placer',
+            damage: 8,
+            poi_id: 'data-poi',
+          },
+          {
+            outcome: null,
+            placer_id: '',
+            damage: null,
+            poi_id: null,
+            summary: 'Clear fell through.',
+          },
+        ),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogCell(nullFalls, 'Clear fell through.', 'Outcome')).toBe('recovered');
+  expect(actionLogCell(nullFalls, 'Clear fell through.', 'Placer')).toBe('data-placer');
+  expect(actionLogCell(nullFalls, 'Clear fell through.', 'Damage')).toBe('8');
+  expect(actionLogCell(nullFalls, 'Clear fell through.', 'POI')).toBe('data-poi');
+
+  const whitespaceBlocks = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry(
+          'combat.mine_lost',
+          { mines: 44, reason: 'data-reason', poi_id: 'data-poi' },
+          { mines: '   ', reason: '   ', poi_id: '   ' },
+        ),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogHeaderColumns(whitespaceBlocks)).not.toContain('Mines');
+  expect(actionLogHeaderColumns(whitespaceBlocks)).toContain('Reason');
+  expect(actionLogCell(whitespaceBlocks, 'Minefield log.', 'Reason')).toBe('');
+  expect(actionLogHeaderColumns(whitespaceBlocks)).toContain('POI');
+  expect(actionLogCell(whitespaceBlocks, 'Minefield log.', 'POI')).toBe('');
+  expect(whitespaceBlocks).toContain('   ');
+  expect(whitespaceBlocks).not.toContain('data-reason');
+  expect(whitespaceBlocks).not.toContain('data-poi');
+  expect(whitespaceBlocks).not.toContain('44');
+
+  const fromType = mineLogEntry('combat.mine_placed', { mines: 2, poi_id: 'type-poi' }, { type: 'combat.mine_placed' });
+  delete fromType.event_type;
+  const typeStdout = renderActionLog(actionLogPage([fromType], 'combat'));
+  expect(actionLogCell(typeStdout, 'combat.mine_placed', 'Event')).toBe('combat.mine_placed');
+  expect(actionLogCell(typeStdout, 'Minefield log.', 'Mines')).toBe('2');
+  expect(actionLogCell(typeStdout, 'Minefield log.', 'POI')).toBe('type-poi');
+
+  const trimmed = renderActionLog(
+    actionLogPage(
+      [mineLogEntry('combat.mine_lost', { reason: 'gone', mines: -1 }, { event_type: ' combat.mine_lost ' })],
+      'combat',
+    ),
+  );
+  expect(actionLogCell(trimmed, 'Minefield log.', 'Event')).toBe('combat.mine_lost');
+  expect(actionLogCell(trimmed, 'Minefield log.', 'Reason')).toBe('gone');
+  expect(actionLogCell(trimmed, 'Minefield log.', 'Mines')).toBe('-1');
+});
+
+test('keeps customs outcome and poi beside mine cells and ignores poisoned display keys', () => {
+  const stdout = renderActionLog(
+    actionLogPage(
+      [
+        pirateEntry({
+          credits_earned: 1500,
+          damage: 1500,
+          mines: 9,
+          outcome: 'seized',
+          poi_id: 'pirate-poi',
+          reason: 'nope',
+        }),
+        customsEntry({
+          outcome: 'seized',
+          bounty: 0,
+          poi_id: 'customs-poi',
+          mines: 3,
+          damage: 4,
+          module_instance_id: 'mod-customs',
+          reason: 'customs-reason',
+          placer_id: 'customs-placer',
+        }),
+        mineLogEntry(
+          'combat.mine_clear',
+          {
+            outcome: 'detonated',
+            damage: 40,
+            poi_id: 'mine-poi',
+            credits_earned: 40,
+            item_id: 'scrap_mine',
+            quantity: 0,
+          },
+          { id: 982, summary: 'Mine detonated on the ship.' },
+        ),
+        mineLogEntry(
+          'combat.mine_placed',
+          {
+            mines: 1,
+            module_instance_id: 'mod-placed',
+            rounds_remaining: 5,
+            poi_id: 'placed-poi',
+            outcome: 'recovered',
+            damage: 9,
+            placer_id: 'should-not-print',
+            reason: 'should-not-print',
+          },
+          { id: 983, summary: 'Placed only.' },
+        ),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogHeaderColumns(stdout)).not.toContain('Reason');
+  expect(actionLogHeaderColumns(stdout)).not.toContain('Placer');
+  expect(actionLogCell(stdout, 'Corsair', 'Credits')).toBe('1,500cr');
+  expect(actionLogCell(stdout, 'Corsair', 'Damage')).toBe('');
+  expect(actionLogCell(stdout, 'Corsair', 'Mines')).toBe('');
+  expect(actionLogCell(stdout, 'Corsair', 'Outcome')).toBe('');
+  expect(actionLogCell(stdout, 'Corsair', 'POI')).toBe('');
+  expect(actionLogCell(stdout, 'Customs inspected', 'Outcome')).toBe('seized');
+  expect(actionLogCell(stdout, 'Customs inspected', 'POI')).toBe('customs-poi');
+  expect(actionLogCell(stdout, 'Customs inspected', 'Bounty')).toBe('0');
+  expect(actionLogCell(stdout, 'Customs inspected', 'Mines')).toBe('');
+  expect(actionLogCell(stdout, 'Customs inspected', 'Damage')).toBe('');
+  expect(actionLogCell(stdout, 'Customs inspected', 'Module')).toBe('');
+  expect(stdout).not.toContain('mod-customs');
+  expect(stdout).not.toContain('customs-reason');
+  expect(stdout).not.toContain('customs-placer');
+  expect(actionLogCell(stdout, 'Mine detonated', 'Outcome')).toBe('detonated');
+  expect(actionLogCell(stdout, 'Mine detonated', 'Damage')).toBe('40');
+  expect(actionLogCell(stdout, 'Mine detonated', 'Credits')).toBe('');
+  expect(actionLogCell(stdout, 'Mine detonated', 'Quantity')).toBe('0');
+  expect(stdout).not.toContain('40cr');
+  expect(actionLogCell(stdout, 'Placed only.', 'Mines')).toBe('1');
+  expect(actionLogCell(stdout, 'Placed only.', 'Module')).toBe('mod-placed');
+  expect(actionLogCell(stdout, 'Placed only.', 'Rounds')).toBe('5');
+  expect(actionLogCell(stdout, 'Placed only.', 'Outcome')).toBe('');
+  expect(actionLogCell(stdout, 'Placed only.', 'Damage')).toBe('');
+  expect(stdout).not.toContain('should-not-print');
+
+  const poisoned = renderActionLog(
+    actionLogPage(
+      [
+        mineLogEntry(
+          'combat.mine_placed',
+          { mines: 2, module_instance_id: 'mod-real', rounds_remaining: 3, poi_id: 'poi-real' },
+          {
+            mines_display: 'poison-mines',
+            module_display: 'poison-module',
+            rounds_display: 'poison-rounds',
+            poi_display: 'poison-poi',
+            damage_display: 'poison-damage',
+          },
+        ),
+        mineLogEntry(
+          'combat.mine_clear',
+          { outcome: 'failed', placer_id: 'placer-real', damage: 1 },
+          {
+            id: 984,
+            summary: 'Clear display.',
+            outcome_display: 'poison-outcome',
+            placer_display: 'poison-placer',
+            damage_display: 'poison-damage',
+          },
+        ),
+        mineLogEntry(
+          'combat.mine_lost',
+          { reason: 'gone', mines: 1 },
+          { id: 985, summary: 'Lost display.', reason_display: 'poison-reason' },
+        ),
+      ],
+      'combat',
+    ),
+  );
+  expect(actionLogCell(poisoned, 'Minefield log.', 'Mines')).toBe('2');
+  expect(actionLogCell(poisoned, 'Minefield log.', 'Module')).toBe('mod-real');
+  expect(actionLogCell(poisoned, 'Minefield log.', 'Rounds')).toBe('3');
+  expect(actionLogCell(poisoned, 'Minefield log.', 'POI')).toBe('poi-real');
+  expect(actionLogCell(poisoned, 'Clear display.', 'Outcome')).toBe('failed');
+  expect(actionLogCell(poisoned, 'Clear display.', 'Placer')).toBe('placer-real');
+  expect(actionLogCell(poisoned, 'Clear display.', 'Damage')).toBe('1');
+  expect(actionLogCell(poisoned, 'Lost display.', 'Reason')).toBe('gone');
+  expect(poisoned).not.toContain('poison');
+});
+
 test('keeps Direct supplied beside rent columns on a mixed action-log page', () => {
   const refuel = structuredClone(actionLogFactionRefuelFixture);
   const marlowe = refuel.entries[0];

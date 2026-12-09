@@ -453,6 +453,13 @@ function formatActionLogSentScalar(value: unknown): string | undefined {
   return undefined;
 }
 
+/** Finite integer or bigint, including 0. Digit strings are not coerced. -0 prints 0. */
+function formatActionLogFiniteInteger(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value === 'number' && Number.isInteger(value)) return Object.is(value, -0) ? '0' : String(value);
+  return undefined;
+}
+
 function formatYesFlags(flags: Array<[string, unknown]>): string | undefined {
   const parts = flags.filter(([, value]) => value === true).map(([label]) => label);
   return parts.length ? parts.join(' ') : undefined;
@@ -1839,14 +1846,29 @@ export const socialFormatters = [
         const requestedDisplay = shipRecovered ? formatYesNo(scalarFrom('requested')) : undefined;
         // Only combat.customs_inspection. Bounty is not Credits. customs_seizure adds no columns.
         const customsInspection = eventType === 'combat.customs_inspection';
-        const customsOutcomeDisplay = customsInspection ? formatActionLogSentScalar(scalarFrom('outcome')) : undefined;
         const customsBountyDisplay = customsInspection ? noteIntegerText(scalarFrom('bounty')) : undefined;
         const customsOfficerDisplay = customsInspection
           ? formatActionLogSentScalar(scalarFrom('officer_name'))
           : undefined;
         const customsEmpireDisplay = customsInspection ? formatActionLogSentScalar(scalarFrom('empire_id')) : undefined;
         const customsSystemDisplay = customsInspection ? formatActionLogSentScalar(scalarFrom('system_id')) : undefined;
-        const customsPoiDisplay = customsInspection ? formatActionLogSentScalar(scalarFrom('poi_id')) : undefined;
+        // Mine columns only on the three named events. Damage is not Credits.
+        // A missing poi_id stays blank. Do not look up placer_id or module_instance_id.
+        const minePlaced = eventType === 'combat.mine_placed';
+        const mineClear = eventType === 'combat.mine_clear';
+        const mineLost = eventType === 'combat.mine_lost';
+        const minesDisplay = minePlaced || mineLost ? formatActionLogFiniteInteger(scalarFrom('mines')) : undefined;
+        const moduleDisplay = minePlaced ? nonBlankSent(scalarFrom('module_instance_id')) : undefined;
+        const roundsDisplay = minePlaced ? formatActionLogFiniteInteger(scalarFrom('rounds_remaining')) : undefined;
+        const outcomeDisplay =
+          customsInspection || mineClear ? formatActionLogSentScalar(scalarFrom('outcome')) : undefined;
+        const placerDisplay = mineClear ? nonBlankSent(scalarFrom('placer_id')) : undefined;
+        const damageDisplay = mineClear ? formatActionLogFiniteInteger(scalarFrom('damage')) : undefined;
+        const reasonDisplay = mineLost ? formatActionLogSentScalar(scalarFrom('reason')) : undefined;
+        const poiDisplay =
+          customsInspection || minePlaced || mineClear || mineLost
+            ? formatActionLogSentScalar(scalarFrom('poi_id'))
+            : undefined;
         const exchangeFill = eventType === 'trading.exchange_fill';
         const orderDisplay = exchangeFill ? formatActionLogOrderId(scalarFrom('order_id')) : undefined;
         const itemIdDisplay = formatActionLogOrderId(scalarFrom('item_id'));
@@ -1907,12 +1929,24 @@ export const socialFormatters = [
         delete row.empire_display;
         delete row.system_display;
         delete row.poi_display;
-        if (customsOutcomeDisplay !== undefined) row.outcome_display = customsOutcomeDisplay;
+        delete row.mines_display;
+        delete row.module_display;
+        delete row.rounds_display;
+        delete row.placer_display;
+        delete row.damage_display;
+        delete row.reason_display;
+        if (minesDisplay !== undefined) row.mines_display = minesDisplay;
+        if (moduleDisplay !== undefined) row.module_display = moduleDisplay;
+        if (roundsDisplay !== undefined) row.rounds_display = roundsDisplay;
+        if (outcomeDisplay !== undefined) row.outcome_display = outcomeDisplay;
         if (customsBountyDisplay !== undefined) row.bounty_display = customsBountyDisplay;
         if (customsOfficerDisplay !== undefined) row.officer_display = customsOfficerDisplay;
         if (customsEmpireDisplay !== undefined) row.empire_display = customsEmpireDisplay;
         if (customsSystemDisplay !== undefined) row.system_display = customsSystemDisplay;
-        if (customsPoiDisplay !== undefined) row.poi_display = customsPoiDisplay;
+        if (placerDisplay !== undefined) row.placer_display = placerDisplay;
+        if (damageDisplay !== undefined) row.damage_display = damageDisplay;
+        if (reasonDisplay !== undefined) row.reason_display = reasonDisplay;
+        if (poiDisplay !== undefined) row.poi_display = poiDisplay;
         return row;
       });
       const columns: Array<[string, string[]]> = [];
@@ -1965,11 +1999,17 @@ export const socialFormatters = [
       if (hasAnyField(rows, ['item_id_display'])) columns.push(['Item ID', ['item_id_display']]);
       if (hasAnyField(rows, ['quantity_display'])) columns.push(['Quantity', ['quantity_display']]);
       if (hasAnyField(rows, ['requested_display'])) columns.push(['Requested', ['requested_display']]);
+      if (hasAnyField(rows, ['mines_display'])) columns.push(['Mines', ['mines_display']]);
+      if (hasAnyField(rows, ['module_display'])) columns.push(['Module', ['module_display']]);
+      if (hasAnyField(rows, ['rounds_display'])) columns.push(['Rounds', ['rounds_display']]);
       if (hasAnyField(rows, ['outcome_display'])) columns.push(['Outcome', ['outcome_display']]);
       if (hasAnyField(rows, ['bounty_display'])) columns.push(['Bounty', ['bounty_display']]);
       if (hasAnyField(rows, ['officer_display'])) columns.push(['Officer', ['officer_display']]);
       if (hasAnyField(rows, ['empire_display'])) columns.push(['Empire', ['empire_display']]);
       if (hasAnyField(rows, ['system_display'])) columns.push(['System', ['system_display']]);
+      if (hasAnyField(rows, ['placer_display'])) columns.push(['Placer', ['placer_display']]);
+      if (hasAnyField(rows, ['damage_display'])) columns.push(['Damage', ['damage_display']]);
+      if (hasAnyField(rows, ['reason_display'])) columns.push(['Reason', ['reason_display']]);
       if (hasAnyField(rows, ['poi_display'])) columns.push(['POI', ['poi_display']]);
       emitLine(`${c.dim}category ${category}${c.reset}`);
       printCompactTable('Entries', rows, columns, { maxCellWidth: 80 });
