@@ -1027,6 +1027,44 @@ export function emitPoiLocationEffects(result: Record<string, unknown>): boolean
   return true;
 }
 
+const POI_MINE_COLUMNS: Array<[string, string[]]> = [
+  ['Type', ['mine_type']],
+  ['Tier', ['tier']],
+  ['Count', ['count']],
+  ['Yours', ['yours']],
+];
+
+function nonBlankSent(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  return value;
+}
+
+function finiteInteger(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) ? value : undefined;
+}
+
+// GetPOIResponse.mines only. An omitted key stays blank, including yours. Not poi.mines.
+export function emitPoiVisibleMines(result: Record<string, unknown>): boolean {
+  if (!Array.isArray(result.mines) || result.mines.length === 0) return false;
+  const rows: Array<Record<string, unknown>> = [];
+  for (const entry of result.mines) {
+    if (!isRecord(entry)) continue;
+    const row: Record<string, unknown> = {};
+    const mineType = nonBlankSent(entry.mine_type);
+    if (mineType !== undefined) row.mine_type = mineType;
+    const tier = finiteInteger(entry.tier);
+    if (tier !== undefined) row.tier = tier;
+    const count = finiteInteger(entry.count);
+    if (count !== undefined) row.count = count;
+    const yours = finiteInteger(entry.yours);
+    if (yours !== undefined) row.yours = yours;
+    rows.push(row);
+  }
+  if (!rows.length) return false;
+  printCompactTable('Mines', rows, POI_MINE_COLUMNS, { maxCellWidth: 64 });
+  return true;
+}
+
 function nonEmptyString(value: unknown): string | undefined {
   return typeof value === 'string' && value ? value : undefined;
 }

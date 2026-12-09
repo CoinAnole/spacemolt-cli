@@ -2339,6 +2339,190 @@ test('get_poi prints location effects after resources and before the station', (
   expect(empty).not.toContain('Location effects');
 });
 
+function mineRowCells(line: string): string[] {
+  return line.split('|').map((cell) => cell.trim());
+}
+
+test('get_poi prints visible mines after location effects and before the station', () => {
+  const stdout = renderStructuredResult(
+    'get_poi',
+    {
+      ...structuredClone(stationPoiInfoFixture),
+      resources: [{ resource_id: 'ore_iron', name: 'Iron Ore', richness: 3, remaining: 10 }],
+      location_effects: [{ category: 'Hydroponic Farming', extra_output_pct: 4, labor_pct: 0, speed_pct: 50 }],
+      mines: [
+        null,
+        'should_not_print',
+        { mine_type: 'scrap_mine', tier: 2, count: 4, yours: 1 },
+        { mine_type: '  spaced  ', tier: 0, count: 0, yours: 0 },
+        { mine_type: 'plasma', tier: 3, count: 1000 },
+        { mine_type: 'neg', tier: -2, count: 7, yours: -0 },
+        { mine_type: '   ', tier: 1.5, count: '9', yours: null },
+        { mine_type: 'big', tier: 1n, count: Number.POSITIVE_INFINITY, yours: 2 },
+        {},
+      ],
+      poi: {
+        ...stationPoiInfoFixture.poi,
+        mines: [{ mine_type: 'nested_mine', tier: 1, count: 9, yours: 9 }],
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  const oreAt = stdout.indexOf('Iron Ore');
+  const effectsAt = stdout.indexOf('=== Location effects ===');
+  const minesAt = stdout.indexOf('=== Mines ===');
+  const stationAt = stdout.indexOf('Station: Earth Station');
+  expect(oreAt).toBeGreaterThan(-1);
+  expect(effectsAt).toBeGreaterThan(oreAt);
+  expect(minesAt).toBeGreaterThan(effectsAt);
+  expect(stationAt).toBeGreaterThan(minesAt);
+  expect(stdout).not.toContain('should_not_print');
+  expect(stdout).not.toContain('nested_mine');
+  expect(stdout).not.toContain('Scrap Mine');
+
+  const header = stdout.split('\n').find((line) => line.includes('Type') && line.includes('Yours'));
+  expect(header).toBeDefined();
+  const typeAt = header!.indexOf('Type');
+  const tierAt = header!.indexOf('Tier');
+  const countAt = header!.indexOf('Count');
+  const yoursAt = header!.indexOf('Yours');
+  expect(typeAt).toBeLessThan(tierAt);
+  expect(tierAt).toBeLessThan(countAt);
+  expect(countAt).toBeLessThan(yoursAt);
+
+  const minesBlock = stdout.slice(minesAt, stationAt);
+  const mineRows = minesBlock
+    .split('\n')
+    .filter((line) => line.includes('|') && !line.includes('Type') && !line.includes('-+-'));
+  expect(mineRows.map(mineRowCells)).toEqual([
+    ['scrap_mine', '2', '4', '1'],
+    ['spaced', '0', '0', '0'],
+    ['plasma', '3', '1000', ''],
+    ['neg', '-2', '7', '0'],
+    ['', '', '', ''],
+    ['big', '', '', '2'],
+    ['', '', '', ''],
+  ]);
+  expect(stdout).toContain('  spaced  ');
+
+  const beforeStation = renderStructuredResult(
+    'get_poi',
+    {
+      ...structuredClone(poiInfoFixture),
+      resources: [{ resource_id: 'ore_iron', name: 'Iron Ore', richness: 1, remaining: 1 }],
+      mines: [{ mine_type: 'scrap_mine', tier: 1, count: 2, yours: 0 }],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(beforeStation.indexOf('Iron Ore')).toBeLessThan(beforeStation.indexOf('=== Mines ==='));
+  expect(beforeStation).not.toContain('Station:');
+  expect(mineRowCells(beforeStation.split('\n').find((line) => line.includes('scrap_mine')) ?? '')).toEqual([
+    'scrap_mine',
+    '1',
+    '2',
+    '0',
+  ]);
+});
+
+test('get_poi omits the mines table when mines is missing, empty, or not objects', () => {
+  const omitted = renderStructuredResult('get_poi', structuredClone(poiInfoFixture), options, context).stdout.join(
+    '\n',
+  );
+  expect(omitted).toContain('=== POI:');
+  expect(omitted).not.toContain('=== Mines ===');
+
+  for (const mines of [[], null, 'scrap_mine', { mine_type: 'scrap_mine', tier: 1, count: 1 }, [null, 'nope', 4]]) {
+    const stdout = renderStructuredResult(
+      'get_poi',
+      { ...structuredClone(poiInfoFixture), mines },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(stdout).toContain('Iron Ore');
+    expect(stdout).not.toContain('=== Mines ===');
+    expect(stdout).not.toContain('(None)');
+    expect(stdout).not.toContain('scrap_mine');
+  }
+
+  const nestedOnly = renderStructuredResult(
+    'get_poi',
+    {
+      ...structuredClone(poiInfoFixture),
+      poi: {
+        ...poiInfoFixture.poi,
+        mines: [{ mine_type: 'nested_mine', tier: 1, count: 1, yours: 1 }],
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(nestedOnly).not.toContain('=== Mines ===');
+  expect(nestedOnly).not.toContain('nested_mine');
+});
+
+test('inspect, get_base, get_system, and get_nearby do not print visible mines', () => {
+  const mines = [{ mine_type: 'hidden_mine', tier: 1, count: 2, yours: 1 }];
+
+  const inspected = renderStructuredResult(
+    'inspect',
+    {
+      id: 'main_belt',
+      kind: 'poi',
+      poi: {
+        summary: { id: 'main_belt', name: 'Main Belt', class: 'asteroid_belt' },
+        detail: {
+          poi: { id: 'main_belt', name: 'Main Belt', type: 'asteroid', system_id: 'sol' },
+          mines,
+          location_effects: [{ category: 'Hydroponic Farming', extra_output_pct: 4, labor_pct: 0 }],
+        },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(inspected).toContain('POI: Main Belt');
+  expect(inspected).not.toContain('=== Mines ===');
+  expect(inspected).not.toContain('hidden_mine');
+  expect(inspected).not.toContain('Location effects');
+
+  const base = renderStructuredResult(
+    'get_base',
+    {
+      base: { id: 'earth_station', name: 'Earth Station', empire: 'Terran', type: 'station' },
+      services: ['market'],
+      mines,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(base).toContain('=== Station: Earth Station ===');
+  expect(base).not.toContain('=== Mines ===');
+  expect(base).not.toContain('hidden_mine');
+
+  const system = renderStructuredResult(
+    'get_system',
+    { ...structuredClone(systemInfoFixture), mines, poi: { ...systemInfoFixture.poi, mines } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(system).toContain('=== System: Sol ===');
+  expect(system).not.toContain('=== Mines ===');
+  expect(system).not.toContain('hidden_mine');
+
+  const nearby = renderStructuredResult(
+    'get_nearby',
+    { ...structuredClone(nearbyFixture), mines },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(nearby).toContain('=== Nearby ===');
+  expect(nearby).not.toContain('=== Mines ===');
+  expect(nearby).not.toContain('hidden_mine');
+});
+
 test('get_poi indents station contraband lines and skips them without a nested base', () => {
   const stdout = renderStructuredResult(
     'get_poi',

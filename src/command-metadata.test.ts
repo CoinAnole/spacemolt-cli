@@ -5895,6 +5895,11 @@ describe('command metadata', () => {
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_poi?.description).toContain(locationEffects);
     expect(COMMANDS.get_poi?.description).toContain(locationEffects);
     expect(captureHelp('get_poi')).toContain(locationEffects);
+    const mines =
+      'Mines lists the mines your ship can see. Mines you placed are always listed. An omitted mines means you see none. An omitted yours means you placed none of that row. The client does not decide visibility.';
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_poi?.description).toContain(mines);
+    expect(COMMANDS.get_poi?.description).toContain(mines);
+    expect(captureHelp('get_poi')).toContain(mines);
     expect(CURATED_COMMAND_DESCRIPTIONS.get_poi).toBe('Get your current POI details');
     expect(captureHelp('get_poi')).not.toContain('`');
   });

@@ -48,7 +48,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   },
   get_poi: {
     description:
-      "Current POI details, resources, station services/fuel (when docked), wormhole prediction, hidden deposit reveal difficulty. Use get_system / get_location / get_base for consolidated views. When a station is present, table output prints the same Contraband mode and Contraband items lines as get_base. Smuggling skill still bypasses listed items. location_effects is what a station anchored at this POI would get, not the docked station's modifiers.",
+      "Current POI details, resources, station services/fuel (when docked), wormhole prediction, hidden deposit reveal difficulty. Use get_system / get_location / get_base for consolidated views. When a station is present, table output prints the same Contraband mode and Contraband items lines as get_base. Smuggling skill still bypasses listed items. location_effects is what a station anchored at this POI would get, not the docked station's modifiers. Mines lists the mines your ship can see. Mines you placed are always listed. An omitted mines means you see none. An omitted yours means you placed none of that row. The client does not decide visibility.",
     seeAlso: ['arena_status'],
     category: 'Query commands',
     apiRoute: 'POST /api/v2/spacemolt/get_poi',

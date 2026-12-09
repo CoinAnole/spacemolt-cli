@@ -16,6 +16,7 @@ import {
   emitLine,
   emitLines,
   emitPoiLocationEffects,
+  emitPoiVisibleMines,
   emitResourceInfoLines,
   emitStationContrabandPolicy,
   emitStationDefences,
@@ -2007,7 +2008,10 @@ export const statusFormatters = [
       }
 
       emitResourceInfoLines(r.resources || poi.resources);
-      if (commandNameEquals(command, 'get_poi')) emitPoiLocationEffects(r);
+      if (commandNameEquals(command, 'get_poi')) {
+        emitPoiLocationEffects(r);
+        emitPoiVisibleMines(r);
+      }
 
       const base = r.base as Record<string, unknown> | undefined;
       if (poi.base_id && !base) emitLine(`\nStation Base ID: ${poi.base_id} (use 'dock' to enter)`);
