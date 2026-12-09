@@ -2140,6 +2140,12 @@ describe('command metadata', () => {
     expect(captureHelp('get_battle_log')).toContain('A completed battle stays readable for 14 days.');
     expect(COMMANDS.get_battle_log?.description).toContain('A completed battle stays readable for 14 days.');
     expect(COMMANDS.get_battle_log?.description).not.toContain('expired');
+    const minesHelp = 'The Mines table lists mines that detonated. An omitted mines means none detonated that tick.';
+    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.get_battle_log?.description).toContain(minesHelp);
+    expect(COMMANDS.get_battle_log?.description).toContain(minesHelp);
+    expect(captureHelp('get_battle_log')).toContain(minesHelp);
+    expect(captureHelp('get_battle_log')).not.toContain('`');
+    expect(captureHelp('get_battle_log')).not.toContain('stations or gates');
 
     const statusHelp = captureHelp('get_battle_status');
     expect(statusHelp).not.toContain('plundered (cargo taken, hull left)');

@@ -9269,6 +9269,19 @@ function battleLogTicksSection(stdout: string): string {
   return stdout.split('=== Ticks ===')[1]?.split('=== Attacks ===')[0] ?? '';
 }
 
+function battleLogColumnCell(section: string, rowNeedle: string, column: string): string | undefined {
+  const lines = section.split('\n');
+  const header = lines.find((line) => line.split('|').some((part) => part.trim() === column));
+  const row = lines.find(
+    (line) => line.includes('|') && line.includes(rowNeedle) && !line.includes('---') && line !== header,
+  );
+  if (!header || !row) return undefined;
+  const headers = header.split('|').map((part) => part.trim());
+  const cells = row.split('|').map((part) => part.trim());
+  const index = headers.indexOf(column);
+  return index >= 0 ? cells[index] : undefined;
+}
+
 function withBattleEnded(
   fixture: Record<string, unknown>,
   battleEnded: Record<string, unknown>,
@@ -9907,6 +9920,8 @@ test('get_battle_log omits Board Captures Casualties columns without those array
   expect(ticks).not.toContain('Moves');
   expect(ticks).not.toContain('Captures');
   expect(ticks).not.toContain('Casualties');
+  expect(ticks).not.toContain('Mines');
+  expect(stdout).not.toContain('=== Mines ===');
   expect(stdout).not.toContain('=== Boarding ===');
   expect(stdout).not.toContain('=== Zone moves ===');
   expect(stdout).not.toContain('=== Captures ===');
@@ -10212,6 +10227,196 @@ test('get_battle_log prints boarding tables after Attacks when both are present'
   expect(ticks).not.toContain('Casualties');
   expect(stdout).not.toContain('=== Captures ===');
   expect(stdout).not.toContain('=== Personnel casualties ===');
+});
+
+test('get_battle_log prints detonated mines after Attacks without adding their damage', () => {
+  const mineDamage = 9007199254740993n;
+  const stdout = renderBattleLog({
+    battle_id: 'battle-mines',
+    status: 'active',
+    total_ticks: 4,
+    has_more: false,
+    entries: [
+      {
+        tick: 4,
+        attacks: [
+          {
+            attacker_id: 'player-1',
+            target_id: 'whale-1',
+            hit_success: true,
+            final_damage: 40,
+            shield_damage: 10,
+            hull_damage: 30,
+          },
+        ],
+        snapshots: [
+          { player_id: 'player-1', username: 'Marlowe', faction_tag: 'NOFACTION' },
+          { player_id: 'whale-1', username: 'Pilot Whale', is_boss: true, faction_tag: 'NOFACTION' },
+        ],
+        mines: [
+          null,
+          'skip-me',
+          {
+            target_id: 'whale-1',
+            mine_type: 'scrap_mine',
+            damage: 0,
+            damage_type: 'kinetic',
+            destroyed: true,
+            placer: 'hidden-placer',
+            poi_id: 'hidden-poi',
+          },
+          {
+            target_id: 'gone-1',
+            mine_type: '  spaced_mine  ',
+            damage: mineDamage,
+            damage_type: '   ',
+            destroyed: false,
+          },
+          {
+            target_id: 'player-1',
+            mine_type: '',
+            damage: 1.5,
+            damage_type: 4,
+          },
+          { placer: 'hidden-placer' },
+        ],
+        boarding: [
+          {
+            operation_id: 'board-mine',
+            event: 'latch',
+            phase: 'latch',
+            actor_id: 'player-1',
+            target_id: 'whale-1',
+          },
+        ],
+      },
+      {
+        battle_tick: 8,
+        mines: [{ target_id: 'raw-id', mine_type: 'tick_mine', damage: 2, damage_type: ' energy ' }],
+      },
+      {
+        mines: [
+          {
+            target_id: 'index-id',
+            mine_type: 'index_mine',
+            damage: 7,
+            damage_type: 'thermal',
+            destroyed: false,
+          },
+        ],
+      },
+      { tick: 11, mines: [] },
+      { tick: 12, mines: [null, 1, 'nope'] },
+    ],
+  });
+
+  const ticks = battleLogTicksSection(stdout);
+  const attacks = sectionAfter(stdout, 'Attacks', 'Mines');
+  const mines = sectionAfter(stdout, 'Mines', 'Boarding');
+  const mineHeaders = mines
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Damage type'))
+    ?.split('|')
+    .map((part) => part.trim());
+
+  expect(stdout.indexOf('=== Attacks ===')).toBeLessThan(stdout.indexOf('=== Mines ==='));
+  expect(stdout.indexOf('=== Mines ===')).toBeLessThan(stdout.indexOf('=== Boarding ==='));
+  expect(ticks).toMatch(/Board\s*\|\s*Mines\s*\|\s*Ended/);
+  expect(ticks).toMatch(/^\s*4\s*\|\s*1\s*\|\s*1\s*\|\s*40\s*\|/m);
+  expect(ticks).not.toContain(mineDamage.toString());
+  expect(ticks).not.toContain('1.5');
+  expect(battleLogColumnCell(ticks, '4', 'Mines')).toBe('4');
+  expect(battleLogColumnCell(ticks, '8', 'Mines')).toBe('1');
+  expect(battleLogColumnCell(ticks, '2', 'Mines')).toBe('1');
+  expect(battleLogColumnCell(ticks, '11', 'Mines')).toBe('');
+  expect(battleLogColumnCell(ticks, '12', 'Mines')).toBe('');
+  expect(mineHeaders).toEqual(['Tick', 'Target', 'Type', 'Damage', 'Damage type', 'Destroyed']);
+  expect(battleLogColumnCell(mines, 'scrap_mine', 'Tick')).toBe('4');
+  expect(battleLogColumnCell(mines, 'scrap_mine', 'Target')).toBe('Boss Pilot Whale');
+  expect(battleLogColumnCell(mines, 'scrap_mine', 'Damage')).toBe('0');
+  expect(battleLogColumnCell(mines, 'scrap_mine', 'Damage type')).toBe('kinetic');
+  expect(battleLogColumnCell(mines, 'scrap_mine', 'Destroyed')).toBe('yes');
+  expect(battleLogColumnCell(attacks, 'Boss Pilot Whale', 'To')).toBe('Boss Pilot Whale');
+  expect(mines).toContain('  spaced_mine  ');
+  expect(battleLogColumnCell(mines, 'spaced_mine', 'Tick')).toBe('4');
+  expect(battleLogColumnCell(mines, 'spaced_mine', 'Target')).toBe('gone-1');
+  expect(battleLogColumnCell(mines, 'spaced_mine', 'Damage')).toBe(mineDamage.toString());
+  expect(battleLogColumnCell(mines, 'spaced_mine', 'Damage type')).toBe('');
+  expect(battleLogColumnCell(mines, 'spaced_mine', 'Destroyed')).toBe('no');
+  expect(battleLogColumnCell(mines, 'Marlowe', 'Type')).toBe('');
+  expect(battleLogColumnCell(mines, 'Marlowe', 'Damage')).toBe('');
+  expect(battleLogColumnCell(mines, 'Marlowe', 'Damage type')).toBe('');
+  expect(battleLogColumnCell(mines, 'Marlowe', 'Destroyed')).toBe('');
+  expect(battleLogColumnCell(mines, 'tick_mine', 'Tick')).toBe('8');
+  expect(battleLogColumnCell(mines, 'tick_mine', 'Target')).toBe('raw-id');
+  expect(mines).toContain(' energy ');
+  expect(battleLogColumnCell(mines, 'tick_mine', 'Destroyed')).toBe('');
+  expect(battleLogColumnCell(mines, 'index_mine', 'Tick')).toBe('2');
+  expect(battleLogColumnCell(mines, 'index_mine', 'Target')).toBe('index-id');
+  expect(battleLogColumnCell(mines, 'index_mine', 'Damage')).toBe('7');
+  expect(battleLogColumnCell(mines, 'index_mine', 'Damage type')).toBe('thermal');
+  expect(battleLogColumnCell(mines, 'index_mine', 'Destroyed')).toBe('no');
+  expect(mines.indexOf('scrap_mine')).toBeLessThan(mines.indexOf('spaced_mine'));
+  expect(mines.indexOf('spaced_mine')).toBeLessThan(mines.indexOf('tick_mine'));
+  expect(mines.indexOf('tick_mine')).toBeLessThan(mines.indexOf('index_mine'));
+  expect(attacks).not.toContain('scrap_mine');
+  expect(attacks).not.toContain(mineDamage.toString());
+  expect(mines).not.toContain('hidden-placer');
+  expect(mines).not.toContain('hidden-poi');
+  expect(mines).not.toContain('NOFACTION');
+  expect(mines).not.toContain('skip-me');
+  expect(mines).not.toContain('Placer');
+  expect(mines).not.toContain('Faction');
+  expect(mines).not.toContain('station');
+  expect(mines).not.toContain('gate');
+  expect(stdout).not.toContain('hidden-placer');
+  expect(stdout).not.toContain('1.5');
+});
+
+test('get_battle_log prints a Mines table when the tick has no attacks', () => {
+  const stdout = renderBattleLog({
+    battle_id: 'battle-mines-only',
+    entries: [
+      {
+        tick: 3,
+        mines: [
+          {
+            target_id: 'pirate-1',
+            mine_type: 'foam_mine',
+            damage: 80,
+            damage_type: 'explosive',
+            destroyed: true,
+          },
+        ],
+      },
+    ],
+  });
+  const ticks = stdout.split('=== Ticks ===')[1]?.split('===')[0] ?? '';
+  const mines = sectionAfter(stdout, 'Mines');
+
+  expect(stdout).not.toContain('=== Attacks ===');
+  expect(stdout.indexOf('=== Ticks ===')).toBeLessThan(stdout.indexOf('=== Mines ==='));
+  expect(ticks).toContain('Mines');
+  expect(ticks).not.toContain('80');
+  expect(battleLogColumnCell(ticks, '3', 'Damage')).toBe('');
+  expect(battleLogColumnCell(ticks, '3', 'Mines')).toBe('1');
+  expect(battleLogColumnCell(mines, 'foam_mine', 'Target')).toBe('pirate-1');
+  expect(battleLogColumnCell(mines, 'foam_mine', 'Damage')).toBe('80');
+  expect(battleLogColumnCell(mines, 'foam_mine', 'Destroyed')).toBe('yes');
+});
+
+test('get_battle_log omits Mines when no mine object detonated', () => {
+  for (const mines of [undefined, [], [null, 'nope', 4]] as const) {
+    const entry: Record<string, unknown> = { tick: 1 };
+    if (mines !== undefined) entry.mines = mines;
+    const stdout = renderBattleLog({
+      battle_id: 'battle-no-mines',
+      entries: [entry, { tick: 2, mines: [] }],
+    });
+    const ticks = stdout.split('=== Ticks ===')[1]?.split('===')[0] ?? '';
+    expect(ticks).not.toContain('Mines');
+    expect(stdout).not.toContain('=== Mines ===');
+  }
 });
 
 test('get_battle_log omits Board column when boarding is an empty array', () => {
