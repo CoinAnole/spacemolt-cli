@@ -1,5 +1,5 @@
 {
-  "generatedAtGameserver": "v0.751.0",
+  "generatedAtGameserver": "v0.755.0",
   "blockingDivergenceSignatures": [
     "abandon_mission|mission_abandon|required-missing|missions.active[0].accepted_at",
     "abandon_mission|mission_abandon|required-missing|missions.active[0].difficulty",
@@ -315,12 +315,16 @@
     "get_cargo|get_cargo|required-missing|ship.utility_slots",
     "get_cargo|get_cargo|required-missing|ship.weapon_slots",
     "get_empire_info|get_empire_info|required-missing|empires[0].bounty_hold",
+    "get_empire_info|get_empire_info|required-missing|empires[0].bounty_mine",
     "get_empire_info|get_empire_info|required-missing|empires[0].bounty_plunder",
     "get_empire_info|get_empire_info|required-missing|empires[0].rep_penalty_hold",
+    "get_empire_info|get_empire_info|required-missing|empires[0].rep_penalty_mine",
     "get_empire_info|get_empire_info|required-missing|empires[0].rep_penalty_plunder",
     "get_empire_info|get_empire_info|required-missing|empires[1].bounty_hold",
+    "get_empire_info|get_empire_info|required-missing|empires[1].bounty_mine",
     "get_empire_info|get_empire_info|required-missing|empires[1].bounty_plunder",
     "get_empire_info|get_empire_info|required-missing|empires[1].rep_penalty_hold",
+    "get_empire_info|get_empire_info|required-missing|empires[1].rep_penalty_mine",
     "get_empire_info|get_empire_info|required-missing|empires[1].rep_penalty_plunder",
     "get_location_leviathans|get_location|required-missing|location.nearby_empire_npcs[0].empire",
     "get_location_leviathans|get_location|required-missing|location.nearby_empire_npcs[0].in_combat",
