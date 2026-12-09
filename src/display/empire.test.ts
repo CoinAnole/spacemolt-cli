@@ -559,6 +559,152 @@ test('omits customs evasion and eviction grace when the keys are missing or not 
   expect(stdout).not.toContain('plunder');
 });
 
+test('prints mine bounty and mine reputation loss after customs evasion, including 0', () => {
+  const stdout = renderStructuredResult(
+    'get_empire_info',
+    {
+      empires: [
+        {
+          empire_id: 'solarian',
+          bounty_attack: 500,
+          bounty_kill: 2000,
+          bounty_customs_evasion: 1000,
+          bounty_mine: 1500,
+          bounty_hold: 40,
+          bounty_plunder: 70,
+          tax_delinquency_bounty_per_credit: 2,
+          rep_penalty_attack: 5,
+          rep_penalty_kill: 10,
+          rep_penalty_customs_evasion: 8,
+          rep_penalty_mine: 6,
+          rep_penalty_hold: 3,
+          rep_penalty_plunder: 4,
+          bounty_rep_restoration_bps: 5000,
+        },
+        {
+          empire_id: 'voidborn',
+          bounty_attack: 500,
+          bounty_kill: 2000,
+          bounty_customs_evasion: 0,
+          bounty_mine: 0,
+          rep_penalty_attack: 5,
+          rep_penalty_kill: 10,
+          rep_penalty_customs_evasion: 0,
+          rep_penalty_mine: 0,
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain(
+    'Bounties: Attack bounty 500 cr, kill bounty 2,000 cr, customs evasion bounty 1,000 cr, mine bounty 1,500 cr, tax delinquency 2/credit',
+  );
+  expect(stdout).toContain(
+    'Bounties: Attack bounty 500 cr, kill bounty 2,000 cr, customs evasion bounty 0 cr, mine bounty 0 cr',
+  );
+  expect(stdout).toContain('Reputation: Attack -5, kill -10, customs evasion -8, mine -6, restore 50%');
+  expect(stdout).toContain('Reputation: Attack -5, kill -10, customs evasion -0, mine -0');
+  expect(stdout).not.toContain('mine +');
+  expect(stdout).not.toContain('hold');
+  expect(stdout).not.toContain('plunder');
+  expect(stdout).not.toContain('mine_policed_space');
+});
+
+test('prints mine bounty and mine reputation in the same list when customs evasion does not print', () => {
+  const stdout = renderStructuredResult(
+    'get_empire_info',
+    {
+      empires: [
+        {
+          empire_id: 'solarian',
+          bounty_attack: 500,
+          bounty_kill: 2000,
+          bounty_customs_evasion: '0',
+          bounty_mine: 1500,
+          rep_penalty_attack: 5,
+          rep_penalty_kill: 10,
+          rep_penalty_customs_evasion: Number.NaN,
+          rep_penalty_mine: 6,
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('Bounties: Attack bounty 500 cr, kill bounty 2,000 cr, mine bounty 1,500 cr');
+  expect(stdout).toContain('Reputation: Attack -5, kill -10, mine -6');
+  expect(stdout).not.toContain('customs evasion');
+  expect(stdout).not.toContain('mine_policed_space');
+});
+
+test('prints mine bounty and mine reputation for bigint values, including 0', () => {
+  const bounty = 1500n;
+  const penalty = 0n;
+  const stdout = renderStructuredResult(
+    'get_empire_info',
+    {
+      empires: [
+        {
+          empire_id: 'solarian',
+          bounty_mine: bounty,
+          rep_penalty_mine: penalty,
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain(`Bounties: mine bounty ${bounty.toLocaleString()} cr`);
+  expect(stdout).toContain(`Reputation: mine -${penalty.toLocaleString()}`);
+  expect(stdout).not.toContain('mine +');
+  expect(stdout).not.toContain('mine_policed_space');
+});
+
+test('omits mine bounty and mine reputation when the keys are missing, strings, or not finite numbers', () => {
+  const stdout = renderStructuredResult(
+    'get_empire_info',
+    {
+      empires: [
+        {
+          empire_id: 'solarian',
+          bounty_attack: 500,
+          bounty_kill: 2000,
+          rep_penalty_attack: 5,
+          rep_penalty_kill: 10,
+        },
+        {
+          empire_id: 'voidborn',
+          bounty_mine: '0',
+          rep_penalty_mine: Number.NaN,
+          bounty_hold: 40,
+          bounty_plunder: 70,
+          rep_penalty_hold: 3,
+          rep_penalty_plunder: 4,
+        },
+        {
+          empire_id: 'crimson',
+          bounty_mine: Number.POSITIVE_INFINITY,
+          rep_penalty_mine: false,
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('Bounties: Attack bounty 500 cr, kill bounty 2,000 cr');
+  expect(stdout).toContain('Reputation: Attack -5, kill -10');
+  expect(stdout).not.toContain('mine bounty');
+  expect(stdout).not.toContain('mine -');
+  expect(stdout).not.toContain('mine_policed_space');
+  expect(stdout).not.toContain('hold');
+  expect(stdout).not.toContain('plunder');
+});
+
 test('prints a near-integer sales tax bps as a whole percent', () => {
   const stdout = renderStructuredResult(
     'get_empire_info',

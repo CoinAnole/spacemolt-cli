@@ -350,11 +350,13 @@ function formatLaw(policy: Record<string, unknown>): string {
   const customsEvasionBounty = isFiniteOrBigint(policy.bounty_customs_evasion)
     ? formatCredits(policy.bounty_customs_evasion)
     : undefined;
+  const mineBounty = isFiniteOrBigint(policy.bounty_mine) ? formatCredits(policy.bounty_mine) : undefined;
   const delinquencyBounty = formatNumber(policy.tax_delinquency_bounty_per_credit);
   return joinParts([
     attackBounty === undefined ? undefined : `Attack bounty ${attackBounty}`,
     killBounty === undefined ? undefined : `kill bounty ${killBounty}`,
     customsEvasionBounty === undefined ? undefined : `customs evasion bounty ${customsEvasionBounty}`,
+    mineBounty === undefined ? undefined : `mine bounty ${mineBounty}`,
     delinquencyBounty === undefined ? undefined : `tax delinquency ${delinquencyBounty}/credit`,
   ]);
 }
@@ -376,6 +378,7 @@ function formatReputation(policy: Record<string, unknown>): string {
   const customsEvasionPenalty = isFiniteOrBigint(policy.rep_penalty_customs_evasion)
     ? formatNumber(policy.rep_penalty_customs_evasion)
     : undefined;
+  const minePenalty = isFiniteOrBigint(policy.rep_penalty_mine) ? formatNumber(policy.rep_penalty_mine) : undefined;
   const restore = formatBps(policy.bounty_rep_restoration_bps);
   const restoreCap = formatNumber(policy.bounty_rep_restoration_cap);
   const decay = formatNumber(policy.rep_decay_amount);
@@ -387,6 +390,7 @@ function formatReputation(policy: Record<string, unknown>): string {
     attackPenalty === undefined ? undefined : `Attack -${attackPenalty}`,
     killPenalty === undefined ? undefined : `kill -${killPenalty}`,
     customsEvasionPenalty === undefined ? undefined : `customs evasion -${customsEvasionPenalty}`,
+    minePenalty === undefined ? undefined : `mine -${minePenalty}`,
     restore === undefined ? undefined : `restore ${restore}${restoreCap === undefined ? '' : ` cap ${restoreCap}`}`,
     decay === undefined ? undefined : `decay ${decay}`,
     tradeFillCap === undefined || tradeFillDivisor === undefined

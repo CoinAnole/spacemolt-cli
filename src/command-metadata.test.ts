@@ -5910,6 +5910,25 @@ describe('command metadata', () => {
     expect(captureHelp('get_poi')).not.toContain('`');
   });
 
+  test('get_empire_info help documents the mine bounty and mine reputation loss', () => {
+    const sentence =
+      'The mine bounty is credits for a mine_policed_space crime. The mine reputation figure is reputation lost.';
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_empire_info?.description).toContain(sentence);
+    expect(COMMANDS.get_empire_info?.description).toContain(sentence);
+    expect(COMMANDS.get_empire_info?.description).toContain(
+      'table output prints mine bounty with the same credit text as customs evasion, including 0',
+    );
+    expect(COMMANDS.get_empire_info?.description).toContain('it prints mine -N the same way');
+    expect(COMMANDS.get_empire_info?.description).toContain(
+      'A missing key, a string, or a non-finite number prints nothing.',
+    );
+    const help = captureHelp('get_empire_info');
+    expect(help).toContain(sentence);
+    expect(help).toContain('mine bounty');
+    expect(help).toContain('mine -N');
+    expect(help).not.toContain('`');
+  });
+
   test('inspect help documents the docked-base repair queue and sovereign mint report', () => {
     expect(COMMANDS.inspect?.description).toContain('sovereign mint');
     expect(COMMANDS.inspect?.description).toContain('repair queue');

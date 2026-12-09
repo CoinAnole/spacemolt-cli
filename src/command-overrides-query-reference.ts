@@ -318,7 +318,8 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   },
   get_empire_info: {
     usage: '[empire_id]  (omit for all empires)',
-    description: 'View live policy information for one empire or all empires.',
+    description:
+      'View live policy information for one empire or all empires. The mine bounty is credits for a mine_policed_space crime. The mine reputation figure is reputation lost. On Bounties, after the customs-evasion bounty when that one prints, and in the same list when it does not, table output prints mine bounty with the same credit text as customs evasion, including 0, when bounty_mine is a finite number or bigint. On Reputation it prints mine -N the same way when rep_penalty_mine is a finite number or bigint, including 0. A missing key, a string, or a non-finite number prints nothing.',
     example: 'spacemolt get_empire_info solarian',
     seeAlso: ['get_tax_estimate', 'get_faction_tax_estimate', 'petition', 'pay_bounty'],
     category: 'Query commands',
