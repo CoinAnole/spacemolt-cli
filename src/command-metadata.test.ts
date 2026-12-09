@@ -1089,7 +1089,16 @@ describe('command metadata', () => {
     expect(COMMANDS.cloak?.description).toContain('mid-travel');
     expect(COMMANDS.cloak?.description).toContain('Pathfinder drift');
     expect(COMMANDS.cloak?.description).toContain('1 fuel per tick');
-    expect(COMMANDS.cloak?.description).not.toContain('scan');
+    expect(COMMANDS.cloak?.description).toContain('Engaging the cloak while docked undocks you first');
+    expect(COMMANDS.cloak?.description).toContain('Turning it off while docked keeps you docked');
+    expect(COMMANDS.cloak?.description).toContain('The reported strength is 0 when the cloak is off');
+    expect(COMMANDS.cloak?.description).toContain('An off cloak does not hide you from scans');
+    expect(COMMANDS.cloak?.description).toContain('does not undock');
+    expect(COMMANDS.cloak?.description).toContain('does not refuse a docked call');
+    expect(COMMANDS.cloak?.description).toContain('does not treat 0 as omitted');
+    expect(COMMANDS.cloak?.description).toContain('The server reports the strength');
+    expect(COMMANDS.cloak?.description).not.toContain('scan defense');
+    expect(COMMANDS.cloak?.description).not.toContain('scan-resistant');
     expect(COMMANDS.cloak?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.cloak);
     expect(CORE_COMMAND_OVERRIDES.cloak?.description).toBeUndefined();
   });
