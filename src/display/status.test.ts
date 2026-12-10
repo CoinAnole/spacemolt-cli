@@ -2383,11 +2383,11 @@ test('get_poi prints visible mines after location effects and before the station
   expect(stdout).not.toContain('Scrap Mine');
 
   const header = stdout.split('\n').find((line) => line.includes('Type') && line.includes('Yours'));
-  expect(header).toBeDefined();
-  const typeAt = header!.indexOf('Type');
-  const tierAt = header!.indexOf('Tier');
-  const countAt = header!.indexOf('Count');
-  const yoursAt = header!.indexOf('Yours');
+  if (header === undefined) throw new Error('expected a mines table header');
+  const typeAt = header.indexOf('Type');
+  const tierAt = header.indexOf('Tier');
+  const countAt = header.indexOf('Count');
+  const yoursAt = header.indexOf('Yours');
   expect(typeAt).toBeLessThan(tierAt);
   expect(tierAt).toBeLessThan(countAt);
   expect(countAt).toBeLessThan(yoursAt);
