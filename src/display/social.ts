@@ -519,6 +519,40 @@ function battleLogMineRows(entries: Array<Record<string, unknown>>): Array<Recor
   return rows;
 }
 
+// A row exists only when the module sends a non-blank status string. Cooldown and other fields are not a status.
+function battleLogStationLabel(snapshot: Record<string, unknown>): string {
+  const username = nonBlankSent(snapshot.username);
+  if (username !== undefined) return username;
+  const id = snapshot.player_id;
+  if (typeof id === 'string') return id;
+  if (typeof id === 'number' && Number.isFinite(id)) return Object.is(id, -0) ? '0' : String(id);
+  return '';
+}
+
+function battleLogGunRows(entries: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
+  const rows: Array<Record<string, unknown>> = [];
+  for (const [index, entry] of entries.entries()) {
+    if (!isRecord(entry) || !Array.isArray(entry.snapshots)) continue;
+    const tick = entry.tick ?? entry.battle_tick ?? index;
+    for (const snapshot of entry.snapshots) {
+      if (!isRecord(snapshot) || !Array.isArray(snapshot.modules)) continue;
+      for (const fitted of snapshot.modules) {
+        if (!isRecord(fitted)) continue;
+        const status = nonBlankSent(fitted.status);
+        if (status === undefined) continue;
+        const row: Record<string, unknown> = {
+          tick,
+          station: battleLogStationLabel(snapshot),
+          status,
+        };
+        if (typeof fitted.name === 'string') row.gun = fitted.name;
+        rows.push(row);
+      }
+    }
+  }
+  return rows;
+}
+
 function firstNonEmptyRecords(...candidates: unknown[]): Array<Record<string, unknown>> | undefined {
   for (const candidate of candidates) {
     if (!Array.isArray(candidate) || candidate.length === 0) continue;
@@ -2848,6 +2882,20 @@ export const socialFormatters = [
               ['Damage', ['damage']],
               ['Damage type', ['damage_type']],
               ['Destroyed', ['destroyed']],
+            ],
+            { maxCellWidth: 96 },
+          );
+        }
+        const gunRows = battleLogGunRows(entries);
+        if (gunRows.length > 0) {
+          printCompactTable(
+            'Guns',
+            gunRows,
+            [
+              ['Tick', ['tick']],
+              ['Station', ['station']],
+              ['Gun', ['gun']],
+              ['Status', ['status']],
             ],
             { maxCellWidth: 96 },
           );

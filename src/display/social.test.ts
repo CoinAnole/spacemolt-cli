@@ -10970,6 +10970,186 @@ test('get_battle_log omits Mines when no mine object detonated', () => {
   }
 });
 
+test('get_battle_log prints station gun status without inventing one', () => {
+  const stdout = renderBattleLog({
+    battle_id: 'battle-guns',
+    status: 'active',
+    total_ticks: 3,
+    has_more: false,
+    entries: [
+      {
+        tick: 4,
+        attacks: [
+          {
+            attacker_id: 'player-1',
+            target_id: 'station-1',
+            hit_success: true,
+            final_damage: 40,
+            shield_damage: 10,
+            hull_damage: 30,
+          },
+        ],
+        snapshots: [
+          {
+            player_id: 'station-1',
+            username: '  Fort Alpha  ',
+            is_boss: true,
+            modules: [
+              null,
+              'skip-me',
+              { name: 'Pulse Laser', category: 'weapon', cooldown: 2, current_ammo: 44 },
+              { name: '  Flak  ', category: 'weapon', status: 'ready', cooldown: 4, current_ammo: 3 },
+              { name: 'Beam', status: 'out_of_reach' },
+              { name: 'Empty Rack', status: 'no_ammo' },
+              { status: 'unmaintained', category: 'weapon' },
+              { name: 'Cracked', status: 'damaged' },
+              { name: 7, status: 'offline' },
+              { name: 'Spaced', status: ' ready ' },
+              { name: 'Blank', status: '   ' },
+              { name: 'BoolGun', status: true },
+              { name: 'Missing' },
+            ],
+          },
+          {
+            player_id: 'base-9',
+            username: '   ',
+            modules: [{ name: 'Lance', status: 'damaged' }],
+          },
+          {
+            username: '',
+            player_id: 'id-only',
+            modules: [{ name: 'Rail', status: 'no_ammo' }],
+          },
+          {
+            username: ' ',
+            player_id: 0,
+            modules: [{ name: 'Zero Gun', status: 'offline' }],
+          },
+        ],
+        mines: [{ target_id: 'station-1', mine_type: 'scrap_mine', damage: 1, destroyed: false }],
+        boarding: [
+          {
+            operation_id: 'board-gun',
+            event: 'latch',
+            phase: 'latch',
+            actor_id: 'player-1',
+            target_id: 'station-1',
+          },
+        ],
+      },
+      {
+        battle_tick: 8,
+        snapshots: [{ player_id: 'tick-station', modules: [{ name: 'Late Gun', status: 'offline' }] }],
+      },
+      {
+        snapshots: [
+          {
+            username: 'Index Fort',
+            player_id: 'index-station',
+            modules: [{ name: 'Index Gun', status: 'ready' }],
+          },
+        ],
+      },
+    ],
+  });
+
+  const ticks = battleLogTicksSection(stdout);
+  const guns = sectionAfter(stdout, 'Guns', 'Boarding');
+  const gunHeaders = guns
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Status'))
+    ?.split('|')
+    .map((part) => part.trim());
+  const combatants = sectionAfter(stdout, 'Combatants');
+
+  expect(stdout.indexOf('=== Attacks ===')).toBeLessThan(stdout.indexOf('=== Mines ==='));
+  expect(stdout.indexOf('=== Mines ===')).toBeLessThan(stdout.indexOf('=== Guns ==='));
+  expect(stdout.indexOf('=== Guns ===')).toBeLessThan(stdout.indexOf('=== Boarding ==='));
+  expect(ticks).not.toContain('Guns');
+  expect(gunHeaders).toEqual(['Tick', 'Station', 'Gun', 'Status']);
+  expect(guns).toContain('|   Fort Alpha  ');
+  expect(guns).toContain('|   Flak  ');
+  expect(guns).toContain('|  ready');
+  expect(battleLogColumnCell(guns, 'Flak', 'Tick')).toBe('4');
+  expect(battleLogColumnCell(guns, 'Flak', 'Station')).toBe('Fort Alpha');
+  expect(battleLogColumnCell(guns, 'Flak', 'Status')).toBe('ready');
+  expect(battleLogColumnCell(guns, 'Beam', 'Status')).toBe('out_of_reach');
+  expect(battleLogColumnCell(guns, 'Empty Rack', 'Status')).toBe('no_ammo');
+  expect(battleLogColumnCell(guns, 'unmaintained', 'Gun')).toBe('');
+  expect(battleLogColumnCell(guns, 'unmaintained', 'Status')).toBe('unmaintained');
+  expect(battleLogColumnCell(guns, 'Cracked', 'Status')).toBe('damaged');
+  expect(battleLogColumnCell(guns, 'Spaced', 'Status')).toBe('ready');
+  expect(battleLogColumnCell(guns, 'Lance', 'Station')).toBe('base-9');
+  expect(battleLogColumnCell(guns, 'Rail', 'Station')).toBe('id-only');
+  expect(battleLogColumnCell(guns, 'Zero Gun', 'Station')).toBe('0');
+  expect(battleLogColumnCell(guns, 'Zero Gun', 'Status')).toBe('offline');
+  expect(battleLogColumnCell(guns, 'Late Gun', 'Tick')).toBe('8');
+  expect(battleLogColumnCell(guns, 'Late Gun', 'Station')).toBe('tick-station');
+  expect(battleLogColumnCell(guns, 'Index Gun', 'Tick')).toBe('2');
+  expect(battleLogColumnCell(guns, 'Index Gun', 'Station')).toBe('Index Fort');
+  expect(guns.indexOf('Flak')).toBeLessThan(guns.indexOf('Beam'));
+  expect(guns.indexOf('Beam')).toBeLessThan(guns.indexOf('Empty Rack'));
+  expect(guns.indexOf('Empty Rack')).toBeLessThan(guns.indexOf('unmaintained'));
+  expect(guns.indexOf('Cracked')).toBeLessThan(guns.indexOf('Spaced'));
+  expect(guns.indexOf('Spaced')).toBeLessThan(guns.indexOf('Lance'));
+  expect(guns.indexOf('Lance')).toBeLessThan(guns.indexOf('Rail'));
+  expect(guns.indexOf('Rail')).toBeLessThan(guns.indexOf('Zero Gun'));
+  expect(guns.indexOf('Zero Gun')).toBeLessThan(guns.indexOf('Late Gun'));
+  expect(guns.indexOf('Late Gun')).toBeLessThan(guns.indexOf('Index Gun'));
+  expect(guns).not.toContain('station-1');
+  expect(guns).not.toContain('Boss');
+  expect(guns).not.toContain('Pulse Laser');
+  expect(guns).not.toContain('Blank');
+  expect(guns).not.toContain('BoolGun');
+  expect(guns).not.toContain('Missing');
+  expect(guns).not.toContain('44');
+  expect(guns).not.toContain('weapon');
+  expect(guns).not.toContain('cooldown');
+  expect(guns).not.toContain('cannot reach');
+  expect(guns).not.toContain('loaded and working');
+  expect(combatants).not.toContain('Flak');
+  expect(combatants).not.toContain('ready');
+});
+
+test('get_battle_log omits Guns when no module sends status', () => {
+  const snapshots = [
+    undefined,
+    [],
+    [null, 'nope'],
+    [{ player_id: 'station-1', username: 'Fort', modules: [] }],
+    [{ player_id: 'station-1', username: 'Fort' }],
+    [
+      {
+        player_id: 'station-1',
+        username: 'Fort',
+        modules: [null, 'x', { name: 'Pulse Laser', category: 'weapon', cooldown: 3 }],
+      },
+    ],
+    [
+      {
+        player_id: 'station-1',
+        username: 'Fort',
+        modules: [
+          { name: 'Blank', status: '' },
+          { name: 'Spaces', status: '   ' },
+          { name: 'BoolGun', status: false },
+        ],
+      },
+    ],
+  ];
+  for (const snapshotList of snapshots) {
+    const entry: Record<string, unknown> = { tick: 1 };
+    if (snapshotList !== undefined) entry.snapshots = snapshotList;
+    const stdout = renderBattleLog({
+      battle_id: 'battle-no-guns',
+      entries: [entry, { tick: 2, snapshots: [] }],
+    });
+    expect(stdout).not.toContain('=== Guns ===');
+    expect(stdout).not.toContain('out_of_reach');
+    expect(stdout).not.toContain('Pulse Laser');
+  }
+});
+
 test('get_battle_log omits Board column when boarding is an empty array', () => {
   const stdout = renderBattleLog({
     battle_id: 'battle-empty-board',

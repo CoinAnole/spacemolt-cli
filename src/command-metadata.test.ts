@@ -2153,9 +2153,14 @@ describe('command metadata', () => {
     expect(COMMANDS.get_battle_log?.description).toContain('A completed battle stays readable for 14 days.');
     expect(COMMANDS.get_battle_log?.description).not.toContain('expired');
     const minesHelp = 'The Mines table lists mines that detonated. An omitted mines means none detonated that tick.';
+    const gunsHelp =
+      'The Guns table lists a station gun battery only when it sends status: ready, out_of_reach, no_ammo, unmaintained, damaged, or offline. Ship modules omit status and stay off that table.';
     expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.get_battle_log?.description).toContain(minesHelp);
+    expect(BATTLE_SHIPYARD_COMMAND_OVERRIDES.get_battle_log?.description).toContain(gunsHelp);
     expect(COMMANDS.get_battle_log?.description).toContain(minesHelp);
+    expect(COMMANDS.get_battle_log?.description).toContain(gunsHelp);
     expect(captureHelp('get_battle_log')).toContain(minesHelp);
+    expect(captureHelp('get_battle_log')).toContain(gunsHelp);
     expect(captureHelp('get_battle_log')).not.toContain('`');
     expect(captureHelp('get_battle_log')).not.toContain('stations or gates');
 

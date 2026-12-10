@@ -225,7 +225,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   get_battle_log: {
     usage: '<battle_id> [tick_start] [limit] [tick_end]',
     description:
-      'View the tick-by-tick combat replay of a battle by ID, including shield/hull split and compact per-weapon defense stages. The Mines table lists mines that detonated. An omitted mines means none detonated that tick. Boarding Event plundered (cargo taken, hull left). A completed battle stays readable for 14 days.',
+      'View the tick-by-tick combat replay of a battle by ID, including shield/hull split and compact per-weapon defense stages. The Mines table lists mines that detonated. An omitted mines means none detonated that tick. The Guns table lists a station gun battery only when it sends status: ready, out_of_reach, no_ammo, unmaintained, damaged, or offline. Ship modules omit status and stay off that table. Boarding Event plundered (cargo taken, hull left). A completed battle stays readable for 14 days.',
     example: 'spacemolt get_battle_log <battle_id>',
     discoverWith: ['get_battle_summary', 'get_battle_status', 'list_battles'],
     seeAlso: ['get_battle_summary', 'get_battle_status'],
