@@ -238,6 +238,13 @@ function summarizeBuildMaterials(value: unknown): string {
   return parts.join(', ');
 }
 
+/** Yes only when player_station_only is true. The build bill uses the ship quantity and name rules and is not priced. */
+export function emitCatalogFacilityBuild(entry: Record<string, unknown>): void {
+  emitCatalogFlag('Player station only', entry.player_station_only);
+  const materials = summarizeBuildMaterials(entry.build_materials);
+  if (materials) emitLine(`Build materials: ${materials}`);
+}
+
 export function emitCatalogItemDetail(entry: Record<string, unknown>, catalog: Record<string, unknown>): void {
   emitDetailsHeader();
   emitCatalogIdentity(entry);
@@ -248,6 +255,7 @@ export function emitCatalogItemDetail(entry: Record<string, unknown>, catalog: R
 
   const packageOperation = packageOperationLabel(entry.package_operation, catalog.package_operation);
   if (packageOperation) emitLine(`Package operation: ${packageOperation}`);
+  emitCatalogFacilityBuild(entry);
 }
 
 function emitHazardScalar(label: string, value: unknown): void {

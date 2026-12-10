@@ -1287,6 +1287,82 @@ test('boolean false description prints the line false', () => {
   expect(buffer.stdout.find((line) => line === 'false')).toBe('false');
 });
 
+test('facility detail prints Player station only: yes only when the flag is true', () => {
+  const buffer = { stdout: [] as string[], stderr: [] as string[] };
+  withDisplayRenderBuffer(buffer, () => emitCatalogItemDetail({ player_station_only: true }, {}), { plain: true });
+  expect(buffer.stdout).toContain('Player station only: yes');
+  expect(buffer.stdout.join('\n')).not.toContain('no');
+  expect(buffer.stdout.join('\n')).not.toContain('pirate');
+  expect(buffer.stdout.join('\n')).not.toContain('Empire');
+});
+
+test('facility detail omits Player station only when the flag is false, omitted, or not boolean true', () => {
+  for (const entry of [
+    { player_station_only: false },
+    {},
+    { player_station_only: 1 },
+    { player_station_only: 'true' },
+  ]) {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(buffer, () => emitCatalogItemDetail(entry, {}), { plain: true });
+    const stdout = buffer.stdout.join('\n');
+    expect(stdout).not.toContain('Player station only');
+    expect(stdout).not.toContain('no');
+  }
+});
+
+test('facility detail prints Build materials with the ship quantity and name rules', () => {
+  const named = { stdout: [] as string[], stderr: [] as string[] };
+  withDisplayRenderBuffer(
+    named,
+    () =>
+      emitCatalogItemDetail({ build_materials: [{ name: 'Steel Plate', item_id: 'steel_plate', quantity: 2 }] }, {}),
+    { plain: true },
+  );
+  expect(named.stdout).toContain('Build materials: 2x Steel Plate');
+  expect(named.stdout.join('\n')).not.toContain('steel_plate');
+  expect(named.stdout.join('\n')).not.toContain('cr');
+
+  const missingQuantity = { stdout: [] as string[], stderr: [] as string[] };
+  withDisplayRenderBuffer(
+    missingQuantity,
+    () => emitCatalogItemDetail({ build_materials: [{ item_id: 'station_core' }] }, {}),
+    { plain: true },
+  );
+  expect(missingQuantity.stdout).toContain('Build materials: ?x station_core');
+
+  const zero = { stdout: [] as string[], stderr: [] as string[] };
+  withDisplayRenderBuffer(
+    zero,
+    () => emitCatalogItemDetail({ build_materials: [{ item_id: 'station_core', quantity: 0 }] }, {}),
+    { plain: true },
+  );
+  expect(zero.stdout).toContain('Build materials: 0x station_core');
+});
+
+test('facility detail omits Build materials when the key is absent, empty, or not an array', () => {
+  for (const entry of [{}, { build_materials: [] }, { build_materials: 'station_core' }]) {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(buffer, () => emitCatalogItemDetail(entry, {}), { plain: true });
+    const stdout = buffer.stdout.join('\n');
+    expect(stdout).not.toContain('Build materials');
+    expect(stdout).not.toContain('station_core');
+  }
+});
+
+test('facility detail truncates a build bill after 12 materials the same way as a ship', () => {
+  const buffer = { stdout: [] as string[], stderr: [] as string[] };
+  const buildMaterials = Array.from({ length: 13 }, (_, index) => ({ item_id: `part_${index}`, quantity: index + 1 }));
+  withDisplayRenderBuffer(buffer, () => emitCatalogItemDetail({ build_materials: buildMaterials }, {}), {
+    plain: true,
+  });
+  const line = buffer.stdout.find((row) => row.startsWith('Build materials:'));
+  expect(line).toBe(
+    'Build materials: 1x part_0, 2x part_1, 3x part_2, 4x part_3, 5x part_4, 6x part_5, 7x part_6, 8x part_7, 9x part_8, 10x part_9, 11x part_10, 12x part_11, ... and 1 more',
+  );
+  expect(buffer.stdout.join('\n')).not.toContain('part_12');
+});
+
 test('empty-string empire does not fall back to faction', () => {
   const buffer = { stdout: [] as string[], stderr: [] as string[] };
   withDisplayRenderBuffer(buffer, () => emitCatalogShipDetail({ empire: '', faction: 'outerrim' }, {}), {

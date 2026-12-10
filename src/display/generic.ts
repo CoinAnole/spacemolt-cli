@@ -4,6 +4,7 @@ import {
   catalogSkillTableColumns,
   classifyRecipeVenue,
   countRecipeVenues,
+  emitCatalogFacilityBuild,
   emitCatalogItemDetail,
   emitCatalogShipDetail,
   emitCatalogSkillDetail,
@@ -1770,12 +1771,14 @@ export const genericFormatters = [
   formatter(
     (r) => {
       if (r.type !== 'facilities' || !Array.isArray(r.items) || !r.items.every(isRecord)) return false;
-      const rows: Array<Record<string, unknown>> = (r.items as Array<Record<string, unknown>>).map((facility) => {
+      const facilities = r.items as Array<Record<string, unknown>>;
+      const rows: Array<Record<string, unknown>> = facilities.map((facility) => {
         const powerSupply = finiteNumber(facility.power_supply);
         return {
           ...facility,
           maintenance_display: formatFacilityMaintenanceUpkeep(facility),
           power_supply_display: powerSupply === undefined ? undefined : `${powerSupply.toLocaleString()} supply`,
+          player_station_only_display: facility.player_station_only === true ? 'yes' : undefined,
         };
       });
       const columns: Array<[string, string[]]> = [
@@ -1803,7 +1806,10 @@ export const genericFormatters = [
             ? 'Req. stock'
             : 'Level',
       );
+      insertOptionalColumn(columns, rows, 'Player station only', ['player_station_only_display']);
       printCompactTable('Facilities', rows, columns, { maxCellWidth: 72 });
+      const onlyFacility = facilities.length === 1 ? facilities[0] : undefined;
+      if (onlyFacility) emitCatalogFacilityBuild(onlyFacility);
       printMetadata(r);
       printCatalogTruncationWarning('catalog', r);
       if (r.message) emitLine(`${c.dim}${r.message}${c.reset}`);

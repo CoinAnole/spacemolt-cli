@@ -4028,6 +4028,150 @@ test('renders catalog facility maintenance item without quantity as ? Steel Plat
   expect(stdout).toContain('? Steel Plate');
 });
 
+function facilityCatalogCell(stdout: string, rowNeedle: string, column: string): string | undefined {
+  const lines = stdout.split('\n');
+  const header = lines.find((line) => line.includes('|') && line.includes('Name') && line.includes('Level'));
+  const row = lines.find((line) => line.includes('|') && line.includes(rowNeedle) && !line.includes('---'));
+  if (!header || !row) return undefined;
+  const headers = header.split('|').map((part) => part.trim());
+  const cells = row.split('|').map((part) => part.trim());
+  const index = headers.indexOf(column);
+  return index >= 0 ? cells[index] : undefined;
+}
+
+test('catalog facilities list prints yes only for player_station_only true and omits the column otherwise', () => {
+  const mixed = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'seeded_breeding_assembly',
+          name: 'Seeded Breeding Assembly',
+          category: 'production',
+          level: 1,
+          player_station_only: true,
+          build_materials: [{ item_id: 'steel_plate', quantity: 4500 }],
+        },
+        {
+          id: 'storage_locker',
+          name: 'Storage Locker',
+          category: 'infrastructure',
+          level: 1,
+        },
+        {
+          id: 'ore_refinery',
+          name: 'Ore Refinery',
+          category: 'production',
+          level: 2,
+          player_station_only: false,
+          build_materials: [{ name: 'Steel Plate', item_id: 'steel_plate', quantity: 2 }],
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  const mixedStdout = mixed.stdout.join('\n');
+  expect(mixed.success).toBe(true);
+  expect(facilityCatalogCell(mixedStdout, 'Seeded Breeding Assembly', 'Player station only')).toBe('yes');
+  expect(facilityCatalogCell(mixedStdout, 'Storage Locker', 'Player station only')).toBe('');
+  expect(facilityCatalogCell(mixedStdout, 'Ore Refinery', 'Player station only')).toBe('');
+  expect(mixedStdout).not.toContain('Player station only: no');
+  expect(mixedStdout).not.toContain('Build materials');
+  expect(mixedStdout).not.toContain('pirate');
+  expect(mixedStdout).not.toContain('Empire');
+  expect(mixedStdout).not.toContain('cr');
+
+  const none = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        { id: 'storage_locker', name: 'Storage Locker', category: 'infrastructure', level: 1 },
+        {
+          id: 'ore_refinery',
+          name: 'Ore Refinery',
+          category: 'production',
+          level: 2,
+          player_station_only: false,
+        },
+        { id: 'life_support', name: 'Life Support', category: 'infrastructure', level: 1, player_station_only: 1 },
+      ],
+    },
+    options,
+    context,
+  );
+  const noneStdout = none.stdout.join('\n');
+  expect(none.success).toBe(true);
+  expect(noneStdout).not.toContain('Player station only');
+  expect(noneStdout).not.toContain('yes');
+  expect(noneStdout).not.toContain('no');
+});
+
+test('a single catalog facility prints the player-station flag and the build bill', () => {
+  const rendered = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'seeded_breeding_assembly',
+          name: 'Seeded Breeding Assembly',
+          category: 'production',
+          level: 1,
+          description: 'Breeds californium seed stock.',
+          player_station_only: true,
+          build_cost: 396000,
+          build_materials: [
+            { name: 'Steel Plate', item_id: 'steel_plate', quantity: 2 },
+            { item_id: 'control_node', quantity: 0 },
+          ],
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(facilityCatalogCell(stdout, 'Seeded Breeding Assembly', 'Player station only')).toBe('yes');
+  expect(stdout).toContain('Player station only: yes');
+  expect(stdout).toContain('Build materials: 2x Steel Plate, 0x control_node');
+  expect(stdout).not.toContain('steel_plate');
+  expect(stdout).not.toContain('Player station only: no');
+  expect(stdout).not.toContain('cr');
+  expect(stdout).not.toContain('pirate');
+  expect(stdout).not.toContain('Empire');
+  expect(stdout.indexOf('=== Facilities ===')).toBeLessThan(stdout.indexOf('Player station only: yes'));
+  expect(stdout.indexOf('Player station only: yes')).toBeLessThan(stdout.indexOf('Build materials:'));
+});
+
+test('a single catalog facility omits the flag and the bill when those keys are absent', () => {
+  const rendered = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'storage_locker',
+          name: 'Storage Locker',
+          category: 'infrastructure',
+          level: 1,
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(stdout).not.toContain('Player station only');
+  expect(stdout).not.toContain('Build materials');
+  expect(stdout).not.toContain('yes');
+  expect(stdout).not.toContain('no');
+});
+
 test('renders catalog facilities power_supply 0 as 0 supply', () => {
   const rendered = renderStructuredResult(
     'catalog',
