@@ -2170,7 +2170,7 @@ describe('command metadata', () => {
     expect(config?.usage).toContain('[marines=N]');
     expect(config?.usage).toContain('intent=capture|plunder');
     expect(config?.description).toContain(
-      "plunder robs another player's cargo and leaves the hull; capture is the default; plunder targets only players.",
+      "plunder robs another player's cargo and leaves the hull; plunder targets only players. Capture is the default for other hulls. A starter hull can be plundered and cannot be captured, and intent=capture or an omitted intent is refused at once. The client does not read capture_policy, does not detect a starter hull, and does not refuse the call. The server message prints as sent.",
     );
     expect(config?.description).toContain('server requires');
     expect(config?.description).toContain('board');
@@ -2231,7 +2231,7 @@ describe('command metadata', () => {
     expect(help).toContain('[marines=N]');
     expect(help).toContain('intent=capture|plunder');
     expect(help).toContain(
-      "plunder robs another player's cargo and leaves the hull; capture is the default; plunder targets only players.",
+      "plunder robs another player's cargo and leaves the hull; plunder targets only players. Capture is the default for other hulls. A starter hull can be plundered and cannot be captured, and intent=capture or an omitted intent is refused at once. The client does not read capture_policy, does not detect a starter hull, and does not refuse the call. The server message prints as sent.",
     );
     expect(help).toContain('server requires');
     expect(help).toContain('Does not cost a tick');
