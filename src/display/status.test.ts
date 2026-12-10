@@ -774,11 +774,102 @@ test('cargo scan prints the hold table, capacity, and used space', () => {
   expect(stdout).not.toContain('Hold cancelled:');
   expect(stdout).not.toContain('Success:');
   expect(stdout).not.toContain('Reason:');
-  expect(stdout).not.toContain('Scan power:');
+  expect(stdout).toContain('Scan power: 12');
+  expect(stdout.indexOf('Target: Ibis (player-2)')).toBeLessThan(stdout.indexOf('Scan power: 12'));
+  expect(stdout.indexOf('Scan power: 12')).toBeLessThan(stdout.indexOf('=== Cargo ==='));
   expect(stdout).not.toContain('ticks');
   expect(stdout).not.toContain('=== Response ===');
   expect(stdout.indexOf('Target: Ibis (player-2)')).toBeLessThan(stdout.indexOf('=== Cargo ==='));
   expect(stdout.indexOf('Used: 8/40')).toBeLessThan(stdout.indexOf('Cargo (1):'));
+});
+
+test('cargo scan prints sent scan power including 0 and skips an omitted key', () => {
+  const base = {
+    target_id: 'player-2',
+    username: 'Ibis',
+    success: true,
+    revealed_info: [] as string[],
+    mode: 'cargo',
+    cargo_capacity: 40,
+    cargo_used: 8,
+    cargo: [{ item_id: 'iron_ore', name: 'Iron Ore', quantity: 4, size: 2 }],
+  };
+
+  const zero = renderScan({ ...base, scan_power: 0 });
+  expect(zero).toContain('Scan power: 0');
+  expect(zero).toContain('Iron Ore');
+  expect(zero.match(/Scan power:/g)).toHaveLength(1);
+  expect(zero.indexOf('Scan power: 0')).toBeLessThan(zero.indexOf('=== Cargo ==='));
+
+  const bigintZero = renderScan({ ...base, scan_power: 0n });
+  expect(bigintZero).toContain('Scan power: 0');
+
+  const omitted = renderScan(base);
+  expect(omitted).toContain('Iron Ore');
+  expect(omitted).not.toContain('Scan power');
+
+  const nulled = renderScan({ ...base, scan_power: null });
+  expect(nulled).toContain('Used: 8/40');
+  expect(nulled).not.toContain('Scan power');
+
+  const failedZero = renderScan({
+    target_id: 'player-2',
+    success: false,
+    revealed_info: [],
+    mode: 'cargo',
+    reason: 'evaded',
+    scan_power: 0,
+  });
+  expect(failedZero).toContain('Scan power: 0');
+  expect(failedZero).toContain('Success: false');
+  expect(failedZero).toContain('Reason: evaded');
+  expect(failedZero).not.toContain('=== Cargo ===');
+  expect(failedZero).not.toContain('Empty hold.');
+  expect(failedZero.indexOf('Scan power: 0')).toBeLessThan(failedZero.indexOf('Reason: evaded'));
+
+  const failedOmitted = renderScan({
+    target_id: 'player-2',
+    success: false,
+    revealed_info: [],
+    mode: 'cargo',
+    reason: 'evaded',
+  });
+  expect(failedOmitted).toContain('Reason: evaded');
+  expect(failedOmitted).not.toContain('Scan power');
+});
+
+test('cargo scan reads scan power from details and ignores an envelope value', () => {
+  const stdout = renderScan({
+    scan_power: 0,
+    credits: 999,
+    details: {
+      target_id: 'player-2',
+      username: 'Ibis',
+      success: true,
+      revealed_info: [],
+      mode: 'cargo',
+      scan_power: 4,
+      cargo_capacity: 40,
+      cargo_used: 8,
+      cargo: [{ item_id: 'iron_ore', name: 'Iron Ore', quantity: 4, size: 2 }],
+    },
+  });
+  expect(stdout).toContain('Scan power: 4');
+  expect(stdout).not.toContain('Scan power: 0');
+  expect(stdout).toContain('Iron Ore');
+});
+
+test('a remote poi cargo scan prints scan power once', () => {
+  const stdout = renderScan({ ...structuredClone(scanPoiEmptyFixture), mode: 'cargo', scan_power: 0 });
+  expect(stdout).toContain('Scan power: 0');
+  expect(stdout.match(/Scan power:/g)).toHaveLength(1);
+  expect(stdout).toContain('Empty hold.');
+});
+
+test('a non-cargo target scan does not print scan power', () => {
+  const stdout = renderScan({ ...structuredClone(scanFixture), scan_power: 0 });
+  expect(stdout).toContain('Target: Ibis');
+  expect(stdout).not.toContain('Scan power');
 });
 
 test('cargo scan prints hold and hold cancelled only when true', () => {

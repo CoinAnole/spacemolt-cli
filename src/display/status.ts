@@ -49,6 +49,7 @@ import {
   emitFactionScanHeader,
   emitFactionScanNpcs,
   emitFactionScanPirates,
+  emitScanPowerLine,
   emitScanRepeaters,
   emitSignatureDetectedLine,
   nativeRemotePoiId,
@@ -844,7 +845,11 @@ function emitCargoScanUsage(result: Record<string, unknown>): void {
   else if (capacityText !== undefined) emitLine(`Capacity: ${capacityText}`);
 }
 
-function emitCargoScan(result: Record<string, unknown>, options?: { printSuccess?: boolean }): void {
+function emitCargoScan(
+  result: Record<string, unknown>,
+  options?: { printSuccess?: boolean; printScanPower?: boolean },
+): void {
+  if (options?.printScanPower !== false) emitScanPowerLine(result);
   if (nativeScanField(result, 'hold') === true) emitLine('Hold: true');
   if (nativeScanField(result, 'hold_cancelled') === true) emitLine('Hold cancelled: true');
   if (options?.printSuccess !== false && result.success === false) emitLine('Success: false');
@@ -2163,7 +2168,9 @@ export const statusFormatters = [
         emitScanRepeaters(r);
         emitScanRevealedInfo(r);
         if (r.success === false) emitLine('Success: false');
-        if (nativeScanField(r, 'mode') === 'cargo') emitCargoScan(r, { printSuccess: false });
+        if (nativeScanField(r, 'mode') === 'cargo') {
+          emitCargoScan(r, { printSuccess: false, printScanPower: false });
+        }
         return true;
       }
       if (r.target_id === undefined && r.username === undefined && r.ship_class === undefined) {

@@ -57,6 +57,10 @@ function emitNativePresentLine(label: string, value: unknown): void {
   emitLine(`${label}: ${text}`);
 }
 
+export function emitScanPowerLine(result: Record<string, unknown>): void {
+  emitNativePresentLine('Scan power', nativeScanField(result, 'scan_power'));
+}
+
 function formatRevealedDisplay(value: unknown): string | undefined {
   if (!Array.isArray(value)) return undefined;
   const parts = value.filter((item): item is string => typeof item === 'string' && item !== '');
@@ -98,7 +102,7 @@ export function emitFactionScanHeader(result: Record<string, unknown>): void {
   else if (facilityLevel) emitLine(`Facility: L${facilityLevel}`);
   else if (facilityStation) emitLine(`Facility: ${facilityStation}`);
 
-  emitNativePresentLine('Scan power', nativeScanField(result, 'scan_power'));
+  emitScanPowerLine(result);
   emitNativePresentLine('Hops', nativeScanField(result, 'hops'));
 
   if (nativeScanField(result, 'signature_detected') === true) {

@@ -813,7 +813,20 @@ describe('command metadata', () => {
     expect(config?.description).toContain('A repeater_id from get_nearby is also accepted.');
     expect(config?.description).toContain('That target no longer returns invalid_target.');
     expect(config?.description).toContain('Pass mode=cargo with a player target');
+    expect(config?.description).toContain('The cargo-scan contest also subtracts cargo shielding.');
+    expect(config?.description).toContain('The client does not compute it.');
+    expect(config?.description).toContain('Reason evaded is printed as sent.');
+    expect(config?.description).toContain('scan_power is omitted when it is 0.');
+    expect(config?.description).toContain(
+      'On a cargo scan, table output prints Scan power when scan_power is sent, including 0.',
+    );
+    expect(config?.description).toContain('It does not print 0 for an omitted key.');
+    expect(config?.description).not.toMatch(/cargo_shielding_\d+/);
     expect(config?.description).not.toMatch(/mode=cargo[^.]{0,80}repeater|repeater[^.]{0,80}mode=cargo/i);
+    expect(help).toContain('The cargo-scan contest also subtracts cargo shielding.');
+    expect(help).toContain('The client does not compute it.');
+    expect(help).toContain('Reason evaded is printed as sent.');
+    expect(help).toContain('does not print 0 for an omitted key.');
     expect(help).toContain('repeater_id from get_nearby');
     expect(help).toContain(
       'A repeater_id from get_nearby is also accepted. That target no longer returns invalid_target.',
