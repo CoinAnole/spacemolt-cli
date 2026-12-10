@@ -1,5 +1,5 @@
 {
-  "generatedAtGameserver": "v0.755.0",
+  "generatedAtGameserver": "v0.763.1",
   "blockingDivergenceSignatures": [
     "abandon_mission|mission_abandon|required-missing|missions.active[0].accepted_at",
     "abandon_mission|mission_abandon|required-missing|missions.active[0].difficulty",
