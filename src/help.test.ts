@@ -3068,6 +3068,14 @@ describe('help output branches', () => {
     expect(output).toContain(
       'Hazard mining reduction and the hazard scan filter each use only the strongest fitted module. Hazard resistance adds to damage-type resistance and the total caps at 90%.',
     );
+    expect(output).toContain(
+      'A single module entry prints Rounds per item when rounds_per_item is a finite number, including 0, and omits that line when the key is absent.',
+    );
+    expect(output).toContain('rounds_per_item is omitted when one item fills the magazine.');
+    expect(output).toContain('rounds_per_shot is omitted when the weapon fires one round.');
+    expect(output).toContain(
+      'It does not print 1 for an omitted key and does not compute how many items fill the magazine.',
+    );
     expect(output).not.toContain('Hazard resistance uses only the strongest');
     expect(output).toContain('This does not change ship Piloting, recipe gates, or facility gates.');
     expect(output).toContain('A hull which omits piloting_required needs no Piloting skill.');

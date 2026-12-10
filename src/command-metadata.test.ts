@@ -2793,6 +2793,11 @@ describe('command metadata', () => {
     expect(catalog?.description).toContain(
       'Hazard mining reduction and the hazard scan filter each use only the strongest fitted module. Hazard resistance adds to damage-type resistance and the total caps at 90%.',
     );
+    expect(catalog?.description).toContain('rounds_per_item is omitted when one item fills the magazine.');
+    expect(catalog?.description).toContain('rounds_per_shot is omitted when the weapon fires one round.');
+    expect(catalog?.description).toContain(
+      'It does not print 1 for an omitted key and does not compute how many items fill the magazine.',
+    );
     expect(catalog?.description).not.toContain('Hazard resistance uses only the strongest');
     expect(catalog?.description).toContain('This does not change ship Piloting, recipe gates, or facility gates.');
     expect(catalog?.description).toContain('A hull which omits piloting_required needs no Piloting skill.');

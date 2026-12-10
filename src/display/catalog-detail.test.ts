@@ -405,6 +405,58 @@ function moduleDetail(entry: Record<string, unknown>): string {
   return buffer.stdout.join('\n');
 }
 
+test('catalog module detail prints rounds per item and per shot, including 0, and omits an absent key', () => {
+  const stdout = moduleDetail({
+    damage: 54,
+    magazine_size: 300,
+    rounds_per_item: 30,
+    rounds_per_shot: 7,
+    ammo_type: 'autocannon',
+    cargo_bonus: 4,
+  });
+  expect(stdout).toContain('Damage: 54');
+  expect(stdout).toContain('Magazine: 300');
+  expect(stdout).toContain('Rounds per item: 30');
+  expect(stdout).toContain('Rounds per shot: 7');
+  expect(stdout).toContain('Ammo: autocannon');
+  expect(stdout.indexOf('Magazine:')).toBeLessThan(stdout.indexOf('Rounds per item:'));
+  expect(stdout.indexOf('Rounds per item:')).toBeLessThan(stdout.indexOf('Rounds per shot:'));
+  expect(stdout.indexOf('Rounds per shot:')).toBeLessThan(stdout.indexOf('Ammo:'));
+  expect(stdout).not.toContain('10');
+  expect(stdout).not.toMatch(/fill/i);
+  const bonusLine = stdout.split('\n').find((line) => line.startsWith('Bonuses:'));
+  expect(bonusLine).toBe('Bonuses: cargo +4');
+
+  const zeros = moduleDetail({ rounds_per_item: 0, rounds_per_shot: 0 });
+  expect(zeros).toContain('Rounds per item: 0');
+  expect(zeros).toContain('Rounds per shot: 0');
+  const negativeZero = moduleDetail({ rounds_per_item: -0, rounds_per_shot: -0 });
+  expect(negativeZero).toContain('Rounds per item: 0');
+  expect(negativeZero).toContain('Rounds per shot: 0');
+  expect(moduleDetail({ rounds_per_item: 1, rounds_per_shot: 1 })).toContain('Rounds per item: 1');
+  expect(moduleDetail({ rounds_per_item: 1, rounds_per_shot: 1 })).toContain('Rounds per shot: 1');
+
+  const omitted = moduleDetail({ magazine_size: 8, ammo_type: 'autocannon', damage: 12 });
+  expect(omitted).toContain('Magazine: 8');
+  expect(omitted).toContain('Damage: 12');
+  expect(omitted).not.toContain('Rounds per item');
+  expect(omitted).not.toContain('Rounds per shot');
+
+  const onlyItem = moduleDetail({ rounds_per_item: 40 });
+  expect(onlyItem).toContain('Rounds per item: 40');
+  expect(onlyItem).not.toContain('Rounds per shot');
+  const onlyShot = moduleDetail({ rounds_per_shot: 4 });
+  expect(onlyShot).toContain('Rounds per shot: 4');
+  expect(onlyShot).not.toContain('Rounds per item');
+
+  for (const value of [undefined, null, '30', '', Number.NaN, Number.POSITIVE_INFINITY, true, false, 30n]) {
+    const quiet = moduleDetail({ rounds_per_item: value, rounds_per_shot: value, magazine_size: 300 });
+    expect(quiet).not.toContain('Rounds per item');
+    expect(quiet).not.toContain('Rounds per shot');
+    expect(quiet).toContain('Magazine: 300');
+  }
+});
+
 test('catalog module detail prints Telescope grade including 0 and omits a non-number', () => {
   expect(moduleDetail({ telescope_grade: 0 })).toContain('Telescope grade: 0');
   expect(moduleDetail({ telescope_grade: 2 })).toContain('Telescope grade: 2');

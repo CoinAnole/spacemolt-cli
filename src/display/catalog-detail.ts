@@ -303,6 +303,11 @@ export function emitCatalogModuleDetail(entry: Record<string, unknown>, catalog:
   emitCatalogOptional('Damage type', entry.damage_type);
   emitCatalogNumber('Cooldown', entry.cooldown);
   emitCatalogNumber('Magazine', entry.magazine_size);
+  // Absent means one item fills the magazine, or one round per shot. Do not substitute 1.
+  const roundsPerItem = formatFiniteNumberAsSent(entry.rounds_per_item);
+  if (roundsPerItem !== undefined) emitLine(`Rounds per item: ${roundsPerItem}`);
+  const roundsPerShot = formatFiniteNumberAsSent(entry.rounds_per_shot);
+  if (roundsPerShot !== undefined) emitLine(`Rounds per shot: ${roundsPerShot}`);
   emitCatalogOptional('Ammo', entry.ammo_type);
 
   const combat = summarizeCombatSpecialEffects(entry.combat_effects);

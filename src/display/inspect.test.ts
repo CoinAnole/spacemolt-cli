@@ -3572,6 +3572,49 @@ test('Adaptive Shield leftover Bonuses do not duplicate Special', () => {
   expect(stdout.match(/adaptive_resistance_10/g)?.length).toBe(1);
 });
 
+test('single catalog module entry prints rounds per item and per shot and omits an absent key', () => {
+  const present = renderCatalogInspect({
+    type: 'items',
+    items: [
+      {
+        id: 'rotary_autocannon',
+        name: 'Rotary Autocannon',
+        slot: 'weapon',
+        type: 'weapon',
+        magazine_size: 300,
+        ammo_type: 'autocannon',
+        rounds_per_item: 30,
+        rounds_per_shot: 0,
+        damage: 54,
+      },
+    ],
+  });
+  expect(present).toContain('Damage: 54');
+  expect(present).toContain('Magazine: 300');
+  expect(present).toContain('Rounds per item: 30');
+  expect(present).toContain('Rounds per shot: 0');
+  expect(present).toContain('Ammo: autocannon');
+  expect(present).not.toMatch(/Rounds per (item|shot): 1/);
+
+  const omitted = renderCatalogInspect({
+    type: 'items',
+    items: [
+      {
+        id: 'pulse_laser',
+        name: 'Pulse Laser',
+        slot: 'weapon',
+        type: 'weapon',
+        magazine_size: 8,
+        damage: 12,
+      },
+    ],
+  });
+  expect(omitted).toContain('Magazine: 8');
+  expect(omitted).toContain('Damage: 12');
+  expect(omitted).not.toContain('Rounds per item');
+  expect(omitted).not.toContain('Rounds per shot');
+});
+
 test('Blood Reaver inspect prints dedicated Damage/Magazine plus Combat and Special', () => {
   const stdout = renderStructuredResult('inspect', inspectCatalogModuleFixture, options, context).stdout.join('\n');
 
