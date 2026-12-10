@@ -11150,6 +11150,206 @@ test('get_battle_log omits Guns when no module sends status', () => {
   }
 });
 
+test('get_battle_log prints kill objects and leaves a blank killer blank', () => {
+  const stdout = renderBattleLog({
+    battle_id: 'battle-kills',
+    status: 'active',
+    total_ticks: 4,
+    has_more: false,
+    entries: [
+      {
+        tick: 4,
+        attacks: [
+          {
+            attacker_id: 'player-1',
+            target_id: 'whale-1',
+            hit_success: true,
+            final_damage: 40,
+            shield_damage: 10,
+            hull_damage: 30,
+          },
+        ],
+        snapshots: [
+          { player_id: 'hidden-placer', username: 'Visible Pilot', faction_tag: 'NOFACTION' },
+          { player_id: 'whale-1', username: 'Pilot Whale', is_boss: true, faction_tag: 'NOFACTION' },
+        ],
+        kills: [
+          null,
+          'skip-me',
+          {
+            victim_id: 'whale-1',
+            victim_username: '',
+            killer_id: 'hidden-placer',
+            killer_username: '',
+          },
+          {
+            victim_id: 'gone-1',
+            victim_username: '   ',
+            killer_id: 'hidden-placer',
+            killer_username: '   ',
+          },
+          {
+            victim_id: 'id-only',
+            killer_id: 'hidden-placer',
+            killer_username: 'destroyed by a mine',
+          },
+          {
+            victim_username: '  spaced victim  ',
+            victim_id: 'not-used',
+            killer_username: '  spaced killer  ',
+            killer_id: 'hidden-placer',
+          },
+          { victim_id: 7, killer_id: 'hidden-placer', killer_username: 4 },
+        ],
+        mines: [{ target_id: 'whale-1', mine_type: 'scrap_mine', damage: 1, destroyed: false }],
+        boarding: [
+          {
+            operation_id: 'board-kill',
+            event: 'latch',
+            phase: 'latch',
+            actor_id: 'player-1',
+            target_id: 'whale-1',
+          },
+        ],
+      },
+      {
+        battle_tick: 8,
+        kills: [{ victim_id: 'raw-id', killer_username: 'Raider' }],
+      },
+      {
+        kills: [{ victim_username: 'Index Pilot', victim_id: 'index-id', killer_username: 'Index Killer' }],
+      },
+      { tick: 11, kills: [] },
+      { tick: 12, kills: [null, 1, 'nope'] },
+    ],
+  });
+
+  const ticks = battleLogTicksSection(stdout);
+  const kills = sectionAfter(stdout, 'Kills', 'Boarding');
+  const killHeaders = kills
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Victim'))
+    ?.split('|')
+    .map((part) => part.trim());
+
+  expect(stdout.indexOf('=== Guns ===')).toBe(-1);
+  expect(stdout.indexOf('=== Mines ===')).toBeLessThan(stdout.indexOf('=== Kills ==='));
+  expect(stdout.indexOf('=== Kills ===')).toBeLessThan(stdout.indexOf('=== Boarding ==='));
+  expect(ticks).toMatch(/Mines\s*\|\s*Ended/);
+  expect(battleLogColumnCell(ticks, '4', 'Kills')).toBe('7');
+  expect(battleLogColumnCell(ticks, '8', 'Kills')).toBe('1');
+  expect(battleLogColumnCell(ticks, '2', 'Kills')).toBe('1');
+  expect(battleLogColumnCell(ticks, '11', 'Kills')).toBe('');
+  expect(battleLogColumnCell(ticks, '12', 'Kills')).toBe('3');
+  expect(killHeaders).toEqual(['Tick', 'Victim', 'Killer']);
+  expect(kills).not.toContain('Cause');
+  expect(battleLogColumnCell(kills, 'whale-1', 'Tick')).toBe('4');
+  expect(battleLogColumnCell(kills, 'whale-1', 'Victim')).toBe('whale-1');
+  expect(battleLogColumnCell(kills, 'whale-1', 'Killer')).toBe('');
+  expect(battleLogColumnCell(kills, 'gone-1', 'Victim')).toBe('gone-1');
+  expect(battleLogColumnCell(kills, 'gone-1', 'Killer')).toBe('');
+  expect(battleLogColumnCell(kills, 'id-only', 'Victim')).toBe('id-only');
+  expect(battleLogColumnCell(kills, 'id-only', 'Killer')).toBe('destroyed by a mine');
+  expect(kills).toContain('  spaced victim  ');
+  expect(kills).toContain('  spaced killer  ');
+  expect(battleLogColumnCell(kills, 'spaced victim', 'Victim')).toBe('spaced victim');
+  expect(battleLogColumnCell(kills, 'spaced victim', 'Killer')).toBe('spaced killer');
+  expect(kills).not.toContain('not-used');
+  expect(battleLogColumnCell(kills, 'raw-id', 'Tick')).toBe('8');
+  expect(battleLogColumnCell(kills, 'raw-id', 'Killer')).toBe('Raider');
+  expect(battleLogColumnCell(kills, 'Index Pilot', 'Tick')).toBe('2');
+  expect(battleLogColumnCell(kills, 'Index Pilot', 'Killer')).toBe('Index Killer');
+  expect(kills).not.toContain('index-id');
+  expect(kills.indexOf('whale-1')).toBeLessThan(kills.indexOf('gone-1'));
+  expect(kills.indexOf('gone-1')).toBeLessThan(kills.indexOf('id-only'));
+  expect(kills.indexOf('id-only')).toBeLessThan(kills.indexOf('spaced victim'));
+  expect(kills.indexOf('spaced victim')).toBeLessThan(kills.indexOf('raw-id'));
+  expect(kills.indexOf('raw-id')).toBeLessThan(kills.indexOf('Index Pilot'));
+  expect(kills).not.toContain('hidden-placer');
+  expect(kills).not.toContain('Visible Pilot');
+  expect(kills).not.toContain('unknown');
+  expect(kills).not.toContain('Boss');
+  expect(kills).not.toContain('skip-me');
+  expect(kills).not.toContain('NOFACTION');
+  expect(kills).not.toContain('7');
+});
+
+test('get_battle_log adds Cause only when a kill sends a non-blank cause string', () => {
+  const stdout = renderBattleLog({
+    battle_id: 'battle-kill-cause',
+    entries: [
+      {
+        tick: 3,
+        kills: [
+          { victim_id: 'pirate-1', killer_username: 'Raider', cause: 'hazard' },
+          { victim_id: 'pirate-2', killer_username: '', cause: '   ' },
+          { victim_id: 'pirate-3', cause: '  not_an_enum  ' },
+          { victim_id: 'pirate-4', cause: 4 },
+          { victim_username: 'Blank Cause' },
+        ],
+      },
+    ],
+  });
+  const kills = sectionAfter(stdout, 'Kills');
+  const killHeaders = kills
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Victim'))
+    ?.split('|')
+    .map((part) => part.trim());
+
+  expect(killHeaders).toEqual(['Tick', 'Victim', 'Killer', 'Cause']);
+  expect(battleLogColumnCell(kills, 'pirate-1', 'Cause')).toBe('hazard');
+  expect(battleLogColumnCell(kills, 'pirate-1', 'Killer')).toBe('Raider');
+  expect(battleLogColumnCell(kills, 'pirate-2', 'Cause')).toBe('');
+  expect(battleLogColumnCell(kills, 'pirate-2', 'Killer')).toBe('');
+  expect(kills).toContain('  not_an_enum  ');
+  expect(battleLogColumnCell(kills, 'pirate-3', 'Cause')).toBe('not_an_enum');
+  expect(battleLogColumnCell(kills, 'pirate-4', 'Cause')).toBe('');
+  expect(battleLogColumnCell(kills, 'Blank Cause', 'Cause')).toBe('');
+  expect(kills).not.toContain('environmental');
+  expect(kills).not.toContain('Destroyed by');
+  expect(kills).not.toContain('unknown');
+  expect(kills).not.toContain('self_destruct');
+  expect(kills).not.toContain('police');
+});
+
+test('get_battle_log prints a Kills table when the tick has no attacks', () => {
+  const stdout = renderBattleLog({
+    battle_id: 'battle-kills-only',
+    entries: [
+      {
+        tick: 3,
+        kills: [{ victim_username: 'Pilot Whale', victim_id: 'whale-1', killer_username: 'Marlowe' }],
+      },
+    ],
+  });
+  const ticks = stdout.split('=== Ticks ===')[1]?.split('===')[0] ?? '';
+  const kills = sectionAfter(stdout, 'Kills');
+
+  expect(stdout).not.toContain('=== Attacks ===');
+  expect(stdout.indexOf('=== Ticks ===')).toBeLessThan(stdout.indexOf('=== Kills ==='));
+  expect(ticks).toContain('Kills');
+  expect(battleLogColumnCell(ticks, '3', 'Kills')).toBe('1');
+  expect(battleLogColumnCell(kills, 'Pilot Whale', 'Killer')).toBe('Marlowe');
+  expect(kills).not.toContain('whale-1');
+  expect(kills).not.toContain('Cause');
+});
+
+test('get_battle_log omits Kills when no kill object is present', () => {
+  for (const kills of [undefined, [], [null, 'nope', 4]] as const) {
+    const entry: Record<string, unknown> = { tick: 1 };
+    if (kills !== undefined) entry.kills = kills;
+    const stdout = renderBattleLog({
+      battle_id: 'battle-no-kills',
+      entries: [entry, { tick: 2, kills: [] }],
+    });
+    expect(stdout).not.toContain('=== Kills ===');
+    expect(stdout).not.toContain('Victim');
+    expect(stdout).not.toContain('destroyed by a mine');
+    expect(stdout).not.toContain('unknown');
+  }
+});
+
 test('get_battle_log omits Board column when boarding is an empty array', () => {
   const stdout = renderBattleLog({
     battle_id: 'battle-empty-board',

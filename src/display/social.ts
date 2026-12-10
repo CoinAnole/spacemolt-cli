@@ -553,6 +553,34 @@ function battleLogGunRows(entries: Array<Record<string, unknown>>): Array<Record
   return rows;
 }
 
+// Object entries only. Victim prefers a non-blank username. Killer is the sent username, and a blank one stays blank.
+function battleLogKillVictim(kill: Record<string, unknown>): string {
+  const username = nonBlankSent(kill.victim_username);
+  if (username !== undefined) return username;
+  return typeof kill.victim_id === 'string' ? kill.victim_id : '';
+}
+
+function battleLogKillRows(entries: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
+  const rows: Array<Record<string, unknown>> = [];
+  for (const [index, entry] of entries.entries()) {
+    if (!isRecord(entry) || !Array.isArray(entry.kills)) continue;
+    const tick = entry.tick ?? entry.battle_tick ?? index;
+    for (const kill of entry.kills) {
+      if (!isRecord(kill)) continue;
+      const row: Record<string, unknown> = {
+        tick,
+        victim: battleLogKillVictim(kill),
+      };
+      const killer = nonBlankSent(kill.killer_username);
+      if (killer !== undefined) row.killer = killer;
+      const cause = nonBlankSent(kill.cause);
+      if (cause !== undefined) row.cause = cause;
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
 function firstNonEmptyRecords(...candidates: unknown[]): Array<Record<string, unknown>> | undefined {
   for (const candidate of candidates) {
     if (!Array.isArray(candidate) || candidate.length === 0) continue;
@@ -2899,6 +2927,16 @@ export const socialFormatters = [
             ],
             { maxCellWidth: 96 },
           );
+        }
+        const killRows = battleLogKillRows(entries);
+        if (killRows.length > 0) {
+          const killColumns: Array<[string, string[]]> = [
+            ['Tick', ['tick']],
+            ['Victim', ['victim']],
+            ['Killer', ['killer']],
+          ];
+          if (hasAnyField(killRows, ['cause'])) killColumns.push(['Cause', ['cause']]);
+          printCompactTable('Kills', killRows, killColumns, { maxCellWidth: 96 });
         }
         emitBattleLogDetailTables(entries);
         const combatantRows = battleLogCombatantRows(entries).map(withIdentityDisplays);

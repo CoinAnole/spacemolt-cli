@@ -11,3 +11,9 @@ Wildlife hunt: creatures have hull and armor but no shields; kills drop carcass 
   Tick | Attacks | Hits | Damage | Burns | Flee | Kills | Ended  
   -----+---------+------+--------+-------+------+-------+--------
   6    | 0       | 0    |        |       |      | 1     | victory
+
+=== Kills ===
+
+  Tick | Victim     | Killer
+  -----+------------+-------
+  6    | creature-1 |       

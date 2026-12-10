@@ -13,6 +13,12 @@ Arena match: knockouts restore ships, drones, and personnel on the spot; no kill
   4    | 0       | 0    |        |       |      | 1   | 1     |      
   6    | 0       | 0    |        |       |      |     | 1     |      
 
+=== Kills ===
+
+  Tick | Victim    | Killer
+  -----+-----------+-------
+  4    | player-77 |       
+
 === Boarding ===
 
   Tick | ID      | Event                                           | Phase       | Attacker | Target   | Reason                                                                   

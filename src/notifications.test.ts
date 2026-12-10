@@ -6968,6 +6968,84 @@ describe('notification formatting', () => {
       expect(selfDestruct.headline).toBe('Self-destructed!');
     });
 
+    test('player_died hazard without a killer name is a hazard, not an unknown pilot', () => {
+      const namedHazard = formatNotificationPreview({
+        type: 'combat',
+        msg_type: 'player_died',
+        data: { cause: 'hazard', killer_name: 'Radiation' },
+      });
+      expect(namedHazard.headline).toBe('Destroyed by Radiation!');
+
+      const mineName = formatNotificationPreview({
+        type: 'combat',
+        msg_type: 'player_died',
+        data: { cause: 'hazard', killer_name: 'destroyed by a mine' },
+      });
+      expect(mineName.headline).toBe('Destroyed by destroyed by a mine!');
+
+      const hazardHeadline = 'Destroyed by a hazard; no killer name was sent!';
+      for (const killerName of [undefined, '', '   ']) {
+        const data: Record<string, unknown> = { cause: 'hazard', respawn_base: 'home' };
+        if (killerName !== undefined) data.killer_name = killerName;
+        const preview = formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data,
+        });
+        expect(preview.headline).toBe(hazardHeadline);
+        expect(preview.headline).not.toContain('unknown');
+        expect(preview.headline).not.toContain('mine');
+        expect(preview.headline).not.toContain('player');
+        const output = stripAnsi(
+          formatNotification({
+            type: 'combat',
+            msg_type: 'player_died',
+            timestamp: '2026-05-18T12:00:00.000Z',
+            data,
+          }).join('\n'),
+        );
+        expect(output).toContain(hazardHeadline);
+        expect(output).not.toContain('unknown');
+        expect(output).not.toContain('mine');
+      }
+
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'combat', killer_name: 'Raider' },
+        }).headline,
+      ).toBe('Destroyed by Raider!');
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'combat' },
+        }).headline,
+      ).toBe('Destroyed by unknown!');
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'wildlife' },
+        }).headline,
+      ).toBe('Destroyed by unknown!');
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'police', killer_name: 'Radiation' },
+        }).headline,
+      ).toBe('Destroyed by system police!');
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'self_destruct', killer_name: 'Radiation' },
+        }).headline,
+      ).toBe('Self-destructed!');
+    });
+
     test('player_died wreck site folds into table Message after respawn', () => {
       const notification = {
         type: 'combat',

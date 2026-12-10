@@ -868,13 +868,16 @@ function previewPlayerDied(
   options: ResolvedPreviewOptions,
 ): NotificationPreview {
   const cause = safeScalar(data.cause);
+  const killerName = safeScalar(data.killer_name);
   let headline: string;
   if (cause === 'self_destruct') {
     headline = 'Self-destructed!';
   } else if (cause === 'police') {
     headline = 'Destroyed by system police!';
+  } else if (cause === 'hazard' && typeof killerName !== 'string') {
+    headline = 'Destroyed by a hazard; no killer name was sent!';
   } else {
-    headline = `Destroyed by ${safeScalar(data.killer_name) ?? 'unknown'}!`;
+    headline = `Destroyed by ${killerName ?? 'unknown'}!`;
   }
 
   const details: string[] = [];

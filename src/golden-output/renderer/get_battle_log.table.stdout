@@ -24,3 +24,9 @@ Defense: incoming→shield skill→typed resist→flat/adaptive (S# T# F#). S/H 
   1    | player-1 | pirate-1 | hit 2/3 | 200/150 | Railgun energy 400→380→360→350 (S5 T5 F3)      
   1    | player-1 | pirate-1 | hit 2/3 | 140/30  | Pulse Cannon kinetic 200→190→180→170 (S5 T5 F6)
   1    | player-1 | pirate-1 | hit 2/3 |         | Mining Laser chance 35% roll 61                
+
+=== Kills ===
+
+  Tick | Victim   | Killer
+  -----+----------+-------
+  1    | pirate-1 |       
