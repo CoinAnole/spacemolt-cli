@@ -1053,6 +1053,16 @@ describe('notification formatting', () => {
         'start tick 1,200',
       ],
     },
+    {
+      msgType: 'location_update',
+      data: {
+        system_id: 'sol',
+        poi_id: 'sol_haven',
+        poi_name: 'Haven',
+        message: 'Moved to a safe POI.',
+      },
+      snippets: ['[LOCATION]', 'Moved to a safe POI.', 'poi_name: Haven', 'poi_id: sol_haven', 'system_id: sol'],
+    },
     { msgType: 'trade_cancelled', data: { trade_id: 'trade_1' }, snippets: ['[TRADE]', 'Trade cancelled', 'trade_1'] },
     {
       msgType: 'trade_complete',
@@ -13005,6 +13015,114 @@ describe('notification formatting', () => {
     });
   });
 
+  describe('location_update preview', () => {
+    function note(data: Record<string, unknown> = {}): {
+      type: 'system';
+      msg_type: 'location_update';
+      timestamp: string;
+      data: Record<string, unknown>;
+    } {
+      return { type: 'system', msg_type: 'location_update', timestamp: '2026-12-10T12:00:00.000Z', data };
+    }
+
+    test('registers a handler and keeps the coarse type system', () => {
+      expect(hasPreviewHandler('location_update')).toBe(true);
+      expect(NOTIFICATION_TYPES).toContain('location_update');
+      const notification = note({
+        message: 'Moved to a safe POI.',
+        poi_name: 'Haven',
+        poi_id: 'sol_haven',
+        system_id: 'sol',
+      });
+      expect(notification.type).toBe('system');
+      const preview = formatNotificationPreview(notification);
+      expect(preview.tag).toBe('LOCATION');
+      expect(preview.headline).toBe('Moved to a safe POI.');
+      expect(preview.details).toEqual(['poi_name: Haven', 'poi_id: sol_haven', 'system_id: sol']);
+    });
+
+    test('a sent message is the headline and does not gain a wormhole reason', () => {
+      const notification = note({
+        message: 'Moved to a safe POI.\nStay there.',
+        poi_name: 'Haven',
+        poi_id: 'sol_haven',
+        system_id: 'sol',
+        wreck_id: 'wreck-1',
+      });
+      const preview = formatNotificationPreview(notification);
+      const output = stripAnsi(formatNotification(notification).join('\n'));
+      expect(preview.headline).toBe('Moved to a safe POI.');
+      expect(preview.details).toEqual(['poi_name: Haven', 'poi_id: sol_haven', 'system_id: sol']);
+      expect(output).toContain('[LOCATION]');
+      expect(output).toContain('Moved to a safe POI.');
+      expect(output).not.toContain('Stay there.');
+      expect(output).not.toContain('wormhole');
+      expect(output).not.toContain('wreck-1');
+      expect(output).not.toContain('get_status');
+      expect(output).not.toContain('fleet');
+      expect(output).not.toContain('jump');
+      expect(formatNotificationMessage(notification)).toBe('Moved to a safe POI.; poi_name: Haven');
+    });
+
+    test('a blank or omitted message says Location updated and still prints sent ids', () => {
+      const blank = formatNotificationPreview(
+        note({ message: '  \nLater line', poi_name: '  Haven', poi_id: '0', system_id: 'sol' }),
+      );
+      expect(blank.headline).toBe('Location updated');
+      expect(blank.details).toEqual(['poi_name:   Haven', 'poi_id: 0', 'system_id: sol']);
+      expect(blank.headline).not.toContain('wormhole');
+      expect(JSON.stringify(blank)).not.toContain('Later line');
+
+      const omitted = formatNotificationPreview(note({ poi_id: 'sol_haven' }));
+      expect(omitted.headline).toBe('Location updated');
+      expect(omitted.details).toEqual(['poi_id: sol_haven']);
+
+      const empty = formatNotificationPreview(note({ message: '   ' }));
+      expect(empty.headline).toBe('Location updated');
+      expect(empty.details).toEqual([]);
+    });
+
+    test('skips a blank or non-string detail and does not choose a POI', () => {
+      const preview = formatNotificationPreview(
+        note({
+          message: '0',
+          poi_name: ' ',
+          poi_id: 12,
+          system_id: 'sol',
+          location: { poi_id: 'other_poi' },
+        }),
+      );
+      expect(preview.headline).toBe('0');
+      expect(preview.details).toEqual(['system_id: sol']);
+      expect(JSON.stringify(preview)).not.toContain('other_poi');
+      expect(JSON.stringify(preview)).not.toContain('get_status');
+    });
+
+    test('msg_type wins over a fleet coarse type', () => {
+      const preview = formatNotificationPreview({
+        type: 'fleet',
+        msg_type: 'location_update',
+        data: { message: 'Moved.', poi_name: 'Haven', poi_id: 'sol_haven', system_id: 'sol' },
+      });
+      expect(preview.tag).toBe('LOCATION');
+      expect(preview.headline).toBe('Moved.');
+      expect(preview.details).toEqual(['poi_name: Haven', 'poi_id: sol_haven', 'system_id: sol']);
+    });
+
+    test('magenta location tag', () => {
+      const colored = formatNotification(
+        note({ message: 'Moved.', poi_name: 'Haven', poi_id: 'sol_haven', system_id: 'sol' }),
+      ).join('\n');
+      expect(colored).toContain('\x1b[35m[LOCATION]');
+      const plain = formatNotification(
+        note({ message: 'Moved.', poi_name: 'Haven', poi_id: 'sol_haven', system_id: 'sol' }),
+        { plain: true },
+      ).join('\n');
+      expect(plain).toContain('[LOCATION]');
+      expect(plain).not.toContain('\x1b[');
+    });
+  });
+
   describe('pathfinder_storm preview', () => {
     const deflectedTrue = 'Deflected: true; Use: get_location';
     const deflectedFalse = 'Deflected: false';
@@ -13361,6 +13479,7 @@ describe('notification formatting', () => {
           'faction_promote',
           'faction_withdraw_invite',
           'pathfinder_storm',
+          'location_update',
           'exchange_fill',
         ]),
       );

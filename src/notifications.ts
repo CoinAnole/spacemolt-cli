@@ -90,6 +90,7 @@ function previewTagColor(tag: string, c: NotificationColors): string {
     case 'FACILITY':
       return `${c.red}${c.bright}`;
     case 'SYSTEM':
+    case 'LOCATION':
     case 'FACTION':
     case 'FLEET':
       return c.magenta;

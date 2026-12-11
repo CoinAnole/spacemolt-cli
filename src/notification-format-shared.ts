@@ -3412,6 +3412,25 @@ function previewHazardWarning(
   return { ...preview, severity: 'warning' };
 }
 
+const LOCATION_UPDATE_DETAIL_KEYS = ['poi_name', 'poi_id', 'system_id'] as const;
+
+function previewLocationUpdate(
+  data: Record<string, unknown>,
+  _notification: NormalizedNotification,
+  options: ResolvedPreviewOptions,
+): NotificationPreview {
+  const message = sentPreviewLine(data.message);
+  const headline = message ?? 'Location updated';
+  const details: string[] = [];
+  for (const key of LOCATION_UPDATE_DETAIL_KEYS) {
+    const value = sentPreviewLine(data[key]);
+    if (value !== undefined) details.push(`${key}: ${value}`);
+  }
+  return details.length
+    ? detailPreview('LOCATION', headline, details, options)
+    : headlinePreview('LOCATION', headline, options);
+}
+
 function previewPathfinderStorm(
   data: Record<string, unknown>,
   _notification: NormalizedNotification,
@@ -3932,6 +3951,9 @@ const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
   repaired_by: previewRepairedBy,
   // OpenAPI Notification_hazard_warning. message, poi name, hazard, hull, and dose print as sent.
   hazard_warning: previewHazardWarning,
+  // OpenAPI Notification_location_update. First line of message, or Location updated.
+  // Details are poi_name, poi_id, and system_id as sent. Coarse type stays system.
+  location_update: previewLocationUpdate,
   pathfinder_storm: previewPathfinderStorm,
   // OpenAPI Notification_hold_update. source and reason print as sent, including scan and scan_over.
   hold_update: previewHoldUpdate,
