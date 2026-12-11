@@ -4701,7 +4701,7 @@ test('get_map system detail prints labeled chart fields including Description', 
   expect(stdout).toContain('=== System: Veiled Reach ===');
   expect(stdout).toContain('ID: veiled_reach');
   expect(stdout).toContain('Empire: None');
-  expect(stdout).toContain('Online: 0');
+  expect(stdout).not.toContain('Online:');
   expect(stdout).toContain('POIs: 1');
   expect(stdout).toContain('Position: (120.5, -44)');
   expect(stdout).toContain('Visited: false');
@@ -4928,6 +4928,45 @@ test('get_map system detail ignores battle_id, has_battle, and poi_name', () => 
   expect(stdout).not.toContain('Dust Lane');
 });
 
+test('get_map human output ignores an injected system online and json echoes it', () => {
+  for (const online of [7, true, false] as const) {
+    const fixture = structuredClone(getMapSystemFixture) as Record<string, unknown>;
+    fixture.online = online;
+    const rendered = renderStructuredResult('get_map', fixture, options, context);
+    const stdout = rendered.stdout.join('\n');
+    expect(rendered.success).toBe(true);
+    expect(stdout).toContain('=== System: Veiled Reach ===');
+    expect(stdout).toContain('POIs: 1');
+    expect(stdout).not.toContain('Online:');
+    expect(stdout).not.toContain('=== Response ===');
+    if (typeof online === 'boolean') {
+      expect(stdout).not.toContain('yes');
+      expect(stdout).not.toContain('no');
+    }
+
+    const json = renderStructuredResult('get_map', fixture, { ...options, format: 'json' }, context);
+    expect(json.success).toBe(true);
+    expect(json.stdout.join('\n')).toContain(`"online": ${online}`);
+  }
+
+  const list = structuredClone(getMapFixture) as { systems: Array<Record<string, unknown>> };
+  const first = list.systems[0];
+  if (!first) throw new Error('expected map systems');
+  first.online = 4;
+  const listStdout = renderStructuredResult('get_map', list, options, context).stdout.join('\n');
+  expect(listStdout).toContain('=== Systems ===');
+  const header = listStdout.split('\n').find((line) => line.includes('System ID'));
+  expect(header).toBeDefined();
+  expect(header?.includes('Online')).toBe(false);
+  expect(listStdout).not.toContain('Online:');
+
+  const listJson = renderStructuredResult('get_map', list, { ...options, format: 'json' }, context);
+  expect(listJson.success).toBe(true);
+  const listJsonStdout = listJson.stdout.join('\n');
+  expect(listJsonStdout).toContain('"online"');
+  expect(listJsonStdout).toContain('4');
+});
+
 test('get_map system detail omits Battles when battle_id is absent or empty', () => {
   const omitted = renderStructuredResult('get_map', structuredClone(getMapSystemFixture), options, context).stdout.join(
     '\n',
@@ -5078,7 +5117,7 @@ test('get_map system detail prints kept gate connections after Connections', () 
   const connectionsBlock = stdout.slice(stdout.indexOf('Connections:'), gatesAt);
   expect(connectionsBlock).toBe('Connections:\n  - sol\n  - barnards_star\n\n');
   expect(stdout).toContain('Frontier tier: 2');
-  expect(stdout).toContain('Online: 0');
+  expect(stdout).not.toContain('Online:');
   expect(stdout.indexOf('Frontier tier: 2')).toBeLessThan(gatesAt);
   const gatePart = stdout.slice(gatesAt);
   expect(gatePart).toContain('  - deep_1 no\n  - sol yes\n  -   veil  \n  - barnards_star\n  - alpha\n  - beta');

@@ -774,7 +774,6 @@ function emitMapSystemInfo(result: Record<string, unknown>): void {
   if (result.empire !== undefined) emitLine(`Empire: ${result.empire || 'None'}`);
   emitFrontierTier(result.frontier_tier);
   if (result.is_stronghold === true) emitLine('Stronghold: yes');
-  if (result.online !== undefined) emitLine(`Online: ${result.online}`);
   if (result.poi_count !== undefined) emitLine(`POIs: ${result.poi_count}`);
   const position = formatGalacticPosition(result.position);
   if (position) emitLine(`Position: ${position}`);
@@ -1878,8 +1877,7 @@ export const statusFormatters = [
     { commands: ['register'] },
   ),
 
-  // Galaxy chart. MapSystemInfo has no battle_id.
-  // Fights in the system you are in are get_system active_battle.
+  // Galaxy chart. MapSystemInfo has no battle_id and no online.
   formatter(
     (r) => {
       if (Array.isArray(r.systems)) {

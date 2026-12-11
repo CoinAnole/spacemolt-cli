@@ -1408,7 +1408,6 @@ export const getMapSystemFixture = {
   name: 'Veiled Reach',
   empire: '',
   is_stronghold: false,
-  online: 0,
   poi_count: 1,
   position: { x: 120.5, y: -44 },
   visited: false,

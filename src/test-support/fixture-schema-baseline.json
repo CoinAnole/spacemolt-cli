@@ -366,7 +366,6 @@
     "get_map_starless|get_map|required-missing|systems[1].position",
     "get_map_starless|get_map|required-missing|systems[1].visited",
     "get_map_starless|get_map|required-missing|systems[1].visited_at",
-    "get_map_system|get_map|extra-in-fixture|online",
     "get_map|get_map|required-missing|systems[0].connections",
     "get_map|get_map|required-missing|systems[0].poi_count",
     "get_map|get_map|required-missing|systems[0].position",
