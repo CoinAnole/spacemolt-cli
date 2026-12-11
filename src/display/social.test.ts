@@ -9944,7 +9944,7 @@ test('get_battle_log renders shield/hull ticks, defense legend, and attacks with
   expect(stdout).toContain('Hull');
   expect(stdout).toContain('=== Attacks ===');
   expect(stdout).toContain(
-    'Defense: incoming→shield skill→typed resist→flat/adaptive (S# T# F#). S/H = shield/hull. Trailing flags may truncate.',
+    'Defense: incoming→shield resist→typed resist→flat/adaptive (S# T# F#). S/H = shield/hull. Trailing flags may truncate.',
   );
   expect(stdout).toContain('Pulse Laser kinetic 500→470→455→440 (S6 T3 F3)');
   expect(stdout).toContain('Scatter Cannon chance 12% roll 81');
@@ -11870,7 +11870,7 @@ test('get_battle_log omits Attacks and legend when no attack objects exist', () 
 
   expect(stdout).toContain('=== Ticks ===');
   expect(stdout).not.toContain('=== Attacks ===');
-  expect(stdout).not.toContain('incoming→shield skill');
+  expect(stdout).not.toContain('incoming→shield resist');
 });
 
 test('get_battle_log omits Combatants when snapshots are omitted or empty', () => {

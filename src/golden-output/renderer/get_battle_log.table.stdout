@@ -12,7 +12,7 @@ Has More: no
   0    | 1       | 1    | 420    | 300    | 120  |       |      |       |               
   1    | 3       | 1    | 520    | 340    | 180  | 1     |      | 1     | side_1_victory
 
-Defense: incoming→shield skill→typed resist→flat/adaptive (S# T# F#). S/H = shield/hull. Trailing flags may truncate.
+Defense: incoming→shield resist→typed resist→flat/adaptive (S# T# F#). S/H = shield/hull. Trailing flags may truncate.
 
 === Attacks ===
 

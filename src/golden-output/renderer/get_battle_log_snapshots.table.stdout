@@ -11,7 +11,7 @@ Has More: no
   -----+---------+------+--------+--------+------+-------+------+-------+------
   0    | 1       | 1    | 10     | 7      | 3    |       |      |       |      
 
-Defense: incoming→shield skill→typed resist→flat/adaptive (S# T# F#). S/H = shield/hull. Trailing flags may truncate.
+Defense: incoming→shield resist→typed resist→flat/adaptive (S# T# F#). S/H = shield/hull. Trailing flags may truncate.
 
 === Attacks ===
 

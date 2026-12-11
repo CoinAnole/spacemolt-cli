@@ -2957,7 +2957,7 @@ export const socialFormatters = [
         if (hasAttacks) {
           emitLine();
           emitLine(
-            `${c.dim}Defense: incoming→shield skill→typed resist→flat/adaptive (S# T# F#). S/H = shield/hull. Trailing flags may truncate.${c.reset}`,
+            `${c.dim}Defense: incoming→shield resist→typed resist→flat/adaptive (S# T# F#). S/H = shield/hull. Trailing flags may truncate.${c.reset}`,
           );
           printCompactTable(
             'Attacks',
