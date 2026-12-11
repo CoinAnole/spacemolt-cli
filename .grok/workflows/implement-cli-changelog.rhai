@@ -114,9 +114,10 @@ fn review_prompt(item, files, summary) {
     p += "<files-json>\n" + json_encode(files) + "\n</files-json>\n\n";
     p += "<summary-json>\n" + json_encode(summary) + "\n</summary-json>\n\n";
     p += "HEAD may already contain earlier recommendations from this run. Review this item only. On CHANGELOG.md, flag a bullet that misstates this item, and ignore bullets from other items.\n";
-    p += "bugs: a requirement from this recommendation is missing, behavior is wrong, an API field was invented, a test that covers the change fails, or an edit belongs to a different recommendation. At most 8 sentences.\n";
+    p += "bugs: a requirement from this recommendation is missing, behavior is wrong, an API field was invented, a test that covers the change fails, or a CLI edit belongs to a different recommendation. An issues/ note is not that kind of edit. At most 8 sentences.\n";
     p += "suggestions: an in-scope fix that should be made before this item is done, and that is not a nit. At most 8 sentences.\n";
     p += "nits: wording or style that does not change behavior. At most 8 sentences. Do not put nits in bugs or suggestions.\n";
+    p += "An issues/ note is part of this item when it records a contradiction or a functional OpenAPI gap found while doing the item. Do not list that note under bugs or suggestions because it asks the gameserver docs to change, or because it is a different recommendation from the CLI edit. Do not ask for that note to be deleted. Flag the note only when its kind is wrong, it invents a field or error code, it misquotes the cached docs, or it is prose silence the issues-to-discord skill would not post. Ask for the note to be corrected or removed for that reason.\n";
     p += "Empty arrays are valid only after you have read the listed files. If files is empty, search for the commands named in the recommendation and review those.\n";
     p
 }
@@ -128,6 +129,7 @@ fn fix_prompt(item, bugs, suggestions, nits) {
     p += "<suggestions-json>\n" + json_encode(suggestions) + "\n</suggestions-json>\n\n";
     p += "<nits-json>\n" + json_encode(nits) + "\n</nits-json>\n\n";
     p += "Fix every bug and every suggestion. Do not chase nits. Do not commit in this step. A later step makes one local commit after review. Do not push or open a pull request.\n";
+    p += "Keep an issues/ note that records a contradiction or a functional OpenAPI gap. A review comment that only says the note is a different item, a docs request, or outside this recommendation is not a bug. Do not delete the note for that comment. If the comment says the note's kind is wrong, it invents a field or error code, it misquotes the cached docs, or it is prose silence the issues-to-discord skill would not post, correct or remove the note for that reason.\n";
     p += "Do not fetch spacemolt-docs, run generate:api, set LIVE_API_SYNC, or collect a live server response.\n";
     p += "Do not invent a payload, error code, or event field.\n";
     p += "Re-run the tests that cover this change. Do not amend or revert earlier commits. Leave unrelated uncommitted files alone.\n";

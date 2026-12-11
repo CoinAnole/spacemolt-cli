@@ -86,6 +86,35 @@ function takeStrings(value, cap) {
   return out;
 }
 
+/** A review comment that only says an issues/ note is outside this CLI item. */
+function issueScopeComplaint(text) {
+  const note = /issues\/\S*|issue note|issues note|gameserver (?:docs )?note|docs note/i;
+  const scope = /different (?:item|recommendation)|separate (?:item|recommendation)|out of scope|does not belong|not part of this/i;
+  const content = /wrong kind|invent|misquot|prose silence|prose-gap|prose gap|error code/i;
+  const cliEdit = /\bsrc\/|CHANGELOG\.md/i;
+  return note.test(text) && scope.test(text) && !content.test(text) && !cliEdit.test(text);
+}
+
+function withoutIssueScopeComplaints(comments) {
+  const kept = [];
+  let dropped = 0;
+  for (const text of comments) {
+    if (issueScopeComplaint(text)) dropped += 1;
+    else kept.push(text);
+  }
+  return { kept, dropped };
+}
+
+function keepReviewComments(itemId, label, bugs, suggestions) {
+  const bugDrop = withoutIssueScopeComplaints(bugs);
+  const suggestionDrop = withoutIssueScopeComplaints(suggestions);
+  const dropped = bugDrop.dropped + suggestionDrop.dropped;
+  if (dropped > 0) {
+    console.log("Item " + str(itemId) + " " + label + " dropped " + str(dropped) + " comment(s) that only called an issues/ note a different item.");
+  }
+  return { bugs: bugDrop.kept, suggestions: suggestionDrop.kept };
+}
+
 function addStrings(into, value) {
   if (Array.isArray(value)) {
     for (const entry of value) {
@@ -135,9 +164,10 @@ function reviewPrompt(item, changedFiles, summary) {
   p += "<files-json>\n" + jsonEncode(changedFiles) + "\n</files-json>\n\n";
   p += "<summary-json>\n" + jsonEncode(summary) + "\n</summary-json>\n\n";
   p += "HEAD may already contain earlier recommendations from this run. Review this item only. On CHANGELOG.md, flag a bullet that misstates this item, and ignore bullets from other items.\n";
-  p += "bugs: a requirement from this recommendation is missing, behavior is wrong, an API field was invented, a test that covers the change fails, or an edit belongs to a different recommendation. At most 8 sentences.\n";
+  p += "bugs: a requirement from this recommendation is missing, behavior is wrong, an API field was invented, a test that covers the change fails, or a CLI edit belongs to a different recommendation. An issues/ note is not that kind of edit. At most 8 sentences.\n";
   p += "suggestions: an in-scope fix that should be made before this item is done, and that is not a nit. At most 8 sentences.\n";
   p += "nits: wording or style that does not change behavior. At most 8 sentences. Do not put nits in bugs or suggestions.\n";
+  p += "An issues/ note is part of this item when it records a contradiction or a functional OpenAPI gap found while doing the item. Do not list that note under bugs or suggestions because it asks the gameserver docs to change, or because it is a different recommendation from the CLI edit. Do not ask for that note to be deleted. Flag the note only when its kind is wrong, it invents a field or error code, it misquotes the cached docs, or it is prose silence the issues-to-discord skill would not post. Ask for the note to be corrected or removed for that reason.\n";
   p += "Empty arrays are valid only after you have read the listed files. If files is empty, search for the commands named in the recommendation and review those.\n";
   return p;
 }
@@ -151,6 +181,7 @@ function fixPrompt(item, bugs, suggestions, nits, changedFiles, summary) {
   p += "<files-json>\n" + jsonEncode(changedFiles) + "\n</files-json>\n\n";
   p += "<summary-json>\n" + jsonEncode(summary) + "\n</summary-json>\n\n";
   p += "Fix every bug and every suggestion. Do not chase nits. Do not commit in this step. A later step makes one local commit after review. Do not push or open a pull request.\n";
+  p += "Keep an issues/ note that records a contradiction or a functional OpenAPI gap. A review comment that only says the note is a different item, a docs request, or outside this recommendation is not a bug. Do not delete the note for that comment. If the comment says the note's kind is wrong, it invents a field or error code, it misquotes the cached docs, or it is prose silence the issues-to-discord skill would not post, correct or remove the note for that reason.\n";
   p += "Do not fetch spacemolt-docs, run generate:api, set LIVE_API_SYNC, or collect a live server response.\n";
   p += "Do not invent a payload, error code, or event field.\n";
   p += "Re-run the tests that cover this change. Do not amend or revert earlier commits. Leave unrelated uncommitted files alone.\n";
@@ -183,11 +214,13 @@ function rereviewPrompt(item, changedFiles, summary, bugs, suggestions, nits) {
   p += "<previous-bugs-json>\n" + jsonEncode(bugs) + "\n</previous-bugs-json>\n\n";
   p += "<previous-suggestions-json>\n" + jsonEncode(suggestions) + "\n</previous-suggestions-json>\n\n";
   p += "<previous-nits-json>\n" + jsonEncode(nits) + "\n</previous-nits-json>\n\n";
-  p += "bugs: a requirement from this recommendation is missing, behavior is wrong, an API field was invented, a test that covers the change fails, or an edit belongs to a different recommendation. At most 8 sentences.\n";
+  p += "bugs: a requirement from this recommendation is missing, behavior is wrong, an API field was invented, a test that covers the change fails, or a CLI edit belongs to a different recommendation. An issues/ note is not that kind of edit. At most 8 sentences.\n";
   p += "suggestions: an in-scope fix that should be made before this item is done, and that is not a nit. At most 8 sentences.\n";
   p += "nits: wording or style that does not change behavior. At most 8 sentences. Do not put nits in bugs or suggestions.\n";
+  p += "An issues/ note is part of this item when it records a contradiction or a functional OpenAPI gap found while doing the item. Do not list that note under bugs or suggestions because it asks the gameserver docs to change, or because it is a different recommendation from the CLI edit. Do not ask for that note to be deleted. Flag the note only when its kind is wrong, it invents a field or error code, it misquotes the cached docs, or it is prose silence the issues-to-discord skill would not post. Ask for the note to be corrected or removed for that reason.\n";
   p += "HEAD may already contain earlier recommendations from this run. Review this item only. On CHANGELOG.md, flag a bullet that misstates this item, and ignore bullets from other items.\n";
   p += "Drop a bug or suggestion that is actually fixed. Keep one that is still wrong. Do not move a nit into bugs or suggestions.\n";
+  p += "Drop a previous bug or suggestion whose only complaint is that an in-scope issues/ note is a different item. Keeping the note fixes that complaint.\n";
   p += "Empty arrays are valid when the remaining code matches the recommendation. If files is empty, search for the commands named in the recommendation and review those.\n";
   return p;
 }
@@ -429,8 +462,9 @@ export default async function implementCliChangelog(args) {
         if (verdict == null) {
           halt = "Review returned no verdict for item " + str(item.id) + ".";
         } else {
-          bugs = takeStrings(verdict.bugs, 8);
-          suggestions = takeStrings(verdict.suggestions, 8);
+          const reviewComments = keepReviewComments(item.id, "review", takeStrings(verdict.bugs, 8), takeStrings(verdict.suggestions, 8));
+          bugs = reviewComments.bugs;
+          suggestions = reviewComments.suggestions;
           nits = takeStrings(verdict.nits, 8);
           console.log("Item " + str(item.id) + " review: " + str(bugs.length) + " bugs, " + str(suggestions.length) + " suggestions, " + str(nits.length) + " nits.");
         }
@@ -486,8 +520,9 @@ export default async function implementCliChangelog(args) {
           if (verdict == null) {
             halt = "Re-review returned no verdict for item " + str(item.id) + ".";
           } else {
-            bugs = takeStrings(verdict.bugs, 8);
-            suggestions = takeStrings(verdict.suggestions, 8);
+            const reviewComments = keepReviewComments(item.id, "re-review", takeStrings(verdict.bugs, 8), takeStrings(verdict.suggestions, 8));
+            bugs = reviewComments.bugs;
+            suggestions = reviewComments.suggestions;
             nits = takeStrings(verdict.nits, 8);
             console.log("Item " + str(item.id) + " re-review " + str(fixes) + ": " + str(bugs.length) + " bugs, " + str(suggestions.length) + " suggestions, " + str(nits.length) + " nits.");
           }
