@@ -2174,6 +2174,7 @@ describe('command metadata', () => {
     expect(observationHelp).toContain('creature_count');
     expect(observationHelp).toContain('three');
     expect(observationHelp).toContain('get_nearby');
+    expect(observationHelp).toContain('no 50-player cap, unlike get_nearby');
     expect(observationHelp).toContain('not a field of this snapshot');
     expect(observationHelp).toContain('owner and ranch');
     expect(observationHelp).toContain('at most three');
@@ -2190,6 +2191,7 @@ describe('command metadata', () => {
     expect(COMMANDS.subscribe_observation?.description).toContain('creature_count');
     expect(COMMANDS.subscribe_observation?.description).toContain('three');
     expect(COMMANDS.subscribe_observation?.description).toContain('get_nearby');
+    expect(COMMANDS.subscribe_observation?.description).toContain('no 50-player cap, unlike get_nearby');
     expect(COMMANDS.subscribe_observation?.description).toContain('not a field of this snapshot');
     expect(COMMANDS.subscribe_observation?.description).toContain('owner and ranch');
     expect(COMMANDS.subscribe_observation?.description).toContain('at most three');
@@ -8043,6 +8045,7 @@ describe('command metadata', () => {
     expect(subscribeHelp).toContain('creature_count');
     expect(subscribeHelp).toContain('three');
     expect(subscribeHelp).toContain('get_nearby');
+    expect(subscribeHelp).toContain('no 50-player cap, unlike get_nearby');
     expect(subscribeHelp).toContain('not a field of this snapshot');
     expect(subscribeHelp).not.toContain('`');
     expect(subscribeHelp).toContain('[active_scan=true/false]');
@@ -8059,6 +8062,7 @@ describe('command metadata', () => {
     expect(COMMANDS.subscribe_observation?.description).toContain('creature_count');
     expect(COMMANDS.subscribe_observation?.description).toContain('three');
     expect(COMMANDS.subscribe_observation?.description).toContain('get_nearby');
+    expect(COMMANDS.subscribe_observation?.description).toContain('no 50-player cap, unlike get_nearby');
     expect(COMMANDS.subscribe_observation?.description).toContain('not a field of this snapshot');
     expect(COMMANDS.subscribe_observation?.description).not.toContain('`');
   });

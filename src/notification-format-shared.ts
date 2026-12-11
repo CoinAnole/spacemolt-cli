@@ -2668,11 +2668,21 @@ function observationDomainDetail(
   return `${detail.slice(0, options.maxLineLength - more.length - 1)}…${more}`;
 }
 
+const OBSERVATION_RESYNC_SENTENCE = 'This update is the full watch because an earlier observation_update was dropped.';
+const OBSERVATION_RESYNC_LISTS =
+  'players, prizes, pirates, empire NPCs, creatures, arena NPCs, Repeaters, offline_collapsed, ship_counts, and cloaked contacts.';
+
+function observationEndedSentence(poi: string): string {
+  return `The watch at ${poi} ended because you left. Subscribe again.`;
+}
+
 function previewObservationUpdate(
   data: Record<string, unknown>,
   _notification: NormalizedNotification,
   options: ResolvedPreviewOptions,
 ): NotificationPreview {
+  const resync = data.resync === true;
+  const ended = data.ended === true;
   const nearbyChanged = records(data.nearby_changed);
   const nearbyDeparted = observationDepartures(data.nearby_departed);
   const piratesChanged = records(data.pirates_changed);
@@ -2715,18 +2725,38 @@ function previewObservationUpdate(
   const suffixes: string[] = [];
   if (data.unknown_signature === true) suffixes.push('unknown signature');
   if (typeof data.active_scan === 'boolean') suffixes.push(`active scan: ${data.active_scan}`);
-  const suffix = suffixes.length ? `; ${suffixes.join('; ')}` : '';
+  const suffixText = suffixes.join('; ');
+  const tickText = tick === undefined ? '?' : String(tick);
+  const place = `Observation at ${poi} in ${system} (tick ${tickText})`;
+  const counts = `${changedCount} changed, ${departedCount} departed`;
+  const headline = resync
+    ? suffixText
+      ? `${place}: ${suffixText}`
+      : place
+    : suffixText
+      ? `${place}: ${counts}; ${suffixText}`
+      : `${place}: ${counts}`;
 
-  const details = [
-    observationDomainDetail('Nearby players', 'nearby player', nearbyChanged, nearbyDeparted, options),
-    observationDomainDetail('Pirates', 'pirate', piratesChanged, piratesDeparted, options),
-    observationDomainDetail('Arena NPCs', 'arena NPC', arenaNpcsChanged, arenaNpcsDeparted, options),
-    observationDomainDetail('Empire NPCs', 'empire NPC', empireNpcsChanged, empireNpcsDeparted, options),
-    observationDomainDetail('Creatures', 'creature', creaturesChanged, creaturesDeparted, options),
-    observationDomainDetail('Prizes', 'prize', prizesChanged, prizesDeparted, options),
-    observationDomainDetail('Repeaters', 'repeater', repeatersChanged, repeatersDeparted, options),
-    observationDomainDetail('Cloaked contacts', 'cloaked contact', cloakedResolved, cloakedLost, options),
-  ].filter((detail): detail is string => detail !== undefined);
+  const details: string[] = [];
+  if (resync) {
+    details.push(truncate(OBSERVATION_RESYNC_SENTENCE, options));
+    details.push(truncate(OBSERVATION_RESYNC_LISTS, options));
+  }
+  if (ended) details.push(truncate(observationEndedSentence(poi), options));
+  if (!resync) {
+    details.push(
+      ...[
+        observationDomainDetail('Nearby players', 'nearby player', nearbyChanged, nearbyDeparted, options),
+        observationDomainDetail('Pirates', 'pirate', piratesChanged, piratesDeparted, options),
+        observationDomainDetail('Arena NPCs', 'arena NPC', arenaNpcsChanged, arenaNpcsDeparted, options),
+        observationDomainDetail('Empire NPCs', 'empire NPC', empireNpcsChanged, empireNpcsDeparted, options),
+        observationDomainDetail('Creatures', 'creature', creaturesChanged, creaturesDeparted, options),
+        observationDomainDetail('Prizes', 'prize', prizesChanged, prizesDeparted, options),
+        observationDomainDetail('Repeaters', 'repeater', repeatersChanged, repeatersDeparted, options),
+        observationDomainDetail('Cloaked contacts', 'cloaked contact', cloakedResolved, cloakedLost, options),
+      ].filter((detail): detail is string => detail !== undefined),
+    );
+  }
 
   const offlineCollapsed = formatOfflineCollapsedText(data.offline_collapsed);
   if (offlineCollapsed !== undefined) details.push(truncate(offlineCollapsed, options));
@@ -2735,10 +2765,7 @@ function previewObservationUpdate(
 
   return {
     tag: 'OBSERVATION',
-    headline: truncate(
-      `Observation at ${poi} in ${system} (tick ${tick === undefined ? '?' : tick}): ${changedCount} changed, ${departedCount} departed${suffix}`,
-      options,
-    ),
+    headline: truncate(headline, options),
     details,
   };
 }

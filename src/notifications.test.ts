@@ -12055,6 +12055,132 @@ describe('notification formatting', () => {
       expect(line.startsWith('Ship counts: poi_00=0')).toBe(true);
       expect(line.endsWith('…')).toBe(true);
     });
+
+    test('resync true is the full watch and does not count arrays as changed or departed', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'observation_update',
+        data: {
+          poi_id: 'sol_earth',
+          system_id: 'sol',
+          tick: 77,
+          resync: true,
+          unknown_signature: true,
+          active_scan: false,
+          nearby_changed: [{ username: 'Marlowe', player_id: 'player-marlowe' }],
+          nearby_departed: ['player-ibis'],
+          pirates_changed: [{ pirate_id: 'pirate-1', name: 'Corsair' }],
+          prizes_departed: ['prize-old-1'],
+          offline_collapsed: 4,
+          ship_counts: { sol_earth: 2 },
+        },
+      });
+      const rendered = [preview.headline, ...preview.details].join('\n');
+
+      expect(preview.headline).toBe('Observation at sol_earth in sol (tick 77): unknown signature; active scan: false');
+      expect(preview.details).toEqual([
+        'This update is the full watch because an earlier observation_update was dropped.',
+        'players, prizes, pirates, empire NPCs, creatures, arena NPCs, Repeaters, offline_collapsed, ship_counts, and cloaked contacts.',
+        'offline collapsed 4',
+        'Ship counts: sol_earth=2',
+      ]);
+      expect(rendered).not.toContain('changed');
+      expect(rendered).not.toContain('departed');
+      expect(rendered).not.toContain('Marlowe');
+      expect(rendered).not.toContain('player-ibis');
+      expect(rendered).not.toContain('Corsair');
+      expect(rendered).not.toContain('ended because you left');
+      expectNoDiagnosticTokens(rendered);
+    });
+
+    test('ended true says the watch closed and does not treat contacts as departed', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'observation_update',
+        data: {
+          poi_id: 'sol_belt',
+          system_id: 'sol',
+          tick: 80,
+          ended: true,
+          nearby_changed: [{ username: 'Ada', player_id: 'p1' }],
+          nearby_departed: ['p2'],
+        },
+      });
+
+      expect(preview.headline).toBe('Observation at sol_belt in sol (tick 80): 1 changed, 1 departed');
+      expect(preview.details).toEqual([
+        'The watch at sol_belt ended because you left. Subscribe again.',
+        'Nearby players — changed 1: Ada [p1]; departed 1: p2',
+      ]);
+      expect(preview.details.join('\n')).not.toContain('full watch');
+      expect(preview.details.join('\n')).not.toContain('every contact');
+    });
+
+    test('ended true with no contact arrays stays at zero changed and zero departed', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'observation_update',
+        data: {
+          poi_id: 'sol_earth',
+          system_id: 'sol',
+          tick: 81,
+          ended: true,
+        },
+      });
+
+      expect(preview.headline).toBe('Observation at sol_earth in sol (tick 81): 0 changed, 0 departed');
+      expect(preview.details).toEqual(['The watch at sol_earth ended because you left. Subscribe again.']);
+    });
+
+    test('resync and ended together print both sentences and no arrival counts', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'observation_update',
+        data: {
+          poi_id: 'sol_gate',
+          system_id: 'sol',
+          tick: 82,
+          resync: true,
+          ended: true,
+          nearby_changed: [{ username: 'Ada', player_id: 'p1' }],
+          nearby_departed: ['p2', 'p3'],
+        },
+      });
+      const rendered = [preview.headline, ...preview.details].join('\n');
+
+      expect(preview.headline).toBe('Observation at sol_gate in sol (tick 82)');
+      expect(preview.details).toEqual([
+        'This update is the full watch because an earlier observation_update was dropped.',
+        'players, prizes, pirates, empire NPCs, creatures, arena NPCs, Repeaters, offline_collapsed, ship_counts, and cloaked contacts.',
+        'The watch at sol_gate ended because you left. Subscribe again.',
+      ]);
+      expect(rendered).not.toContain('changed');
+      expect(rendered).not.toContain('departed');
+      expect(rendered).not.toContain('Ada');
+    });
+
+    test('omitted or non-true resync and ended flags print neither sentence', () => {
+      for (const flags of [
+        {},
+        { resync: false, ended: false },
+        { resync: 'true', ended: 1 },
+        { resync: null, ended: null },
+      ]) {
+        const preview = formatNotificationPreview({
+          msg_type: 'observation_update',
+          data: {
+            poi_id: 'sol_earth',
+            system_id: 'sol',
+            tick: 83,
+            nearby_changed: [{ username: 'Ada', player_id: 'p1' }],
+            ...flags,
+          },
+        });
+        const rendered = [preview.headline, ...preview.details].join('\n');
+
+        expect(preview.headline).toBe('Observation at sol_earth in sol (tick 83): 1 changed, 0 departed');
+        expect(preview.details).toEqual(['Nearby players — changed 1: Ada [p1]']);
+        expect(rendered).not.toContain('full watch');
+        expect(rendered).not.toContain('ended because you left');
+        expect(rendered).not.toContain('Subscribe again');
+      }
+    });
   });
 
   describe('0.597.1 typed payload poll fixture', () => {
