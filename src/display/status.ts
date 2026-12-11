@@ -640,22 +640,6 @@ function summarizeCompletionRewards(r: Record<string, unknown>): {
   return result;
 }
 
-/** Non-blank battle ids in sent order. A missing key, a non-array, or only blanks is omitted. */
-function mapBattleIdList(value: unknown): string[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  const ids: string[] = [];
-  for (const entry of value) {
-    if (typeof entry !== 'string' || entry.trim() === '') continue;
-    ids.push(entry);
-  }
-  return ids.length ? ids : undefined;
-}
-
-function formatMapBattleIds(value: unknown): string | undefined {
-  const ids = mapBattleIdList(value);
-  return ids === undefined ? undefined : ids.join(', ');
-}
-
 /** Inspect prints Active battle from a record battle_id, including numeric 0, and skips a blank string. */
 function activeBattleLabel(value: unknown): string | undefined {
   if (typeof value === 'string' && value.trim()) return value;
@@ -800,8 +784,6 @@ function emitMapSystemInfo(result: Record<string, unknown>): void {
   }
   const description = chartDescription(result.description);
   if (description) emitLine(`Description: ${description}`);
-  const battles = formatMapBattleIds(result.battle_id);
-  if (battles !== undefined) emitLine(`Battles: ${battles}`);
 
   const connections = Array.isArray(result.connections) ? result.connections : [];
   if (connections.length) {
@@ -1896,21 +1878,16 @@ export const statusFormatters = [
     { commands: ['register'] },
   ),
 
+  // Galaxy chart. MapSystemInfo has no battle_id.
+  // Fights in the system you are in are get_system active_battle.
   formatter(
     (r) => {
       if (Array.isArray(r.systems)) {
         const rows = r.systems.filter(isRecord);
-        const battleLabels = rows.map((row) => formatMapBattleIds(row.battle_id));
-        const showBattles = battleLabels.some((label) => label !== undefined);
-        const tableRows = showBattles
-          ? rows.map((row, index) => ({ ...row, battles_display: battleLabels[index] ?? '' }))
-          : rows;
-        const columns: Array<[string, string[]]> = [
+        printCompactTable('Systems', rows, [
           ['Name', ['name']],
           ['System ID', ['system_id']],
-        ];
-        if (showBattles) columns.push(['Battles', ['battles_display']]);
-        printCompactTable('Systems', tableRows, columns, showBattles ? { maxCellWidth: 72 } : undefined);
+        ]);
         if (r.total_count !== undefined) emitLine(`${c.dim}total ${r.total_count}${c.reset}`);
         const gateRows = mapGateConnectionRows(rows);
         if (gateRows.length) {

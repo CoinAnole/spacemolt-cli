@@ -4867,7 +4867,7 @@ test('get_map list without descriptions stays a Name/System ID table', () => {
   expect(stdout).not.toContain('Battles');
 });
 
-test('get_map systems table adds Battles for non-blank battle ids in sent order', () => {
+test('get_map systems table ignores battle_id, has_battle, and poi_name', () => {
   const fixture = structuredClone(getMapFixture) as { systems: Array<Record<string, unknown>> };
   const first = fixture.systems[0];
   const second = fixture.systems[1];
@@ -4877,13 +4877,24 @@ test('get_map systems table adds Battles for non-blank battle ids in sent order'
   first.poi_name = 'Veiled Reach Belt';
   second.battle_id = [];
   const stdout = renderStructuredResult('get_map', fixture, options, context).stdout.join('\n');
-  expect(stdout).toContain('Battles');
-  expect(stdout).toContain('battle-2, battle-1');
-  expect(stdout.indexOf('battle-2, battle-1')).toBeLessThan(stdout.indexOf('battle-1') + 1);
+  expect(stdout).toContain('=== Systems ===');
+  expect(stdout).toContain('Sol');
+  expect(stdout).not.toContain('=== Response ===');
+  expect(stdout).not.toContain('Battles');
+  expect(stdout).not.toContain('battle-2');
+  expect(stdout).not.toContain('battle-1');
   expect(stdout).not.toContain('has_battle');
   expect(stdout).not.toContain('Veiled Reach Belt');
-  const header = stdout.split('\n').find((line) => line.includes('System ID') && line.includes('Battles'));
+  const header = stdout.split('\n').find((line) => line.includes('System ID'));
   expect(header).toBeDefined();
+  expect(header?.includes('Battles')).toBe(false);
+
+  const json = renderStructuredResult('get_map', fixture, { ...options, format: 'json' }, context);
+  expect(json.success).toBe(true);
+  const jsonStdout = json.stdout.join('\n');
+  expect(jsonStdout).toContain('"battle_id"');
+  expect(jsonStdout).toContain('battle-2');
+  expect(jsonStdout).toContain('battle-1');
 });
 
 test('get_map omits the Battles column when every battle_id is absent or empty', () => {
@@ -4902,13 +4913,17 @@ test('get_map omits the Battles column when every battle_id is absent or empty',
   expect(missing).not.toContain('Battles');
 });
 
-test('get_map system detail prints battle ids on one Battles line', () => {
+test('get_map system detail ignores battle_id, has_battle, and poi_name', () => {
   const fixture = structuredClone(getMapSystemFixture) as Record<string, unknown>;
   fixture.battle_id = ['battle-9', 'battle-3'];
   fixture.has_battle = true;
   fixture.poi_name = 'Dust Lane';
   const stdout = renderStructuredResult('get_map', fixture, options, context).stdout.join('\n');
-  expect(stdout.split('\n')).toContain('Battles: battle-9, battle-3');
+  expect(stdout).toContain('=== System: Veiled Reach ===');
+  expect(stdout).not.toContain('=== Response ===');
+  expect(stdout).not.toContain('Battles');
+  expect(stdout).not.toContain('battle-9');
+  expect(stdout).not.toContain('battle-3');
   expect(stdout).not.toContain('has_battle');
   expect(stdout).not.toContain('Dust Lane');
 });
