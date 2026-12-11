@@ -1,5 +1,5 @@
 {
-  "generatedAtGameserver": "v0.763.1",
+  "generatedAtGameserver": "v0.771.0",
   "blockingDivergenceSignatures": [
     "abandon_mission|mission_abandon|required-missing|missions.active[0].accepted_at",
     "abandon_mission|mission_abandon|required-missing|missions.active[0].difficulty",
@@ -1056,6 +1056,7 @@
     "travel|travel|required-missing|ship.shield_recharge",
     "travel|travel|required-missing|ship.speed",
     "travel|travel|required-missing|ship.utility_slots",
-    "travel|travel|required-missing|ship.weapon_slots"
+    "travel|travel|required-missing|ship.weapon_slots",
+    "view_insurance|insurance_view|required-missing|policies[0].payout_now"
   ]
 }
