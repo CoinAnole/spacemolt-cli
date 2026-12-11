@@ -716,7 +716,11 @@ describe('invalid_target', () => {
     const attack = getErrorSuggestion('invalid_target', 'attack');
     const hunt = getErrorSuggestion('invalid_target', 'hunt');
     expect(attack).toBe(hunt);
+    expect(attack).toContain('Only ships at that POI can attack into a battle already running there.');
     expect(attack).toContain('get_battle_status');
+    expect(attack).toContain('who is not at your POI still returns this error');
+    expect(attack).not.toContain('already running in this system');
+    expect(attack).not.toContain('does not return this error');
     expect(attack).not.toContain('scan');
     expect(hunt).toContain('get_battle_status');
     expect(hunt).not.toContain('scan');

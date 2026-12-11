@@ -346,8 +346,8 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     relatedCommands: ['get_nearby'],
     commandSuggestions: {
       attack:
-        'Target not found. attack and hunt return this for a missing id and for a target you cannot see (another POI, in transit, or cloaked). Run "spacemolt get_nearby" for ships at your POI. Joining a battle already running in this system uses a participant from "spacemolt get_battle_status" and does not return this error.',
-      hunt: 'Target not found. attack and hunt return this for a missing id and for a target you cannot see (another POI, in transit, or cloaked). Run "spacemolt get_nearby" for ships at your POI. Joining a battle already running in this system uses a participant from "spacemolt get_battle_status" and does not return this error.',
+        'Target not found. attack and hunt return this for a missing id and for a target you cannot see (another POI, in transit, or cloaked). Run "spacemolt get_nearby" for ships at your POI. Only ships at that POI can attack into a battle already running there. A participant from "spacemolt get_battle_status" who is not at your POI still returns this error.',
+      hunt: 'Target not found. attack and hunt return this for a missing id and for a target you cannot see (another POI, in transit, or cloaked). Run "spacemolt get_nearby" for ships at your POI. Only ships at that POI can attack into a battle already running there. A participant from "spacemolt get_battle_status" who is not at your POI still returns this error.',
     },
   },
   own_faction_station: {

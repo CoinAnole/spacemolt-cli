@@ -5055,6 +5055,79 @@ describe('notification formatting', () => {
         expect(preview.headline).toBe('2v3');
         expect(preview.details).toEqual([]);
       });
+
+      test('battle_alert adds a non-blank poi_id detail and skips a hidden POI', () => {
+        const preview = formatNotificationPreview(
+          note('battle_alert', {
+            message: 'Battle underway in Sol',
+            battle_id: 'battle-42',
+            poi_id: 'sol_belt',
+            poi_name: 'Sol Belt',
+            sides: [
+              { side_id: 1, player_count: 2 },
+              { side_id: 2, player_count: 3 },
+            ],
+            participants: stubParticipants,
+          }),
+        );
+        expect(preview.headline).toBe('Battle underway in Sol');
+        expect(preview.details).toEqual(['ID: battle-42', 'POI: sol_belt', '2v3']);
+        expect(previewText(preview)).not.toContain('Sol Belt');
+        expect(previewText(preview)).not.toContain('StubPilot');
+
+        const omitted = formatNotificationPreview(
+          note('battle_alert', {
+            message: 'Fight.',
+            battle_id: 'b1',
+            sides: [{ side_id: 1, player_count: 2 }],
+            participants: [],
+          }),
+        );
+        expect(omitted.details).toEqual(['ID: b1', '2']);
+        expect(previewText(omitted)).not.toContain('POI:');
+
+        const blank = formatNotificationPreview(
+          note('battle_alert', { message: 'Fight.', battle_id: 'b1', poi_id: '   ', participants: [] }),
+        );
+        expect(blank.details).toEqual(['ID: b1']);
+        expect(previewText(blank)).not.toContain('POI:');
+      });
+    });
+
+    describe('battle_started', () => {
+      test('prints the battle id and a non-blank poi_id detail', () => {
+        const preview = formatNotificationPreview(
+          note('battle_started', {
+            battle_id: 'battle_1',
+            poi_id: ' sol_belt ',
+            poi_name: 'Sol Belt',
+            system_id: 'sol',
+            sides: [{ side_id: 1, player_count: 2 }],
+            participants: [{ username: 'HiddenAce', player_id: 'p-stub' }],
+          }),
+        );
+        expect(preview.tag).toBe('BATTLE');
+        expect(preview.headline).toBe('Battle started! ID: battle_1');
+        expect(preview.details).toEqual(['POI: sol_belt']);
+        const joined = previewText(preview);
+        expect(joined).not.toContain('Sol Belt');
+        expect(joined).not.toContain('HiddenAce');
+        expect(joined).not.toContain('p-stub');
+        expect(joined).not.toContain('2v');
+      });
+
+      test('battle_started prints nothing for an omitted or blank poi_id', () => {
+        const omitted = formatNotificationPreview(
+          note('battle_started', { battle_id: 'battle_1', participants: [{ username: 'HiddenAce' }] }),
+        );
+        expect(omitted.headline).toBe('Battle started! ID: battle_1');
+        expect(omitted.details).toEqual([]);
+        expect(previewText(omitted)).not.toContain('HiddenAce');
+
+        const blank = formatNotificationPreview(note('battle_started', { battle_id: 'battle_1', poi_id: '  ' }));
+        expect(blank.details).toEqual([]);
+        expect(previewText(blank)).not.toContain('POI:');
+      });
     });
 
     describe('drone_scan', () => {

@@ -640,6 +640,52 @@ function summarizeCompletionRewards(r: Record<string, unknown>): {
   return result;
 }
 
+/** Non-blank battle ids in sent order. A missing key, a non-array, or only blanks is omitted. */
+function mapBattleIdList(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const ids: string[] = [];
+  for (const entry of value) {
+    if (typeof entry !== 'string' || entry.trim() === '') continue;
+    ids.push(entry);
+  }
+  return ids.length ? ids : undefined;
+}
+
+function formatMapBattleIds(value: unknown): string | undefined {
+  const ids = mapBattleIdList(value);
+  return ids === undefined ? undefined : ids.join(', ');
+}
+
+/** Inspect prints Active battle from a record battle_id, including numeric 0, and skips a blank string. */
+function activeBattleLabel(value: unknown): string | undefined {
+  if (typeof value === 'string' && value.trim()) return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return undefined;
+}
+
+function emitPoiActiveBattle(value: unknown): void {
+  if (!isRecord(value)) return;
+  const battleId = activeBattleLabel(value.battle_id);
+  if (battleId) emitLine(`Active battle: ${battleId}`);
+}
+
+/** One line per object with a non-blank battle_id, in sent order. poi_id is added only when it is a non-blank string. */
+function emitSystemBattles(value: unknown): void {
+  if (!Array.isArray(value)) return;
+  const lines: string[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    const battleId = entry.battle_id;
+    if (typeof battleId !== 'string' || battleId.trim() === '') continue;
+    const poiId = entry.poi_id;
+    const poi = typeof poiId === 'string' && poiId.trim() !== '' ? poiId : undefined;
+    lines.push(poi === undefined ? battleId : `${battleId} ${poi}`);
+  }
+  if (!lines.length) return;
+  emitLine(`\n${c.bright}Battles:${c.reset}`);
+  for (const line of lines) emitLine(`  - ${line}`);
+}
+
 function isMapSystemInfo(result: Record<string, unknown>): boolean {
   return (
     usableLabel(result.system_id) !== undefined && typeof result.name === 'string' && !Array.isArray(result.systems)
@@ -754,6 +800,8 @@ function emitMapSystemInfo(result: Record<string, unknown>): void {
   }
   const description = chartDescription(result.description);
   if (description) emitLine(`Description: ${description}`);
+  const battles = formatMapBattleIds(result.battle_id);
+  if (battles !== undefined) emitLine(`Battles: ${battles}`);
 
   const connections = Array.isArray(result.connections) ? result.connections : [];
   if (connections.length) {
@@ -1852,10 +1900,17 @@ export const statusFormatters = [
     (r) => {
       if (Array.isArray(r.systems)) {
         const rows = r.systems.filter(isRecord);
-        printCompactTable('Systems', rows, [
+        const battleLabels = rows.map((row) => formatMapBattleIds(row.battle_id));
+        const showBattles = battleLabels.some((label) => label !== undefined);
+        const tableRows = showBattles
+          ? rows.map((row, index) => ({ ...row, battles_display: battleLabels[index] ?? '' }))
+          : rows;
+        const columns: Array<[string, string[]]> = [
           ['Name', ['name']],
           ['System ID', ['system_id']],
-        ]);
+        ];
+        if (showBattles) columns.push(['Battles', ['battles_display']]);
+        printCompactTable('Systems', tableRows, columns, showBattles ? { maxCellWidth: 72 } : undefined);
         if (r.total_count !== undefined) emitLine(`${c.dim}total ${r.total_count}${c.reset}`);
         const gateRows = mapGateConnectionRows(rows);
         if (gateRows.length) {
@@ -1975,6 +2030,8 @@ export const statusFormatters = [
         emitLine(`  - ${conn.name}${distance}  ${c.dim}${conn.system_id}${c.reset}`);
       }
 
+      emitSystemBattles(r.active_battle);
+
       const currentPoi = isRecord(r.poi) ? r.poi : undefined;
       if (currentPoi) {
         emitLine(
@@ -2004,6 +2061,7 @@ export const statusFormatters = [
       if (arenaLine) emitLine(arenaLine);
       const deepCoreLine = formatDeepCoreLine(poi.deep_core);
       if (deepCoreLine) emitLine(deepCoreLine);
+      emitPoiActiveBattle(r.active_battle);
       const factionFuelReserve = poi.faction_fuel_reserve ?? r.faction_fuel_reserve;
       const factionFuelCapacity = poi.faction_fuel_capacity ?? r.faction_fuel_capacity;
       if (factionFuelReserve !== undefined || factionFuelCapacity !== undefined) {

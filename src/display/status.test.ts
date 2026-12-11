@@ -1791,6 +1791,49 @@ test('get_poi prints an arena line after Class', () => {
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('get_poi prints Active battle from an object battle_id and skips sides', () => {
+  const fixture = structuredClone(poiInfoFixture) as Record<string, unknown>;
+  fixture.active_battle = {
+    battle_id: 'battle-9',
+    poi_name: 'Hidden Belt',
+    sides: [{ side_id: 1, player_count: 2 }],
+    participants: [{ username: 'HiddenAce', player_id: 'p-stub' }],
+  };
+  const stdout = renderStructuredResult('get_poi', fixture, options, context).stdout.join('\n');
+  expect(stdout.split('\n')).toContain('Active battle: battle-9');
+  expect(stdout.indexOf('Class: common')).toBeLessThan(stdout.indexOf('Active battle: battle-9'));
+  expect(stdout).not.toContain('HiddenAce');
+  expect(stdout).not.toContain('Hidden Belt');
+  expect(stdout).not.toContain('p-stub');
+  expect(stdout).not.toContain('sides');
+});
+
+test('get_poi prints Active battle: 0 when battle_id is 0', () => {
+  const fixture = structuredClone(poiInfoFixture) as Record<string, unknown>;
+  fixture.active_battle = { battle_id: 0 };
+  const stdout = renderStructuredResult('get_poi', fixture, options, context).stdout.join('\n');
+  expect(stdout.split('\n')).toContain('Active battle: 0');
+});
+
+test('get_poi omits Active battle when the key is absent, not an object, or has no battle_id', () => {
+  const missing = renderStructuredResult('get_poi', structuredClone(poiInfoFixture), options, context).stdout.join(
+    '\n',
+  );
+  expect(missing).not.toContain('Active battle');
+
+  const list = structuredClone(poiInfoFixture) as Record<string, unknown>;
+  list.active_battle = [{ battle_id: 'battle-9' }];
+  const listOut = renderStructuredResult('get_poi', list, options, context).stdout.join('\n');
+  expect(listOut).not.toContain('Active battle');
+  expect(listOut).not.toContain('battle-9');
+
+  const empty = structuredClone(poiInfoFixture) as Record<string, unknown>;
+  empty.active_battle = { sides: [{ side_id: 1 }], participants: [{ username: 'HiddenAce' }] };
+  const emptyOut = renderStructuredResult('get_poi', empty, options, context).stdout.join('\n');
+  expect(emptyOut).not.toContain('Active battle');
+  expect(emptyOut).not.toContain('HiddenAce');
+});
+
 const DEEP_CORE_LINE = 'Deep core: yes (too-sparse cutoff never applies; needs deep_core_access)';
 
 test('get_poi prints Deep core after Class when overlaid', () => {
@@ -4821,6 +4864,67 @@ test('get_map list without descriptions stays a Name/System ID table', () => {
   expect(stdout).not.toContain('Gate connections');
   expect(stdout).not.toContain('Description:');
   expect(stdout).not.toContain('=== Response ===');
+  expect(stdout).not.toContain('Battles');
+});
+
+test('get_map systems table adds Battles for non-blank battle ids in sent order', () => {
+  const fixture = structuredClone(getMapFixture) as { systems: Array<Record<string, unknown>> };
+  const first = fixture.systems[0];
+  const second = fixture.systems[1];
+  if (!first || !second) throw new Error('expected map systems');
+  first.battle_id = ['battle-2', ' ', 'battle-1'];
+  first.has_battle = true;
+  first.poi_name = 'Veiled Reach Belt';
+  second.battle_id = [];
+  const stdout = renderStructuredResult('get_map', fixture, options, context).stdout.join('\n');
+  expect(stdout).toContain('Battles');
+  expect(stdout).toContain('battle-2, battle-1');
+  expect(stdout.indexOf('battle-2, battle-1')).toBeLessThan(stdout.indexOf('battle-1') + 1);
+  expect(stdout).not.toContain('has_battle');
+  expect(stdout).not.toContain('Veiled Reach Belt');
+  const header = stdout.split('\n').find((line) => line.includes('System ID') && line.includes('Battles'));
+  expect(header).toBeDefined();
+});
+
+test('get_map omits the Battles column when every battle_id is absent or empty', () => {
+  const empty = structuredClone(getMapFixture) as { systems: Array<Record<string, unknown>> };
+  const first = empty.systems[0];
+  const second = empty.systems[1];
+  if (!first || !second) throw new Error('expected map systems');
+  first.battle_id = [];
+  first.has_battle = true;
+  second.battle_id = [' ', 3];
+  const stdout = renderStructuredResult('get_map', empty, options, context).stdout.join('\n');
+  expect(stdout).not.toContain('Battles');
+  expect(stdout).not.toContain('has_battle');
+
+  const missing = renderStructuredResult('get_map', structuredClone(getMapFixture), options, context).stdout.join('\n');
+  expect(missing).not.toContain('Battles');
+});
+
+test('get_map system detail prints battle ids on one Battles line', () => {
+  const fixture = structuredClone(getMapSystemFixture) as Record<string, unknown>;
+  fixture.battle_id = ['battle-9', 'battle-3'];
+  fixture.has_battle = true;
+  fixture.poi_name = 'Dust Lane';
+  const stdout = renderStructuredResult('get_map', fixture, options, context).stdout.join('\n');
+  expect(stdout.split('\n')).toContain('Battles: battle-9, battle-3');
+  expect(stdout).not.toContain('has_battle');
+  expect(stdout).not.toContain('Dust Lane');
+});
+
+test('get_map system detail omits Battles when battle_id is absent or empty', () => {
+  const omitted = renderStructuredResult('get_map', structuredClone(getMapSystemFixture), options, context).stdout.join(
+    '\n',
+  );
+  expect(omitted).not.toContain('Battles');
+
+  const empty = structuredClone(getMapSystemFixture) as Record<string, unknown>;
+  empty.battle_id = [];
+  empty.has_battle = true;
+  const stdout = renderStructuredResult('get_map', empty, options, context).stdout.join('\n');
+  expect(stdout).not.toContain('Battles');
+  expect(stdout).not.toContain('has_battle');
 });
 
 test('get_map systems list prints total_count 0', () => {
@@ -5241,6 +5345,55 @@ test('get_system classified fixture does not fall back', () => {
   expect(stdout).not.toContain('NaN');
   expect(stdout).not.toContain('undefined');
   expect(stdout).not.toContain('[object Object]');
+  expect(stdout).not.toContain('Battles');
+});
+
+test('get_system prints Battles in sent order with poi_id only when it is a non-blank string', () => {
+  const fixture = structuredClone(systemInfoFixture) as Record<string, unknown>;
+  fixture.active_battle = [
+    {
+      battle_id: 'battle-2',
+      poi_id: 'sol_belt',
+      poi_name: 'Sol Belt',
+      participants: [{ username: 'HiddenAce', player_id: 'p-stub' }],
+      sides: [{ side_id: 1, player_count: 2 }],
+    },
+    { battle_id: 'battle-1' },
+    { battle_id: '   ' },
+    'battle-raw',
+  ];
+  const stdout = renderStructuredResult('get_system', fixture, options, context).stdout.join('\n');
+  expect(stdout).toContain('Battles:');
+  expect(stdout).toContain('  - battle-2 sol_belt');
+  expect(stdout).toContain('  - battle-1');
+  expect(stdout.indexOf('  - battle-2 sol_belt')).toBeLessThan(stdout.indexOf('  - battle-1'));
+  expect(stdout.indexOf('Connected Systems:')).toBeLessThan(stdout.indexOf('Battles:'));
+  expect(stdout.indexOf('Battles:')).toBeLessThan(stdout.indexOf('Current POI:'));
+  expect(stdout).not.toContain('HiddenAce');
+  expect(stdout).not.toContain('Sol Belt');
+  expect(stdout).not.toContain('p-stub');
+  expect(stdout).not.toContain('battle-raw');
+  expect(stdout).not.toContain('Active battle');
+});
+
+test('get_system prints nothing for a missing, empty, or non-array active_battle', () => {
+  const missing = renderStructuredResult(
+    'get_system',
+    structuredClone(systemInfoFixture),
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(missing).not.toContain('Battles');
+
+  const empty = structuredClone(systemInfoFixture) as Record<string, unknown>;
+  empty.active_battle = [];
+  expect(renderStructuredResult('get_system', empty, options, context).stdout.join('\n')).not.toContain('Battles');
+
+  const object = structuredClone(systemInfoFixture) as Record<string, unknown>;
+  object.active_battle = { battle_id: 'battle-9', poi_id: 'sol_belt' };
+  const objectOut = renderStructuredResult('get_system', object, options, context).stdout.join('\n');
+  expect(objectOut).not.toContain('Battles');
+  expect(objectOut).not.toContain('battle-9');
 });
 
 function withPoiDeepCore(

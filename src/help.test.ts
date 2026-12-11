@@ -520,7 +520,7 @@ describe('help output branches', () => {
     showFullHelp(capture.writer);
 
     const output = capture.stdout.join('\n');
-    expect(output).toContain('attack <target_id>        Start/join persistent system battle');
+    expect(output).toContain('attack <target_id>        Start/join a battle at your POI');
     expect(output).toContain('battle engage [side_id]   Join an existing battle only (no tick)');
     expect(output).toContain('reload <weapon> <ammo>    Reload a weapon or mining gun, or weapons=JSON (costs a tick)');
     expect(output).not.toContain('Join or start a battle');
@@ -536,7 +536,7 @@ describe('help output branches', () => {
     expect(output).not.toContain('get_nearby          Other players at your POI');
     expect(output).toContain('scan [target_id]          Scan an actor, a charted POI, or sweep');
     expect(output).not.toContain('scan <player_id>          Scan player for info');
-    expect(output).toContain('attack <target_id>        Start/join persistent system battle');
+    expect(output).toContain('attack <target_id>        Start/join a battle at your POI');
     expect(output).toContain('facility repair <id>      Repair a damaged facility');
   });
 
@@ -4002,7 +4002,10 @@ describe('help output branches', () => {
     expect(output).toContain('Error [invalid_target]');
     expect(output).toContain('Suggestion:');
     expect(output).toContain('get_nearby');
+    expect(output).toContain('Only ships at that POI can attack into a battle already running there.');
     expect(output).toContain('get_battle_status');
+    expect(output).toContain('who is not at your POI still returns this error');
+    expect(output).not.toContain('already running in this system');
     expect(output).not.toContain('scan');
     expect(output).not.toContain('This error may be retryable.');
   });

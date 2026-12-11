@@ -1194,12 +1194,23 @@ function previewPirateRadio(
     : headlinePreview('PIRATE RADIO', headline, options);
 }
 
+function battlePoiDetail(data: Record<string, unknown>, headline: string): string | undefined {
+  const poiId = nonEmptyString(data.poi_id);
+  if (poiId === undefined) return undefined;
+  const line = `POI: ${poiId}`;
+  return headline.includes(line) ? undefined : line;
+}
+
 function previewBattleStarted(
   data: Record<string, unknown>,
   _notification: NormalizedNotification,
   options: ResolvedPreviewOptions,
 ): NotificationPreview {
-  return headlinePreview('BATTLE', `Battle started! ID: ${safeScalar(data.battle_id) ?? 'unknown'}`, options);
+  const headline = `Battle started! ID: ${safeScalar(data.battle_id) ?? 'unknown'}`;
+  const poi = battlePoiDetail(data, headline);
+  return poi === undefined
+    ? headlinePreview('BATTLE', headline, options)
+    : detailPreview('BATTLE', headline, [poi], options);
 }
 
 function previewBattleUpdate(
@@ -3540,6 +3551,8 @@ function previewBattleAlert(
     const line = `ID: ${battleId}`;
     if (!headline.includes(line)) details.push(line);
   }
+  const poi = battlePoiDetail(data, headline);
+  if (poi !== undefined) details.push(poi);
   const sidesDigest = formatBattleSidesDigest(data.sides);
   if (sidesDigest !== undefined && !headline.includes(sidesDigest)) details.push(sidesDigest);
 

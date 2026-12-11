@@ -1117,7 +1117,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     pay_bounty [id]           Settle outstanding bounty from anywhere
 
   ${c.cyan}Combat:${c.reset}
-    attack <target_id>        Start/join persistent system battle
+    attack <target_id>        Start/join a battle at your POI
     scan [target_id]          Scan an actor, a charted POI, or sweep
     cloak true/false          Toggle cloaking
 

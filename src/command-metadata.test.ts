@@ -847,18 +847,19 @@ describe('command metadata', () => {
     expect(config?.usage).toBe('');
     expect(config?.description).toContain('station_under_attack');
     expect(config?.description).toContain('armed faction station');
+    expect(config?.description).toContain('joins only the battle at its own POI');
+    expect(config?.description).toContain('stays out of arena matches');
     expect(config?.description).toMatch(/unarmed outposts and wrecked stations stay out/i);
-    expect(config?.description).toContain(
-      'Faction stations also stay out of wildlife hunts unless the creature is a leviathan',
-    );
     expect(config?.description).toMatch(/wait for the battle/i);
-    expect(config?.description).not.toMatch(/wildlife hunts except leviathans/i);
+    expect(config?.description).not.toContain('in-system battle');
+    expect(config?.description).not.toMatch(/wildlife hunts/i);
+    expect(config?.description).not.toMatch(/leviathan/i);
     expect(config?.description).toContain('Active Missions');
     expect(config?.description).toContain('When the server includes cargo');
     expect(config?.description).toContain('mission cargo handed on arrival');
     expect(config?.description).toContain('Absent missions or cargo means unchanged');
     expect(config?.description).toBe(
-      'Dock at the current station. A station in a battle shuts its blast doors and refuses with station_under_attack. An armed faction station joins any in-system battle where one of its members is fighting. Unarmed outposts and wrecked stations stay out. Faction stations also stay out of wildlife hunts unless the creature is a leviathan. Wait for the battle to end. When an objective advances, table output prints the Active Missions table from the response. When the server includes cargo, the hold is printed so mission cargo handed on arrival is visible immediately. Absent missions or cargo means unchanged. The response no longer includes a station mailbox (messages, messages_count). Shipyard, Ship Exchange, and Station Authority notices are private DMs; read them from anywhere with get_chat_history private (gameserver 0.626.0). Unread chat (unread_chat, unread_chat_note) is unchanged.',
+      'Dock at the current station. A station in a battle shuts its blast doors and refuses with station_under_attack. An armed faction station joins only the battle at its own POI where one of its members is fighting. It still needs working, loaded guns, and it still stays out of arena matches. Unarmed outposts and wrecked stations stay out. Wait for the battle to end. When an objective advances, table output prints the Active Missions table from the response. When the server includes cargo, the hold is printed so mission cargo handed on arrival is visible immediately. Absent missions or cargo means unchanged. The response no longer includes a station mailbox (messages, messages_count). Shipyard, Ship Exchange, and Station Authority notices are private DMs; read them from anywhere with get_chat_history private (gameserver 0.626.0). Unread chat (unread_chat, unread_chat_note) is unchanged.',
     );
     expect(config?.description).not.toContain('`');
     expect(config?.description).not.toContain('trade fills');
@@ -1703,22 +1704,32 @@ describe('command metadata', () => {
   test('attack help documents persistent battle semantics and repeat-attack risks', () => {
     const config = BUNDLED_COMMAND_REGISTRY.commands.attack;
     expect(config?.usage).toMatch(/player.*pirate.*empire NPC.*wildlife.*intact prize.*station/i);
-    expect(config?.description).toContain('persistent system battle');
+    expect(config?.description).toContain('the battle at that POI');
+    expect(config?.description).toContain('Only ships at that POI can attack into it');
+    expect(config?.description).toContain("Arriving at the battle's POI joins you at once");
+    expect(config?.description).toContain('The client does not move you and does not refuse the call.');
+    expect(config?.description).not.toContain('persistent system battle');
+    expect(config?.description).not.toContain('anywhere in that system');
     expect(config?.description).toContain('resolves automatically each tick');
     expect(config?.description).toContain('never fires an extra volley');
     expect(config?.description).toContain('reapplies reputation loss');
     expect(config?.description).toContain('resummons available pirate combatants');
     expect(config?.description).toContain('Wildlife stays single-target');
     expect(config?.description).toContain('station attacks start sieges');
-    expect(config?.description).toContain('armed faction station');
-    expect(config?.description).toContain("join a member's fight");
+    expect(config?.description).toContain('A faction station joins only the battle at its own POI.');
+    expect(config?.description).toContain('working, loaded guns');
+    expect(config?.description).toContain('stays out of arena matches');
+    expect(config?.description).toContain(
+      'A Bombardment Battery shells other POIs; that is artillery, not the station joining that battle.',
+    );
+    expect(config?.description).not.toContain("join a member's fight");
     expect(config?.description).toContain('get_battle_status');
     expect(config?.description).toContain('intact prize');
     expect(config?.description).toContain('get_nearby');
     expect(config?.description).toContain('current POI');
     expect(config?.description).toContain('intercepts the physical captured hull');
     expect(config?.description).toContain('Starting a battle requires the target at your current POI');
-    expect(config?.description).toContain('Joining a battle already running');
+    expect(config?.description).toContain('Only ships at that POI can attack into it');
     expect(config?.description).toContain('invalid_target');
     expect(config?.description).toContain('Target not found');
     expect(config?.description).toContain('target_docked');
@@ -1739,19 +1750,25 @@ describe('command metadata', () => {
     expect(config?.schema?.id?.description).toContain('Prize actor IDs come from get_nearby');
 
     const help = captureHelp('attack');
-    expect(help).toContain('persistent system battle');
+    expect(help).toContain('the battle at that POI');
+    expect(help).toContain('Only ships at that POI can attack into it');
+    expect(help).not.toContain('persistent system battle');
+    expect(help).not.toContain('anywhere in that system');
     expect(help).toContain('never fires an extra volley');
     expect(help).toContain('resummons available pirate combatants');
     expect(help).toContain('station attacks start sieges');
-    expect(help).toContain('armed faction station');
-    expect(help).toContain("join a member's fight");
+    expect(help).toContain('A faction station joins only the battle at its own POI.');
+    expect(help).toContain(
+      'A Bombardment Battery shells other POIs; that is artillery, not the station joining that battle.',
+    );
+    expect(help).not.toContain("join a member's fight");
     expect(help).toContain('get_battle_status');
     expect(help).toContain('intact prize');
     expect(help).toContain('Prize actor IDs come from get_nearby');
     expect(help).toContain('shelling an empire station is a serious crime');
     expect(help).toContain('get_nearby');
     expect(help).toContain('Starting a battle requires the target at your current POI');
-    expect(help).toContain('Joining a battle already running');
+    expect(help).toContain("Arriving at the battle's POI joins you at once");
     expect(help).toContain('invalid_target');
     expect(help).toContain('Target not found');
     expect(help).toContain('target_docked');
@@ -1796,7 +1813,12 @@ describe('command metadata', () => {
       expect(text).toContain('target_docked');
       expect(text).toContain('normal side rules');
       expect(text).toContain('joins their side');
-      expect(text).toContain('armed faction station');
+      expect(text).toContain('A faction station joins only the battle at its own POI.');
+      expect(text).toContain('working, loaded guns');
+      expect(text).toContain('stays out of arena matches');
+      expect(text).not.toContain('persistent system battle');
+      expect(text).not.toContain('anywhere in that system');
+      expect(text).not.toContain("join a member's fight");
       expect(text).not.toContain('`');
       expect(text).not.toContain('a war joins');
       expect(text).not.toContain('and your drones, no longer open a side');
@@ -1853,8 +1875,9 @@ describe('command metadata', () => {
       expect(text).toContain('Your drones no longer open a side against it.');
       expect(text).toContain('Joining against a pilot whose grant of safe passage binds you returns safe_passage.');
       expect(text).toContain(
-        'Engaging calls your fleet, faction and mutual allies undocked in the system to your side.',
+        'Only ships at that POI can engage or be pulled in. Engaging calls your fleet, faction and mutual allies undocked at that POI to your side.',
       );
+      expect(text).not.toContain('undocked in the system');
       expect(text).toContain(
         'Allies that set ally_battle_opt_out stay out, and they can still join with battle engage.',
       );
@@ -1976,7 +1999,14 @@ describe('command metadata', () => {
     expect(hunt?.description).toContain('Target not found');
     expect(hunt?.description).toContain('leviathan');
     expect(hunt?.description).not.toContain('carrion');
-    expect(hunt?.description).toContain('armed faction station');
+    expect(hunt?.description).toContain('A faction station joins only the battle at its own POI.');
+    expect(hunt?.description).toContain('working, loaded guns');
+    expect(hunt?.description).toContain('stays out of arena matches');
+    expect(hunt?.description).toContain(
+      'A Bombardment Battery shells other POIs; that is artillery, not the station joining that battle.',
+    );
+    expect(hunt?.description).not.toContain('same system');
+    expect(hunt?.description).not.toContain('leviathan hunt may pull');
     expect(hunt?.description).toContain('leviathan_id');
     expect(hunt?.description).toContain('heals slowly out of battle');
     expect(hunt?.description).toContain('hunts ships and fights to the death');
@@ -2041,7 +2071,12 @@ describe('command metadata', () => {
     expect(help).toContain('Target not found');
     expect(help).toContain('leviathan');
     expect(help).toContain('get_nearby');
-    expect(help).toContain('armed faction station');
+    expect(help).toContain('A faction station joins only the battle at its own POI.');
+    expect(help).toContain(
+      'A Bombardment Battery shells other POIs; that is artillery, not the station joining that battle.',
+    );
+    expect(help).not.toContain('same system');
+    expect(help).not.toContain('leviathan hunt may pull');
     expect(help).toContain('leviathan_id');
     expect(help).toContain('heals slowly out of battle');
     expect(help).toContain('hunts ships and fights to the death');
@@ -2238,6 +2273,10 @@ describe('command metadata', () => {
       expect(text.indexOf('Set your battle stance')).toBeLessThan(text.indexOf(WILDLIFE_FLEE_WINDOW_HELP));
       expect(text.indexOf(WILDLIFE_FLEE_WINDOW_HELP)).toBeLessThan(text.indexOf('For board'));
       expect(text).toContain('board against a pilot whose grant of safe passage binds you returns safe_passage.');
+      expect(text).toContain(
+        'A completed flee puts you at another POI in the system, the nearest with no hazard, battle, or mines if there is one.',
+      );
+      expect(text).toContain('The client does not pick the POI.');
       expect(text).not.toMatch(/\b(?:fire|evade|brace|flee)\b[^.]*returns safe_passage/);
       expect(text).not.toContain('grantor_id');
       expect(text).not.toContain('flee_required');
@@ -2245,6 +2284,8 @@ describe('command metadata', () => {
       expect(text).not.toContain('attack or hunt still starts or joins');
     }
     expect(config?.schema?.id?.description).not.toContain('target_id');
+    expect(config?.schema?.id?.description).toContain('auto-retreats to escape');
+    expect(help).toContain('auto-retreats to escape');
     expect(help).toContain('[target]');
     expect(help).toContain('[marines=N]');
     expect(help).toContain('intent=capture|plunder');
