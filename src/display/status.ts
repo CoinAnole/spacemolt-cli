@@ -1878,7 +1878,6 @@ export const statusFormatters = [
   ),
 
   // Galaxy chart. MapSystemInfo has no battle_id and no online.
-  // Fights in the system you are in are get_system active_battle.
   formatter(
     (r) => {
       if (Array.isArray(r.systems)) {
