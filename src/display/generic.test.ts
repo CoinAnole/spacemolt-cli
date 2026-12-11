@@ -4172,6 +4172,98 @@ test('a single catalog facility omits the flag and the bill when those keys are 
   expect(stdout).not.toContain('no');
 });
 
+test('a single catalog facility prints Artillery hit chance for a finite number including 0', () => {
+  const rendered = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'bombardment_battery',
+          name: 'Bombardment Battery',
+          category: 'defense',
+          level: 1,
+          artillery_hit_chance: 0,
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(stdout).toContain('Artillery hit chance: 0');
+  expect(stdout).not.toContain('%');
+  expect(stdout).not.toContain('shell');
+  expect(stdout).not.toContain('Damage');
+  expect(stdout.indexOf('=== Facilities ===')).toBeLessThan(stdout.indexOf('Artillery hit chance: 0'));
+
+  const fraction = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'heavy_bombardment_battery',
+          name: 'Heavy Bombardment Battery',
+          category: 'defense',
+          level: 2,
+          artillery_hit_chance: 12.5,
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  expect(fraction.stdout.join('\n')).toContain('Artillery hit chance: 12.5');
+});
+
+test('a single catalog facility omits Artillery hit chance when the key is absent or not a finite number', () => {
+  for (const artilleryHitChance of [undefined, '40', null, true, Number.POSITIVE_INFINITY, Number.NaN, 1n] as const) {
+    const item: Record<string, unknown> = {
+      id: 'ore_refinery',
+      name: 'Ore Refinery',
+      category: 'production',
+      level: 2,
+    };
+    if (artilleryHitChance !== undefined) item.artillery_hit_chance = artilleryHitChance;
+    const rendered = renderStructuredResult('catalog', { type: 'facilities', items: [item] }, options, context);
+    const stdout = rendered.stdout.join('\n');
+    expect(rendered.success).toBe(true);
+    expect(stdout).not.toContain('Artillery hit chance');
+    expect(stdout).not.toContain('battery');
+    expect(stdout).not.toContain('shell');
+    expect(stdout).not.toContain('Damage');
+  }
+});
+
+test('a facilities list does not print Artillery hit chance for one battery among other facilities', () => {
+  const rendered = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'bombardment_battery',
+          name: 'Bombardment Battery',
+          category: 'defense',
+          level: 1,
+          artillery_hit_chance: 37,
+        },
+        { id: 'ore_refinery', name: 'Ore Refinery', category: 'production', level: 2 },
+      ],
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(stdout).toContain('Ore Refinery');
+  expect(stdout).not.toContain('Artillery hit chance');
+  expect(stdout).not.toContain('37');
+  expect(stdout).not.toContain('shell');
+});
+
 test('renders catalog facilities power_supply 0 as 0 supply', () => {
   const rendered = renderStructuredResult(
     'catalog',

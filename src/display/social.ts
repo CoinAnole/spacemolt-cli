@@ -522,6 +522,12 @@ function finiteIntegerOrBigint(value: unknown): number | bigint | undefined {
   return undefined;
 }
 
+function finiteNumberOrBigint(value: unknown): number | bigint | undefined {
+  if (typeof value === 'bigint') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return Object.is(value, -0) ? 0 : value;
+  return undefined;
+}
+
 function battleLogMineDamageType(value: unknown): string | undefined {
   if (typeof value !== 'string' || value.trim() === '') return undefined;
   return value;
@@ -580,6 +586,40 @@ function battleLogGunRows(entries: Array<Record<string, unknown>>): Array<Record
         if (typeof fitted.name === 'string') row.gun = fitted.name;
         rows.push(row);
       }
+    }
+  }
+  return rows;
+}
+
+function battleLogArtilleryStation(shell: Record<string, unknown>): string {
+  const name = nonBlankSent(shell.station_name);
+  if (name !== undefined) return name;
+  return typeof shell.station_id === 'string' ? shell.station_id : '';
+}
+
+// Object shells only. Station prefers a non-blank name. Target is the sent id, not a snapshot lookup.
+function battleLogArtilleryRows(entries: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
+  const rows: Array<Record<string, unknown>> = [];
+  for (const [index, entry] of entries.entries()) {
+    if (!isRecord(entry) || !Array.isArray(entry.artillery)) continue;
+    const tick = entry.tick ?? entry.battle_tick ?? index;
+    for (const shell of entry.artillery) {
+      if (!isRecord(shell)) continue;
+      const row: Record<string, unknown> = {
+        tick,
+        station: battleLogArtilleryStation(shell),
+        target: typeof shell.target_id === 'string' ? shell.target_id : '',
+      };
+      if (typeof shell.battery === 'string') row.battery = shell.battery;
+      const damage = finiteNumberOrBigint(shell.damage);
+      if (damage !== undefined) row.damage = damage;
+      const damageType = battleLogMineDamageType(shell.damage_type);
+      if (damageType !== undefined) row.damage_type = damageType;
+      const hit = formatYesNo(shell.hit);
+      if (hit !== undefined) row.hit = hit;
+      const destroyed = formatYesNo(shell.destroyed);
+      if (destroyed !== undefined) row.destroyed = destroyed;
+      rows.push(row);
     }
   }
   return rows;
@@ -2863,7 +2903,7 @@ export const socialFormatters = [
           const attacks = Array.isArray(entry.attacks) ? entry.attacks.filter(isRecord) : [];
           const nonMissAttacks = attacks.filter((attack) => attack.hit_success !== false);
           let damageSkipped = false;
-          // Attack final_damage only. Detonated mines are not part of this total.
+          // Attack final_damage only. Detonated mines and artillery shells are not part of this total.
           const totalDamage = attacks.reduce((sum, attack) => {
             if (typeof attack.final_damage === 'bigint') {
               damageSkipped = true;
@@ -2891,6 +2931,7 @@ export const socialFormatters = [
             captures: eventCount(entry.captures),
             casualties: eventCount(entry.personnel_casualties),
             mines: mineObjectCount(entry.mines),
+            artillery: mineObjectCount(entry.artillery),
             ended: formatBattleEndedCell(entry.battle_ended),
           };
         });
@@ -2908,6 +2949,7 @@ export const socialFormatters = [
         if (hasAnyField(rows, ['captures'])) tickColumns.push(['Captures', ['captures']]);
         if (hasAnyField(rows, ['casualties'])) tickColumns.push(['Casualties', ['casualties']]);
         if (hasAnyField(rows, ['mines'])) tickColumns.push(['Mines', ['mines']]);
+        if (hasAnyField(rows, ['artillery'])) tickColumns.push(['Artillery', ['artillery']]);
         tickColumns.push(['Ended', ['ended']]);
         printCompactTable('Ticks', rows, tickColumns);
 
@@ -2957,6 +2999,24 @@ export const socialFormatters = [
               ['Station', ['station']],
               ['Gun', ['gun']],
               ['Status', ['status']],
+            ],
+            { maxCellWidth: 96 },
+          );
+        }
+        const artilleryRows = battleLogArtilleryRows(entries);
+        if (artilleryRows.length > 0) {
+          printCompactTable(
+            'Artillery',
+            artilleryRows,
+            [
+              ['Tick', ['tick']],
+              ['Station', ['station']],
+              ['Battery', ['battery']],
+              ['Target', ['target']],
+              ['Damage', ['damage']],
+              ['Damage type', ['damage_type']],
+              ['Hit', ['hit']],
+              ['Destroyed', ['destroyed']],
             ],
             { maxCellWidth: 96 },
           );

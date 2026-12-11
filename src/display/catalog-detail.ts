@@ -243,6 +243,9 @@ export function emitCatalogFacilityBuild(entry: Record<string, unknown>): void {
   emitCatalogFlag('Player station only', entry.player_station_only);
   const materials = summarizeBuildMaterials(entry.build_materials);
   if (materials) emitLine(`Build materials: ${materials}`);
+  // The key is present only on an artillery battery. A finite number includes 0. No shell damage is invented.
+  const artilleryHitChance = formatFiniteNumberAsSent(entry.artillery_hit_chance);
+  if (artilleryHitChance !== undefined) emitLine(`Artillery hit chance: ${artilleryHitChance}`);
 }
 
 export function emitCatalogItemDetail(entry: Record<string, unknown>, catalog: Record<string, unknown>): void {

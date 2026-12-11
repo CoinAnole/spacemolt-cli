@@ -1296,6 +1296,42 @@ test('facility detail prints Player station only: yes only when the flag is true
   expect(buffer.stdout.join('\n')).not.toContain('Empire');
 });
 
+test('facility detail prints Artillery hit chance for a finite number including 0', () => {
+  const zero = { stdout: [] as string[], stderr: [] as string[] };
+  withDisplayRenderBuffer(zero, () => emitCatalogItemDetail({ artillery_hit_chance: 0 }, {}), { plain: true });
+  expect(zero.stdout).toContain('Artillery hit chance: 0');
+  expect(zero.stdout.join('\n')).not.toContain('%');
+  expect(zero.stdout.join('\n')).not.toContain('shell');
+  expect(zero.stdout.join('\n')).not.toContain('Damage');
+
+  const negativeZero = { stdout: [] as string[], stderr: [] as string[] };
+  withDisplayRenderBuffer(negativeZero, () => emitCatalogItemDetail({ artillery_hit_chance: -0 }, {}), {
+    plain: true,
+  });
+  expect(negativeZero.stdout).toContain('Artillery hit chance: 0');
+
+  const value = { stdout: [] as string[], stderr: [] as string[] };
+  withDisplayRenderBuffer(value, () => emitCatalogItemDetail({ artillery_hit_chance: 40 }, {}), { plain: true });
+  expect(value.stdout).toContain('Artillery hit chance: 40');
+});
+
+test('facility detail omits Artillery hit chance when the key is absent or not a finite number', () => {
+  for (const entry of [
+    {},
+    { artillery_hit_chance: '40' },
+    { artillery_hit_chance: null },
+    { artillery_hit_chance: true },
+    { artillery_hit_chance: Number.POSITIVE_INFINITY },
+    { artillery_hit_chance: Number.NaN },
+    { artillery_hit_chance: 1n },
+  ]) {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(buffer, () => emitCatalogItemDetail(entry, {}), { plain: true });
+    expect(buffer.stdout.join('\n')).not.toContain('Artillery hit chance');
+    expect(buffer.stdout.join('\n')).not.toContain('shell');
+  }
+});
+
 test('facility detail omits Player station only when the flag is false, omitted, or not boolean true', () => {
   for (const entry of [
     { player_station_only: false },

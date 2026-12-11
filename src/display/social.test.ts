@@ -11299,6 +11299,272 @@ test('get_battle_log omits Guns when no module sends status', () => {
   }
 });
 
+test('get_battle_log prints artillery shells after Guns without adding their damage', () => {
+  const shellDamage = 9007199254740993n;
+  const stdout = renderBattleLog({
+    battle_id: 'battle-artillery',
+    status: 'active',
+    total_ticks: 5,
+    has_more: false,
+    entries: [
+      {
+        tick: 4,
+        attacks: [
+          {
+            attacker_id: 'player-1',
+            target_id: 'whale-1',
+            hit_success: true,
+            final_damage: 40,
+            shield_damage: 10,
+            hull_damage: 30,
+          },
+        ],
+        snapshots: [
+          { player_id: 'whale-1', username: 'Pilot Whale', is_boss: true, faction_tag: 'NOFACTION' },
+          {
+            player_id: 'station-1',
+            username: 'Fort Alpha',
+            modules: [{ name: 'Flak', status: 'ready' }],
+          },
+        ],
+        mines: [{ target_id: 'whale-1', mine_type: 'scrap_mine', damage: 1, destroyed: false }],
+        kills: [{ victim_id: 'whale-1', killer_username: 'Marlowe' }],
+        boarding: [
+          {
+            operation_id: 'board-shell',
+            event: 'latch',
+            phase: 'latch',
+            actor_id: 'player-1',
+            target_id: 'whale-1',
+          },
+        ],
+        artillery: [
+          null,
+          'skip-me',
+          {
+            station_id: 'station-hidden',
+            station_name: '  Fort Alpha  ',
+            battery: '  Heavy Battery  ',
+            target_id: 'whale-1',
+            damage: 0,
+            damage_type: 'kinetic',
+            hit: true,
+            destroyed: true,
+            poi_id: 'hidden-poi',
+          },
+          {
+            station_id: 'base-9',
+            station_name: '   ',
+            battery: 'Light Battery',
+            target_id: 'gone-1',
+            damage: shellDamage,
+            damage_type: '   ',
+            destroyed: false,
+          },
+          {
+            station_id: 'id-only',
+            battery: '',
+            target_id: 'player-1',
+            damage: 1.5,
+            damage_type: 4,
+            hit: false,
+          },
+          {
+            station_id: 0,
+            battery: 9,
+            target_id: 3,
+            damage: 'not-a-number',
+            damage_type: 'thermal',
+            hit: 'true',
+            destroyed: 1,
+          },
+          {
+            station_name: 'Bare Fort',
+            battery: 'Bare Battery',
+            target_id: 'bare-shell',
+            damage: Number.POSITIVE_INFINITY,
+          },
+        ],
+      },
+      {
+        battle_tick: 8,
+        artillery: [
+          {
+            station_name: 'Late Fort',
+            station_id: 'late-hidden',
+            battery: 'Late Battery',
+            target_id: 'late-target',
+            damage: -0,
+            damage_type: ' energy ',
+            hit: true,
+          },
+        ],
+      },
+      {
+        artillery: [
+          {
+            station_id: 'index-fort',
+            battery: 'Index Battery',
+            target_id: 'index-target',
+            damage: 7,
+            damage_type: 'thermal',
+            hit: false,
+            destroyed: false,
+          },
+        ],
+      },
+      { tick: 11, artillery: [] },
+      { tick: 12, artillery: [null, 1, 'nope'] },
+    ],
+  });
+
+  const ticks = battleLogTicksSection(stdout);
+  const attacks = sectionAfter(stdout, 'Attacks', 'Mines');
+  const artillery = sectionAfter(stdout, 'Artillery', 'Kills');
+  const artilleryHeaders = artillery
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Damage type'))
+    ?.split('|')
+    .map((part) => part.trim());
+
+  expect(stdout.indexOf('=== Guns ===')).toBeLessThan(stdout.indexOf('=== Artillery ==='));
+  expect(stdout.indexOf('=== Artillery ===')).toBeLessThan(stdout.indexOf('=== Kills ==='));
+  expect(stdout.indexOf('=== Kills ===')).toBeLessThan(stdout.indexOf('=== Boarding ==='));
+  expect(ticks).toMatch(/Mines\s*\|\s*Artillery\s*\|\s*Ended/);
+  expect(battleLogColumnCell(ticks, '4', 'Damage')).toBe('40');
+  expect(battleLogColumnCell(ticks, '4', 'Artillery')).toBe('5');
+  expect(battleLogColumnCell(ticks, '8', 'Artillery')).toBe('1');
+  expect(battleLogColumnCell(ticks, '2', 'Artillery')).toBe('1');
+  expect(battleLogColumnCell(ticks, '11', 'Artillery')).toBe('');
+  expect(battleLogColumnCell(ticks, '12', 'Artillery')).toBe('');
+  expect(ticks).not.toContain(shellDamage.toString());
+  expect(ticks).not.toContain('1.5');
+  expect(artilleryHeaders).toEqual([
+    'Tick',
+    'Station',
+    'Battery',
+    'Target',
+    'Damage',
+    'Damage type',
+    'Hit',
+    'Destroyed',
+  ]);
+  expect(artillery).toContain('|   Fort Alpha  ');
+  expect(artillery).toContain('|   Heavy Battery  ');
+  expect(battleLogColumnCell(artillery, 'Heavy Battery', 'Tick')).toBe('4');
+  expect(battleLogColumnCell(artillery, 'Heavy Battery', 'Station')).toBe('Fort Alpha');
+  expect(battleLogColumnCell(artillery, 'Heavy Battery', 'Target')).toBe('whale-1');
+  expect(battleLogColumnCell(artillery, 'Heavy Battery', 'Damage')).toBe('0');
+  expect(battleLogColumnCell(artillery, 'Heavy Battery', 'Damage type')).toBe('kinetic');
+  expect(battleLogColumnCell(artillery, 'Heavy Battery', 'Hit')).toBe('yes');
+  expect(battleLogColumnCell(artillery, 'Heavy Battery', 'Destroyed')).toBe('yes');
+  expect(battleLogColumnCell(artillery, 'Light Battery', 'Station')).toBe('base-9');
+  expect(battleLogColumnCell(artillery, 'Light Battery', 'Target')).toBe('gone-1');
+  expect(battleLogColumnCell(artillery, 'Light Battery', 'Damage')).toBe(shellDamage.toString());
+  expect(battleLogColumnCell(artillery, 'Light Battery', 'Damage type')).toBe('');
+  expect(battleLogColumnCell(artillery, 'Light Battery', 'Hit')).toBe('');
+  expect(battleLogColumnCell(artillery, 'Light Battery', 'Destroyed')).toBe('no');
+  expect(battleLogColumnCell(artillery, 'player-1', 'Battery')).toBe('');
+  expect(battleLogColumnCell(artillery, 'player-1', 'Station')).toBe('id-only');
+  expect(battleLogColumnCell(artillery, 'player-1', 'Damage')).toBe('1.5');
+  expect(battleLogColumnCell(artillery, 'player-1', 'Damage type')).toBe('');
+  expect(battleLogColumnCell(artillery, 'player-1', 'Hit')).toBe('no');
+  expect(battleLogColumnCell(artillery, 'player-1', 'Destroyed')).toBe('');
+  expect(battleLogColumnCell(artillery, 'thermal', 'Station')).toBe('');
+  expect(battleLogColumnCell(artillery, 'thermal', 'Battery')).toBe('');
+  expect(battleLogColumnCell(artillery, 'thermal', 'Target')).toBe('');
+  expect(battleLogColumnCell(artillery, 'thermal', 'Damage')).toBe('');
+  expect(battleLogColumnCell(artillery, 'thermal', 'Hit')).toBe('');
+  expect(battleLogColumnCell(artillery, 'thermal', 'Destroyed')).toBe('');
+  expect(battleLogColumnCell(artillery, 'Bare Battery', 'Station')).toBe('Bare Fort');
+  expect(battleLogColumnCell(artillery, 'Bare Battery', 'Target')).toBe('bare-shell');
+  expect(battleLogColumnCell(artillery, 'Bare Battery', 'Damage')).toBe('');
+  expect(battleLogColumnCell(artillery, 'Bare Battery', 'Hit')).toBe('');
+  expect(battleLogColumnCell(artillery, 'Bare Battery', 'Destroyed')).toBe('');
+  expect(battleLogColumnCell(artillery, 'Late Battery', 'Tick')).toBe('8');
+  expect(battleLogColumnCell(artillery, 'Late Battery', 'Station')).toBe('Late Fort');
+  expect(battleLogColumnCell(artillery, 'Late Battery', 'Damage')).toBe('0');
+  expect(artillery).toContain(' energy ');
+  expect(battleLogColumnCell(artillery, 'Late Battery', 'Hit')).toBe('yes');
+  expect(battleLogColumnCell(artillery, 'Late Battery', 'Destroyed')).toBe('');
+  expect(battleLogColumnCell(artillery, 'Index Battery', 'Tick')).toBe('2');
+  expect(battleLogColumnCell(artillery, 'Index Battery', 'Station')).toBe('index-fort');
+  expect(battleLogColumnCell(artillery, 'Index Battery', 'Target')).toBe('index-target');
+  expect(battleLogColumnCell(artillery, 'Index Battery', 'Damage')).toBe('7');
+  expect(battleLogColumnCell(artillery, 'Index Battery', 'Hit')).toBe('no');
+  expect(battleLogColumnCell(artillery, 'Index Battery', 'Destroyed')).toBe('no');
+  expect(artillery.indexOf('Heavy Battery')).toBeLessThan(artillery.indexOf('Light Battery'));
+  expect(artillery.indexOf('Light Battery')).toBeLessThan(artillery.indexOf('player-1'));
+  expect(artillery.indexOf('player-1')).toBeLessThan(artillery.indexOf('Bare Battery'));
+  expect(artillery.indexOf('Bare Battery')).toBeLessThan(artillery.indexOf('Late Battery'));
+  expect(artillery.indexOf('Late Battery')).toBeLessThan(artillery.indexOf('Index Battery'));
+  expect(attacks).not.toContain(shellDamage.toString());
+  expect(attacks).not.toContain('Heavy Battery');
+  expect(artillery).not.toContain('Pilot Whale');
+  expect(artillery).not.toContain('Boss');
+  expect(artillery).not.toContain('station-hidden');
+  expect(artillery).not.toContain('late-hidden');
+  expect(artillery).not.toContain('skip-me');
+  expect(artillery).not.toContain('hidden-poi');
+  expect(artillery).not.toContain('miss');
+  expect(artillery).not.toContain('not-a-number');
+  expect(artillery).not.toContain('Infinity');
+  expect(artillery).not.toContain('NOFACTION');
+});
+
+test('get_battle_log prints an Artillery table when the tick has no attacks', () => {
+  const stdout = renderBattleLog({
+    battle_id: 'battle-artillery-only',
+    entries: [
+      {
+        tick: 3,
+        artillery: [
+          {
+            station_id: 'fort-1',
+            station_name: 'Fort One',
+            battery: 'Bombardment Battery',
+            target_id: 'pirate-1',
+            damage: 80,
+            damage_type: 'explosive',
+            hit: true,
+            destroyed: true,
+          },
+        ],
+      },
+    ],
+  });
+  const ticks = stdout.split('=== Ticks ===')[1]?.split('===')[0] ?? '';
+  const artillery = sectionAfter(stdout, 'Artillery');
+
+  expect(stdout).not.toContain('=== Attacks ===');
+  expect(stdout).not.toContain('=== Guns ===');
+  expect(stdout.indexOf('=== Ticks ===')).toBeLessThan(stdout.indexOf('=== Artillery ==='));
+  expect(ticks).toContain('Artillery');
+  expect(ticks).not.toContain('80');
+  expect(battleLogColumnCell(ticks, '3', 'Damage')).toBe('');
+  expect(battleLogColumnCell(ticks, '3', 'Artillery')).toBe('1');
+  expect(battleLogColumnCell(artillery, 'Bombardment Battery', 'Target')).toBe('pirate-1');
+  expect(battleLogColumnCell(artillery, 'Bombardment Battery', 'Damage')).toBe('80');
+  expect(battleLogColumnCell(artillery, 'Bombardment Battery', 'Hit')).toBe('yes');
+  expect(battleLogColumnCell(artillery, 'Bombardment Battery', 'Destroyed')).toBe('yes');
+  expect(artillery).not.toContain('miss');
+});
+
+test('get_battle_log omits Artillery when no shell object was fired', () => {
+  for (const artillery of [undefined, [], [null, 'nope', 4]] as const) {
+    const entry: Record<string, unknown> = { tick: 1 };
+    if (artillery !== undefined) entry.artillery = artillery;
+    const stdout = renderBattleLog({
+      battle_id: 'battle-no-artillery',
+      entries: [entry, { tick: 2, artillery: [] }],
+    });
+    const ticks = stdout.split('=== Ticks ===')[1]?.split('===')[0] ?? '';
+    expect(ticks).not.toContain('Artillery');
+    expect(stdout).not.toContain('=== Artillery ===');
+    expect(stdout).not.toContain('miss');
+  }
+});
+
 test('get_battle_log prints kill objects and leaves a blank killer blank', () => {
   const stdout = renderBattleLog({
     battle_id: 'battle-kills',
