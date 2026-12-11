@@ -1648,6 +1648,9 @@ export const marketFormatters = [
       if (quote.fitted_value !== undefined) emitLine(`Fitted value: ${formatCreditCell(quote.fitted_value)}`);
       if (quote.coverage !== undefined) emitLine(`Coverage: ${formatCreditCell(quote.coverage)}`);
       if (quote.premium !== undefined) emitLine(`Premium: ${formatCreditCell(quote.premium)}`);
+      // Omitted refund means no current policy. Do not print 0 for it, and do not price the hull.
+      const refund = exactSentCount(quote.refund);
+      if (refund !== undefined) emitLine(`Refund: ${refund}`);
       if (quote.risk_score !== undefined) emitLine(`Risk score: ${quote.risk_score}`);
       if (quote.refused !== undefined) emitLine(`Refused: ${quote.refused ? 'yes' : 'no'}`);
       if (quote.expires_in !== undefined) emitLine(`Expires in: ${quote.expires_in}`);
@@ -1676,10 +1679,14 @@ export const marketFormatters = [
         emitLine('No active policies.');
         return true;
       }
-      printCompactTable('Policies', policies, [
+      const policyRows = policies.map((policy) =>
+        isRecord(policy) ? { ...policy, payout_now_display: exactSentCount(policy.payout_now) ?? '' } : policy,
+      );
+      printCompactTable('Policies', policyRows, [
         ['Ship', ['ship_class']],
         ['Coverage', ['coverage']],
         ['Premium', ['premium']],
+        ['Payout now', ['payout_now_display']],
         ['Risk', ['risk_score']],
         ['Expires', ['expires_at']],
         ['ID', ['policy_id']],

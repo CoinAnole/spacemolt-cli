@@ -3696,7 +3696,9 @@ describe('command metadata', () => {
     const buy = insurance?.actions.buy?.config;
     const quote = insurance?.actions.quote?.config;
     const view = insurance?.actions.view?.config;
-    expect(buy?.description).toBe('Purchase ship insurance at the current quote rate. Use insurance quote first.');
+    expect(buy?.description).toBe(
+      'Purchase ship insurance at the current quote rate. A second purchase replaces the current policy and refunds the unused premium. insurance quote shows that refund. insurance view prints payout_now as sent. The client does not price the hull or the modules and does not read the market. Use insurance quote first.',
+    );
     expect(CURATED_COMMAND_DESCRIPTIONS.insurance_buy).toBe('Purchase ship insurance');
     expect(buy?.description).not.toBe(CURATED_COMMAND_DESCRIPTIONS.insurance_buy);
     expect(quote?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.insurance_quote);
@@ -3728,6 +3730,10 @@ describe('command metadata', () => {
 
     const help = captureHelp('insurance buy');
     expect(help).toContain('Use insurance quote first.');
+    expect(help).toContain('A second purchase replaces the current policy and refunds the unused premium.');
+    expect(help).toContain('insurance quote shows that refund.');
+    expect(help).toContain('insurance view prints payout_now as sent.');
+    expect(help).toContain('The client does not price the hull or the modules and does not read the market.');
     expect(help).toContain('See also: insurance quote, insurance view');
     expect(help).not.toContain('get_insurance_quote');
     expect(help).not.toContain('buy_insurance');

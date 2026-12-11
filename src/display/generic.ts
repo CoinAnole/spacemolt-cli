@@ -527,6 +527,13 @@ function isScalarDisplayValue(value: unknown): boolean {
   return value === null || ['string', 'number', 'boolean'].includes(typeof value);
 }
 
+/** Finite number or bigint as sent, including 0. No grouping and no unit. */
+function exactSentCount(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value === 'number' && Number.isFinite(value)) return Object.is(value, -0) ? '0' : String(value);
+  return undefined;
+}
+
 function labelForScalarKey(key: string): string {
   return key
     .split('_')
@@ -2030,18 +2037,31 @@ export const genericFormatters = [
       const depositGoodwill =
         commandNameEquals(command, 'storage_deposit') && isRecord(r.goodwill) ? r.goodwill : undefined;
       const travelOrJump = commandNameEquals(command, 'travel') || commandNameEquals(command, 'jump');
+      const insuranceBuy = commandNameEquals(command, 'insurance_buy');
       const entries = Object.entries(r).filter(([key, value]) => {
         if (depositFixer && key === 'fixer') return false;
         if (depositGoodwill && key === 'goodwill') return false;
         if (travelOrJump && key === 'poi_hazard' && isRecord(value)) return false;
         if (isEmptyNoExpiryDeadline(r, key, value)) return false;
-        return presentCount(value) !== undefined && !isAliasCopiedDumpKey(r, key);
+        if (isAliasCopiedDumpKey(r, key)) return false;
+        // Omitted or non-numeric refunded is not 0. A bigint must stay on this receipt.
+        if (insuranceBuy && key === 'refunded') return exactSentCount(value) !== undefined;
+        return presentCount(value) !== undefined;
       });
       const isStorageTransfer =
         commandNameEquals(command, 'storage_deposit') || commandNameEquals(command, 'storage_withdraw');
       const maxEntries = isStorageTransfer ? 24 : 16;
       if (!entries.length || entries.length > maxEntries) return false;
-      if (entries.some(([, value]) => !isScalarDisplayValue(value) && !Array.isArray(value))) return false;
+      if (
+        entries.some(
+          ([key, value]) =>
+            !(insuranceBuy && key === 'refunded' && typeof value === 'bigint') &&
+            !isScalarDisplayValue(value) &&
+            !Array.isArray(value),
+        )
+      ) {
+        return false;
+      }
       const hasActionMarker =
         typeof r.action === 'string' ||
         typeof r.success === 'boolean' ||

@@ -450,7 +450,8 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   },
   insurance_buy: {
     usage: '(purchase insurance at your current risk-based rate)',
-    description: 'Purchase ship insurance at the current quote rate. Use insurance quote first.',
+    description:
+      'Purchase ship insurance at the current quote rate. A second purchase replaces the current policy and refunds the unused premium. insurance quote shows that refund. insurance view prints payout_now as sent. The client does not price the hull or the modules and does not read the market. Use insurance quote first.',
     example: 'spacemolt insurance buy',
     seeAlso: ['insurance_quote', 'insurance_view'],
     category: 'Insurance',

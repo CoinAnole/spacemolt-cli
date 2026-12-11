@@ -2060,6 +2060,139 @@ test('get_insurance_quote with expires_in 0 prints Expires in: 0 and not the raw
   expect(stdout).not.toContain('=== Response ===');
 });
 
+function policyTableCells(stdout: string): { header: string[]; row: string[] } {
+  const lines = stdout.split('\n');
+  const header = lines.find((line) => line.includes('Payout now'));
+  const row = lines.find((line) => line.includes('prospector'));
+  const cells = (line: string | undefined) => line?.split('|').map((cell) => cell.trim()) ?? [];
+  return { header: cells(header), row: cells(row) };
+}
+
+test('insurance view prints payout_now as sent, including 0 and bigint, and leaves other values blank', () => {
+  const policy = {
+    ship_class: 'prospector',
+    coverage: 85000,
+    premium: 1200,
+    risk_score: 1.4,
+    policy_id: 'policy-1',
+  };
+  const zero = renderStructuredResult(
+    'insurance view',
+    { policies: [{ ...policy, payout_now: 0 }] },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(policyTableCells(zero).header).toContain('Payout now');
+  expect(policyTableCells(zero).row[3]).toBe('0');
+  expect(zero).not.toContain('=== Response ===');
+
+  const bigint = renderStructuredResult(
+    'insurance_view',
+    { policies: [{ ...policy, payout_now: 9007199254740993n }] },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(policyTableCells(bigint).row[3]).toBe('9007199254740993');
+  expect(bigint).not.toContain('9007199254740992');
+
+  const omitted = renderStructuredResult('insurance_view', { policies: [policy] }, options, context).stdout.join('\n');
+  expect(policyTableCells(omitted).header).toContain('Payout now');
+  expect(policyTableCells(omitted).row[1]).toBe('85000');
+  expect(policyTableCells(omitted).row[3]).toBe('');
+
+  for (const payoutNow of ['0', Number.NaN, Number.POSITIVE_INFINITY, true, null]) {
+    const stdout = renderStructuredResult(
+      'insurance view',
+      { policies: [{ ...policy, payout_now: payoutNow }] },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(policyTableCells(stdout).row[3], String(payoutNow)).toBe('');
+  }
+});
+
+test('insurance quote prints refund when it is a finite number or bigint and omits an absent key', () => {
+  const quote = { fitted_value: 85000, coverage: 40000, premium: 1200 };
+  const zero = renderStructuredResult(
+    'insurance quote',
+    { quote: { ...quote, refund: 0 } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(zero).toContain('Refund: 0');
+  expect(zero).not.toContain('Refund: 0 cr');
+  expect(zero).not.toContain('=== Response ===');
+
+  const bigint = renderStructuredResult(
+    'insurance_quote',
+    { quote: { ...quote, refund: 9007199254740993n } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(bigint).toContain('Refund: 9007199254740993');
+  expect(bigint).not.toContain('9007199254740992');
+
+  const omitted = renderStructuredResult('insurance_quote', { quote }, options, context).stdout.join('\n');
+  expect(omitted).not.toContain('Refund');
+  expect(omitted).toContain('Premium: 1,200 cr');
+
+  for (const refund of ['0', Number.NaN, Number.POSITIVE_INFINITY, true, null]) {
+    const stdout = renderStructuredResult(
+      'insurance quote',
+      { quote: { ...quote, refund } },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(stdout, String(refund)).not.toContain('Refund');
+  }
+});
+
+test('insurance buy prints refunded under the quote rule and keeps the policy fields', () => {
+  const body = {
+    policy_id: 'policy-1',
+    coverage: 85000,
+    premium: 1200,
+    expires_at: '2026-07-21T12:00:00Z',
+    remaining_credits: 40000,
+    message: 'Insurance purchased.',
+    factors: [{ name: 'Recent deaths', multiplier: 1.4, detail: 'One loss' }],
+  };
+  const required = [
+    'Policy Id: policy-1',
+    'Coverage: 85000',
+    'Premium: 1200',
+    'Expires At: 2026-07-21T12:00:00Z',
+    'Remaining Credits: 40000',
+    'Message: Insurance purchased.',
+  ];
+
+  const zero = renderStructuredResult('insurance buy', { ...body, refunded: 0 }, options, context).stdout.join('\n');
+  expect(zero).toContain('Refunded: 0');
+  for (const line of required) expect(zero).toContain(line);
+  expect(zero).not.toContain('=== Response ===');
+
+  const bigint = renderStructuredResult(
+    'insurance_buy',
+    { ...body, refunded: 9007199254740993n },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(bigint).toContain('Refunded: 9007199254740993');
+  expect(bigint).not.toContain('9007199254740992');
+  for (const line of required) expect(bigint).toContain(line);
+  expect(bigint).not.toContain('=== Response ===');
+
+  const omitted = renderStructuredResult('insurance buy', body, options, context).stdout.join('\n');
+  expect(omitted).not.toContain('Refunded');
+  for (const line of required) expect(omitted).toContain(line);
+
+  for (const refunded of ['0', Number.NaN, Number.POSITIVE_INFINITY, true, null]) {
+    const stdout = renderStructuredResult('insurance_buy', { ...body, refunded }, options, context).stdout.join('\n');
+    expect(stdout, String(refunded)).not.toContain('Refunded');
+    expect(stdout, String(refunded)).toContain('Policy Id: policy-1');
+  }
+});
+
 test('ship buy order with being_built false prints Building: no', () => {
   const stdout = renderStructuredResult(
     'ship_market buy_orders',
