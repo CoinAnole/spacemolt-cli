@@ -7603,6 +7603,155 @@ test('faction_info prints nothing for an omitted, empty, or unusable ship_licens
   }
 });
 
+function factionInfoWarsCell(stdout: string, rowNeedle: string, column: string): string | undefined {
+  const section = stdout.split('=== Wars ===')[1] ?? '';
+  const lines = section.split('\n');
+  const header = lines.find((line) => line.split('|').some((part) => part.trim() === column));
+  const row = lines.find(
+    (line) => line.includes('|') && line.includes(rowNeedle) && !line.includes('---') && line !== header,
+  );
+  if (!header || !row) return undefined;
+  const headers = header.split('|').map((part) => part.trim());
+  const cells = row.split('|').map((part) => part.trim());
+  const index = headers.indexOf(column);
+  return index >= 0 ? cells[index] : undefined;
+}
+
+test('faction_info prints a Wars table after ship licenses, including 0 and an omitted URL', () => {
+  const warUrl = 'https://example.test/wars/rim-compact-record-page';
+  const fixture = factionInfoWithRent();
+  fixture.ship_licenses = [
+    { ship_name: 'Later Hull', ship_class: 'later_hull', empire: 'crimson', acquired_at: '2026-06-01T00:00:00Z' },
+  ];
+  fixture.wars = [
+    {
+      target_faction_name: 'Rim Compact',
+      target_faction_tag: 'RIM',
+      our_kills: 0,
+      their_kills: 0n,
+      war_url: warUrl,
+      declared_by: 'declared-by-token',
+      reason: 'reason-token',
+      started_at: 'started-at-token',
+      target_faction_id: 'target-id-token',
+      credits: 777001,
+    },
+    {
+      target_faction_name: 'Quiet Reach',
+      target_faction_tag: 'QCH',
+      our_kills: 9007199254740993n,
+      their_kills: 4,
+    },
+  ];
+  const stdout = renderFactionInfo(fixture);
+  const wars = stdout.indexOf('=== Wars ===');
+  expect(wars).toBeGreaterThan(stdout.indexOf('=== Ship licenses ==='));
+  const header = stdout
+    .slice(wars)
+    .split('\n')
+    .find((line) => line.includes('Faction') && line.includes('URL'));
+  expectHeaderColumnsInOrder(header, ['Faction', 'Tag', 'Our kills', 'Their kills', 'URL']);
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Faction')).toBe('Rim Compact');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Tag')).toBe('RIM');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Our kills')).toBe('0');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Their kills')).toBe('0');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'URL')).toBe(warUrl);
+  expect(factionInfoWarsCell(stdout, 'Quiet Reach', 'Our kills')).toBe('9007199254740993');
+  expect(factionInfoWarsCell(stdout, 'Quiet Reach', 'Their kills')).toBe('4');
+  expect(factionInfoWarsCell(stdout, 'Quiet Reach', 'URL')).toBe('');
+  expect(stdout.indexOf('Quiet Reach')).toBeGreaterThan(stdout.indexOf('Rim Compact'));
+  expect(stdout).not.toContain('9007199254740992');
+  expect(stdout).not.toContain('...');
+  expect(stdout).not.toContain('spacemolt.com');
+  expect(stdout).not.toContain('777001');
+  expect(stdout).not.toContain('Credits');
+  expect(stdout).not.toContain('declared-by-token');
+  expect(stdout).not.toContain('reason-token');
+  expect(stdout).not.toContain('started-at-token');
+  expect(stdout).not.toContain('target-id-token');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('faction_info blanks war kills and URLs that are not printable and skips non-objects', () => {
+  const fixture = factionInfoWithRent();
+  fixture.wars = [
+    null,
+    'not-a-war',
+    {
+      target_faction_name: 'Rim Compact',
+      target_faction_tag: 'RIM',
+      our_kills: '0',
+      their_kills: Number.NaN,
+      war_url: '   ',
+    },
+    {
+      target_faction_name: 'Quiet Reach',
+      target_faction_tag: 'QCH',
+      our_kills: -0,
+      their_kills: Number.POSITIVE_INFINITY,
+      war_url: '',
+    },
+  ];
+  const stdout = renderFactionInfo(fixture);
+  expect(stdout).toContain('=== Wars ===');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Our kills')).toBe('');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Their kills')).toBe('');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'URL')).toBe('');
+  expect(factionInfoWarsCell(stdout, 'Quiet Reach', 'Our kills')).toBe('0');
+  expect(factionInfoWarsCell(stdout, 'Quiet Reach', 'Their kills')).toBe('');
+  expect(factionInfoWarsCell(stdout, 'Quiet Reach', 'URL')).toBe('');
+  expect(stdout).not.toContain('not-a-war');
+  expect(stdout).not.toContain('spacemolt.com');
+  expect(stdout).not.toContain('Credits');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('faction_info omits the Wars table when wars is absent, empty, or not an array of objects', () => {
+  const omitted = renderFactionInfo(factionInfoWithRent());
+  expect(omitted).not.toContain('=== Wars ===');
+  expect(omitted).not.toContain('(None)');
+  expect(omitted).toContain('=== Faction:');
+
+  const empty = factionInfoWithRent();
+  empty.wars = [];
+  const emptyStdout = renderFactionInfo(empty);
+  expect(emptyStdout).not.toContain('=== Wars ===');
+  expect(emptyStdout).not.toContain('(None)');
+  expect(emptyStdout).toContain('Faction rent bill:');
+
+  for (const wars of [null, 'RIM', { target_faction_name: 'Rim Compact' }, [null, 'RIM']]) {
+    const fixture = factionInfoWithRent();
+    fixture.wars = wars;
+    const stdout = renderFactionInfo(fixture);
+    expect(stdout).not.toContain('=== Wars ===');
+    expect(stdout).not.toContain('(None)');
+    expect(stdout).not.toContain('spacemolt.com');
+    expect(stdout).toContain('Faction rent bill:');
+    expect(stdout).not.toContain('=== Response ===');
+  }
+});
+
+test('faction_info json passes wars through without the table', () => {
+  const fixture = factionInfoWithRent();
+  fixture.wars = [
+    {
+      target_faction_name: 'Rim Compact',
+      target_faction_tag: 'RIM',
+      our_kills: 0,
+      their_kills: 4,
+      war_url: 'https://example.test/wars/rim',
+    },
+  ];
+  const stdout = renderFactionInfo(fixture, 'json');
+  const parsed = JSON.parse(stdout) as {
+    wars: Array<{ target_faction_name: string; our_kills: number; war_url: string }>;
+  };
+  expect(parsed.wars[0]?.target_faction_name).toBe('Rim Compact');
+  expect(parsed.wars[0]?.our_kills).toBe(0);
+  expect(parsed.wars[0]?.war_url).toBe('https://example.test/wars/rim');
+  expect(stdout).not.toContain('=== Wars ===');
+});
+
 test('faction_info json passes ship_licenses through without the table', () => {
   const fixture = factionInfoWithRent();
   fixture.ship_licenses = [

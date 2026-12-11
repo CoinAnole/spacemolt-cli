@@ -97,6 +97,38 @@ function emitFactionShipLicenses(value: unknown): void {
   );
 }
 
+// Array order. Kills are a finite number or bigint, including 0. URL is the sent war_url. No credits column.
+function emitFactionWars(value: unknown): void {
+  if (!Array.isArray(value) || value.length === 0) return;
+  const rows: Array<Record<string, unknown>> = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    const row: Record<string, unknown> = {};
+    if (typeof entry.target_faction_name === 'string') row.faction = entry.target_faction_name;
+    if (typeof entry.target_faction_tag === 'string') row.tag = entry.target_faction_tag;
+    const ourKills = noteIntegerText(entry.our_kills);
+    if (ourKills !== undefined) row.our_kills = ourKills;
+    const theirKills = noteIntegerText(entry.their_kills);
+    if (theirKills !== undefined) row.their_kills = theirKills;
+    const url = nonBlankSent(entry.war_url);
+    if (url !== undefined) row.url = url;
+    rows.push(row);
+  }
+  if (rows.length === 0) return;
+  printCompactTable(
+    'Wars',
+    rows,
+    [
+      ['Faction', ['faction']],
+      ['Tag', ['tag']],
+      ['Our kills', ['our_kills']],
+      ['Their kills', ['their_kills']],
+      ['URL', ['url']],
+    ],
+    { maxCellWidth: Number.POSITIVE_INFINITY },
+  );
+}
+
 // Server totals. Do not sum fuel_bunkers, and do not treat a missing side as 0.
 function emitFactionFuelTotals(result: Record<string, unknown>): void {
   const reserve = formatExactGroupedInteger(result.total_fuel_reserve);
@@ -2136,6 +2168,7 @@ export const socialFormatters = [
       if (isRecord(r.mobile_base)) emitMobileBaseSnapshot(r.mobile_base, 'info');
       if (isRecord(r.mobile_base_commission)) emitMobileBaseCommission(r.mobile_base_commission);
       emitFactionShipLicenses(r.ship_licenses);
+      emitFactionWars(r.wars);
       return true;
     },
     { commands: ['faction_info'] },
