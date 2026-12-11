@@ -449,6 +449,8 @@ function withModuleAmmo(row: Record<string, unknown>): Record<string, unknown> {
   }
   const grade = formatFiniteNumberAsSent(row.telescope_grade);
   if (grade !== undefined) next.telescope_grade_display = grade;
+  // Omitted and false are not "no". The column appears only when some row sends true.
+  if (row.fixed === true) next.fixed_display = 'yes';
   return next;
 }
 
@@ -474,6 +476,7 @@ export function emitInstalledModules(
   ];
   let tableRows = rows.map((row) => (isRecord(row) ? withModuleAmmo(row) : row));
   const projected = tableRows.filter(isRecord);
+  appendOptionalColumn(columns, projected, 'Fixed', ['fixed_display']);
   appendOptionalColumn(columns, projected, 'Telescope grade', ['telescope_grade_display']);
   for (const [label, field] of MODULE_AMMO_FIELDS) {
     appendOptionalColumn(columns, projected, label, [`${field}_display`]);

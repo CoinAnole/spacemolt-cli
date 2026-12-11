@@ -913,6 +913,8 @@ describe('help output branches', () => {
     const output = capture.stdout.join('\n');
 
     expect(output).toContain('Dock at a shipyard');
+    expect(output).toContain('A fixed module is replaced in place and does not return to storage.');
+    expect(output).toContain('Other installed modules and all cargo go to station storage');
     expect(output).toContain('station storage');
     expect(output).toContain('not destroyed');
     expect(output).toContain('Free.');
@@ -2455,6 +2457,11 @@ describe('help output branches', () => {
       'A module that grants CPU, power, or cargo is refused with cpu_exceeded, power_exceeded, or cargo_capacity_exceeded while the rest of the fit still needs that capacity.',
     );
     expect(uninstallOutput).toContain('A module that costs capacity is not refused for that reason.');
+    expect(uninstallOutput).toContain('A module built into the hull is refused with module_fixed.');
+    expect(uninstallOutput).toContain(
+      'The client does not refuse the call and does not keep a list of hulls or module ids.',
+    );
+    expect(uninstallOutput).toContain('The server message prints as sent.');
     expect(uninstallOutput).toContain('A stored ship is still uninstalled only while you are docked at its station.');
   });
 

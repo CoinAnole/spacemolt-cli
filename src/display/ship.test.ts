@@ -1110,6 +1110,70 @@ test('get_ship module table prints a bigint current_ammo as the full digit strin
   expect(moduleCell(gunRow, header, 'Current ammo')).toBe(digits);
 });
 
+test('installed modules print Fixed yes only when a row sends true', () => {
+  const fixture = structuredClone(shipFixture) as { modules: Array<Record<string, unknown>> };
+  const expander = fixture.modules[0];
+  const laser = fixture.modules[1];
+  if (!expander || !laser) throw new Error('ship fixture is missing modules');
+  expander.fixed = true;
+  laser.fixed = false;
+  const stdout = renderShip(fixture).stdout.join('\n');
+  const modulesHalf = stdout.split('=== Modules ===')[1] ?? '';
+  const header = modulesHalf.split('\n').find((line) => line.includes('Slot') && line.includes('ID')) ?? '';
+  expect(header).toContain('Fixed');
+  expect(header.indexOf('Size')).toBeLessThan(header.indexOf('Fixed'));
+  expect(header.indexOf('Fixed')).toBeLessThan(header.indexOf('ID'));
+  expect(moduleCell(tableRow(modulesHalf, 'Cargo Expander III'), header, 'Fixed')).toBe('yes');
+  expect(moduleCell(tableRow(modulesHalf, 'Pulse Laser III'), header, 'Fixed')).toBe('');
+  expect(modulesHalf).not.toContain('Fixed: no');
+  expect(modulesHalf).not.toContain('| no |');
+
+  const omitted = renderShip(shipFixture).stdout.join('\n');
+  expect(omitted.split('=== Modules ===')[1] ?? '').not.toContain('Fixed');
+
+  for (const fixed of [false, 1, 'true', null]) {
+    const quiet = structuredClone(shipFixture) as { modules: Array<Record<string, unknown>> };
+    for (const row of quiet.modules) row.fixed = fixed;
+    const out = renderShip(quiet).stdout.join('\n');
+    expect(out.split('=== Modules ===')[1] ?? '').not.toContain('Fixed');
+  }
+
+  const state = renderStructuredResult(
+    'get_state',
+    {
+      modules: [
+        {
+          module_id: 'hull-1',
+          name: 'Hull Laser',
+          type: 'weapon',
+          slot: 'weapon',
+          size: 10,
+          cpu_usage: 1,
+          power_usage: 2,
+          fixed: true,
+        },
+        {
+          module_id: 'laser-1',
+          name: 'Mining Laser',
+          type: 'utility',
+          slot: 'utility',
+          size: 10,
+          cpu_usage: 1,
+          power_usage: 2,
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  const stateModules = state.split('=== Modules ===')[1] ?? '';
+  const stateHeader = stateModules.split('\n').find((line) => line.includes('Slot') && line.includes('Fixed')) ?? '';
+  expect(moduleCell(tableRow(stateModules, 'Hull Laser'), stateHeader, 'Fixed')).toBe('yes');
+  expect(moduleCell(tableRow(stateModules, 'Mining Laser'), stateHeader, 'Fixed')).toBe('');
+  expect(stateModules).not.toContain('Fixed: no');
+  expect(stateModules).not.toContain('| no |');
+});
+
 test('installed modules gain a Telescope grade column only for a finite grade', () => {
   const fixture = structuredClone(shipFixture) as { modules: Array<Record<string, unknown>> };
   const expander = fixture.modules[0];

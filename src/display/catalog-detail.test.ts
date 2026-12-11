@@ -746,6 +746,23 @@ test('catalog ship detail prints Piloting from piloting_required, including 0, a
   expect(detail({})).not.toContain('Piloting');
 });
 
+test('catalog module detail prints Fixed: yes only when fixed is true', () => {
+  const yes = moduleDetail({ slot: 'utility', type: 'utility', fixed: true, cargo_bonus: 4 });
+  expect(yes).toContain('Fixed: yes');
+  expect(yes).toContain('Bonuses: cargo +4');
+  expect(yes.indexOf('Type:')).toBeLessThan(yes.indexOf('Fixed:'));
+  expect(yes.indexOf('Fixed:')).toBeLessThan(yes.indexOf('Bonuses:'));
+  expect(yes).not.toContain('Fixed: no');
+  expect(yes).not.toContain('Fixed: true');
+
+  for (const fixed of [undefined, null, false, 1, 'true', 'yes']) {
+    const quiet = moduleDetail({ slot: 'utility', type: 'utility', fixed, cargo_bonus: 4 });
+    expect(quiet).not.toContain('Fixed');
+    expect(quiet).toContain('Type: utility');
+    expect(quiet).toContain('Bonuses: cargo +4');
+  }
+});
+
 test('hidden module prints Hidden: yes', () => {
   const buffer = { stdout: [] as string[], stderr: [] as string[] };
   withDisplayRenderBuffer(buffer, () => emitCatalogModuleDetail({ hidden: true }, {}), { plain: true });

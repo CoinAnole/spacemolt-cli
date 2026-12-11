@@ -284,6 +284,8 @@ export function emitCatalogModuleDetail(entry: Record<string, unknown>, catalog:
 
   emitCatalogOptional('Slot', entry.slot);
   emitCatalogOptional('Type', entry.type);
+  // Yes only when fixed is true. An omitted flag is not "no".
+  emitCatalogFlag('Fixed', entry.fixed);
   emitCatalogNumber('CPU', entry.cpu_usage);
   emitCatalogNumber('Power', entry.power_usage);
   emitCatalogBonus('Reach', entry.reach);
