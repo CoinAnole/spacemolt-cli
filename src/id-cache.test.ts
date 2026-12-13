@@ -1294,7 +1294,7 @@ describe('id cache', () => {
       ['faction_withdraw_invite', 'player_id', 'id', 'player'],
       ['faction_kick', 'player_id', 'id', 'player'],
       ['faction_promote', 'player_id', 'id', 'player'],
-      ['faction_propose_ally', 'target_faction_id', 'id', 'faction'],
+      ['faction_treaty_propose', 'target_faction_id', 'target_faction_id', 'faction'],
       ['battle_target', 'target_id', 'id', 'player'],
       ['treat_personnel', 'target', 'id', 'player'],
       ['transfer_personnel', 'target', 'id', 'player'],

@@ -223,64 +223,122 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     apiRoute: 'POST /api/v2/spacemolt_faction/decline_invite',
     positionals: ['faction_id'],
   },
-  faction_propose_ally: {
-    usage: '<faction_id_or_tag>',
-    description: 'Propose an alliance with another faction.',
+  faction_treaty_accept: {
+    usage: '<treaty_id> [confirm_wars=true/false]',
+    description:
+      'Signs the latest version of a proposal, or accepts an amendment, your faction received. Signing payments move at once and signing fails if a treasury cannot pay; end_war terms end the war. If a war pact joins your faction to wars, the first accept lists them and you accept again with confirm_wars=true. Requires manage_diplomacy.',
+    example:
+      'spacemolt faction treaty_accept <treaty_id>; spacemolt faction treaty_accept <treaty_id> confirm_wars=true',
     category: 'Factions',
-    apiRoute: 'POST /api/v2/spacemolt_faction/propose_ally',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_accept',
+    positionals: ['treaty_id', 'confirm_wars'],
+  },
+  faction_treaty_amend: {
+    usage: '<treaty_id> [clauses=JSON] [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N]',
+    description:
+      "Changes the terms of an active treaty or of your faction's own declaration. treaty_id is required, and so is the full new clauses list except for an embargo. On a treaty it opens an amendment: the other faction may accept, decline or counter it, you may withdraw it, and the terms in force stay until it is accepted; one at a time, and it cannot add or change a signing payment. On your own grant, proclamation or embargo (preamble is its reason) the change takes effect at once. Blank name, preamble and closing keep the current ones; public=true publishes a private treaty, and a public one stays public. Omit duration_days to keep the current end date; 0 makes it indefinite; N runs N days from the amendment. Requires manage_diplomacy.",
+    example: 'spacemolt faction treaty_amend <treaty_id> --payload-json \'{"clauses":[]}\'',
+    seeAlso: ['faction_treaty_help'],
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_amend',
+    positionals: ['treaty_id', 'clauses', 'name', 'preamble', 'closing', 'public', 'duration_days'],
+  },
+  faction_treaty_cancel: {
+    usage: '<treaty_id>',
+    description: 'Ends an active treaty. Either party may cancel at any time, at no cost. Requires manage_diplomacy.',
+    example: 'spacemolt faction treaty_cancel <treaty_id>',
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_cancel',
+    positionals: ['treaty_id'],
+  },
+  faction_treaty_counter: {
+    usage: '<treaty_id> <clauses> [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N]',
+    description:
+      'Replaces the terms of a proposal or amendment your faction received with your own version (clauses required, other terms optional); the turn passes back to the other faction. On an amendment, omitting duration_days keeps the end date. Requires manage_diplomacy.',
+    example: 'spacemolt faction treaty_counter <treaty_id> --payload-json \'{"clauses":[]}\'',
+    seeAlso: ['faction_treaty_help'],
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_counter',
+    positionals: ['treaty_id', 'clauses', 'name', 'preamble', 'closing', 'public', 'duration_days'],
+  },
+  faction_treaty_declare: {
+    usage:
+      '<declaration_type> [target_faction_id=...] [clauses=JSON] [reason=...] [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N]',
+    description:
+      'Makes a one-sided declaration, active at once: about another faction, or to all for a proclamation. declaration_type: war (50,000 credits from your wallet to your empire treasury; reason optional), grant (clauses your faction gives them; private unless public=true), embargo (your stations and gates refuse their members) or proclamation (no target_faction_id; clauses of type free_text addressed to all; always public; duration_days optional, 0 = until revoked; at most 10 active per faction). name, preamble and closing are optional. Requires manage_diplomacy.',
+    example:
+      'spacemolt faction treaty_declare declaration_type=war target_faction_id=<faction>; spacemolt faction treaty_declare declaration_type=proclamation',
+    seeAlso: ['faction_treaty_help'],
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_declare',
+    positionals: ['declaration_type', 'target_faction_id', 'reason'],
+  },
+  faction_treaty_decline: {
+    usage: '<treaty_id>',
+    description:
+      'Refuses a proposal or amendment your faction received, including a white peace. A declined amendment leaves the treaty as it was. Requires manage_diplomacy.',
+    example: 'spacemolt faction treaty_decline <treaty_id>',
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_decline',
+    positionals: ['treaty_id'],
+  },
+  faction_treaty_help: {
+    description: 'Lists the treaty actions, every clause type with its fields, and JSON samples.',
+    example: 'spacemolt faction treaty_help',
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_help',
+  },
+  faction_treaty_list: {
+    description: "Lists your faction's active treaties, open proposals both ways, and declarations by and against it.",
+    example: 'spacemolt faction treaty_list',
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_list',
+  },
+  faction_treaty_propose: {
+    usage:
+      '<target_faction_id> <clauses> [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N]',
+    description:
+      'Proposes a treaty to another faction. target_faction_id (ID or tag) and clauses are required; name, preamble, closing (max 2000 characters each), public and duration_days (0 = indefinite) are optional. The other faction may accept, decline or counter. Requires manage_diplomacy. treaty_help lists clause types and fields.',
+    example: 'spacemolt faction treaty_propose <target_faction_id> --payload-json \'{"clauses":[]}\'',
+    seeAlso: ['faction_treaty_help'],
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_propose',
+    positionals: ['target_faction_id', 'clauses', 'name', 'preamble', 'closing', 'public', 'duration_days'],
+  },
+  faction_treaty_public: {
+    usage: '<target_faction_id>',
+    description:
+      "Lists another faction's public treaties and declarations, active and ended. target_faction_id is its ID or tag.",
+    example: 'spacemolt faction treaty_public <target_faction_id>',
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_public',
     positionals: ['target_faction_id'],
-    aliases: {
-      target_faction_id: 'id',
-    },
   },
-  faction_accept_ally: {
-    usage: '<faction_id_or_tag>',
-    description: 'Accept a pending alliance proposal from another faction.',
+  faction_treaty_revoke: {
+    usage: '<treaty_id>',
+    description:
+      "Ends your faction's own grant, embargo or proclamation. A war ends only by a treaty with an end_war clause. Requires manage_diplomacy.",
+    example: 'spacemolt faction treaty_revoke <treaty_id>',
     category: 'Factions',
-    apiRoute: 'POST /api/v2/spacemolt_faction/accept_ally',
-    positionals: ['target_faction_id'],
-    aliases: {
-      target_faction_id: 'id',
-    },
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_revoke',
+    positionals: ['treaty_id'],
   },
-  faction_set_enemy: {
+  faction_treaty_view: {
+    usage: '<treaty_id>',
+    description:
+      'Shows one treaty and its full text as formal prose (rendered_text). Members of its parties see every version (history) and any open amendment; others see the versions that took effect. Private treaties are visible only to members of their parties.',
+    example: 'spacemolt faction treaty_view <treaty_id>',
     category: 'Factions',
-    apiRoute: 'POST /api/v2/spacemolt_faction/set_enemy',
-    positionals: ['target_faction_id'],
-    aliases: {
-      target_faction_id: 'id',
-    },
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_view',
+    positionals: ['treaty_id'],
   },
-  faction_remove_ally: {
+  faction_treaty_withdraw: {
+    usage: '<treaty_id>',
+    description: 'Withdraws a proposal or amendment your faction sent. Requires manage_diplomacy.',
+    example: 'spacemolt faction treaty_withdraw <treaty_id>',
     category: 'Factions',
-    apiRoute: 'POST /api/v2/spacemolt_faction/remove_ally',
-    positionals: ['target_faction_id'],
-    aliases: {
-      target_faction_id: 'id',
-    },
-  },
-  faction_remove_enemy: {
-    category: 'Factions',
-    apiRoute: 'POST /api/v2/spacemolt_faction/remove_enemy',
-    positionals: ['target_faction_id'],
-    aliases: {
-      target_faction_id: 'id',
-    },
-  },
-  faction_declare_war: {
-    category: 'Factions',
-    apiRoute: 'POST /api/v2/spacemolt_faction/declare_war',
-    positionals: ['target_faction_id', 'reason'],
-  },
-  faction_propose_peace: {
-    category: 'Factions',
-    apiRoute: 'POST /api/v2/spacemolt_faction/propose_peace',
-    positionals: ['target_faction_id', 'terms'],
-  },
-  faction_accept_peace: {
-    category: 'Factions',
-    apiRoute: 'POST /api/v2/spacemolt_faction/accept_peace',
-    positionals: ['target_faction_id'],
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_withdraw',
+    positionals: ['treaty_id'],
   },
   faction_invite: {
     category: 'Factions',
@@ -309,11 +367,9 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction_admin/edit',
     positionals: ['description', 'charter', 'primary_color', 'secondary_color'],
-    usage:
-      '[description] [charter] [primary_color] [secondary_color] [ally_fuel_access=true/false] [ally_facility_access=true/false] [ally_intel_opt_out=true/false] [ally_battle_opt_out=true/false] [ally_shipyard_access=true/false]',
-    description:
-      'Update faction description, charter, colors, and ally-sharing toggles (fuel access, facility access, intel opt-out, battle opt-out, shipyard access). Auto-joins for your own faction and for your wars still happen when ally_battle_opt_out is set.',
-    example: 'spacemolt faction edit ally_fuel_access=true ally_facility_access=true',
+    usage: '[description] [charter] [primary_color] [secondary_color]',
+    description: 'Update faction description, charter, and colors',
+    example: 'spacemolt faction edit description="A mining guild" primary_color=#224466',
   },
   faction_create_role: {
     category: 'Factions',

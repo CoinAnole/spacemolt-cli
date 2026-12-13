@@ -21,6 +21,7 @@ import {
   hasCommandHelpTarget,
   parseCommandSearchQuery,
   printJsonError,
+  removedDiplomacyHelp,
   showCommandExplanation,
   showCommandGroup,
   showCommandGroups,
@@ -362,7 +363,11 @@ function createExplainHandler(
     render(result, options, _client, context) {
       if (!result.found) {
         if (wantsMachineReadableErrorOutput(options)) {
-          printJsonError('unknown_command', `Unknown command: ${result.command}`, context?.writer);
+          printJsonError(
+            'unknown_command',
+            removedDiplomacyHelp(result.command) ?? `Unknown command: ${result.command}`,
+            context?.writer,
+          );
           return 1;
         }
         displayUnknownCommand(
@@ -439,8 +444,11 @@ function createUnknownGroupedActionHandler(
     },
     render(result, options, _client, context) {
       const command = `${result.group} ${result.action}`;
+      const removed = removedDiplomacyHelp(command);
       if (wantsMachineReadableErrorOutput(options)) {
-        printJsonError('unknown_command', `Unknown command: ${command}`, context?.writer);
+        printJsonError('unknown_command', removed ?? `Unknown command: ${command}`, context?.writer);
+      } else if (removed) {
+        writeErrorLine(context, `Error: ${removed}`);
       } else {
         writeErrorLine(context, `Error: Unknown command "${command}"`);
         writeErrorLine(context, `Run "spacemolt help ${result.group}" to list actions.`);
@@ -960,6 +968,15 @@ function createLocalHelpHandler(
         return 0;
       }
       if (result.type === 'helpSearch') {
+        const removed = removedDiplomacyHelp(result.query);
+        if (removed) {
+          if (wantsMachineReadableErrorOutput(options)) {
+            printJsonError('unknown_command', removed, context?.writer);
+            return 1;
+          }
+          displayUnknownCommand(result.query, context?.writer, localOutputOptions(options, context), helpSource);
+          return 1;
+        }
         showCommandSearch(result.query, context?.writer, helpSource, localOutputOptions(options, context));
         return 0;
       }
@@ -972,7 +989,11 @@ function createLocalHelpHandler(
           return 0;
         }
         if (wantsMachineReadableErrorOutput(options)) {
-          printJsonError('unknown_command', `Unknown command: ${result.target}`, context?.writer);
+          printJsonError(
+            'unknown_command',
+            removedDiplomacyHelp(result.target) ?? `Unknown command: ${result.target}`,
+            context?.writer,
+          );
           return 1;
         }
         displayUnknownCommand(

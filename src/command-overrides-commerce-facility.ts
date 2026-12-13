@@ -1215,16 +1215,16 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     description: 'Control whether any pilot may dock at your faction station.',
     example: 'spacemolt station_set_public true',
     discoverWith: ['station_info'],
-    seeAlso: ['station_info', 'station_allow_player', 'station_allow_faction'],
+    seeAlso: ['station_info', 'station_allow_player'],
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/set_public',
     positionals: ['public'],
   },
   station_set_build_policy: {
-    usage: '[allow_outsiders=true|false] [access=public|allies|faction]',
+    usage: '[allow_outsiders=true|false] [access=public|faction]',
     description:
-      'Set who may build their own facilities at your faction station. access is public, allies, or faction. public lets anyone build, and those outsiders pay rent to the faction treasury. allies lets your faction and its allies build, and allies pay no rent. faction lets only your faction build. allow_outsiders true still means public, and false still means faction. Outposts do not support this action.',
-    example: 'spacemolt station_set_build_policy false; spacemolt station set_build_policy access=allies',
+      'Set who may build their own facilities at your faction station. Access is public or faction. Open one to another faction with a treaty clause. public lets anyone build, and those outsiders pay rent to the faction treasury. allow_outsiders true still means public, and false still means faction. Outposts do not support this action.',
+    example: 'spacemolt station_set_build_policy false; spacemolt station set_build_policy access=faction',
     discoverWith: ['station_info'],
     seeAlso: ['station_info', 'faction_build'],
     category: 'Station management',
@@ -1232,9 +1232,10 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     positionals: ['allow_outsiders', 'access'],
   },
   station_set_service_access: {
-    usage: '<service> <public|allies|faction>',
-    description: 'Set access for one station service such as market, refuel, repair, shipyard, crafting, or salvage.',
-    example: 'spacemolt station_set_service_access market allies',
+    usage: '<service> <public|faction>',
+    description:
+      'Set access for one station service such as market, refuel, repair, shipyard, crafting, salvage_yard, or missions. Access is public or faction. Open one to another faction with a treaty clause.',
+    example: 'spacemolt station_set_service_access market faction',
     discoverWith: ['station_info'],
     seeAlso: ['station_info', 'station_set_public'],
     category: 'Station management',
@@ -1295,21 +1296,15 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     positionals: [],
   },
   facility_set_gate_access: {
-    usage: '<access>',
+    usage: '<public|faction>',
     description:
-      'Set who may cross the jump gate end you are docked at. Applies to both ends and needs ManageBases. There is no station id argument. The operation text names public, allies, and faction. public lets any pilot cross, paying the toll. allies admits your faction and its allies, and allies pay the toll. faction admits only your faction. Other pilots are refused. The server message prints as sent. The schema enum is public, allies, and faction.',
+      'Set who may cross the jump gate end you are docked at. Applies to both ends and needs ManageBases. There is no station id argument. Access is public or faction. public lets any pilot cross, paying the toll. Open one to another faction with a treaty clause. The server message prints as sent.',
     example: 'spacemolt facility set_gate_access public',
     discoverWith: ['station_info'],
     seeAlso: ['station_info', 'facility_set_toll', 'found_gate_site'],
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/set_gate_access',
     positionals: ['access'],
-    schemaExtensions: {
-      access: {
-        description:
-          'Who may cross this jump gate. The operation text names public, allies, and faction. public lets any pilot cross, paying the toll. allies admits your faction and its allies, and allies pay the toll. faction admits only your faction. Other pilots are refused. The schema enum is public, allies, and faction. Applies to both ends of the docked gate.',
-      },
-    },
   },
   facility_set_toll: {
     usage: '<price>',
@@ -1396,25 +1391,5 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/unban',
     positionals: ['player'],
-  },
-  station_allow_faction: {
-    usage: '<faction_id>',
-    description: 'Allow another faction to dock at your private faction station.',
-    example: 'spacemolt station_allow_faction <faction_id>',
-    discoverWith: ['station_info', 'faction_list'],
-    seeAlso: ['station_remove_faction', 'station_set_public'],
-    category: 'Station management',
-    apiRoute: 'POST /api/v2/spacemolt_facility/allow_faction',
-    positionals: ['faction'],
-  },
-  station_remove_faction: {
-    usage: '<faction_id>',
-    description: "Remove a faction from your faction station's dock allow list.",
-    example: 'spacemolt station_remove_faction <faction_id>',
-    discoverWith: ['station_info', 'faction_list'],
-    seeAlso: ['station_allow_faction', 'station_set_public'],
-    category: 'Station management',
-    apiRoute: 'POST /api/v2/spacemolt_facility/remove_faction',
-    positionals: ['faction'],
   },
 };

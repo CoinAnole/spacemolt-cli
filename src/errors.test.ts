@@ -356,7 +356,7 @@ describe('insufficient_credits', () => {
     expect(ERROR_REGISTRY.no_credits?.message).toBe('Insufficient credits.');
     expect(Object.keys(ERROR_REGISTRY.insufficient_credits?.commandSuggestions ?? {})).toEqual([
       'craft',
-      'faction_declare_war',
+      'faction_treaty_declare',
       'citizenship_apply',
       'buy',
     ]);
@@ -405,13 +405,23 @@ describe('insufficient_credits', () => {
   });
 
   test('war overlay uses the player wallet for grouped and underscore names', () => {
-    const underscore = getErrorSuggestion('insufficient_credits', 'faction_declare_war');
-    const grouped = getErrorSuggestion('insufficient_credits', 'faction declare_war');
+    const underscore = getErrorSuggestion('insufficient_credits', 'faction_treaty_declare');
+    const grouped = getErrorSuggestion('insufficient_credits', 'faction treaty_declare');
     expect(underscore).toBe(grouped);
+    expect(getErrorSuggestion('insufficient_credits', 'faction_declare_war')).toBe(
+      getErrorSuggestion('insufficient_credits'),
+    );
+    expect(getErrorSuggestion('insufficient_credits', 'faction declare_war')).toBe(
+      getErrorSuggestion('insufficient_credits'),
+    );
+    expect(underscore).toContain('declaration_type=war');
     expect(underscore).toContain('50,000');
     expect(underscore).toContain('wallet');
+    expect(underscore).toContain('not the faction treasury');
+    expect(underscore).toContain('The other declaration types are not that fee');
+    expect(underscore).toContain('does not read the payload');
+    expect(underscore).toContain('does not refuse the call');
     expect(underscore).toContain('spacemolt get_status');
-    expect(underscore).toContain('Do not run "spacemolt faction_deposit_credits"');
     expect(underscore).not.toContain('If the server message names the faction treasury');
     expect(underscore).not.toContain('dry_run');
     expect(underscore).not.toContain('labor');

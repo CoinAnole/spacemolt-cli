@@ -2130,6 +2130,27 @@ describe('local command handlers', () => {
     expect(output).not.toContain('spacemolt help market');
   });
 
+  test('removed diplomacy names do not dispatch and say treaty commands replaced them', async () => {
+    const removed =
+      'The alliance, enemy, peace, and war commands, and station_allow_faction / station_remove_faction, are gone. Diplomacy is faction treaty_*.';
+    for (const args of [
+      ['faction', 'propose_ally', 'NOVA'],
+      ['station', 'allow_faction', 'NOVA'],
+      ['faction_declare_war', 'NOVA'],
+      ['help', 'faction', 'accept_peace'],
+    ]) {
+      const handler = resolveHandler(args, options);
+      expect(handler?.requiresNetwork, args.join(' ')).not.toBe(true);
+      const capture = captureContext();
+      const exitCode = await runInvocation(args, undefined, capture.context);
+      expect(exitCode, args.join(' ')).toBe(1);
+      expect(capture.stderr.join('\n'), args.join(' ')).toContain(removed);
+      expect(capture.stdout.join('\n'), args.join(' ')).not.toContain('/propose_ally');
+      expect(capture.stdout.join('\n'), args.join(' ')).not.toContain('/allow_faction');
+      expect(capture.stdout.join('\n'), args.join(' ')).not.toContain('/declare_war');
+    }
+  });
+
   test('help with unknown terms searches local commands', async () => {
     const handler = resolveHandler(['help', 'faction', 'facility'], options);
 

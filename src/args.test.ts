@@ -474,7 +474,6 @@ describe('normalizeParsedPayload', () => {
     expect(normalizeInternalPayload('faction_personnel', { action: 'status' })).toEqual({
       personnel_action: 'status',
     });
-    expect(normalizeInternalPayload('faction_propose_ally', { target_faction_id: 'fac_1' })).toEqual({ id: 'fac_1' });
     expect(normalizeInternalPayload('treat_personnel', { target: 'ally' })).toEqual({ id: 'ally' });
     expect(normalizeParsedPayload('treat_personnel', { target: 'ally' })).toEqual({ id: 'ally' });
     expect(normalizeInternalPayload('transfer_personnel', { target: 'ally' })).toEqual({ id: 'ally' });
@@ -493,8 +492,6 @@ describe('normalizeParsedPayload', () => {
       id: 'ally',
       fit_crew: '2',
     });
-    expect(normalizeInternalPayload('faction_accept_ally', { target_faction_id: 'fac_1' })).toEqual({ id: 'fac_1' });
-    expect(normalizeInternalPayload('faction_remove_ally', { target_faction_id: 'fac_1' })).toEqual({ id: 'fac_1' });
     expect(normalizeInternalPayload('faction_accept_invite', { faction_id: 'fac_1' })).toEqual({ id: 'fac_1' });
     expect(normalizeInternalPayload('faction_withdraw_invite', { player_id: 'PlayerName' })).toEqual({
       id: 'PlayerName',
@@ -1439,7 +1436,7 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       name: 'Long Reach',
       far_system: 'vega',
     });
-    expect(parseInternalOk(['facility_set_gate_access', 'allies']).payload).toEqual({ access: 'allies' });
+    expect(parseInternalOk(['facility_set_gate_access', 'faction']).payload).toEqual({ access: 'faction' });
     expect(
       convertInternalPayloadTypes(parseInternalOk(['facility_set_toll', '0']).payload, 'facility_set_toll'),
     ).toEqual({ price: 0 });
@@ -1448,8 +1445,13 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     ).toEqual({ price: 1000001 });
     expect(validatePayloadAgainstSchema('facility_set_toll', { price: 1000001 }, internalCommandRegistry)).toEqual([]);
     expect(
-      validatePayloadAgainstSchema('facility_set_gate_access', { access: 'allies' }, internalCommandRegistry),
+      validatePayloadAgainstSchema('facility_set_gate_access', { access: 'faction' }, internalCommandRegistry),
     ).toEqual([]);
+    expect(
+      validatePayloadAgainstSchema('facility_set_gate_access', { access: 'allies' }, internalCommandRegistry).map(
+        (error) => error.code,
+      ),
+    ).toEqual(['invalid_enum']);
     expect(validatePayloadAgainstSchema('found_gate_site', { name: 'Long Reach', far_system: 'vega' })).toEqual([]);
     expect(parseOk(['dismantle_outpost']).payload).toEqual({});
     expect(parseOk(['buy_ship_license', 'solarian_frigate']).payload).toEqual({
@@ -1522,9 +1524,9 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     ).toEqual({
       allow_outsiders: false,
     });
-    expect(parseInternalOk(['station_set_service_access', 'market', 'allies']).payload).toEqual({
+    expect(parseInternalOk(['station_set_service_access', 'market', 'faction']).payload).toEqual({
       service: 'market',
-      access: 'allies',
+      access: 'faction',
     });
     expect(
       convertInternalPayloadTypes(parseInternalOk(['station_set_market_fee', '7']).payload, 'station_set_market_fee'),
@@ -1559,8 +1561,6 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(parseInternalOk(['station_remove_player', 'pilot-1']).payload).toEqual({ player: 'pilot-1' });
     expect(parseInternalOk(['station_ban', 'pilot-1']).payload).toEqual({ player: 'pilot-1' });
     expect(parseInternalOk(['station_unban', 'pilot-1']).payload).toEqual({ player: 'pilot-1' });
-    expect(parseInternalOk(['station_allow_faction', 'faction-1']).payload).toEqual({ faction: 'faction-1' });
-    expect(parseInternalOk(['station_remove_faction', 'faction-1']).payload).toEqual({ faction: 'faction-1' });
   });
 
   test('station set_build_policy keeps allow_outsiders first and sends access', () => {
@@ -1572,26 +1572,26 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     ).toEqual({
       allow_outsiders: false,
     });
-    expect(parseInternalOk(['station_set_build_policy', 'access=allies']).payload).toEqual({
-      access: 'allies',
+    expect(parseInternalOk(['station_set_build_policy', 'access=faction']).payload).toEqual({
+      access: 'faction',
     });
     expect(
       convertInternalPayloadTypes(
-        parseInternalOk(['station_set_build_policy', 'false', 'allies']).payload,
+        parseInternalOk(['station_set_build_policy', 'false', 'faction']).payload,
         'station_set_build_policy',
       ),
     ).toEqual({
       allow_outsiders: false,
-      access: 'allies',
+      access: 'faction',
     });
     expect(
       convertInternalPayloadTypes(
-        parseInternalOk(['station_set_build_policy', 'access=allies', 'false']).payload,
+        parseInternalOk(['station_set_build_policy', 'access=faction', 'false']).payload,
         'station_set_build_policy',
       ),
     ).toEqual({
       allow_outsiders: false,
-      access: 'allies',
+      access: 'faction',
     });
     expect(
       convertInternalPayloadTypes(
@@ -1613,7 +1613,7 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
         code: 'invalid_enum',
       }),
     ]);
-    expect(invalid.errors[0]?.message).toContain('public, allies, faction');
+    expect(invalid.errors[0]?.message).toContain('public, faction');
   });
 
   test('station set_contraband sends one id, a comma list, or [] as a JSON array', () => {
@@ -2191,10 +2191,12 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(normalizeInternalPayload('wreck_loot', salvage.payload).module_id).toBeUndefined();
   });
 
-  test('faction_declare_war with reason', () => {
-    const { payload } = parseInternalOk(['faction_declare_war', 'faction_xyz', 'territorial dispute']);
+  test('faction treaty_declare keeps declaration_type and does not rename the faction id', () => {
+    const { payload } = parseInternalOk(['faction_treaty_declare', 'war', 'faction_xyz', 'reason=territorial dispute']);
+    expect(payload.declaration_type).toBe('war');
     expect(payload.target_faction_id).toBe('faction_xyz');
     expect(payload.reason).toBe('territorial dispute');
+    expect(payload.id).toBeUndefined();
   });
 
   test('faction_create_role with permissions', () => {
@@ -2581,8 +2583,8 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(parseOk(['scrap_ship', 'ship_1']).payload.ship_id).toBe('ship_1');
     expect(parseInternalOk(['faction_personnel', 'status']).payload.personnel_action).toBe('status');
     expect(parseInternalOk(['faction_personnel', 'action=status']).payload.action).toBe('status');
-    expect(parseInternalOk(['faction_propose_ally', 'NOVA']).payload.target_faction_id).toBe('NOVA');
-    expect(parseInternalOk(['faction_accept_ally', 'NOVA']).payload.target_faction_id).toBe('NOVA');
+    expect(parseInternalOk(['faction_treaty_propose', 'NOVA']).payload.target_faction_id).toBe('NOVA');
+    expect(parseInternalOk(['faction_treaty_public', 'NOVA']).payload.target_faction_id).toBe('NOVA');
     expect(parseInternalOk(['faction_accept_invite', 'fac_1']).payload.faction_id).toBe('fac_1');
     expect(parseInternalOk(['faction_withdraw_invite', 'PlayerName']).payload.player_id).toBe('PlayerName');
   });

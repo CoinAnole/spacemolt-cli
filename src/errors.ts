@@ -321,8 +321,8 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     commandSuggestions: {
       craft:
         'Credits (labor or a rental fee) blocked this craft, not missing recipe inputs. Do not deposit items unless the error code is missing_materials or missing_faction_materials. If the server message names the faction treasury, fund it with "spacemolt faction_deposit_credits"; otherwise check "spacemolt get_status" for your wallet. Quote first with "spacemolt craft … dry_run=true". preset=cheap picks the lowest fee you would actually pay (own and faction facilities are free to you); preset=prefer_own keeps ownership-order routing and still rents a public facility when no own/faction/ally venue can run the job.',
-      faction_declare_war:
-        'Declaring war costs 50,000 credits from your wallet, not the faction treasury. Check "spacemolt get_status" for your credits. Earn credits, then retry, or do not declare. Do not run "spacemolt faction_deposit_credits" — that moves credits out of the wallet that is short.',
+      faction_treaty_declare:
+        'A declaration_type=war costs 50,000 credits from your wallet, not the faction treasury. The other declaration types are not that fee. The client does not read the payload to hide this sentence, and it does not refuse the call. Check "spacemolt get_status" for your credits.',
       citizenship_apply:
         'Applying for citizenship deducts the fee from your player wallet (you must hold the minimum balance plus the fee). Check "spacemolt get_status" for your credits. Do not run "spacemolt faction_deposit_credits" — that moves credits out of the wallet that is short.',
       buy: 'Not enough credits for this buy. The server message includes the price, the tax, and your balance. Check "spacemolt get_status" for your wallet.',

@@ -3025,7 +3025,8 @@ describe('help output branches', () => {
     expect(fields).toContain('limit');
     expect(fields).toContain('offset');
     expect(fields).toContain('source_faction_id');
-    expect(fields).toContain('ally_intel_opt_out');
+    expect(fields).toContain('trade_intel_sharing treaty clause');
+    expect(fields).not.toContain('ally_intel_opt_out');
     expect(fields).toContain('base_id');
     expect(fields).toContain('item_id');
     expect(fields).toContain('station_name');
@@ -4599,6 +4600,40 @@ describe('help output branches', () => {
     expect(unknown.stderr.join('\n')).toContain('Unknown command "ship_faction_personnel"');
   });
 
+  test('help for a removed diplomacy name says those commands are gone', () => {
+    const removed =
+      'The alliance, enemy, peace, and war commands, and station_allow_faction / station_remove_faction, are gone. Diplomacy is faction treaty_*.';
+    for (const name of [
+      'faction_propose_ally',
+      'faction declare_war',
+      'faction accept_peace',
+      'station_allow_faction',
+      'station remove_faction',
+    ]) {
+      const capture = captureWriter();
+      displayUnknownCommand(name, capture.writer, { plain: true });
+      const output = capture.stderr.join('\n');
+      expect(output, name).toContain(removed);
+      expect(output, name).not.toContain('Did you mean');
+      expect(output, name).not.toContain('command_replaced');
+    }
+
+    const full = captureWriter();
+    showFullHelp(full.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
+    const help = full.stdout.join('\n');
+    const factionIndex = help.indexOf('\n  Faction:');
+    const factionIntelIndex = help.indexOf('Faction Intel & Trade:');
+    const factionSection = help.slice(factionIndex, factionIntelIndex);
+    expect(factionSection).toContain('faction treaty_propose <target_faction_id> clauses=JSON');
+    expect(factionSection).toContain('faction treaty_declare <declaration_type>');
+    expect(factionSection).toContain('faction treaty_amend <treaty_id>');
+    expect(factionSection).toContain('faction edit [description=.. charter=.. primary_color=.. secondary_color=..]');
+    expect(factionSection).not.toContain('propose_ally');
+    expect(factionSection).not.toContain('declare_war');
+    expect(factionSection).not.toContain('accept_peace');
+    expect(factionSection).not.toContain('ally_fuel_access');
+  });
+
   test('displayUnknownCommand points executable command groups to group help', () => {
     const capture = captureWriter();
 
@@ -4793,10 +4828,10 @@ describe('help output branches', () => {
     expect(output).not.toContain('job stayed');
   });
 
-  test('displayError gives insufficient_credits a war overlay on faction declare_war', () => {
+  test('displayError gives insufficient_credits a war overlay on faction treaty_declare', () => {
     const grouped = captureWriter();
     displayError(
-      'faction declare_war',
+      'faction treaty_declare',
       { code: 'insufficient_credits', message: 'Insufficient credits.' },
       { context: displayErrorContext(grouped.writer) },
     );
@@ -4804,10 +4839,14 @@ describe('help output branches', () => {
     const groupedOutput = grouped.stderr.join('\n');
     expect(groupedOutput).toContain('Error [insufficient_credits]');
     expect(groupedOutput).toContain('Suggestion:');
+    expect(groupedOutput).toContain('declaration_type=war');
     expect(groupedOutput).toContain('50,000');
     expect(groupedOutput).toContain('wallet');
+    expect(groupedOutput).toContain('not the faction treasury');
+    expect(groupedOutput).toContain('The other declaration types are not that fee');
+    expect(groupedOutput).toContain('does not read the payload');
+    expect(groupedOutput).toContain('does not refuse the call');
     expect(groupedOutput).toContain('spacemolt get_status');
-    expect(groupedOutput).toContain('Do not run "spacemolt faction_deposit_credits"');
     expect(groupedOutput).not.toContain('If the server message names the faction treasury');
     expect(groupedOutput).not.toContain('dry_run');
     expect(groupedOutput).not.toContain('labor');
@@ -4815,13 +4854,23 @@ describe('help output branches', () => {
 
     const flat = captureWriter();
     displayError(
-      'faction_declare_war',
+      'faction_treaty_declare',
       { code: 'insufficient_credits', message: 'Insufficient credits.' },
       { context: displayErrorContext(flat.writer) },
     );
     const groupedSuggestion = grouped.stderr.find((line) => line.includes('Suggestion:'));
     const flatSuggestion = flat.stderr.find((line) => line.includes('Suggestion:'));
     expect(groupedSuggestion).toBe(flatSuggestion);
+
+    const removed = captureWriter();
+    displayError(
+      'faction declare_war',
+      { code: 'insufficient_credits', message: 'Insufficient credits.' },
+      { context: displayErrorContext(removed.writer) },
+    );
+    const removedSuggestion = removed.stderr.find((line) => line.includes('Suggestion:')) ?? '';
+    expect(removedSuggestion).not.toContain('50,000');
+    expect(removedSuggestion).toContain('If the server message names the faction treasury');
   });
 
   test('displayError gives insufficient_credits a citizenship overlay on citizenship apply', () => {

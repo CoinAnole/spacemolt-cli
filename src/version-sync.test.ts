@@ -85,6 +85,17 @@ describe('client.ts source integrity', () => {
       'repair_module',
       // gameserver 0.686.0 removed the disabled POST /api/v2/agentlogs endpoint
       'agentlogs',
+      // gameserver 0.775.0 replaced alliance, enemy, peace, and war routes with treaties
+      'faction_propose_ally',
+      'faction_accept_ally',
+      'faction_set_enemy',
+      'faction_remove_ally',
+      'faction_remove_enemy',
+      'faction_declare_war',
+      'faction_propose_peace',
+      'faction_accept_peace',
+      'station_allow_faction',
+      'station_remove_faction',
     ];
     for (const cmd of removedCommands) {
       expect(COMMANDS[cmd]).toBeUndefined();

@@ -11,7 +11,7 @@ import { buildCommandRegistrySnapshot, type CommandRegistrySnapshot } from './co
 import { GENERATED_API_GAMESERVER_VERSION, GENERATED_API_ROUTES } from './generated/api-commands.ts';
 import type { GlobalOptionParseError } from './global-options.ts';
 import { applyGlobalOptions, parseGlobalOptions } from './global-options.ts';
-import { displayUnknownCommand, printJsonError } from './help.ts';
+import { displayUnknownCommand, printJsonError, removedDiplomacyHelp } from './help.ts';
 import {
   defaultOpenApiCacheDir,
   loadCachedGeneratedRoutes,
@@ -382,7 +382,11 @@ function renderUnknownCommand(
 ): number {
   const commandName = invocation.args[0] || 'help';
   if (wantsMachineReadableErrorOutput(invocation.options)) {
-    printJsonError('unknown_command', `Unknown command: ${commandName}`, context.writer);
+    printJsonError(
+      'unknown_command',
+      removedDiplomacyHelp(commandName) ?? `Unknown command: ${commandName}`,
+      context.writer,
+    );
   } else {
     displayUnknownCommand(commandName, context.writer, { plain: outputFromContext(context).plain }, commandRegistry);
   }

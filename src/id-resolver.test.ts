@@ -1471,7 +1471,7 @@ describe('cached ID payload resolver', () => {
     });
   });
 
-  test('resolves faction diplomacy targets from cached faction tags after alias normalization', () => {
+  test('resolves treaty target faction tags from the cache without renaming the field', () => {
     const sessionPath = useTempSession();
     fs.writeFileSync(
       getIdCachePath(sessionPath),
@@ -1490,13 +1490,16 @@ describe('cached ID payload resolver', () => {
     );
 
     const prepared = prepareInternalPayload(
-      'faction_declare_war',
-      { target_faction_id: 'smc' },
+      'faction_treaty_declare',
+      { declaration_type: 'war', target_faction_id: 'smc' },
       options(),
       sessionPath,
     );
 
-    expect(prepared).toEqual({ type: 'payload', payload: { id: 'faction-smc' } });
+    expect(prepared).toEqual({
+      type: 'payload',
+      payload: { declaration_type: 'war', target_faction_id: 'faction-smc' },
+    });
   });
 
   test('resolves drone soft-prefix and wreck exact-name IDs from cache', () => {

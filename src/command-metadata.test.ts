@@ -4387,7 +4387,8 @@ describe('command metadata', () => {
     const help = captureHelp('faction query_trade_intel');
     expect(help).toContain(description);
     expect(help).toContain(usage);
-    expect(help).toContain('ally_intel_opt_out');
+    expect(help).toContain('trade_intel_sharing treaty clause');
+    expect(help).not.toContain('ally_intel_opt_out');
     expect(CURATED_COMMAND_DESCRIPTIONS.faction_submit_trade_intel).toBe(
       'Submit market price observations to your faction trade ledger.',
     );
@@ -4850,7 +4851,8 @@ describe('command metadata', () => {
     }
 
     const factionEdit = captureHelp('faction edit');
-    expect(factionEdit).toContain('ally_facility_access');
+    expect(factionEdit).not.toContain('ally_facility_access');
+    expect(factionEdit).toContain('description, charter, and colors');
     expect(factionEdit).not.toContain('Ally Facilities');
   });
 
@@ -4932,23 +4934,24 @@ describe('command metadata', () => {
     ]);
     expect(config?.args).toEqual(['allow_outsiders', 'access']);
     expect(config?.required).toBeUndefined();
-    expect(config?.usage).toBe('[allow_outsiders=true|false] [access=public|allies|faction]');
+    expect(config?.usage).toBe('[allow_outsiders=true|false] [access=public|faction]');
     expect(config?.example).toContain('spacemolt station_set_build_policy false');
-    expect(config?.example).toContain('spacemolt station set_build_policy access=allies');
+    expect(config?.example).toContain('spacemolt station set_build_policy access=faction');
     expect(config?.example).not.toContain('access=public');
     expect(config?.example).not.toContain('allow_outsiders=false');
     expect(config?.example).not.toContain('{"access":"public","allow_outsiders":false}');
-    expect(config?.schema?.access?.enum).toEqual(['public', 'allies', 'faction']);
+    expect(config?.schema?.access?.enum).toEqual(['public', 'faction']);
     expect(config?.schema?.access?.enum).toEqual(generatedAccess?.enum);
     expect(config?.schema?.access?.description).toBe(generatedAccess?.description);
+    expect(config?.schema?.access?.description).toContain('Open one to another faction with a treaty clause.');
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.station_set_build_policy?.schemaExtensions).toBeUndefined();
     const help = captureHelp('station set_build_policy');
     expect(help).toContain('allow_outsiders');
-    expect(help).toContain(
-      'spacemolt station set_build_policy [allow_outsiders=true|false] [access=public|allies|faction]',
-    );
-    expect(help).toContain('access (public|allies|faction)');
-    expect(help).toContain('spacemolt station set_build_policy access=allies');
+    expect(help).toContain('spacemolt station set_build_policy [allow_outsiders=true|false] [access=public|faction]');
+    expect(help).toContain('access (public|faction)');
+    expect(help).toContain('spacemolt station set_build_policy access=faction');
+    expect(help).toContain('Open one to another faction with a treaty clause.');
+    expect(help).not.toContain('allies');
     expect(help).not.toContain('<allow_outsiders=true|false>');
     const absent = [
       'clears unpaid rent',
@@ -4962,8 +4965,8 @@ describe('command metadata', () => {
       '0.618.2',
     ];
     const phrases = [
-      'public, allies, or faction',
-      'allies pay no rent',
+      'public or faction',
+      'Open one to another faction with a treaty clause',
       'outsiders pay rent to the faction treasury',
       'public lets anyone build',
       'allow_outsiders true still means public',
@@ -5382,22 +5385,22 @@ describe('command metadata', () => {
       method: 'POST',
     });
     expect(getArgNames(access ?? {})).toEqual(['access']);
-    expect(access?.schema?.access?.enum).toEqual(['public', 'allies', 'faction']);
+    expect(access?.schema?.access?.enum).toEqual(['public', 'faction']);
     expect(access?.schema?.station_id).toBeUndefined();
-    expect(access?.description).toContain('operation text names public, allies, and faction');
+    expect(access?.description).toContain('public or faction');
     expect(access?.description).toContain('public lets any pilot cross, paying the toll');
-    expect(access?.description).toContain('allies admits your faction and its allies, and allies pay the toll');
-    expect(access?.description).toContain('faction admits only your faction');
-    expect(access?.description).toContain('Other pilots are refused');
+    expect(access?.description).toContain('Open one to another faction with a treaty clause');
     expect(access?.description).toContain('The server message prints as sent');
-    expect(access?.description).toContain('schema enum is public, allies, and faction');
     expect(access?.description).toContain('no station id argument');
-    expect(access?.schema?.access?.description).toContain('operation text names public, allies, and faction');
+    expect(access?.description).not.toContain('allies');
+    expect(access?.description).not.toContain('gate_access treaty');
+    expect(access?.schema?.access?.description).toContain('public or faction');
+    expect(access?.schema?.access?.description).toContain('Open one to another faction with a treaty clause.');
     expect(access?.description).not.toContain('`');
     const accessHelp = captureHelp('facility set_gate_access');
-    expect(accessHelp).toContain('access (public|allies|faction)');
-    expect(accessHelp).toContain('operation text names public, allies, and faction');
-    expect(accessHelp).toContain('allies pay the toll');
+    expect(accessHelp).toContain('access (public|faction)');
+    expect(accessHelp).toContain('Open one to another faction with a treaty clause');
+    expect(accessHelp).not.toContain('allies');
     expect(accessHelp).not.toContain('station_id');
 
     const toll = COMMANDS.facility_set_toll;
@@ -6277,43 +6280,39 @@ describe('command metadata', () => {
     expect(help).toContain('docked');
   });
 
-  test('faction_edit help documents ally access toggles', () => {
+  test('faction edit help keeps description, charter, and colors only', () => {
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions.edit?.config;
-    expect(config?.usage).toContain('ally_fuel_access=true/false');
-    expect(config?.usage).toContain('ally_facility_access=true/false');
-    expect(config?.usage).toContain('ally_intel_opt_out=true/false');
-    expect(config?.usage).toContain('ally_battle_opt_out=true/false');
-    expect(config?.usage).toContain('ally_shipyard_access=true/false');
-    expect(config?.description).toContain('shipyard access');
-    expect(config?.description).toContain('ally-sharing toggles');
-    expect(config?.description).toContain('fuel access');
-    expect(config?.description).toContain('facility access');
-    expect(config?.description).toContain('intel opt-out');
-    expect(config?.description).toContain('battle opt-out');
-    expect(config?.description).toContain(
-      'Auto-joins for your own faction and for your wars still happen when ally_battle_opt_out is set.',
-    );
-    expect(config?.example).toContain('ally_fuel_access=true');
+    expect(config?.usage).toBe('[description] [charter] [primary_color] [secondary_color]');
+    expect(config?.description).toBe('Update faction description, charter, and colors');
+    expect(config?.example).toContain('description=');
+    expect(config?.example).toContain('primary_color=');
+    for (const toggle of [
+      'ally_fuel_access',
+      'ally_facility_access',
+      'ally_intel_opt_out',
+      'ally_battle_opt_out',
+      'ally_shipyard_access',
+    ]) {
+      expect(config?.usage).not.toContain(toggle);
+      expect(config?.description).not.toContain(toggle);
+      expect(config?.example).not.toContain(toggle);
+      expect(config?.schema?.[toggle]).toBeUndefined();
+    }
+    expect(Object.keys(config?.schema ?? {}).sort()).toEqual([
+      'charter',
+      'description',
+      'primary_color',
+      'secondary_color',
+    ]);
 
     const help = captureHelp('faction edit');
-    expect(help).toContain('ally_fuel_access=true/false');
-    expect(help).toContain('ally_facility_access=true/false');
-    expect(help).toContain('ally_intel_opt_out=true/false');
-    expect(help).toContain('ally_battle_opt_out=true/false');
-    expect(help).toContain('ally_shipyard_access=true/false');
-    expect(help).toContain(
-      'Auto-joins for your own faction and for your wars still happen when ally_battle_opt_out is set.',
-    );
-    const fieldsAt = help.indexOf('Fields:');
-    expect(fieldsAt).toBeGreaterThan(-1);
-    const fields = help.slice(fieldsAt);
-    expect(fields).toContain(
-      "True to keep your members out of battles they would auto-join on an ally's behalf. They can still join with battle action=engage (default false → members auto-join to help allies).",
-    );
-    expect(fields).not.toContain('Auto-joins for your own faction');
-    expect(fields).toContain(
-      "True to let allied faction members commission ships at your faction's station shipyards under your ship licenses. They supply the build materials from their own faction storage at the station and pay labor and royalty from their own treasury. Mobile bases stay members-only (default false → only your members build here).",
-    );
+    expect(help).toContain('[description] [charter] [primary_color] [secondary_color]');
+    expect(help).toContain('Update faction description, charter, and colors');
+    expect(help).not.toContain('ally_fuel_access');
+    expect(help).not.toContain('ally_facility_access');
+    expect(help).not.toContain('ally_intel_opt_out');
+    expect(help).not.toContain('ally_battle_opt_out');
+    expect(help).not.toContain('ally_shipyard_access');
   });
 
   test('facility production commands have curated routes and help', () => {

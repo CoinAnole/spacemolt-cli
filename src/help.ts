@@ -620,6 +620,28 @@ function printNextSteps(command: string, missingArg?: string, writer?: CliWriter
   );
 }
 
+const REMOVED_DIPLOMACY_COMMANDS = new Set([
+  'faction_propose_ally',
+  'faction_accept_ally',
+  'faction_set_enemy',
+  'faction_remove_ally',
+  'faction_remove_enemy',
+  'faction_declare_war',
+  'faction_propose_peace',
+  'faction_accept_peace',
+  'station_allow_faction',
+  'station_remove_faction',
+]);
+
+export const REMOVED_DIPLOMACY_HELP =
+  'The alliance, enemy, peace, and war commands, and station_allow_faction / station_remove_faction, are gone. Diplomacy is faction treaty_*.';
+
+export function removedDiplomacyHelp(command: string | undefined): string | undefined {
+  if (!command) return undefined;
+  const key = command.trim().replace(/\s+/g, '_');
+  return REMOVED_DIPLOMACY_COMMANDS.has(key) ? REMOVED_DIPLOMACY_HELP : undefined;
+}
+
 export function displayUnknownCommand(
   command: string,
   writer?: CliWriter,
@@ -628,6 +650,11 @@ export function displayUnknownCommand(
 ): void {
   const writeErr = err(writer);
   const colors = colorsForPlain(Boolean(options?.plain));
+  const removed = removedDiplomacyHelp(command);
+  if (removed) {
+    writeErr(`${colors.red}Error:${colors.reset} ${removed}`);
+    return;
+  }
   writeErr(`${colors.red}Error:${colors.reset} Unknown command "${command}"`);
 
   const executableGroup = commandGroup(commandHelpGroups(commands), command);
@@ -1202,7 +1229,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     facility job_cancel <job|job_ids=JSON>     Cancel queued production
     facility job_reorder <facility> <job> <pos>  Reorder queued production
     facility set_access <facility> <public|private>  Open or close rental access
-    facility set_gate_access <access>  Set who may cross the docked jump gate
+    facility set_gate_access <public|faction>  Set who may cross the docked jump gate
     facility set_toll <price>  Set the outside-pilot toll on the docked jump gate
     facility set_output_price <facility> <price>  Set renter output pricing (0=free)
     facility list_for_sale <id> <price>  List a facility for sale
@@ -1260,14 +1287,19 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction invite <player>           Invite player (requires invite permission)
     faction kick <player>             Kick member (requires kick permission)
     faction promote <player> <role>   Promote/demote (recruit/member/officer/leader)
-    faction propose_ally <faction_id>  Propose alliance
-    faction accept_ally <faction_id>  Accept alliance proposal
-    faction set_enemy <faction_id>     Mark as enemy
-    faction remove_ally <faction_id>  Remove ally
-    faction remove_enemy <faction_id>  Remove enemy
-    faction declare_war <faction_id> [reason=..]  Declare war
-    faction propose_peace <faction_id> [terms=..]  Offer peace
-    faction accept_peace <faction_id>  Accept peace
+    faction treaty_accept <treaty_id> [confirm_wars=true/false]  Sign a proposal or accept an amendment
+    faction treaty_amend <treaty_id> [clauses=JSON]  Change an active treaty or your declaration
+    faction treaty_cancel <treaty_id>  End an active treaty
+    faction treaty_counter <treaty_id> clauses=JSON  Counter a proposal or amendment
+    faction treaty_declare <declaration_type> [target_faction_id=...]  War, grant, embargo, or proclamation
+    faction treaty_decline <treaty_id>  Refuse a proposal or amendment
+    faction treaty_help                 Clause types and fields
+    faction treaty_list                 Your treaties, proposals, and declarations
+    faction treaty_propose <target_faction_id> clauses=JSON  Propose a treaty
+    faction treaty_public <target_faction_id>  Another faction's public treaties
+    faction treaty_revoke <treaty_id>   End your grant, embargo, or proclamation
+    faction treaty_view <treaty_id>     One treaty
+    faction treaty_withdraw <treaty_id>  Withdraw a proposal or amendment you sent
     faction create_role <name> <priority> [permissions=..]  Custom role
     faction edit_role <role_id> [name=.. permissions=..]  Edit role
     faction delete_role <role_id>      Delete custom role

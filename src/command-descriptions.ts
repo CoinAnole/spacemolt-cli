@@ -71,19 +71,17 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   market_estimate_purchase:
     'Preview what buying would cost without executing. The response returns sales_tax and sales_tax_rate_bps. At a pirate stronghold or a player station those values are the station market fee. The client does not rename the label and does not add a market-fee line.',
   faction_accept_invite: 'Accept a faction invitation.',
-  faction_accept_peace: 'Accept a peace proposal',
   faction_cancel_mission: 'Cancel a posted faction mission and refund escrowed rewards',
   faction_create: 'Create a new faction',
   faction_create_buy_order: 'Create a buy order on behalf of your faction. There is no listing fee.',
   faction_create_role: 'Create a custom faction role',
   faction_create_sell_order: 'Create a sell order on behalf of your faction. There is no listing fee.',
-  faction_declare_war: 'Declare war on another faction',
   faction_decline_invite: 'Decline a faction invitation',
   faction_delete_role: 'Delete a custom faction role',
   faction_delete_room: 'Delete a room from your faction common space.',
   faction_deposit_credits:
     'Transfer credits from your wallet to the faction treasury. Faction treasury credits (item_id=credits) never auto-dock and work anywhere, including in space.',
-  faction_edit: 'Update faction description, charter, colors, and ally-sharing toggles',
+  faction_edit: 'Update faction description, charter, and colors',
   faction_edit_role: 'Edit a custom faction role',
   faction_facility_list:
     'List faction facilities at the current station, including status (active, damaged, repairing, under construction, dismantling). Table output prints Missed when any row sends missed_rent_cycles, including an explicit 0. An omitted key on a row stays blank. When no row sends the key, the Missed column is omitted. An omitted key is not 0. Grace remaining prints when the faction rent bill sends grace_cycles as a finite number or bigint, including 0. An omitted grace_cycles prints nothing and is not 0. Current bills omit grace_cycles. This help states no cycle count.',
@@ -102,14 +100,9 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   faction_personnel: "View, recruit, or transfer personnel held in your faction's local reserve",
   faction_post_mission: 'Post a mission on your faction mission board.',
   faction_promote: 'Promote or demote a faction member',
-  faction_propose_ally: 'Propose an alliance with another faction',
-  faction_propose_peace: 'Propose peace to a faction you are at war with.',
   faction_query_intel:
     "Query your faction intel database. faction query_intel table output prints message only when it is a string and the trimmed text is non-empty, and it prints that trimmed text with no label. Whitespace and non-strings print nothing. It prints Live systems: and the live_systems ids when that array is sent. An omitted live_systems prints nothing. An empty array prints Live systems: (none). A system is listed only while an online member of the source faction is at a POI there right now. The source faction is your own, or the ally named by source_faction_id. An intel facility, or a member elsewhere in the system, does not make it live. Each POI prints Read at tick: from read_at_tick. An omitted read_at_tick prints unverified. That is a hand-submitted reading and is not tick 0. An explicit 0 prints 0. A safe integer or bigint prints ungrouped digits. live means that tick equals current_tick and this system_id is listed. Any other exact tick prints snapshot, and it prints an age in ticks only when current_tick is an exact tick and current_tick minus read_at_tick is zero or more. A future tick, or a missing or non-integer current_tick, prints snapshot with no age. A float, numeric string, boolean, or object prints Read at tick: and that value, with no unverified, live, snapshot, or age. Intel tick age uses that same non-negative exact difference. A negative difference omits the age. A safe-integer age is unchanged, age 5 ticks. Omitted resources means nobody has read that POI's ore. A jump or get_system records layout, not ore. Ore is recorded by get_poi, mining, or survey_system. Table output prints Description: plus the trimmed system or POI text only when description is a non-empty string, prints nothing when the key is omitted, blank, or not a string, skips a description whose trimmed text equals the printed message, and does not remove description from --json, --yaml, or --structured. Each POI carries hazard at every intel level. Table output prints Hazard: from hazard.type and hazard.severity before Read at tick: when both are present, as sent, including a severity of 0. The line is omitted when the field is omitted. A non-object or a partial object prints nothing. The server fills older intel on an Intel Center query or a new submission. The client does not invent a hazard, does not backfill one, and does not send hazard on faction submit_intel. Hull loss and a scan penalty are not computed.",
-  faction_remove_ally: 'Dissolve an alliance with another faction',
-  faction_remove_enemy: 'Return an enemy faction to neutral standing',
   faction_rooms: 'List rooms in your faction common space at the current station.',
-  faction_set_enemy: 'Mark another faction as enemy',
   faction_submit_intel:
     'Submit system intel to your faction shared map with faction submit_intel. Submitted resource readings never get read_at_tick, so faction query_intel prints them as unverified, not as tick 0. The server keeps a POI only when its id is a real POI of that system on your charts. A jump or get_system records layout, not ore.',
   faction_submit_trade_intel: 'Submit market price observations to your faction trade ledger.',
