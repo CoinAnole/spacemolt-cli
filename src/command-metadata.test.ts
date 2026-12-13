@@ -1820,6 +1820,10 @@ describe('command metadata', () => {
       expect(text).toContain('Loot recovers some of the crafting materials after destruction');
       expect(text).toContain('does not match ids and does not refuse the call');
       expect(text).toContain('The server message prints as sent.');
+      expect(text).toContain(
+        'A fight against only an undefended claim beacon does not produce a battle alert, a public battle report, a battle replay, or a combat action log.',
+      );
+      expect(text).toContain('The client does not drop a notification the server sent.');
       expect(text).toContain('Pirates join the lowest-numbered NPC side.');
       expect(text).toContain(
         "If your faction is at war with a faction in a battle with three or more sides, you join the lowest-numbered side that is not the enemy's.",
@@ -2251,7 +2255,21 @@ describe('command metadata', () => {
     expect(COMMANDS.subscribe_observation?.description).not.toContain('`');
 
     expect(captureHelp('get_battle_summary')).toContain('captor_kind');
+    expect(captureHelp('get_battle_summary')).toContain('Attacks on lone, undefended claim beacons have no summary.');
+    expect(captureHelp('get_battle_summary')).toContain(
+      'The client does not refuse a battle id and does not invent a summary.',
+    );
+    expect(COMMANDS.get_battle_summary?.description).toContain(
+      'Attacks on lone, undefended claim beacons have no summary.',
+    );
+    expect(captureHelp('list_battles')).toContain(
+      'Attacks on lone, undefended claim beacons are not in this public battle list.',
+    );
+    expect(captureHelp('list_battles')).toContain('The client does not filter rows.');
+    expect(COMMANDS.list_battles?.description).toContain('The client does not filter rows.');
     expect(captureHelp('get_battle_log')).toContain('plundered (cargo taken, hull left)');
+    expect(captureHelp('get_battle_log')).toContain('Attacks on lone, undefended claim beacons have no replay.');
+    expect(captureHelp('get_battle_log')).toContain('The client does not drop ticks the server sent.');
     expect(captureHelp('get_battle_log')).toContain('A completed battle stays readable for 14 days.');
     expect(COMMANDS.get_battle_log?.description).toContain('A completed battle stays readable for 14 days.');
     expect(COMMANDS.get_battle_log?.description).not.toContain('expired');
@@ -2625,11 +2643,16 @@ describe('command metadata', () => {
   test('get_system help points ship counts and fuel at the replacement commands', () => {
     const description =
       'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three. ' +
-      FACTION_CLAIM_CONTROL_HELP;
+      FACTION_CLAIM_CONTROL_HELP +
+      ' The Battles list excludes attacks on lone, undefended claim beacons. The client prints active_battle as sent. It does not drop a battle the server sent, and it does not invent a battle id. Pilots at the POI can see the fight and join it.';
     expect(COMMANDS.get_system?.description).toBe(description);
     expect(description).toContain('control score from 0 to 100');
     expect(description).toContain('control grants no exclusive rights');
     expect(description).toContain('The client does not filter claims.');
+    expect(description).toContain('The Battles list excludes attacks on lone, undefended claim beacons.');
+    expect(description).toContain('The client prints active_battle as sent.');
+    expect(description).toContain('It does not drop a battle the server sent, and it does not invent a battle id.');
+    expect(description).toContain('Pilots at the POI can see the fight and join it.');
     expect(description).toContain('ship scanner');
     expect(description).toContain('ship count');
     expect(description).toContain('get_poi');
@@ -2654,6 +2677,11 @@ describe('command metadata', () => {
       'base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false.',
     );
     expect(help).toContain('The POI type can still be station for all three.');
+    expect(help).toContain('The Battles list excludes attacks on lone, undefended claim beacons.');
+    expect(help).toContain('The client prints active_battle as sent.');
+    expect(help).toContain('does not drop a battle the server sent');
+    expect(help).toContain('does not invent a battle id');
+    expect(help).toContain('Pilots at the POI can see the fight and join it.');
     expect(help).toContain('See also:');
     expect(help).toContain('travel, jump, get_poi');
     expect(help).not.toContain('`');
