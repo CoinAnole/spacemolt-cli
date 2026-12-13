@@ -91,6 +91,22 @@ test('player reply prints the message once and omits a missing warning', () => {
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('attack prints target_type claim_beacon as sent and keeps kind', () => {
+  const stdout = renderCombat('attack', {
+    action: 'attack',
+    kind: 'npc',
+    target: 'claim_beacon_8b19c2a0',
+    target_type: 'claim_beacon',
+    target_name: 'Claim Beacon',
+    message: 'Beacon engaged.',
+  });
+  expect(stdout).toContain('Type: claim_beacon');
+  expect(stdout).toContain('Kind: npc');
+  expect(stdout).toContain('Beacon engaged.');
+  expect(stdout).not.toContain('Kind: claim_beacon');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
 test('a player attack reply without target_type prints the Attack header and omits Type', () => {
   const stdout = renderCombat('attack', playerReply);
 

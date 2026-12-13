@@ -714,6 +714,16 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     apiRoute: 'POST /api/v2/spacemolt_facility/deploy_outpost',
     positionals: ['name'],
   },
+  facility_deploy_claim_beacon: {
+    description:
+      'Deploy a faction claim beacon at your current point of interest. It consumes one claim_beacon from cargo. Assemble that item at a Claim Beacon Assembler. It requires manage_bases and an undocked ship at a fixed, charted POI in a claimable system. Each faction can deploy one per system, including beside a station or wreck. The beacon supports a separate public claim proclamation. It takes no station slot and offers no services. Local beacons and their attack IDs are on get_poi. Human output prints poi_id and the beacon id, faction_id, hull, and max_hull when those keys are sent, including hull 0. An omitted key prints nothing. auto_docked and auto_undocked print yes or no when boolean, including false, and print nothing when omitted. The client does not check cargo, permission, the dock, the chart, or the one-per-system rule, and it does not refuse the call.',
+    example: 'spacemolt facility deploy_claim_beacon',
+    discoverWith: ['get_poi'],
+    seeAlso: ['get_poi', 'attack'],
+    category: 'Facilities',
+    apiRoute: 'POST /api/v2/spacemolt_facility/deploy_claim_beacon',
+    positionals: [],
+  },
   found_gate_site: {
     usage: '<name> <far_system>',
     description:

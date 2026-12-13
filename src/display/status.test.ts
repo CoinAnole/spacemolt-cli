@@ -2593,6 +2593,217 @@ test('get_poi omits the mines table when mines is missing, empty, or not objects
   expect(nestedOnly).not.toContain('nested_mine');
 });
 
+test('get_poi prints claim beacons after mines, or after location effects when mines do not', () => {
+  const beacons = [
+    null,
+    'should_not_print',
+    { id: 'claim_beacon_1', faction_id: 'fac_a', hull: 10, max_hull: 20, name: 'Named Beacon' },
+    { id: '  spaced  ', faction_id: 'fac b', hull: 0, max_hull: 0 },
+    { id: 'blank_hull', faction_id: '   ', hull: -0, max_hull: 1000 },
+    { id: '   ', faction_id: 'fac_blank_id', hull: 1.5, max_hull: '9' },
+    { id: 'big', faction_id: 'fac_big', hull: 1n, max_hull: Number.POSITIVE_INFINITY },
+    {},
+  ];
+  const stdout = renderStructuredResult(
+    'get_poi',
+    {
+      ...structuredClone(stationPoiInfoFixture),
+      resources: [{ resource_id: 'ore_iron', name: 'Iron Ore', richness: 3, remaining: 10 }],
+      location_effects: [{ category: 'Hydroponic Farming', extra_output_pct: 4, labor_pct: 0, speed_pct: 50 }],
+      mines: [{ mine_type: 'scrap_mine', count: 2, yours: 0 }],
+      claim_beacons: beacons,
+      poi: {
+        ...stationPoiInfoFixture.poi,
+        claim_beacons: [{ id: 'nested_beacon', faction_id: 'nested', hull: 1, max_hull: 1 }],
+      },
+      base: {
+        ...stationPoiInfoFixture.base,
+        claim_beacons: [{ id: 'station_beacon', faction_id: 'station', hull: 1, max_hull: 1 }],
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  const effectsAt = stdout.indexOf('=== Location effects ===');
+  const minesAt = stdout.indexOf('=== Mines ===');
+  const beaconsAt = stdout.indexOf('=== Claim beacons ===');
+  const stationAt = stdout.indexOf('Station: Earth Station');
+  expect(effectsAt).toBeGreaterThan(-1);
+  expect(minesAt).toBeGreaterThan(effectsAt);
+  expect(beaconsAt).toBeGreaterThan(minesAt);
+  expect(stationAt).toBeGreaterThan(beaconsAt);
+  expect(stdout).not.toContain('should_not_print');
+  expect(stdout).not.toContain('nested_beacon');
+  expect(stdout).not.toContain('station_beacon');
+  expect(stdout).not.toContain('Named Beacon');
+
+  const header = stdout.split('\n').find((line) => line.includes('Max hull') && line.includes('Faction'));
+  if (header === undefined) throw new Error('expected a claim beacons header');
+  expect(mineRowCells(header)).toEqual(['ID', 'Faction', 'Hull', 'Max hull']);
+
+  const block = stdout.slice(beaconsAt, stationAt);
+  const rows = block.split('\n').filter((line) => line.includes('|') && !line.includes('ID') && !line.includes('-+-'));
+  expect(rows.map(mineRowCells)).toEqual([
+    ['claim_beacon_1', 'fac_a', '10', '20'],
+    ['spaced', 'fac b', '0', '0'],
+    ['blank_hull', '', '0', '1000'],
+    ['', 'fac_blank_id', '', ''],
+    ['big', 'fac_big', '', ''],
+    ['', '', '', ''],
+  ]);
+  expect(stdout).toContain('  spaced  ');
+
+  const afterEffects = renderStructuredResult(
+    'get_poi',
+    {
+      ...structuredClone(stationPoiInfoFixture),
+      location_effects: [{ category: 'Hydroponic Farming', extra_output_pct: 4, labor_pct: 0, speed_pct: 50 }],
+      mines: [],
+      claim_beacons: [{ id: 'claim_beacon_2', faction_id: 'fac_b', hull: 0, max_hull: 4 }],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(afterEffects).not.toContain('=== Mines ===');
+  expect(afterEffects.indexOf('=== Location effects ===')).toBeLessThan(afterEffects.indexOf('=== Claim beacons ==='));
+  expect(afterEffects.indexOf('=== Claim beacons ===')).toBeLessThan(afterEffects.indexOf('Station: Earth Station'));
+  expect(mineRowCells(afterEffects.split('\n').find((line) => line.includes('claim_beacon_2')) ?? '')).toEqual([
+    'claim_beacon_2',
+    'fac_b',
+    '0',
+    '4',
+  ]);
+});
+
+test('get_poi omits claim beacons when the array is missing, empty, or not objects', () => {
+  const omitted = renderStructuredResult('get_poi', structuredClone(poiInfoFixture), options, context).stdout.join(
+    '\n',
+  );
+  expect(omitted).toContain('=== POI:');
+  expect(omitted).not.toContain('=== Claim beacons ===');
+
+  for (const claim_beacons of [[], null, 'claim_beacon_1', { id: 'claim_beacon_1' }, [null, 'nope', 4]]) {
+    const stdout = renderStructuredResult(
+      'get_poi',
+      { ...structuredClone(poiInfoFixture), claim_beacons },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(stdout).toContain('Iron Ore');
+    expect(stdout).not.toContain('=== Claim beacons ===');
+    expect(stdout).not.toContain('(None)');
+    expect(stdout).not.toContain('claim_beacon_1');
+  }
+
+  const nestedOnly = renderStructuredResult(
+    'get_poi',
+    {
+      ...structuredClone(poiInfoFixture),
+      poi: {
+        ...poiInfoFixture.poi,
+        claim_beacons: [{ id: 'nested_beacon', faction_id: 'nested', hull: 1, max_hull: 1 }],
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(nestedOnly).not.toContain('=== Claim beacons ===');
+  expect(nestedOnly).not.toContain('nested_beacon');
+});
+
+test('travel does not print claim beacons', () => {
+  const stdout = renderStructuredResult(
+    'travel',
+    {
+      poi_id: 'belt',
+      poi: 'Belt',
+      online_players: [],
+      mines: [{ mine_type: 'scrap_mine', count: 1, yours: 0 }],
+      claim_beacons: [{ id: 'claim_beacon_travel', faction_id: 'fac', hull: 1, max_hull: 2 }],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(stdout).toContain('=== Mines ===');
+  expect(stdout).not.toContain('=== Claim beacons ===');
+  expect(stdout).not.toContain('claim_beacon_travel');
+});
+
+test('facility deploy_claim_beacon prints sent beacon fields and boolean dock flags', () => {
+  const stdout = renderStructuredResult(
+    'facility_deploy_claim_beacon',
+    {
+      poi_id: 'blackthorn_belt',
+      beacon: {
+        id: 'claim_beacon_8b19c2a0',
+        faction_id: 'f7b12c60',
+        hull: 0,
+        max_hull: -0,
+      },
+      auto_docked: false,
+      auto_undocked: true,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(stdout).toContain('=== Deploy Claim Beacon ===');
+  expect(stdout).toContain('POI: blackthorn_belt');
+  expect(stdout).toContain('ID: claim_beacon_8b19c2a0');
+  expect(stdout).toContain('Faction: f7b12c60');
+  expect(stdout).toContain('Hull: 0');
+  expect(stdout).toContain('Max hull: 0');
+  expect(stdout).toContain('Auto-docked: no');
+  expect(stdout).toContain('Auto-undocked: yes');
+  expect(stdout).not.toContain('=== Response ===');
+  expect(stdout).not.toContain('[AUTO-DOCKED]');
+
+  const omitted = renderStructuredResult(
+    'facility_deploy_claim_beacon',
+    {
+      beacon: { id: '   ', faction_id: 4, hull: 1.5, max_hull: '0' },
+      auto_docked: 'false',
+      auto_undocked: null,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).toContain('=== Deploy Claim Beacon ===');
+  expect(omitted).not.toContain('POI:');
+  expect(omitted).not.toContain('ID:');
+  expect(omitted).not.toContain('Faction:');
+  expect(omitted).not.toContain('Hull:');
+  expect(omitted).not.toContain('Max hull:');
+  expect(omitted).not.toContain('Auto-docked:');
+  expect(omitted).not.toContain('Auto-undocked:');
+
+  const skipped = renderStructuredResult(
+    'facility_deploy_claim_beacon',
+    { poi_id: 'belt_1', beacon: ['claim_beacon_skip'] },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(skipped).toContain('POI: belt_1');
+  expect(skipped).not.toContain('claim_beacon_skip');
+  expect(skipped).not.toContain('ID:');
+
+  const copied = renderStructuredResult(
+    'facility_deploy_claim_beacon',
+    {
+      details: {
+        beacon: { id: 'claim_beacon_native', faction_id: 'fac', hull: 3, max_hull: 3 },
+      },
+      location: { poi_id: 'copied_poi', poi_name: 'Copied', docked_at: null },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(copied).toContain('ID: claim_beacon_native');
+  expect(copied).toContain('Hull: 3');
+  expect(copied).not.toContain('copied_poi');
+  expect(copied).not.toContain('POI:');
+});
+
 test('inspect, get_base, get_system, and get_nearby do not print visible mines', () => {
   const mines = [{ mine_type: 'hidden_mine', tier: 1, count: 2, yours: 1 }];
 

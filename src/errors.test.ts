@@ -741,6 +741,17 @@ describe('invalid_target', () => {
   });
 });
 
+describe('claim beacon errors stay out of the registry', () => {
+  test('own_faction_beacon and beacon_in_battle are not registered', () => {
+    expect(ERROR_REGISTRY.own_faction_beacon).toBeUndefined();
+    expect(ERROR_REGISTRY.beacon_in_battle).toBeUndefined();
+    expect(isKnownErrorCode('own_faction_beacon')).toBe(false);
+    expect(isKnownErrorCode('beacon_in_battle')).toBe(false);
+    expect(ERROR_CODES).not.toContain('own_faction_beacon');
+    expect(ERROR_CODES).not.toContain('beacon_in_battle');
+  });
+});
+
 describe('own_faction_station', () => {
   test('is not retryable, with attack, battle_engage, and faction_join overlays', () => {
     expect(ERROR_REGISTRY.own_faction_station?.retryable).toBe(false);

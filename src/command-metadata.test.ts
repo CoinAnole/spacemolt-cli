@@ -1729,6 +1729,7 @@ describe('command metadata', () => {
   test('attack help documents persistent battle semantics and repeat-attack risks', () => {
     const config = BUNDLED_COMMAND_REGISTRY.commands.attack;
     expect(config?.usage).toMatch(/player.*pirate.*empire NPC.*wildlife.*intact prize.*station/i);
+    expect(config?.usage).toContain('claim beacon');
     expect(config?.description).toContain('the battle at that POI');
     expect(config?.description).toContain('Only ships at that POI can attack into it');
     expect(config?.description).toContain("Arriving at the battle's POI joins you at once");
@@ -1809,6 +1810,16 @@ describe('command metadata', () => {
 
     for (const text of [config?.description ?? '', help]) {
       expect(text).toContain('own_faction_station');
+      expect(text).toContain('claim_beacons[].id');
+      expect(text).toContain('not from get_nearby');
+      expect(text).toContain('own_faction_beacon');
+      expect(text).toContain('target_type=claim_beacon');
+      expect(text).toContain('prints that target_type as sent');
+      expect(text).toContain('kind stays station');
+      expect(text).toContain('player_id is the beacon id');
+      expect(text).toContain('Loot recovers some of the crafting materials after destruction');
+      expect(text).toContain('does not match ids and does not refuse the call');
+      expect(text).toContain('The server message prints as sent.');
       expect(text).toContain('Pirates join the lowest-numbered NPC side.');
       expect(text).toContain(
         "If your faction is at war with a faction in a battle with three or more sides, you join the lowest-numbered side that is not the enemy's.",
@@ -6096,8 +6107,67 @@ describe('command metadata', () => {
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_poi?.description).toContain(mines);
     expect(COMMANDS.get_poi?.description).toContain(mines);
     expect(captureHelp('get_poi')).toContain(mines);
+    const beacons =
+      'Claim beacons lists attackable faction beacons at this POI when claim_beacons has objects, after Mines when that table prints and after location effects when it does not. A beacon alone does not establish a claim. The client does not look up a faction name and does not treat a beacon as a station.';
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_poi?.description).toContain(
+      'A beacon alone does not establish a claim.',
+    );
+    expect(COMMANDS.get_poi?.description).toContain('does not treat a beacon as a station');
+    expect(captureHelp('get_poi')).toContain('ID is the attack target');
+    expect(captureHelp('get_poi')).toContain(beacons.split('. A beacon')[0] ?? '');
     expect(CURATED_COMMAND_DESCRIPTIONS.get_poi).toBe('Get your current POI details');
     expect(captureHelp('get_poi')).not.toContain('`');
+  });
+
+  test('facility deploy_claim_beacon is curated grouped help with an empty body', () => {
+    const action = BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.deploy_claim_beacon;
+    expect(action?.command).toBe('facility_deploy_claim_beacon');
+    expect(action?.displayName).toBe('facility deploy_claim_beacon');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.facility_deploy_claim_beacon).toBeUndefined();
+    expect(action?.config.route).toEqual({
+      tool: 'spacemolt_facility',
+      action: 'deploy_claim_beacon',
+      method: 'POST',
+    });
+    expect(action?.config.args).toEqual([]);
+    expect(action?.config.schema).toEqual({});
+    expect(action?.config.required ?? []).toEqual([]);
+    expect(COMMANDS.facility_deploy_claim_beacon?.description).toBe(action?.config.description);
+    const description = action?.config.description ?? '';
+    expect(description).toContain('claim_beacon from cargo');
+    expect(description).toContain('Claim Beacon Assembler');
+    expect(description).toContain('manage_bases');
+    expect(description).toContain('one per system');
+    expect(description).toContain('no station slot');
+    expect(description).toContain('including hull 0');
+    expect(description).toContain('including false');
+    expect(description).toContain('does not refuse the call');
+    expect(description).not.toContain('`');
+    const help = captureHelp('facility deploy_claim_beacon');
+    expect(help).toContain('claim_beacon from cargo');
+    expect(help).toContain('get_poi');
+    expect(help).toContain('spacemolt facility deploy_claim_beacon');
+    expect(help).not.toContain('Arguments:');
+    expect(help).not.toContain('`');
+    const parsed = parseArgs(['facility_deploy_claim_beacon'], { registry: internalCommandRegistry });
+    expect(parsed).toEqual({ ok: true, command: 'facility_deploy_claim_beacon', payload: {} });
+  });
+
+  test('faction leave help says a last leader disbands and names beacon battle errors', () => {
+    const description = CURATED_COMMAND_DESCRIPTIONS.faction_leave;
+    expect(COMMANDS.faction_leave?.description).toBe(description);
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions.leave?.config.description).toBe(description);
+    expect(description).toContain('last member and leader');
+    expect(description).toContain('disbands the faction');
+    expect(description).toContain('beacon_in_battle');
+    expect(description).toContain('wreck_busy');
+    expect(description).toContain('Retry next tick');
+    expect(description).toContain('does not check the battle, does not retry, and does not refuse the call');
+    expect(description).not.toContain('`');
+    const help = captureHelp('faction leave');
+    expect(help).toContain('beacon_in_battle');
+    expect(help).toContain('wreck_busy');
+    expect(help).not.toContain('`');
   });
 
   test('get_empire_info help documents the mine bounty and mine reputation loss', () => {

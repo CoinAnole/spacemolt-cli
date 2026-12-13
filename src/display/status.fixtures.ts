@@ -1164,6 +1164,21 @@ export const scanFixture = {
 const brandedAttackWarning =
   'Branded livestock of [RNC] Ranchers Co-op at Cloudbank Ranch. The kill is legal. The owners are told who killed it. It gives no hunt mission credit.';
 
+/** DeployClaimBeaconResponse under details. Hull is the OpenAPI example, flags cover false. */
+export const deployClaimBeaconFixture = {
+  details: {
+    poi_id: 'blackthorn_belt',
+    beacon: {
+      faction_id: 'f7b12c60',
+      hull: 150,
+      id: 'claim_beacon_8b19c2a0',
+      max_hull: 150,
+    },
+    auto_docked: false,
+    auto_undocked: false,
+  },
+};
+
 export const attackBrandedFixture = {
   details: {
     action: 'attack',
@@ -1639,6 +1654,12 @@ export const statusHighValueFixtures: Record<string, HighValueFixtureEntry> = {
   get_queue: { command: 'get_queue', fixture: getQueueFixture },
   get_queue_empty: { command: 'get_queue', fixture: getQueueEmptyFixture },
   attack: { command: 'attack', fixture: attackBrandedFixture, schemaTarget: 'details' },
+  facility_deploy_claim_beacon: {
+    command: 'facility_deploy_claim_beacon',
+    fixture: deployClaimBeaconFixture,
+    schemaTarget: 'details',
+    apiRoute: 'POST /api/v2/spacemolt_facility/deploy_claim_beacon',
+  },
   hunt: { command: 'hunt', fixture: huntBrandedFixture, schemaTarget: 'details' },
   scan: { command: 'scan', fixture: scanFixture, schemaTarget: 'details' },
   scan_creature: { command: 'scan', fixture: scanCreatureFixture, schemaTarget: 'details' },

@@ -1059,6 +1059,35 @@ export function emitPoiVisibleMines(result: Record<string, unknown>): boolean {
   return true;
 }
 
+const CLAIM_BEACON_COLUMNS: Array<[string, string[]]> = [
+  ['ID', ['id']],
+  ['Faction', ['faction_id']],
+  ['Hull', ['hull']],
+  ['Max hull', ['max_hull']],
+];
+
+// ClaimBeaconInfo on get_poi only. Faction is faction_id as sent. Not a station and not a claim.
+export function emitPoiClaimBeacons(result: Record<string, unknown>): boolean {
+  if (!Array.isArray(result.claim_beacons) || result.claim_beacons.length === 0) return false;
+  const rows: Array<Record<string, unknown>> = [];
+  for (const entry of result.claim_beacons) {
+    if (!isRecord(entry)) continue;
+    const row: Record<string, unknown> = {};
+    const id = nonBlankSent(entry.id);
+    if (id !== undefined) row.id = id;
+    const faction = nonBlankSent(entry.faction_id);
+    if (faction !== undefined) row.faction_id = faction;
+    const hull = finiteInteger(entry.hull);
+    if (hull !== undefined) row.hull = hull;
+    const maxHull = finiteInteger(entry.max_hull);
+    if (maxHull !== undefined) row.max_hull = maxHull;
+    rows.push(row);
+  }
+  if (!rows.length) return false;
+  printCompactTable('Claim beacons', rows, CLAIM_BEACON_COLUMNS, { maxCellWidth: 64 });
+  return true;
+}
+
 // SystemClaim. Sent order. Non-blank strings and a finite integer control, including 0. An omitted key stays blank.
 function claimControlText(value: unknown): string | undefined {
   const control = finiteInteger(value);

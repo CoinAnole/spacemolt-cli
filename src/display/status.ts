@@ -6,7 +6,7 @@ import { joinStringIds } from './catalog-detail.ts';
 import { emitCitizenshipsLine } from './citizenship.ts';
 import { emitShipCombatEffects } from './combat-effects.ts';
 import { formatCreatureLine } from './creatures.ts';
-import { isFlattenedDetailsView } from './dock-state.ts';
+import { isAliasCopiedDumpKey, isFlattenedDetailsView } from './dock-state.ts';
 import { emitFixerAccount, selectFixerDebt } from './fixer.ts';
 import { emitActiveMissionsTable } from './generic.ts';
 import {
@@ -15,6 +15,7 @@ import {
   emitCreditBalance,
   emitLine,
   emitLines,
+  emitPoiClaimBeacons,
   emitPoiLocationEffects,
   emitPoiVisibleMines,
   emitResourceInfoLines,
@@ -1651,8 +1652,53 @@ function emitGetNearbyPlayerVisibility(result: Record<string, unknown>): void {
   if (notListedText !== undefined) emitLine(`Not listed: ${notListedText}`);
 }
 
+function sentBeaconText(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  return value;
+}
+
+function finiteIntegerLabel(value: unknown): string | undefined {
+  const number = finiteInteger(value);
+  if (number === undefined) return undefined;
+  return Object.is(number, -0) ? '0' : String(number);
+}
+
+function emitBeaconLine(label: string, value: string | undefined): void {
+  if (value === undefined) return;
+  emitLine(`${label}: ${value}`);
+}
+
+function emitBeaconYesNo(label: string, value: unknown): void {
+  if (value !== true && value !== false) return;
+  emitLine(`${label}: ${value ? 'yes' : 'no'}`);
+}
+
+// DeployClaimBeaconResponse. Omitted keys print nothing. A copied location poi_id is not the beacon POI.
+function formatDeployClaimBeacon(result: Record<string, unknown>): boolean {
+  const poiSent = Object.hasOwn(result, 'poi_id') && !isAliasCopiedDumpKey(result, 'poi_id');
+  const hasShape =
+    poiSent ||
+    Object.hasOwn(result, 'beacon') ||
+    Object.hasOwn(result, 'auto_docked') ||
+    Object.hasOwn(result, 'auto_undocked');
+  if (!hasShape) return false;
+
+  emitLine(`\n${c.bright}=== Deploy Claim Beacon ===${c.reset}`);
+  if (poiSent) emitBeaconLine('POI', sentBeaconText(result.poi_id));
+  if (isRecord(result.beacon)) {
+    emitBeaconLine('ID', sentBeaconText(result.beacon.id));
+    emitBeaconLine('Faction', sentBeaconText(result.beacon.faction_id));
+    emitBeaconLine('Hull', finiteIntegerLabel(result.beacon.hull));
+    emitBeaconLine('Max hull', finiteIntegerLabel(result.beacon.max_hull));
+  }
+  emitBeaconYesNo('Auto-docked', result.auto_docked);
+  emitBeaconYesNo('Auto-undocked', result.auto_undocked);
+  return true;
+}
+
 export const statusFormatters = [
   formatter((r) => emitQueue(r.queue), { commands: ['get_queue'] }),
+  formatter(formatDeployClaimBeacon, { commands: ['facility_deploy_claim_beacon'] }),
 
   formatter(
     (r) => {
@@ -2054,6 +2100,7 @@ export const statusFormatters = [
       if (commandNameEquals(command, 'get_poi')) {
         emitPoiLocationEffects(r);
         emitPoiVisibleMines(r);
+        emitPoiClaimBeacons(r);
       }
 
       const base = r.base as Record<string, unknown> | undefined;
