@@ -50,6 +50,7 @@ import {
   listStationPassengersFixture,
   listStationPassengersWithLoungeFixture,
   loadPassengerConnectingFixture,
+  loadPassengerFixture,
   mineYieldFixture,
   missionsBountyFixture,
   missionsCommunityFixture,
@@ -9603,7 +9604,145 @@ describe('structuredContent formatters', () => {
     expect(rendered.stdout).toContain('Ada Quill');
     expect(rendered.stdout).toContain('Connecting');
     expect(rendered.stdout).toContain('yes');
+    expect(rendered.stdout).not.toContain('Access denied');
     expect(rendered.stdout).not.toContain('=== Response ===');
+  });
+
+  test('list_station_passengers prints Access denied only when a waiting row sends true', () => {
+    const baseWaiting = listStationPassengersFixture.waiting[0];
+    if (!baseWaiting) throw new Error('expected waiting passenger');
+    const loungePassenger = listStationPassengersWithLoungeFixture.transit_lounge.passengers[0];
+    if (!loungePassenger) throw new Error('expected lounge passenger');
+
+    function tableSection(stdout: string, title: string): string {
+      const marker = `=== ${title} ===`;
+      const start = stdout.indexOf(marker);
+      if (start < 0) return '';
+      const next = stdout.indexOf('\n=== ', start + marker.length);
+      return next < 0 ? stdout.slice(start) : stdout.slice(start, next);
+    }
+
+    function columnCell(header: string, row: string, label: string): string {
+      const start = header.indexOf(label);
+      if (start < 0) throw new Error(`missing column ${label}`);
+      const separator = header.indexOf('|', start);
+      const end = separator < 0 ? header.length : separator;
+      return row.slice(start, Math.min(end, row.length)).trim();
+    }
+
+    const omitted = captureStructuredOutput('passenger_list_station', listStationPassengersFixture);
+    expect(omitted.stderr).toBe('');
+    expect(omitted.stdout).not.toContain('Access denied');
+
+    const sentFalse = captureStructuredOutput('passenger_list_station', {
+      ...listStationPassengersFixture,
+      waiting: [{ ...baseWaiting, destination_access_denied: false }],
+    });
+    expect(sentFalse.stdout).not.toContain('Access denied');
+    expect(sentFalse.stdout).not.toContain('false');
+
+    const sentOther = captureStructuredOutput('passenger_list_station', {
+      ...listStationPassengersFixture,
+      waiting: [
+        { ...baseWaiting, name: 'String Pax', destination_access_denied: 'true' },
+        { ...baseWaiting, citizen_id: 'citizen-one', name: 'Number Pax', destination_access_denied: 1 },
+      ],
+    });
+    expect(sentOther.stdout).not.toContain('Access denied');
+    expect(sentOther.stdout).not.toContain('yes');
+
+    const mixed = captureStructuredOutput('passenger_list_station', {
+      ...listStationPassengersFixture,
+      waiting: [
+        {
+          ...baseWaiting,
+          citizen_id: 'citizen-denied',
+          name: 'Denied Pax',
+          bio: 'Docking rules bar this destination.',
+          destination_access_denied: true,
+        },
+        {
+          ...baseWaiting,
+          citizen_id: 'citizen-off',
+          name: 'False Pax',
+          bio: 'Flag was sent off.',
+          destination_name: 'Vega Port',
+          destination_system: 'Vega',
+          destination_access_denied: false,
+        },
+        {
+          ...baseWaiting,
+          citizen_id: 'citizen-omitted',
+          name: 'Omitted Pax',
+          bio: 'Key was left out.',
+          destination_name: 'Vega Port',
+          destination_system: 'Vega',
+        },
+      ],
+    });
+    expect(mixed.stderr).toBe('');
+    expect(mixed.stdout).not.toContain('=== Response ===');
+    const passengers = tableSection(mixed.stdout, 'Passengers');
+    const header = passengers.split('\n').find((line) => line.includes('Access denied'));
+    expect(header).toBeDefined();
+    if (!header) return;
+    expect(header.indexOf('System')).toBeLessThan(header.indexOf('Access denied'));
+    expect(header.indexOf('Access denied')).toBeLessThan(header.indexOf('Est. Fare'));
+    const denied = passengers.split('\n').find((line) => line.includes('Denied Pax'));
+    const falsy = passengers.split('\n').find((line) => line.includes('False Pax'));
+    const omittedRow = passengers.split('\n').find((line) => line.includes('Omitted Pax'));
+    expect(denied).toBeDefined();
+    expect(falsy).toBeDefined();
+    expect(omittedRow).toBeDefined();
+    if (!denied || !falsy || !omittedRow) return;
+    expect(columnCell(header, denied, 'Access denied')).toBe('yes');
+    expect(columnCell(header, falsy, 'Access denied')).toBe('');
+    expect(columnCell(header, omittedRow, 'Access denied')).toBe('');
+    expect(falsy).not.toContain('false');
+    expect(falsy).not.toContain('no');
+    expect(omittedRow).not.toContain('false');
+    expect(omittedRow).not.toContain('no');
+
+    const lounge = captureStructuredOutput('passenger_list_station', {
+      ...listStationPassengersWithLoungeFixture,
+      waiting: [{ ...baseWaiting, destination_access_denied: true }],
+      transit_lounge: {
+        ...listStationPassengersWithLoungeFixture.transit_lounge,
+        passengers: [{ ...loungePassenger, destination_access_denied: true }],
+      },
+    });
+    expect(tableSection(lounge.stdout, 'Passengers')).toContain('Access denied');
+    expect(tableSection(lounge.stdout, 'Passengers')).toContain('yes');
+    expect(tableSection(lounge.stdout, 'Connecting Passengers')).not.toContain('Access denied');
+    expect(tableSection(lounge.stdout, 'Connecting Passengers')).toContain('yes');
+
+    const aboardPassenger = listPassengersFixture.passengers[0];
+    if (!aboardPassenger) throw new Error('expected aboard passenger');
+    const aboard = captureStructuredOutput('passenger_list', {
+      ...listPassengersFixture,
+      passengers: [{ ...aboardPassenger, destination_access_denied: true }],
+    });
+    expect(aboard.stdout).not.toContain('Access denied');
+
+    const loadedPassenger = loadPassengerFixture.loaded[0];
+    if (!loadedPassenger) throw new Error('expected loaded passenger');
+    const loaded = captureStructuredOutput('passenger_load', {
+      ...loadPassengerFixture,
+      loaded: [{ ...loadedPassenger, destination_access_denied: true }],
+    });
+    expect(loaded.stdout).not.toContain('Access denied');
+
+    const json = captureStructuredOutput(
+      'passenger_list_station',
+      {
+        ...listStationPassengersFixture,
+        waiting: [{ ...baseWaiting, destination_access_denied: true }],
+      },
+      { json: true },
+    );
+    expect(json.stdout).toContain('"destination_access_denied": true');
+    expect(json.stdout).not.toContain('destination_access_denied_display');
+    expect(json.stdout).not.toContain('Access denied');
   });
 
   test('load_passenger renders connecting marker', () => {

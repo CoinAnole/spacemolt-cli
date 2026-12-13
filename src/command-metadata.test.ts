@@ -2692,7 +2692,7 @@ describe('command metadata', () => {
 
   test('passenger list_station help documents a remote charted station', () => {
     const description =
-      'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight.';
+      "List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight. A waiting passenger can show Access denied when the destination's access rules bar docking, and you can still load them. Reputation and temporary closures are separate. The client does not check access.";
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.passenger?.actions.list_station?.config;
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.usage).toBe('[id]');
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.positionals).toEqual(['id']);
@@ -2718,6 +2718,20 @@ describe('command metadata', () => {
     expect(help).not.toContain('<args...>');
     expect(help).not.toContain('current docked station');
     expect(help).not.toContain('spacemolt list_station_passengers');
+    expect(help).toContain(
+      "A waiting passenger can show Access denied when the destination's access rules bar docking, and you can still load them.",
+    );
+    expect(help).toContain('Reputation and temporary closures are separate.');
+    expect(help).toContain('The client does not check access.');
+
+    const loadHelp = captureHelp('passenger load');
+    expect(loadHelp).toContain(
+      "You can still load a waiting passenger when the destination's access rules bar docking.",
+    );
+    expect(loadHelp).toContain('The client does not check access and does not refuse the call.');
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.passenger?.actions.load?.config?.description).toContain(
+      "You can still load a waiting passenger when the destination's access rules bar docking.",
+    );
   });
 
   test('passenger unload help documents all-passenger bulk unload', () => {

@@ -89,12 +89,26 @@ function withConnectingColumn(
   return withOptionalColumn(columns, rows, 'Connecting', ['connecting_display'], afterLabel);
 }
 
+/** Yes only when destination_access_denied is true. False and an omitted key stay blank. The column is omitted unless a row sends true. */
+function withDestinationAccessDeniedColumn(
+  columns: Array<[string, string[]]>,
+  rows: Array<Record<string, unknown>>,
+  afterLabel: string,
+): Array<[string, string[]]> {
+  if (!rows.some((row) => row.destination_access_denied === true)) return columns;
+  for (const row of rows) {
+    if (row.destination_access_denied === true) row.destination_access_denied_display = 'yes';
+  }
+  return withOptionalColumn(columns, rows, 'Access denied', ['destination_access_denied_display'], afterLabel);
+}
+
 function passengerTableColumns(
   rows: Array<Record<string, unknown>>,
   options?: {
     includeCitizenship?: boolean;
     includeEstimatedFare?: boolean;
     includeBio?: boolean;
+    includeDestinationAccessDenied?: boolean;
     fareLabel?: string;
     includeBonus?: boolean;
     includeTicks?: boolean;
@@ -112,6 +126,9 @@ function passengerTableColumns(
     columns = withOptionalColumn(columns, rows, 'Citizenship', ['citizenship'], afterConnecting);
   }
   columns.push(['Destination', ['destination_name', 'destination']], ['System', ['destination_system']]);
+  if (options?.includeDestinationAccessDenied) {
+    columns = withDestinationAccessDeniedColumn(columns, rows, 'System');
+  }
   if (options?.includeEstimatedFare) {
     columns.push(['Est. Fare', ['estimated_fare']]);
   } else {
@@ -298,7 +315,12 @@ export const passengerFormatters = [
         printCompactTable(
           'Passengers',
           rows,
-          passengerTableColumns(rows, { includeCitizenship: true, includeEstimatedFare: true, includeBio: true }),
+          passengerTableColumns(rows, {
+            includeCitizenship: true,
+            includeEstimatedFare: true,
+            includeBio: true,
+            includeDestinationAccessDenied: true,
+          }),
           { maxCellWidth: 72 },
         );
       }

@@ -138,7 +138,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   passenger_list_station: {
     usage: '[id]',
     description:
-      'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight.',
+      "List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight. A waiting passenger can show Access denied when the destination's access rules bar docking, and you can still load them. Reputation and temporary closures are separate. The client does not check access.",
     example: 'spacemolt passenger list_station nova_central; spacemolt passenger list_station base_id=nova_central',
     category: 'Passenger Transport',
     apiRoute: 'POST /api/v2/spacemolt/list_station_passengers',
@@ -150,7 +150,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   passenger_load: {
     usage: '<destination_station_id_or_name>  (station base ID, station POI ID, or name)',
     description:
-      'Load waiting passengers bound for a destination into your passenger berths. Destination is a station base ID, station POI ID, or name.',
+      "Load waiting passengers bound for a destination into your passenger berths. Destination is a station base ID, station POI ID, or name. You can still load a waiting passenger when the destination's access rules bar docking. The client does not check access and does not refuse the call.",
     category: 'Passenger Transport',
     apiRoute: 'POST /api/v2/spacemolt/load_passenger',
     positionals: ['destination'],
