@@ -10805,6 +10805,96 @@ describe('notification formatting', () => {
     });
   });
 
+  describe('0.778.0 war name previews', () => {
+    test('faction_war_declared prints war_name and declared_back without rewriting the headline', () => {
+      const preview = formatNotificationPreview({
+        type: 'combat',
+        msg_type: 'faction_war_declared',
+        data: {
+          aggressor_faction_id: 'fac_raiders',
+          aggressor_faction_name: 'Raiders',
+          defender_faction_id: 'fac_wardens',
+          defender_faction_name: 'Wardens',
+          message: 'Raiders declared war on Wardens.\nSecond line stays out of the headline.',
+          reason: 'territory',
+          war_name: 'Rim War',
+          declared_back: false,
+        },
+      });
+      expect(preview.tag).toBe('WAR');
+      expect(preview.headline).toBe('Raiders declared war on Wardens.');
+      expect(preview.details).toEqual(['war_name: Rim War', 'declared_back: no', 'Reason: territory']);
+      expect(preview.headline).not.toContain('Second line');
+      expect(preview.headline).not.toContain('second war');
+      expect(preview.details.join('\n')).not.toContain('second war');
+
+      const back = formatNotificationPreview({
+        type: 'combat',
+        msg_type: 'faction_war_declared',
+        data: {
+          aggressor_faction_name: 'Wardens',
+          defender_faction_name: 'Raiders',
+          message: 'Wardens declared war back.',
+          war_name: '  Home War  ',
+          declared_back: true,
+        },
+      });
+      expect(back.headline).toBe('Wardens declared war back.');
+      expect(back.details).toEqual(['war_name:   Home War  ', 'declared_back: yes']);
+      expect(back.headline).not.toContain('Home War');
+      expect(back.headline).not.toContain('no second war');
+
+      const synthesized = formatNotificationPreview({
+        type: 'combat',
+        msg_type: 'faction_war_declared',
+        data: {
+          aggressor_faction_name: 'Raiders',
+          defender_faction_name: 'Wardens',
+          war_name: 'Rim War',
+          declared_back: true,
+        },
+      });
+      expect(synthesized.headline).toBe('Raiders declared war on Wardens!');
+      expect(synthesized.details).toEqual(['war_name: Rim War', 'declared_back: yes']);
+      expect(synthesized.headline).not.toContain('second war');
+    });
+
+    test('faction_war_declared omits a blank war_name and a non-boolean declared_back', () => {
+      const preview = formatNotificationPreview({
+        type: 'combat',
+        msg_type: 'faction_war_declared',
+        data: {
+          aggressor_faction_name: 'Raiders',
+          defender_faction_name: 'Wardens',
+          message: 'Raiders declared war on Wardens.',
+          war_name: '   ',
+          reason: 'territory',
+        },
+      });
+      expect(preview.headline).toBe('Raiders declared war on Wardens.');
+      expect(preview.details).toEqual(['Reason: territory']);
+      expect(preview.details.join('\n')).not.toContain('war_name');
+      expect(preview.details.join('\n')).not.toContain('declared_back');
+
+      for (const declaredBack of ['false', 'true', 0, 1, null, 'no'] as const) {
+        const bad = formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'faction_war_declared',
+          data: {
+            message: 'Raiders declared war on Wardens.',
+            declared_back: declaredBack,
+            war_name: 12,
+          },
+        });
+        expect(bad.headline).toBe('Raiders declared war on Wardens.');
+        expect(bad.details).toEqual([]);
+        expect(bad.details.join('\n')).not.toContain('declared_back');
+        expect(bad.details.join('\n')).not.toContain('war_name');
+        expect(bad.headline).not.toContain('second war');
+      }
+    });
+  });
+
   describe('0.573.2 ops previews', () => {
     const opsTypes = ['server_restart_warning', 'drone_adrift'] as const;
 

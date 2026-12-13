@@ -103,7 +103,8 @@ function emitFactionShipLicenses(value: unknown): void {
   );
 }
 
-// Array order. Kills are a finite number or bigint, including 0. URL is the sent war_url. No credits column.
+// Array order. Kills are a finite number or bigint, including 0. URL is the sent war_url.
+// Name and Counter name are the sent strings. A blank or omitted key stays blank and does not open that column. No credits column.
 function emitFactionWars(value: unknown): void {
   if (!Array.isArray(value) || value.length === 0) return;
   const rows: Array<Record<string, unknown>> = [];
@@ -112,6 +113,10 @@ function emitFactionWars(value: unknown): void {
     const row: Record<string, unknown> = {};
     if (typeof entry.target_faction_name === 'string') row.faction = entry.target_faction_name;
     if (typeof entry.target_faction_tag === 'string') row.tag = entry.target_faction_tag;
+    const name = nonBlankSent(entry.name);
+    if (name !== undefined) row.name = name;
+    const counterName = nonBlankSent(entry.counter_name);
+    if (counterName !== undefined) row.counter_name = counterName;
     const ourKills = noteIntegerText(entry.our_kills);
     if (ourKills !== undefined) row.our_kills = ourKills;
     const theirKills = noteIntegerText(entry.their_kills);
@@ -121,18 +126,14 @@ function emitFactionWars(value: unknown): void {
     rows.push(row);
   }
   if (rows.length === 0) return;
-  printCompactTable(
-    'Wars',
-    rows,
-    [
-      ['Faction', ['faction']],
-      ['Tag', ['tag']],
-      ['Our kills', ['our_kills']],
-      ['Their kills', ['their_kills']],
-      ['URL', ['url']],
-    ],
-    { maxCellWidth: Number.POSITIVE_INFINITY },
-  );
+  const columns: Array<[string, string[]]> = [
+    ['Faction', ['faction']],
+    ['Tag', ['tag']],
+  ];
+  if (hasAnyField(rows, ['name'])) columns.push(['Name', ['name']]);
+  if (hasAnyField(rows, ['counter_name'])) columns.push(['Counter name', ['counter_name']]);
+  columns.push(['Our kills', ['our_kills']], ['Their kills', ['their_kills']], ['URL', ['url']]);
+  printCompactTable('Wars', rows, columns, { maxCellWidth: Number.POSITIVE_INFINITY });
 }
 
 const FACTION_RELATION_TEXT = ['name', 'tag', 'id', 'leader_username'] as const;

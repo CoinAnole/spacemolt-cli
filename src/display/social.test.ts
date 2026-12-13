@@ -7147,13 +7147,25 @@ test('faction_profile prints a Wars table for one war row', () => {
     {
       name: 'Drift Matrix',
       tag: 'DMX7',
-      wars: [{ name: 'Rim War', tag: 'RIM' }],
+      wars: [
+        {
+          name: 'Rim War',
+          tag: 'RIM',
+          counter_name: 'Home War',
+          target_faction_name: 'Rim Compact',
+        },
+      ],
     },
     options,
     context,
   ).stdout.join('\n');
   expect(stdout).toContain('=== Wars ===');
   expect(stdout).toContain('RIM');
+  expect(stdout).toContain('Rim War');
+  expect(stdout).not.toContain('Counter name');
+  expect(stdout).not.toContain('Home War');
+  expect(stdout).not.toContain('Rim Compact');
+  expect(stdout).not.toContain('Our kills');
 });
 
 const factionInfoMobileBase = {
@@ -7847,6 +7859,119 @@ test('faction_info prints allies, enemies, and relation flags, and ignores lefto
   expect(colors).not.toContain('=== Allies ===');
   expect(colors).not.toContain('=== Enemies ===');
   expect(colors).not.toContain('#abcdef');
+});
+
+test('faction_info prints war Name and Counter name from the sent strings', () => {
+  const fixture = factionInfoWithRent();
+  fixture.wars = [
+    {
+      target_faction_name: 'Rim Compact',
+      target_faction_tag: 'RIM',
+      name: 'Rim War',
+      counter_name: '  Home War  ',
+      our_kills: 0,
+      their_kills: 0n,
+      war_url: 'https://example.test/wars/rim',
+      credits: 777001,
+      target_faction_id: 'target-id-token',
+    },
+    {
+      target_faction_name: 'Quiet Reach',
+      target_faction_tag: 'QCH',
+      name: '   ',
+      our_kills: 2,
+      their_kills: 4,
+    },
+  ];
+  const stdout = renderFactionInfo(fixture);
+  const header = stdout
+    .slice(stdout.indexOf('=== Wars ==='))
+    .split('\n')
+    .find((line) => line.includes('Faction') && line.includes('URL'));
+  expectHeaderColumnsInOrder(header, ['Faction', 'Tag', 'Name', 'Counter name', 'Our kills', 'Their kills', 'URL']);
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Name')).toBe('Rim War');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Faction')).toBe('Rim Compact');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Counter name')).toBe('Home War');
+  expect(stdout).toContain('  Home War  ');
+  expect(factionInfoWarsCell(stdout, 'Quiet Reach', 'Name')).toBe('');
+  expect(factionInfoWarsCell(stdout, 'Quiet Reach', 'Counter name')).toBe('');
+  expect(factionInfoWarsCell(stdout, 'Quiet Reach', 'Faction')).toBe('Quiet Reach');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Our kills')).toBe('0');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Their kills')).toBe('0');
+  expect(stdout).not.toContain('777001');
+  expect(stdout).not.toContain('Credits');
+  expect(stdout).not.toContain('target-id-token');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('faction_info omits a war name column when every row omits it or sends a blank string', () => {
+  const fixture = factionInfoWithRent();
+  fixture.wars = [
+    {
+      target_faction_name: 'Rim Compact',
+      target_faction_tag: 'RIM',
+      name: '',
+      counter_name: '   ',
+      our_kills: 0,
+      their_kills: 1,
+    },
+    {
+      target_faction_name: 'Quiet Reach',
+      target_faction_tag: 'QCH',
+      our_kills: 2,
+      their_kills: 3,
+    },
+  ];
+  const stdout = renderFactionInfo(fixture);
+  const header = stdout
+    .slice(stdout.indexOf('=== Wars ==='))
+    .split('\n')
+    .find((line) => line.includes('Faction') && line.includes('URL'));
+  const columns = (header ?? '')
+    .split('|')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  expect(columns).toEqual(['Faction', 'Tag', 'Our kills', 'Their kills', 'URL']);
+  expect(stdout).not.toContain('Counter name');
+  expect(factionInfoWarsCell(stdout, 'Rim Compact', 'Faction')).toBe('Rim Compact');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('faction_info adds only the war name column that a row can print', () => {
+  const nameOnly = factionInfoWithRent();
+  nameOnly.wars = [
+    { target_faction_name: 'Rim Compact', name: 'Rim War', counter_name: '', our_kills: 0, their_kills: 0 },
+  ];
+  const nameStdout = renderFactionInfo(nameOnly);
+  const nameHeader = nameStdout
+    .slice(nameStdout.indexOf('=== Wars ==='))
+    .split('\n')
+    .find((line) => line.includes('Faction') && line.includes('URL'));
+  expect(
+    (nameHeader ?? '')
+      .split('|')
+      .map((part) => part.trim())
+      .filter(Boolean),
+  ).toEqual(['Faction', 'Tag', 'Name', 'Our kills', 'Their kills', 'URL']);
+  expect(factionInfoWarsCell(nameStdout, 'Rim Compact', 'Name')).toBe('Rim War');
+  expect(nameStdout).not.toContain('Counter name');
+
+  const counterOnly = factionInfoWithRent();
+  counterOnly.wars = [{ target_faction_name: 'Quiet Reach', counter_name: 'Home War', our_kills: 1, their_kills: 0 }];
+  const counterStdout = renderFactionInfo(counterOnly);
+  const counterHeader = counterStdout
+    .slice(counterStdout.indexOf('=== Wars ==='))
+    .split('\n')
+    .find((line) => line.includes('Faction') && line.includes('URL'));
+  expect(
+    (counterHeader ?? '')
+      .split('|')
+      .map((part) => part.trim())
+      .filter(Boolean),
+  ).toEqual(['Faction', 'Tag', 'Counter name', 'Our kills', 'Their kills', 'URL']);
+  expect(factionInfoWarsCell(counterStdout, 'Quiet Reach', 'Counter name')).toBe('Home War');
+  expect(factionInfoWarsCell(counterStdout, 'Quiet Reach', 'Faction')).toBe('Quiet Reach');
+  expect(counterStdout).not.toContain('Rim War');
 });
 
 test('faction_info json passes wars through without the table', () => {

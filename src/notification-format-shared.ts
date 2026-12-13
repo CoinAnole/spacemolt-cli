@@ -2053,6 +2053,9 @@ function previewFactionWarDeclared(
       ? `${factionName(data, 'aggressor_faction_name')} declared war on ${factionName(data, 'defender_faction_name', undefined, 'your faction')}!`
       : 'A faction declared war';
   const details: string[] = [];
+  const warName = previewNonBlank(data.war_name);
+  if (warName !== undefined) details.push(`war_name: ${warName}`);
+  if (typeof data.declared_back === 'boolean') details.push(`declared_back: ${data.declared_back ? 'yes' : 'no'}`);
   const reason = safeScalar(data.reason);
   if (reason !== undefined) details.push(`Reason: ${reason}`);
   return detailPreview('WAR', preferDiplomacyMessage(data, synthesized), details, options);
