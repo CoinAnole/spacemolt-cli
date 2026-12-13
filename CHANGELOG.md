@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `distress_signal` help says a Salvage Authority tow and an idle-ship recovery both dock you at the nearest public station that sells fuel. The fee is still 500 credits, waived when you run low, higher from a hazard, plus a Pathfinder fee from the frontier. The tug still arrives in 5 minutes, and human output still prints `Tow arrives in` from `tow_arrives_seconds`. The client does not choose the station, does not check that it sells fuel, and does not refuse the call (gameserver 0.774.1).
+
 - `player_died` with `cause` `police` prints `Destroyed by system police ({killer_name})!` when `killer_name` is a non-blank string. An omitted or blank `killer_name` still prints `Destroyed by system police!` and does not print "unknown". Pirate, wildlife, and a sent name on other causes stay on the existing headline. A hazard still prints a sent `killer_name`, and still says no killer name was sent when that key is omitted. The client does not invent "a mine" or "a creature" and does not add a cause token (gameserver 0.773.1).
 
 - `get_battle_summary` prints `Origin` when `origin_poi` is a non-blank string, `Origin name` when `origin_poi_name` is a non-blank string, and `Origin type` when `origin_poi_type` is a non-blank string. An omitted key prints nothing. The client does not invent "an uncharted location" and does not look up the id. `list_battles` keeps the Origin id column and adds Origin name and Origin type when any row has a non-blank string for that field. A row that omits the key stays blank. Participants are not added (gameserver 0.773.0).
