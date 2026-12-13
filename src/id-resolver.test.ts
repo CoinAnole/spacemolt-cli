@@ -1524,6 +1524,13 @@ describe('cached ID payload resolver', () => {
             sourceCommand: 'faction_list',
             seenAt: '2026-05-18T00:01:00.000Z',
           },
+          {
+            kind: 'system',
+            id: 'lhs_1140',
+            name: 'LHS 1140',
+            sourceCommand: 'get_map',
+            seenAt: '2026-05-18T00:02:00.000Z',
+          },
         ],
       })}\n`,
     );
@@ -1533,6 +1540,7 @@ describe('cached ID payload resolver', () => {
         type: 'tribute',
         grantor: 'SMC',
         recipients: ['BETA', 'unknown-tag', 'Space Mining Collective'],
+        systems: ['LHS 1140', 'unknown-system'],
         text: 'pay',
       },
     ];
@@ -1572,6 +1580,7 @@ describe('cached ID payload resolver', () => {
     });
     expect(clauses[0]?.grantor).toBe('SMC');
     expect(clauses[0]?.recipients).toEqual(['BETA', 'unknown-tag', 'Space Mining Collective']);
+    expect(clauses[0]?.systems).toEqual(['LHS 1140', 'unknown-system']);
 
     expect(
       prepareInternalPayload(

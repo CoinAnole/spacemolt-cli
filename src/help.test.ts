@@ -4661,11 +4661,27 @@ describe('help output branches', () => {
     expect(declare?.description).toContain('The other declaration types are not that fee');
     expect(declare?.description).toContain(declareBack);
     expect(declare?.description).toContain('no target_faction_id');
+    expect(declare?.description).toContain('Its clauses are free_text, addressed to all');
+    expect(declare?.description).toContain('A sole author may also use claim');
+    expect(declare?.description).toContain('acknowledge_claim is a treaty clause, not a proclamation clause');
+    expect(declare?.description).toContain('inside the clauses JSON array');
+    expect(declare?.description).toContain('Only non-empire systems with police level 0 qualify');
+    expect(declare?.description).toContain('reached the public map through a connection');
+    expect(declare?.description).toContain('A proclamation is always public');
+    expect(declare?.description).not.toContain('It is always public');
     expect(declare?.description).toContain('co-propose a proclamation');
-    expect(declare?.description).toContain('when every co-signer has signed');
+    expect(declare?.description).toContain(
+      'when every co-signer has signed, but only for a free_text proclamation without claims',
+    );
     expect(declare?.description).toContain('cap of 10 counts a faction as author or co-signer');
+    expect(declare?.description).toContain('does not resolve systems, grantor, or recipients');
+    expect(declare?.description).toContain('unknown string unchanged');
+    expect(declare?.description).toContain('does not check police level, empire space, or the public map');
     expect(declare?.description).toContain('does not check the 250-character limit');
     expect(declare?.description).toContain('does not refuse the call');
+    expect(declare?.description).not.toContain('type free_text, addressed to all');
+    expect(declare?.args).not.toContain('systems');
+    expect(declare?.usage).not.toContain('systems');
     expect(declare?.description).not.toContain('name, preamble and closing are optional');
 
     const propose = COMMANDS.faction_treaty_propose;
@@ -4687,12 +4703,23 @@ describe('help output branches', () => {
     expect(propose?.description).toContain('decline (which ends the proposal)');
     expect(propose?.description).toContain('Omit recipients when every other party receives it');
     expect(propose?.description).toContain('signing_payment and tribute need exactly one recipient');
+    expect(propose?.description).toContain('systems names the systems');
+    expect(propose?.description).toContain('acknowledge_claim needs grantor as the recognizing party');
+    expect(propose?.description).toContain('recipients naming one claimant');
+    expect(propose?.description).toContain('Only non-empire systems with police level 0 qualify');
+    expect(propose?.description).toContain('inside the clauses JSON array');
+    expect(propose?.description).toContain('does not resolve systems, grantor, or recipients');
+    expect(propose?.description).toContain('unknown string unchanged');
+    expect(propose?.description).toContain('does not check police level, empire space, or the public map');
     expect(propose?.description).toContain('does not count parties');
     expect(propose?.description).toContain(
       'does not check that a signing payment or tribute has exactly one recipient',
     );
     expect(propose?.description).toContain('faction treaty_help lists clause types and fields');
     expect(propose?.description).not.toContain('non_aggression');
+    expect(propose?.description).not.toContain('defense_pact');
+    expect(propose?.description).not.toContain('free_text');
+    expect(propose?.args).not.toContain('systems');
 
     const amend = COMMANDS.faction_treaty_amend;
     expect(amend?.args).toEqual(['treaty_id', 'clauses', 'name', 'preamble', 'closing', 'public', 'duration_days']);

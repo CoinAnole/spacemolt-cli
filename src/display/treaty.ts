@@ -49,6 +49,8 @@ const CLAUSE_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
   ['type', 'string'],
   ['grantor', 'string'],
   ['recipients', 'strings'],
+  ['systems', 'strings'],
+  ['system_names', 'strings'],
   ['text', 'string'],
   ['base_id', 'string'],
   ['gate_id', 'string'],

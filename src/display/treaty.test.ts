@@ -61,6 +61,8 @@ test('faction treaty_view prints sent fields, history, amendment, and rendered t
   expect(stdout).toContain('Second line.');
   expect(stdout).not.toContain('declaration_type');
   expect(stdout).not.toContain('Article');
+  expect(stdout).not.toContain('systems:');
+  expect(stdout).not.toContain('system_names:');
   expect(stdout).not.toContain('signed_by');
   expect(stdout).not.toContain('invited:');
   expect(stdout).not.toContain('recipients:');
@@ -310,6 +312,86 @@ test('treaty output prints signers, invitees, clause recipients, and version par
   expect(history).not.toContain('invited:');
   expect(history).not.toContain('recipients:');
   expect(history.indexOf('left_parties:')).toBeLessThan(history.indexOf('clauses:'));
+});
+
+test('treaty output prints systems and system_names after recipients and omits empty arrays', () => {
+  const stdout = render('faction_treaty_view', {
+    action: 'view',
+    treaty: {
+      id: 'treaty_1',
+      kind: 'treaty',
+      name: 'Pact',
+      parties: [],
+      public: false,
+      clauses: [
+        {
+          type: 'acknowledge_claim',
+          grantor: 'fac_beta',
+          recipients: ['fac_alph'],
+          systems: ['lhs_1140', 1, '  ', 'gsc_0026'],
+          system_names: ['LHS 1140', 'GSC-0026'],
+          article: 'Article 1. LHS 1140 (lhs_1140)',
+        },
+        { type: 'claim', systems: [], system_names: ['', '   '] },
+        { type: 'free_text', text: 'No systems.' },
+      ],
+      status: 'proposed',
+      version: 1,
+      proposed_by: 'fac_dmx',
+      created_at: '2026-05-01T00:00:00Z',
+      amendment: {
+        version: 2,
+        proposed_by: 'fac_wrd',
+        at: '2026-06-01T00:00:00Z',
+        name: 'Pact',
+        public: false,
+        clauses: [{ type: 'acknowledge_claim', recipients: ['fac_alph'], system_names: ['Blackthorn'] }],
+      },
+      history: [
+        {
+          version: 1,
+          proposed_by: 'fac_dmx',
+          at: '2026-05-01T00:00:00Z',
+          name: 'Pact',
+          public: false,
+          clauses: [{ type: 'claim', systems: ['sol'], system_names: [] }],
+        },
+      ],
+    },
+  });
+
+  const acknowledged = stdout.slice(stdout.indexOf('type: acknowledge_claim'), stdout.indexOf('type: claim'));
+  expect(acknowledged.indexOf('grantor: fac_beta')).toBeLessThan(acknowledged.indexOf('recipients: fac_alph'));
+  expect(acknowledged.indexOf('recipients: fac_alph')).toBeLessThan(
+    acknowledged.indexOf('systems: lhs_1140, gsc_0026'),
+  );
+  expect(acknowledged.indexOf('systems: lhs_1140, gsc_0026')).toBeLessThan(
+    acknowledged.indexOf('system_names: LHS 1140, GSC-0026'),
+  );
+  expect(acknowledged).not.toContain('LHS 1140 (lhs_1140)');
+  expect(acknowledged).not.toContain('Article');
+  expect(acknowledged).not.toContain('article:');
+  expect(acknowledged).not.toContain(', 1');
+
+  const empty = stdout.slice(stdout.indexOf('type: claim'), stdout.indexOf('type: free_text'));
+  expect(empty).not.toContain('systems:');
+  expect(empty).not.toContain('system_names:');
+
+  const free = stdout.slice(stdout.indexOf('type: free_text'), stdout.indexOf('amendment:'));
+  expect(free).toContain('text: No systems.');
+  expect(free).not.toContain('systems:');
+  expect(free).not.toContain('system_names:');
+
+  const amendment = stdout.slice(stdout.indexOf('amendment:'), stdout.indexOf('history:'));
+  expect(amendment).toContain('system_names: Blackthorn');
+  expect(amendment).not.toContain('systems:');
+  expect(amendment.indexOf('recipients: fac_alph')).toBeLessThan(amendment.indexOf('system_names: Blackthorn'));
+  expect(amendment).not.toContain('Article');
+
+  const history = stdout.slice(stdout.indexOf('history:'));
+  expect(history).toContain('systems: sol');
+  expect(history).not.toContain('system_names:');
+  expect(history).not.toContain('sol (');
 });
 
 test('empty signer, invite, and version party arrays print nothing, including no heading', () => {
