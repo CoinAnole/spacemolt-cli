@@ -23,6 +23,7 @@ import {
   c,
   commandNameEquals,
   emitLine,
+  emitPoiVisibleMines,
   finiteNumber,
   firstArray,
   formatFacilityMaintenanceUpkeep,
@@ -2042,6 +2043,7 @@ export const genericFormatters = [
         if (depositFixer && key === 'fixer') return false;
         if (depositGoodwill && key === 'goodwill') return false;
         if (travelOrJump && key === 'poi_hazard' && isRecord(value)) return false;
+        if (travelOrJump && key === 'mines') return false;
         if (isEmptyNoExpiryDeadline(r, key, value)) return false;
         if (isAliasCopiedDumpKey(r, key)) return false;
         // Omitted or non-numeric refunded is not 0. A bigint must stay on this receipt.
@@ -2084,6 +2086,7 @@ export const genericFormatters = [
       if (entries.length === 1 && r.action !== undefined) emitLine(`${c.green}OK${c.reset}`);
       if (depositGoodwill) emitReceiptGoodwill(depositGoodwill);
       if (depositFixer) emitFixerAccount(depositFixer, true);
+      if (travelOrJump) emitPoiVisibleMines(r);
       return true;
     },
     { commands: ['storage_deposit', 'storage_withdraw'], shapeFallback: true },

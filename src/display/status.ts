@@ -2338,6 +2338,7 @@ export const statusFormatters = [
       }
       const offlineCollapsed = formatOfflineCollapsedText(r.offline_collapsed);
       if (offlineCollapsed !== undefined) emitLine(`${c.dim}${offlineCollapsed}${c.reset}`);
+      emitPoiVisibleMines(r);
       return true;
     },
     { commands: ['travel', 'jump'], shapeFallback: true },

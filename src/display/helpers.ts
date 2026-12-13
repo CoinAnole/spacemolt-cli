@@ -1026,7 +1026,6 @@ export function emitPoiLocationEffects(result: Record<string, unknown>): boolean
 
 const POI_MINE_COLUMNS: Array<[string, string[]]> = [
   ['Type', ['mine_type']],
-  ['Tier', ['tier']],
   ['Count', ['count']],
   ['Yours', ['yours']],
 ];
@@ -1040,7 +1039,7 @@ function finiteInteger(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) ? value : undefined;
 }
 
-// GetPOIResponse.mines only. An omitted key stays blank, including yours. Not poi.mines.
+// VisibleMineGroup on get_poi, travel, and jump. An omitted key stays blank, including yours. No tier. Not poi.mines.
 export function emitPoiVisibleMines(result: Record<string, unknown>): boolean {
   if (!Array.isArray(result.mines) || result.mines.length === 0) return false;
   const rows: Array<Record<string, unknown>> = [];
@@ -1049,8 +1048,6 @@ export function emitPoiVisibleMines(result: Record<string, unknown>): boolean {
     const row: Record<string, unknown> = {};
     const mineType = nonBlankSent(entry.mine_type);
     if (mineType !== undefined) row.mine_type = mineType;
-    const tier = finiteInteger(entry.tier);
-    if (tier !== undefined) row.tier = tier;
     const count = finiteInteger(entry.count);
     if (count !== undefined) row.count = count;
     const yours = finiteInteger(entry.yours);

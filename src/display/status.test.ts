@@ -2518,27 +2518,23 @@ test('get_poi prints visible mines after location effects and before the station
 
   const header = stdout.split('\n').find((line) => line.includes('Type') && line.includes('Yours'));
   if (header === undefined) throw new Error('expected a mines table header');
-  const typeAt = header.indexOf('Type');
-  const tierAt = header.indexOf('Tier');
-  const countAt = header.indexOf('Count');
-  const yoursAt = header.indexOf('Yours');
-  expect(typeAt).toBeLessThan(tierAt);
-  expect(tierAt).toBeLessThan(countAt);
-  expect(countAt).toBeLessThan(yoursAt);
+  expect(mineRowCells(header)).toEqual(['Type', 'Count', 'Yours']);
 
   const minesBlock = stdout.slice(minesAt, stationAt);
   const mineRows = minesBlock
     .split('\n')
     .filter((line) => line.includes('|') && !line.includes('Type') && !line.includes('-+-'));
   expect(mineRows.map(mineRowCells)).toEqual([
-    ['scrap_mine', '2', '4', '1'],
-    ['spaced', '0', '0', '0'],
-    ['plasma', '3', '1000', ''],
-    ['neg', '-2', '7', '0'],
-    ['', '', '', ''],
-    ['big', '', '', '2'],
-    ['', '', '', ''],
+    ['scrap_mine', '4', '1'],
+    ['spaced', '0', '0'],
+    ['plasma', '1000', ''],
+    ['neg', '7', '0'],
+    ['', '', ''],
+    ['big', '', '2'],
+    ['', '', ''],
   ]);
+  expect(minesBlock).not.toContain('Tier');
+  expect(minesBlock).not.toContain('Concealment');
   expect(stdout).toContain('  spaced  ');
 
   const beforeStation = renderStructuredResult(
@@ -2555,10 +2551,10 @@ test('get_poi prints visible mines after location effects and before the station
   expect(beforeStation).not.toContain('Station:');
   expect(mineRowCells(beforeStation.split('\n').find((line) => line.includes('scrap_mine')) ?? '')).toEqual([
     'scrap_mine',
-    '1',
     '2',
     '0',
   ]);
+  expect(beforeStation).not.toContain('Tier');
 });
 
 test('get_poi omits the mines table when mines is missing, empty, or not objects', () => {
@@ -2655,6 +2651,128 @@ test('inspect, get_base, get_system, and get_nearby do not print visible mines',
   expect(nearby).toContain('=== Nearby ===');
   expect(nearby).not.toContain('=== Mines ===');
   expect(nearby).not.toContain('hidden_mine');
+});
+
+function visibleMineRows(stdout: string): string[][] {
+  const minesAt = stdout.indexOf('=== Mines ===');
+  if (minesAt < 0) return [];
+  const block = stdout.slice(minesAt).split('\n=== ')[0] ?? '';
+  return block
+    .split('\n')
+    .filter((line) => line.includes('|') && !line.includes('Type') && !line.includes('-+-'))
+    .map(mineRowCells);
+}
+
+const arrivalMines = [
+  null,
+  'should_not_print',
+  { mine_type: 'scrap_mine', tier: 2, count: 4, yours: 1, concealment: 40, blast_damage: 15 },
+  { mine_type: 'plasma', tier: 3, count: 0 },
+  { mine_type: 'marker', count: 2, yours: 0 },
+];
+
+test('travel and jump print the mines table without tier and not as a count', () => {
+  const travel = renderArrival('travel', {
+    details: {
+      action: 'arrived',
+      poi: 'Earth',
+      poi_id: 'sol_earth',
+      online_players: [{ username: 'Ibis' }],
+      online_players_count: 1,
+      offline_collapsed: 0,
+      mines: arrivalMines,
+    },
+    location: { mines: [{ mine_type: 'hidden_mine', count: 9, yours: 9 }] },
+  });
+  expect(travel.indexOf('Arrived at Earth')).toBeLessThan(travel.indexOf('Players here (1):'));
+  expect(travel.indexOf('offline collapsed 0')).toBeLessThan(travel.indexOf('=== Mines ==='));
+  expect(visibleMineRows(travel)).toEqual([
+    ['scrap_mine', '4', '1'],
+    ['plasma', '0', ''],
+    ['marker', '2', '0'],
+  ]);
+  expect(travel).not.toContain('item(s)');
+  expect(travel).not.toContain('Tier');
+  expect(travel).not.toContain('Concealment');
+  expect(travel).not.toContain('40');
+  expect(travel).not.toContain('should_not_print');
+  expect(travel).not.toContain('hidden_mine');
+
+  const jump = renderArrival('jump', { ...schemaJumpDetails, mines: arrivalMines });
+  expect(jump).toContain('=== Jumped ===');
+  expect(jump.indexOf('=== Jumped ===')).toBeLessThan(jump.indexOf('=== Mines ==='));
+  expect(jump).toContain('System: Procyon');
+  expect(visibleMineRows(jump)).toEqual([
+    ['scrap_mine', '4', '1'],
+    ['plasma', '0', ''],
+    ['marker', '2', '0'],
+  ]);
+  expect(jump).not.toContain('item(s)');
+  expect(jump).not.toContain('Tier');
+  expect(jump).not.toContain('Concealment');
+  expect(jump).not.toContain('40');
+  expect(jump).not.toContain('should_not_print');
+
+  const arrivedJump = renderArrival('jump', {
+    details: {
+      ...schemaJumpDetails,
+      poi: 'Procyon A',
+      poi_id: 'procyon_a',
+      online_players: [],
+      mines: [{ mine_type: 'scrap_mine', tier: 1, count: 2, yours: 0 }],
+    },
+    location: { mines: [{ mine_type: 'hidden_mine', count: 9, yours: 9 }] },
+  });
+  expect(arrivedJump).toContain('Arrived at Procyon A');
+  expect(arrivedJump).not.toContain('=== Jumped ===');
+  expect(arrivedJump.indexOf('(No other players here)')).toBeLessThan(arrivedJump.indexOf('=== Mines ==='));
+  expect(visibleMineRows(arrivedJump)).toEqual([['scrap_mine', '2', '0']]);
+  expect(arrivedJump).not.toContain('Tier');
+  expect(arrivedJump).not.toContain('hidden_mine');
+  expect(arrivedJump).not.toContain('item(s)');
+});
+
+test('travel and jump omit the mines table when mines is missing, empty, or not objects', () => {
+  for (const mines of [undefined, [], [null, 'nope', 4]] as const) {
+    const travelDetails: Record<string, unknown> = {
+      action: 'arrived',
+      poi: 'Earth',
+      poi_id: 'sol_earth',
+      online_players: [],
+    };
+    if (mines !== undefined) travelDetails.mines = mines;
+    const travel = renderArrival('travel', { details: travelDetails });
+    expect(travel).toContain('Arrived at Earth');
+    expect(travel).not.toContain('=== Mines ===');
+    expect(travel).not.toContain('item(s)');
+    expect(travel).not.toContain('nope');
+
+    const jumpDetails: Record<string, unknown> = { ...schemaJumpDetails };
+    if (mines !== undefined) jumpDetails.mines = mines;
+    const jump = renderArrival('jump', jumpDetails);
+    expect(jump).toContain('=== Jumped ===');
+    expect(jump).not.toContain('=== Mines ===');
+    expect(jump).not.toContain('item(s)');
+    expect(jump).not.toContain('nope');
+  }
+
+  const locationOnly = renderArrival('travel', {
+    details: {
+      action: 'arrived',
+      poi: 'Earth',
+      poi_id: 'sol_earth',
+      online_players: [],
+    },
+    location: {
+      poi_id: 'sol_earth',
+      poi_name: 'Earth',
+      nearby_players: [],
+      mines: [{ mine_type: 'hidden_mine', tier: 1, count: 2, yours: 1 }],
+    },
+  });
+  expect(locationOnly).toContain('Arrived at Earth');
+  expect(locationOnly).not.toContain('=== Mines ===');
+  expect(locationOnly).not.toContain('hidden_mine');
 });
 
 test('get_poi indents station contraband lines and skips them without a nested base', () => {
