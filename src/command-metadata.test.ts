@@ -1837,6 +1837,14 @@ describe('command metadata', () => {
       expect(text).toContain('A faction station joins only the battle at its own POI.');
       expect(text).toContain('working, loaded guns');
       expect(text).toContain('stays out of arena matches');
+      expect(text).toContain(
+        'A war fight does not automatically pull fleet, faction, or allies who are not part of that war.',
+      );
+      expect(text).toContain('A defense pact calls only ships whose default stance is not flee.');
+      expect(text).toContain(
+        'The client does not decide who is part of the war, does not read stance, and does not refuse the call.',
+      );
+      expect(text).not.toContain('ally_battle_opt_out');
       expect(text).not.toContain('persistent system battle');
       expect(text).not.toContain('anywhere in that system');
       expect(text).not.toContain("join a member's fight");
@@ -1896,12 +1904,15 @@ describe('command metadata', () => {
       expect(text).toContain('Your drones no longer open a side against it.');
       expect(text).toContain('Joining against a pilot whose grant of safe passage binds you returns safe_passage.');
       expect(text).toContain(
-        'Only ships at that POI can engage or be pulled in. Engaging calls your fleet, faction and mutual allies undocked at that POI to your side.',
+        'Only ships at that POI can engage or be pulled in. A war fight does not automatically pull fleet, faction, or allies who are not part of that war. A defense pact calls only ships whose default stance is not flee.',
+      );
+      expect(text).toContain(
+        'The client does not decide who is part of the war, does not read stance, and does not refuse the call.',
       );
       expect(text).not.toContain('undocked in the system');
-      expect(text).toContain(
-        'Allies that set ally_battle_opt_out stay out, and they can still join with battle engage.',
-      );
+      expect(text).not.toContain('Engaging calls your fleet');
+      expect(text).not.toContain('mutual allies');
+      expect(text).not.toContain('ally_battle_opt_out');
       expect(text).toContain('A pilot who has left a battle is not called back.');
       expect(text).toContain(PIRATE_SUPPORT_SHIP_HELP);
       expect(text.indexOf('A pilot who has left a battle is not called back.')).toBeLessThan(
@@ -2054,6 +2065,9 @@ describe('command metadata', () => {
     expect(hunt?.description).not.toContain('target_id');
     expect(hunt?.description).not.toContain('safe_passage');
     expect(hunt?.description).not.toContain('`');
+    expect(hunt?.description).not.toContain('A war fight does not automatically pull');
+    expect(hunt?.description).not.toContain('ally_battle_opt_out');
+    expect(hunt?.description).not.toContain('A defense pact calls only ships');
     const huntDescription = hunt?.description ?? '';
     expect(huntDescription).toContain(WILDLIFE_FLEE_WINDOW_HELP);
     expect(huntDescription.indexOf('Loot is unchanged.')).toBeLessThan(
@@ -2098,6 +2112,9 @@ describe('command metadata', () => {
     );
     expect(help).not.toContain('same system');
     expect(help).not.toContain('leviathan hunt may pull');
+    expect(help).not.toContain('A war fight does not automatically pull');
+    expect(help).not.toContain('ally_battle_opt_out');
+    expect(help).not.toContain('A defense pact calls only ships');
     expect(help).toContain('leviathan_id');
     expect(help).toContain('heals slowly out of battle');
     expect(help).toContain('hunts ships and fights to the death');
