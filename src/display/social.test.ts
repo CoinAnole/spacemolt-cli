@@ -6942,7 +6942,8 @@ test('faction_info prints faction_rent after the facilities table', () => {
   }
 
   expect(stdout.indexOf('Faction rent bill:')).toBeGreaterThan(tableTitle);
-  expect(stdout).toContain('  Facilities: no');
+  expect(stdout).not.toContain('  Facilities: no');
+  expect(stdout).not.toContain('Ally access');
   expect(stdout).toContain('=== Faction:');
   expect(stdout).not.toContain('=== Response ===');
   expect(stdout).not.toContain('103,200cr');
@@ -7729,6 +7730,123 @@ test('faction_info omits the Wars table when wars is absent, empty, or not an ar
     expect(stdout).toContain('Faction rent bill:');
     expect(stdout).not.toContain('=== Response ===');
   }
+});
+
+test('faction_info prints allies, enemies, and relation flags, and ignores leftover ally toggles', () => {
+  const fixture = factionInfoWithRent();
+  fixture.is_ally = false;
+  fixture.is_enemy = true;
+  fixture.at_war = false;
+  fixture.allies = [
+    {
+      id: 'fac_wrd',
+      name: 'Wardens',
+      tag: 'WRD',
+      leader_username: 'Ada',
+      member_count: 0,
+      owned_bases: 2,
+      primary_color: '#112233',
+      secondary_color: '#445566',
+    },
+    {
+      name: 'Quiet Reach',
+      tag: '   ',
+      leader_username: '',
+      member_count: 4n,
+    },
+  ];
+  fixture.enemies = [
+    {
+      id: 'fac_rim',
+      name: 'Rim Compact',
+      tag: 'RIM',
+      leader_username: 'Bo',
+      member_count: 3,
+      owned_bases: 0,
+    },
+  ];
+  const stdout = renderFactionInfo(fixture);
+  expect(stdout).toContain('is_ally: no');
+  expect(stdout).toContain('is_enemy: yes');
+  expect(stdout).toContain('at_war: no');
+  expect(stdout.indexOf('is_ally: no')).toBeLessThan(stdout.indexOf('=== Allies ==='));
+  expect(stdout.indexOf('=== Allies ===')).toBeLessThan(stdout.indexOf('=== Enemies ==='));
+  expect(stdout.indexOf('=== Enemies ===')).toBeLessThan(stdout.indexOf('=== Faction Facilities ==='));
+  expect(stdout).toContain('Wardens');
+  expect(stdout).toContain('WRD');
+  expect(stdout).toContain('fac_wrd');
+  expect(stdout).toContain('Ada');
+  expect(stdout).toContain('Quiet Reach');
+  expect(stdout).toContain('Rim Compact');
+  expect(stdout).not.toContain('#112233');
+  expect(stdout).not.toContain('Ally access');
+  expect(stdout).not.toContain('ally_fuel_access');
+  const allies = stdout.slice(stdout.indexOf('=== Allies ==='), stdout.indexOf('=== Enemies ==='));
+  expect(allies).toContain('Name');
+  expect(allies).toContain('Tag');
+  expect(allies).toContain('ID');
+  expect(allies).toContain('Leader');
+  expect(allies).toContain('Members');
+  expect(allies).toContain('Owned bases');
+  expect(allies).toContain('0');
+  expect(allies).toContain('4');
+
+  const flagsOnly = factionInfoWithRent();
+  flagsOnly.is_ally = true;
+  flagsOnly.is_enemy = false;
+  flagsOnly.at_war = true;
+  const flags = renderFactionInfo(flagsOnly);
+  expect(flags).toContain('is_ally: yes');
+  expect(flags).toContain('is_enemy: no');
+  expect(flags).toContain('at_war: yes');
+  expect(flags).not.toContain('=== Allies ===');
+  expect(flags).not.toContain('=== Enemies ===');
+  expect(flags).not.toContain('Ally access');
+
+  const omitted = factionInfoWithRent();
+  const omittedStdout = renderFactionInfo(omitted);
+  expect(omittedStdout).not.toContain('is_ally:');
+  expect(omittedStdout).not.toContain('is_enemy:');
+  expect(omittedStdout).not.toContain('at_war:');
+  expect(omittedStdout).not.toContain('=== Allies ===');
+  expect(omittedStdout).not.toContain('Ally access');
+
+  for (const value of ['false', 0, null, 'yes']) {
+    const bad = factionInfoWithRent();
+    bad.is_ally = value;
+    bad.is_enemy = value;
+    bad.at_war = value;
+    const badStdout = renderFactionInfo(bad);
+    expect(badStdout).not.toContain('is_ally:');
+    expect(badStdout).not.toContain('is_enemy:');
+    expect(badStdout).not.toContain('at_war:');
+  }
+
+  const partial = factionInfoWithRent();
+  partial.allies = [{ name: 'Wardens' }, 'not-an-object'];
+  partial.enemies = [];
+  const partialStdout = renderFactionInfo(partial);
+  const partialAllies = partialStdout.slice(
+    partialStdout.indexOf('=== Allies ==='),
+    partialStdout.indexOf('=== Faction Facilities ==='),
+  );
+  expect(partialAllies).toContain('Name');
+  expect(partialAllies).toContain('Wardens');
+  expect(partialAllies).not.toContain('Tag');
+  expect(partialAllies).not.toContain('ID');
+  expect(partialAllies).not.toContain('Leader');
+  expect(partialAllies).not.toContain('Members');
+  expect(partialAllies).not.toContain('Owned bases');
+  expect(partialStdout).not.toContain('=== Enemies ===');
+  expect(partialStdout).not.toContain('not-an-object');
+
+  const colorsOnly = factionInfoWithRent();
+  colorsOnly.allies = [{ primary_color: '#abcdef', secondary_color: '#000000' }];
+  colorsOnly.enemies = [null, 'RIM'];
+  const colors = renderFactionInfo(colorsOnly);
+  expect(colors).not.toContain('=== Allies ===');
+  expect(colors).not.toContain('=== Enemies ===');
+  expect(colors).not.toContain('#abcdef');
 });
 
 test('faction_info json passes wars through without the table', () => {

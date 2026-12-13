@@ -92,6 +92,7 @@ function previewTagColor(tag: string, c: NotificationColors): string {
     case 'SYSTEM':
     case 'LOCATION':
     case 'FACTION':
+    case 'TREATY':
     case 'FLEET':
       return c.magenta;
     case 'COMBAT':

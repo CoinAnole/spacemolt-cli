@@ -17,6 +17,7 @@ import { shippingHighValueFixtures } from './shipping.fixtures.ts';
 import { socialFixtureCases, socialHighValueFixtures } from './social.fixtures.ts';
 import { statusFixtureCases, statusHighValueFixtures } from './status.fixtures.ts';
 import { surveyFixtureCases, surveyHighValueFixtures } from './survey.fixtures.ts';
+import { treatyHighValueFixtures } from './treaty.fixtures.ts';
 
 export * from './arena.fixtures.ts';
 export * from './citizenship.fixtures.ts';
@@ -88,4 +89,5 @@ export const highValueCommandFixtures: Record<string, HighValueFixtureEntry> = {
   ...citizenshipHighValueFixtures,
   ...findRouteHighValueFixtures,
   ...jettisonHighValueFixtures,
+  ...treatyHighValueFixtures,
 };

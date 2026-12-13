@@ -1,0 +1,38 @@
+action: accept
+message: Signed the treaty.
+
+Treaty:
+  id: treaty_harbor
+  kind: treaty
+  name: Harbor Pact
+  status: active
+  version: 1
+  public: no
+  proposed_by: fac_dmx
+  created_at: 2026-05-01T00:00:00Z
+  signed_at: 2026-05-02T00:00:00Z
+  parties:
+    - label: Drift Matrix [DMX]
+      faction_id: fac_dmx
+    - label: Wardens [WRD]
+      faction_id: fac_wrd
+  clauses:
+    - type: defense_pact
+
+Ended wars:
+  - war_id: war_old
+    faction_id: fac_dmx
+    enemy_faction_id: fac_wrd
+    enemy_label: Wardens [WRD]
+
+Joined wars:
+  - war_id: war_join
+    faction_id: fac_dmx
+    enemy_faction_id: fac_rim
+    enemy_label: Rim Compact [RIM]
+
+Payments:
+  - kind: signing_payment
+    from_faction_id: fac_dmx
+    to_faction_id: fac_wrd
+    credits: 0

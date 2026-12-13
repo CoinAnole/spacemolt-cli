@@ -598,7 +598,6 @@ export function emitStationConfig(result: Record<string, unknown>): boolean {
   emitSafeIntegerLine('Repair price', result.repair_price_per_hull, 'credits/hull');
   emitStationContrabandPolicy(result);
   emitIdList('Allowed players', result.allowed_players, playerIdWithUsername);
-  emitIdList('Allowed factions', result.allowed_factions);
   emitIdList('Banned players', result.banned_players, playerIdWithUsername);
   emitServiceAccess(result.service_access);
   const upkeepName = isPrintableId(result.upkeep_bucket_name) ? result.upkeep_bucket_name : undefined;
@@ -643,7 +642,7 @@ function gateMaterialLines(value: unknown): string[] | undefined {
   return lines.length ? lines : undefined;
 }
 
-/** Station info. An omitted or empty gate prints nothing. Upkeep short prints only when built is true. allies_only prints yes or no only when it is a boolean, including false. Omission is not no. */
+/** Station info. An omitted or empty gate prints nothing. Upkeep short prints only when built is true. faction_only prints yes or no only when it is a boolean, including false. Omission is not no. allies_only is not printed. */
 export function emitStationJumpGate(gate: unknown): boolean {
   if (!isRecord(gate)) return false;
   const lines: string[] = [];
@@ -656,8 +655,6 @@ export function emitStationJumpGate(gate: unknown): boolean {
   if (online) lines.push(`  Online: ${online}`);
   const factionOnly = gateYesNo(gate.faction_only);
   if (factionOnly) lines.push(`  Faction only: ${factionOnly}`);
-  const alliesOnly = gateYesNo(gate.allies_only);
-  if (alliesOnly) lines.push(`  Allies only: ${alliesOnly}`);
   const toll = formatGateInteger(gate.toll);
   if (toll !== undefined) lines.push(`  Toll: ${toll}`);
   const built = gateYesNo(gate.built);

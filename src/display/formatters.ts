@@ -20,6 +20,7 @@ import { shippingFormatters } from './shipping.ts';
 import { socialFormatters } from './social.ts';
 import { statusFormatters } from './status.ts';
 import { surveyFormatters } from './survey.ts';
+import { treatyFormatters } from './treaty.ts';
 
 export * from './helpers.ts';
 
@@ -37,6 +38,7 @@ export const resultFormatters: ResultFormatter[] = [
   ...prizeFormatters,
   ...inspectFormatters,
   ...socialFormatters,
+  ...treatyFormatters,
   ...factionAchievementFormatters,
   ...empireFormatters,
   ...shippingFormatters,

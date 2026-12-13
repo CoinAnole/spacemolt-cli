@@ -3416,6 +3416,8 @@ test('station info prints a jump gate block and omits an absent gate', () => {
   expect(building).toContain('Online: no');
   expect(building).toContain('Faction only: yes');
   expect(building).not.toContain('Allies only');
+  expect(building).not.toContain('Allowed factions');
+  expect(building).not.toContain('allied_faction');
   expect(building).toContain('Toll: 0');
   expect(building).toContain('Built: no');
   expect(building).toContain('Partner built: no');
@@ -3441,8 +3443,7 @@ test('station info prints a jump gate block and omits an absent gate', () => {
   ).stdout.join('\n');
   expect(built).toContain('Online: yes');
   expect(built).toContain('Faction only: no');
-  expect(built).toContain('Allies only: no');
-  expect(built.indexOf('Allies only: no')).toBeGreaterThan(built.indexOf('Faction only: no'));
+  expect(built).not.toContain('Allies only');
   expect(built).toContain('Built: yes');
   expect(built).toContain(`Toll: ${(1000000).toLocaleString()}`);
   expect(built).toContain('Entangler due: 0');
@@ -3468,8 +3469,7 @@ test('station info prints a jump gate block and omits an absent gate', () => {
     context,
   ).stdout.join('\n');
   expect(allies).toContain('Faction only: no');
-  expect(allies).toContain('Allies only: yes');
-  expect(allies.indexOf('Allies only: yes')).toBeGreaterThan(allies.indexOf('Faction only: no'));
+  expect(allies).not.toContain('Allies only');
 
   const notBoolean = renderStructuredResult(
     'station_info',

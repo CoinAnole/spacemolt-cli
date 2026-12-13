@@ -2066,8 +2066,10 @@ function previewFactionPeaceProposal(
   const details: string[] = [];
   const terms = safeScalar(data.terms);
   if (terms !== undefined) details.push(`Terms: ${terms}`);
-  details.push(`Use: faction accept_peace target_faction_id=${scalarOr(data.from_faction_id, '')}`);
-  return detailPreview('PEACE', preferDiplomacyMessage(data, synthesized), details, options);
+  const headline = preferDiplomacyMessage(data, synthesized);
+  return details.length > 0
+    ? detailPreview('PEACE', headline, details, options)
+    : headlinePreview('PEACE', headline, options);
 }
 
 function previewFactionPeaceAccepted(
@@ -2086,12 +2088,42 @@ function previewFactionAllianceProposal(
   options: ResolvedPreviewOptions,
 ): NotificationPreview {
   const from = factionName(data, 'from_faction_name', 'from_faction_tag');
-  return detailPreview(
-    'FACTION',
-    preferDiplomacyMessage(data, `${from} proposed an alliance`),
-    [`Use: faction accept_ally target_faction_id=${scalarOr(data.from_faction_id, '')}`],
-    options,
-  );
+  return headlinePreview('FACTION', preferDiplomacyMessage(data, `${from} proposed an alliance`), options);
+}
+
+function previewCountText(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value === 'number' && Number.isFinite(value)) return Object.is(value, -0) ? '0' : String(value);
+  return undefined;
+}
+
+function previewNonBlank(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  return value.trim() !== '' ? value : undefined;
+}
+
+function previewFactionTreaty(
+  data: Record<string, unknown>,
+  _notification: NormalizedNotification,
+  options: ResolvedPreviewOptions,
+): NotificationPreview {
+  const firstLine = typeof data.message === 'string' ? (data.message.split(/\r?\n/, 1)[0] ?? '') : '';
+  const headline = firstLine.trim() !== '' ? firstLine : 'Treaty';
+  const details: string[] = [];
+  for (const key of ['event', 'kind', 'status', 'name', 'declaration_type'] as const) {
+    const value = previewNonBlank(data[key]);
+    if (value !== undefined) details.push(`${key}: ${value}`);
+  }
+  const credits = previewCountText(data.credits);
+  if (credits !== undefined) details.push(`credits: ${credits}`);
+  const treatyIdLine = typeof data.treaty_id === 'string' ? (data.treaty_id.split(/\r?\n/, 1)[0] ?? '') : '';
+  const use = treatyIdLine.trim() !== '' ? `Use: faction treaty_view treaty_id=${treatyIdLine}` : undefined;
+  const room = use !== undefined ? Math.max(0, options.maxDetails - 1) : options.maxDetails;
+  const kept = details.slice(0, room);
+  if (use !== undefined) kept.push(use);
+  return kept.length > 0
+    ? detailPreview('TREATY', headline, kept, options)
+    : headlinePreview('TREATY', headline, options);
 }
 
 function previewFactionAllianceFormed(
@@ -3929,6 +3961,7 @@ const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
   faction_withdraw_invite: previewFactionWithdrawInvite,
   faction_mobile_base_update: previewFactionMobileBaseUpdate,
   faction_war_declared: previewFactionWarDeclared,
+  faction_treaty: previewFactionTreaty,
   faction_peace_proposal: previewFactionPeaceProposal,
   faction_peace_accepted: previewFactionPeaceAccepted,
   faction_alliance_proposal: previewFactionAllianceProposal,

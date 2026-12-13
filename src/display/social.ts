@@ -129,6 +129,46 @@ function emitFactionWars(value: unknown): void {
   );
 }
 
+const FACTION_RELATION_TEXT = ['name', 'tag', 'id', 'leader_username'] as const;
+const FACTION_RELATION_COUNTS = ['member_count', 'owned_bases'] as const;
+
+function emitFactionRelationFlags(result: Record<string, unknown>): void {
+  for (const key of ['is_ally', 'is_enemy', 'at_war'] as const) {
+    const value = result[key];
+    if (typeof value !== 'boolean') continue;
+    emitLine(`${key}: ${value ? 'yes' : 'no'}`);
+  }
+}
+
+// Columns that no row can print are omitted. An absent or empty array prints nothing.
+function emitFactionRelationTable(title: string, value: unknown): void {
+  if (!Array.isArray(value) || value.length === 0) return;
+  const rows: Array<Record<string, unknown>> = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    const row: Record<string, unknown> = {};
+    for (const key of FACTION_RELATION_TEXT) {
+      const text = entry[key];
+      if (typeof text === 'string' && text.trim() !== '') row[key] = text;
+    }
+    for (const key of FACTION_RELATION_COUNTS) {
+      const text = noteIntegerText(entry[key]);
+      if (text !== undefined) row[key] = text;
+    }
+    rows.push(row);
+  }
+  if (rows.length === 0) return;
+  const columns: Array<[string, string[]]> = [];
+  if (hasAnyField(rows, ['name'])) columns.push(['Name', ['name']]);
+  if (hasAnyField(rows, ['tag'])) columns.push(['Tag', ['tag']]);
+  if (hasAnyField(rows, ['id'])) columns.push(['ID', ['id']]);
+  if (hasAnyField(rows, ['leader_username'])) columns.push(['Leader', ['leader_username']]);
+  if (hasAnyField(rows, ['member_count'])) columns.push(['Members', ['member_count']]);
+  if (hasAnyField(rows, ['owned_bases'])) columns.push(['Owned bases', ['owned_bases']]);
+  if (columns.length === 0) return;
+  printCompactTable(title, rows, columns, { maxCellWidth: Number.POSITIVE_INFINITY });
+}
+
 // Server totals. Do not sum fuel_bunkers, and do not treat a missing side as 0.
 function emitFactionFuelTotals(result: Record<string, unknown>): void {
   const reserve = formatExactGroupedInteger(result.total_fuel_reserve);
@@ -2172,25 +2212,9 @@ export const socialFormatters = [
       if (typeof r.description === 'string' && r.description) emitLine(`Description: ${r.description}`);
       if (typeof r.charter === 'string' && r.charter) emitLine(`Charter: ${r.charter}`);
 
-      const allyFuel = formatYesNo(r.ally_fuel_access);
-      const allyFacility = formatYesNo(r.ally_facility_access);
-      const allyIntelOptOut = formatYesNo(r.ally_intel_opt_out);
-      const allyBattleOptOut = formatYesNo(r.ally_battle_opt_out);
-      const allyShipyard = formatYesNo(r.ally_shipyard_access);
-      if (
-        allyFuel !== undefined ||
-        allyFacility !== undefined ||
-        allyIntelOptOut !== undefined ||
-        allyBattleOptOut !== undefined ||
-        allyShipyard !== undefined
-      ) {
-        emitLine('Ally access:');
-        if (allyFuel !== undefined) emitLine(`  Fuel: ${allyFuel}`);
-        if (allyFacility !== undefined) emitLine(`  Facilities: ${allyFacility}`);
-        if (allyIntelOptOut !== undefined) emitLine(`  Intel opt-out: ${allyIntelOptOut}`);
-        if (allyBattleOptOut !== undefined) emitLine(`  Battle opt-out: ${allyBattleOptOut}`);
-        if (allyShipyard !== undefined) emitLine(`  Shipyard: ${allyShipyard}`);
-      }
+      emitFactionRelationFlags(r);
+      emitFactionRelationTable('Allies', r.allies);
+      emitFactionRelationTable('Enemies', r.enemies);
 
       const facilities = firstArray(r, ['facilities']);
       if (facilities) {

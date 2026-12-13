@@ -477,7 +477,7 @@ describe('notification formatting', () => {
         from_faction_tag: 'WRD',
         message: 'Wardens have proposed an alliance.',
       },
-      snippets: ['[FACTION]', 'Wardens have proposed an alliance.', 'faction accept_ally target_faction_id=fac_1'],
+      snippets: ['[FACTION]', 'Wardens have proposed an alliance.'],
     },
     {
       msgType: 'faction_invite',
@@ -515,17 +515,32 @@ describe('notification formatting', () => {
         terms: 'truce',
         message: 'Wardens have proposed peace.',
       },
-      snippets: [
-        '[PEACE]',
-        'Wardens have proposed peace.',
-        'Terms: truce',
-        'faction accept_peace target_faction_id=fac_1',
-      ],
+      snippets: ['[PEACE]', 'Wardens have proposed peace.', 'Terms: truce'],
     },
     {
       msgType: 'faction_promote',
       data: { faction_name: 'Wardens', old_role: 'member', new_role: 'officer', promoted_by: 'Ada' },
       snippets: ['[FACTION]', 'Role changed: Wardens, member → officer, by Ada'],
+    },
+    {
+      msgType: 'faction_treaty',
+      data: {
+        event: 'proposed',
+        treaty_id: 'treaty_1',
+        kind: 'treaty',
+        name: 'Harbor Pact',
+        status: 'proposed',
+        message: 'Wardens proposed a treaty.',
+      },
+      snippets: [
+        '[TREATY]',
+        'Wardens proposed a treaty.',
+        'event: proposed',
+        'kind: treaty',
+        'status: proposed',
+        'name: Harbor Pact',
+        'Use: faction treaty_view treaty_id=treaty_1',
+      ],
     },
     {
       msgType: 'faction_war_declared',
@@ -6723,8 +6738,8 @@ describe('notification formatting', () => {
     expect(prompts).toContain('trade accept trade_id=trade_1');
     expect(prompts).toContain('trade decline trade_id=trade_1');
     expect(prompts).toContain('faction decline_invite faction_id=fac_1');
-    expect(prompts).toContain('faction accept_peace target_faction_id=fac_1');
-    expect(prompts).toContain('faction accept_ally target_faction_id=fac_1');
+    expect(prompts).not.toContain('faction accept_peace');
+    expect(prompts).not.toContain('faction accept_ally');
     expect(prompts).not.toContain('trade_accept');
     expect(prompts).not.toContain('trade_decline');
     expect(prompts).not.toContain('faction_decline_invite');
@@ -9820,6 +9835,7 @@ describe('notification formatting', () => {
       'friend_offline',
       'faction_invite',
       'faction_war_declared',
+      'faction_treaty',
       'faction_peace_proposal',
       'faction_peace_accepted',
       'faction_alliance_proposal',
@@ -10469,7 +10485,7 @@ describe('notification formatting', () => {
       expect(preview.details).toEqual(['Reason: territory']);
     });
 
-    test('peace proposal message without terms omits Terms: and uses from_faction_id', () => {
+    test('peace proposal message without terms omits Terms and accept_peace', () => {
       const preview = formatNotificationPreview({
         type: 'system',
         msg_type: 'faction_peace_proposal',
@@ -10483,10 +10499,11 @@ describe('notification formatting', () => {
       expect(preview.headline).toBe('Wardens have proposed peace.');
       expect(preview.details.join('\n')).not.toContain('Terms:');
       expect(preview.details.join('\n')).not.toContain('unconditional');
-      expect(preview.details).toEqual(['Use: faction accept_peace target_faction_id=fac_1']);
+      expect(preview.details).toEqual([]);
+      expect(preview.details.join('\n')).not.toContain('accept_peace');
     });
 
-    test('peace proposal empty bag last-resort still emits target_faction_id=', () => {
+    test('peace proposal empty bag uses the last-resort headline and no accept_peace line', () => {
       const preview = formatNotificationPreview({
         type: 'system',
         msg_type: 'faction_peace_proposal',
@@ -10494,7 +10511,8 @@ describe('notification formatting', () => {
       });
       expect(preview.tag).toBe('PEACE');
       expect(preview.headline).toBe('Peace proposed');
-      expect(preview.details).toEqual(['Use: faction accept_peace target_faction_id=']);
+      expect(preview.details).toEqual([]);
+      expect(preview.details.join('\n')).not.toContain('accept_peace');
       expectNoDiagnosticTokens(`${preview.headline}\n${preview.details.join('\n')}`);
     });
 
@@ -10544,7 +10562,8 @@ describe('notification formatting', () => {
       });
       expect(preview.tag).toBe('FACTION');
       expect(preview.headline).toBe('Wardens [WRD] proposed an alliance');
-      expect(preview.details).toEqual(['Use: faction accept_ally target_faction_id=fac_1']);
+      expect(preview.details).toEqual([]);
+      expect(preview.headline).not.toContain('accept_ally');
     });
 
     test('alliance proposal with message does not force-append the faction tag', () => {
@@ -10588,7 +10607,7 @@ describe('notification formatting', () => {
       expect(broken.headline).toBe('Wardens [WRD] broke the alliance');
     });
 
-    test('tableMessageFromPreview folds alliance Use: into Message', () => {
+    test('alliance proposal no longer appends faction accept_ally', () => {
       const preview = formatNotificationPreview({
         type: 'system',
         msg_type: 'faction_alliance_proposal',
@@ -10599,10 +10618,73 @@ describe('notification formatting', () => {
           message: 'Wardens have proposed an alliance.',
         },
       });
-      const useLine = 'Use: faction accept_ally target_faction_id=fac_1';
-      expect(preview.details).toEqual([useLine]);
-      expect(useLine.length).toBeLessThanOrEqual(80);
-      expect(tableMessageFromPreview(preview)).toBe(`${preview.headline}; ${useLine}`);
+      expect(preview.details).toEqual([]);
+      expect(tableMessageFromPreview(preview)).toBe(preview.headline);
+      expect(preview.headline).not.toContain('accept_ally');
+    });
+
+    test('faction_treaty prints the message, sent details, credits, and a treaty view use line', () => {
+      const preview = formatNotificationPreview({
+        type: 'system',
+        msg_type: 'faction_treaty',
+        data: {
+          event: 'payment_missed',
+          treaty_id: 'treaty_1',
+          kind: 'treaty',
+          name: 'Harbor Pact',
+          status: 'active',
+          message: 'Tribute missed.\nSecond line stays out of the headline.',
+          credits: 0,
+          declaration_type: '',
+        },
+      });
+      expect(preview.tag).toBe('TREATY');
+      expect(preview.headline).toBe('Tribute missed.');
+      expect(preview.details).toEqual([
+        'event: payment_missed',
+        'kind: treaty',
+        'status: active',
+        'name: Harbor Pact',
+        'credits: 0',
+        'Use: faction treaty_view treaty_id=treaty_1',
+      ]);
+      expect(preview.headline).not.toContain('Second line');
+      expect(preview.details.join('\n')).not.toContain('declaration_type');
+
+      const emptyId = formatNotificationPreview({
+        type: 'system',
+        msg_type: 'faction_treaty',
+        data: {
+          event: 'joined_war',
+          treaty_id: '',
+          kind: 'treaty',
+          name: '',
+          status: 'active',
+          message: 'Joined a private war.',
+        },
+      });
+      expect(emptyId.headline).toBe('Joined a private war.');
+      expect(emptyId.details).toEqual(['event: joined_war', 'kind: treaty', 'status: active']);
+      expect(emptyId.details.join('\n')).not.toContain('treaty_id');
+      expect(emptyId.details.join('\n')).not.toContain('Use:');
+      expect(emptyId.details.join('\n')).not.toContain('name:');
+
+      const zeroCredits = formatNotificationPreview({
+        type: 'system',
+        msg_type: 'faction_treaty',
+        data: {
+          event: 'payment_missed',
+          treaty_id: '   ',
+          kind: 'treaty',
+          name: 'Harbor Pact',
+          status: 'active',
+          message: '',
+          credits: 0n,
+        },
+      });
+      expect(zeroCredits.headline).toBe('Treaty');
+      expect(zeroCredits.details).toContain('credits: 0');
+      expect(zeroCredits.details.join('\n')).not.toContain('Use:');
     });
   });
 

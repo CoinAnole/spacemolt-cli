@@ -11458,7 +11458,8 @@ describe('structuredContent formatters', () => {
     expect(stderr).toBe('');
     expect(stdout).not.toContain('Allowed players:');
     expect(stdout).not.toContain('pilot_one');
-    expect(stdout).toContain('Allowed factions: allied_faction');
+    expect(stdout).not.toContain('Allowed factions');
+    expect(stdout).not.toContain('allied_faction');
     expect(stdout).toContain('Banned players: pirate_one');
 
     const notArray = captureStructuredOutput('station_info', {
@@ -11484,7 +11485,8 @@ describe('structuredContent formatters', () => {
     expect(named.stderr).toBe('');
     expect(named.stdout).toContain('Allowed players: pilot_one (Ada Lovelace), pilot_gone, pilot_same (pilot_same)');
     expect(named.stdout).toContain('Banned players: pirate_one (Black), pirate_gone');
-    expect(named.stdout).toContain('Allowed factions: allied_faction');
+    expect(named.stdout).not.toContain('Allowed factions');
+    expect(named.stdout).not.toContain('allied_faction');
     expect(named.stdout).not.toContain('Should Not Annotate Factions');
     expect(named.stdout).not.toContain('Not Listed');
     expect(named.stdout).not.toContain('Ada Lovelace (pilot_one)');
@@ -11752,10 +11754,10 @@ describe('structuredContent formatters', () => {
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Faction: Drift Matrix [DMX7] ===');
     expect(stdout).toContain('Leader: DriftMiner-7');
-    expect(stdout).toContain('Ally access:');
-    expect(stdout).toContain('  Fuel: yes');
-    expect(stdout).toContain('  Facilities: no');
-    expect(stdout).toContain('  Intel opt-out: no');
+    expect(stdout).not.toContain('Ally access:');
+    expect(stdout).not.toContain('ally_fuel_access');
+    expect(stdout).not.toContain('  Fuel:');
+    expect(stdout).not.toContain('Intel opt-out');
     expect(stdout).not.toContain('Battle opt-out:');
     expect(stdout).not.toContain('Shipyard:');
     expect(stdout).toContain('=== Faction Facilities ===');
@@ -11768,171 +11770,6 @@ describe('structuredContent formatters', () => {
     expect(stdout).toContain('Faction facilities pay rent from the treasury each cycle.');
     expect(stdout).not.toContain('Ship licenses');
     expect(stdout).not.toContain('=== Response ===');
-  });
-
-  test('faction_info omits ally access when toggles are absent', () => {
-    const {
-      ally_fuel_access: _fuel,
-      ally_facility_access: _facility,
-      ally_intel_opt_out: _intel,
-      ...withoutAlly
-    } = factionInfoFixture;
-    const { stdout, stderr } = captureStructuredOutput('faction_info', withoutAlly);
-
-    expect(stderr).toBe('');
-    expect(stdout).toContain('=== Faction: Drift Matrix [DMX7] ===');
-    expect(stdout).toContain('=== Faction Facilities ===');
-    expect(stdout).not.toContain('Ally access:');
-    expect(stdout).not.toContain('  Fuel:');
-    expect(stdout).not.toContain('  Facilities:');
-    expect(stdout).not.toContain('  Intel opt-out:');
-    expect(stdout).not.toContain('Battle opt-out:');
-    expect(stdout).not.toContain('Shipyard:');
-    expect(stdout).not.toContain('=== Response ===');
-  });
-
-  test('faction_info emits only present ally access rows', () => {
-    const { ally_facility_access: _facility, ally_intel_opt_out: _intel, ...partialAlly } = factionInfoFixture;
-    const { stdout, stderr } = captureStructuredOutput('faction_info', partialAlly);
-
-    expect(stderr).toBe('');
-    expect(stdout).toContain('Ally access:');
-    expect(stdout).toContain('  Fuel: yes');
-    expect(stdout).not.toContain('  Facilities:');
-    expect(stdout).not.toContain('  Intel opt-out:');
-    expect(stdout).not.toContain('Battle opt-out:');
-    expect(stdout).not.toContain('Shipyard:');
-    expect(stdout).toContain('=== Faction Facilities ===');
-    expect(stdout).not.toContain('=== Response ===');
-  });
-
-  test('faction_info prints battle opt-out yes or no, including for non-members', () => {
-    for (const [value, label] of [
-      [true, 'yes'],
-      [false, 'no'],
-    ] as const) {
-      const { stdout, stderr } = captureStructuredOutput('faction_info', {
-        ...factionInfoFixture,
-        is_member: false,
-        ally_battle_opt_out: value,
-      });
-
-      expect(stderr).toBe('');
-      expect(stdout).toContain('Ally access:');
-      expect(stdout).toContain(`  Battle opt-out: ${label}`);
-      expect(stdout.indexOf(`  Battle opt-out: ${label}`)).toBeGreaterThan(stdout.indexOf('  Intel opt-out: no'));
-      expect(stdout).not.toContain('Shipyard:');
-      expect(stdout).not.toContain('=== Response ===');
-    }
-  });
-
-  test('faction_info prints battle opt-out alone when the other ally toggles are omitted', () => {
-    const {
-      ally_fuel_access: _fuel,
-      ally_facility_access: _facility,
-      ally_intel_opt_out: _intel,
-      ...withoutOthers
-    } = factionInfoFixture;
-    const { stdout, stderr } = captureStructuredOutput('faction_info', {
-      ...withoutOthers,
-      ally_battle_opt_out: false,
-    });
-
-    expect(stderr).toBe('');
-    expect(stdout).toContain('Ally access:');
-    expect(stdout).toContain('  Battle opt-out: no');
-    expect(stdout).not.toContain('Shipyard:');
-    expect(stdout).not.toContain('  Fuel:');
-    expect(stdout).not.toContain('  Facilities:');
-    expect(stdout).not.toContain('  Intel opt-out:');
-    expect(stdout).not.toContain('=== Response ===');
-  });
-
-  test('faction_info omits battle opt-out for a missing or non-boolean key', () => {
-    for (const value of [undefined, 'false', 'true', 0, 1, null]) {
-      const fixture = { ...factionInfoFixture, is_member: true } as Record<string, unknown>;
-      if (value === undefined) delete fixture.ally_battle_opt_out;
-      else fixture.ally_battle_opt_out = value;
-      const { stdout, stderr } = captureStructuredOutput('faction_info', fixture);
-
-      expect(stderr).toBe('');
-      expect(stdout).toContain('Ally access:');
-      expect(stdout).toContain('  Fuel: yes');
-      expect(stdout).not.toContain('Battle opt-out:');
-      expect(stdout).not.toContain('  Battle opt-out: no');
-      expect(stdout).not.toContain('Shipyard:');
-    }
-  });
-
-  test('faction_info prints shipyard yes or no, including for non-members', () => {
-    for (const [value, label] of [
-      [true, 'yes'],
-      [false, 'no'],
-    ] as const) {
-      const { stdout, stderr } = captureStructuredOutput('faction_info', {
-        ...factionInfoFixture,
-        is_member: false,
-        ally_shipyard_access: value,
-      });
-
-      expect(stderr).toBe('');
-      expect(stdout).toContain('Ally access:');
-      expect(stdout).toContain(`  Shipyard: ${label}`);
-      expect(stdout.indexOf(`  Shipyard: ${label}`)).toBeGreaterThan(stdout.indexOf('  Intel opt-out: no'));
-      expect(stdout).not.toContain('Battle opt-out:');
-      expect(stdout).not.toContain('=== Response ===');
-    }
-  });
-
-  test('faction_info prints shipyard after battle opt-out when both are booleans', () => {
-    const { stdout, stderr } = captureStructuredOutput('faction_info', {
-      ...factionInfoFixture,
-      ally_battle_opt_out: true,
-      ally_shipyard_access: false,
-    });
-
-    expect(stderr).toBe('');
-    expect(stdout).toContain('  Battle opt-out: yes');
-    expect(stdout).toContain('  Shipyard: no');
-    expect(stdout.indexOf('  Shipyard: no')).toBeGreaterThan(stdout.indexOf('  Battle opt-out: yes'));
-    expect(stdout).not.toContain('=== Response ===');
-  });
-
-  test('faction_info prints shipyard alone when the other ally toggles are omitted', () => {
-    const {
-      ally_fuel_access: _fuel,
-      ally_facility_access: _facility,
-      ally_intel_opt_out: _intel,
-      ...withoutOthers
-    } = factionInfoFixture;
-    const { stdout, stderr } = captureStructuredOutput('faction_info', {
-      ...withoutOthers,
-      ally_shipyard_access: false,
-    });
-
-    expect(stderr).toBe('');
-    expect(stdout).toContain('Ally access:');
-    expect(stdout).toContain('  Shipyard: no');
-    expect(stdout).not.toContain('  Fuel:');
-    expect(stdout).not.toContain('  Facilities:');
-    expect(stdout).not.toContain('  Intel opt-out:');
-    expect(stdout).not.toContain('Battle opt-out:');
-    expect(stdout).not.toContain('=== Response ===');
-  });
-
-  test('faction_info omits shipyard for a missing or non-boolean key', () => {
-    for (const value of [undefined, 'false', 'true', 0, 1, null]) {
-      const fixture = { ...factionInfoFixture, is_member: true } as Record<string, unknown>;
-      if (value === undefined) delete fixture.ally_shipyard_access;
-      else fixture.ally_shipyard_access = value;
-      const { stdout, stderr } = captureStructuredOutput('faction_info', fixture);
-
-      expect(stderr).toBe('');
-      expect(stdout).toContain('Ally access:');
-      expect(stdout).toContain('  Fuel: yes');
-      expect(stdout).not.toContain('Shipyard:');
-      expect(stdout).not.toContain('  Shipyard: no');
-    }
   });
 
   test('get_ship shows passive processing details', () => {
@@ -13014,7 +12851,6 @@ describe('structuredContent formatters', () => {
       Contraband mode: custom
       Contraband items: ore_copper, ore_iron
       Allowed players: (none)
-      Allowed factions: allied_faction
       Banned players: pirate_one
       Service access:
         market: allies

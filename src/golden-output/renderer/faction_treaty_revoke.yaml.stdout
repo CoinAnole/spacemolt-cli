@@ -1,0 +1,20 @@
+
+details:
+  action: revoke
+  message: "revoke sent."
+  treaty:
+    id: treaty_harbor
+    kind: treaty
+    name: "Harbor Pact"
+    parties:
+      - faction_id: fac_dmx
+        label: "Drift Matrix [DMX]"
+      - faction_id: fac_wrd
+        label: "Wardens [WRD]"
+    public: false
+    clauses:
+      - type: defense_pact
+    status: proposed
+    version: 1
+    proposed_by: fac_dmx
+    created_at: 2026-05-01T00:00:00Z

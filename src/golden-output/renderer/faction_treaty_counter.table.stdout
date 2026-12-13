@@ -1,0 +1,19 @@
+action: counter
+message: counter sent.
+
+Treaty:
+  id: treaty_harbor
+  kind: treaty
+  name: Harbor Pact
+  status: proposed
+  version: 1
+  public: no
+  proposed_by: fac_dmx
+  created_at: 2026-05-01T00:00:00Z
+  parties:
+    - label: Drift Matrix [DMX]
+      faction_id: fac_dmx
+    - label: Wardens [WRD]
+      faction_id: fac_wrd
+  clauses:
+    - type: defense_pact

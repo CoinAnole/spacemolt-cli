@@ -1,0 +1,78 @@
+{
+  "action": "view",
+  "treaty": {
+    "id": "treaty_harbor",
+    "kind": "treaty",
+    "name": "Harbor Pact",
+    "parties": [
+      {
+        "faction_id": "fac_dmx",
+        "label": "Drift Matrix [DMX]"
+      },
+      {
+        "faction_id": "fac_wrd",
+        "label": "Wardens [WRD]"
+      }
+    ],
+    "public": false,
+    "clauses": [
+      {
+        "type": "market_fee",
+        "grantor": "fac_dmx",
+        "text": "Harbor rates.",
+        "base_id": "aurora_freeport",
+        "gate_id": "gate_far",
+        "credits": 0,
+        "fee_bps": 25,
+        "price": 0,
+        "mode": "price",
+        "intel": "both",
+        "services": [
+          "market",
+          "repair"
+        ],
+        "war_id": "war_1"
+      },
+      {
+        "type": "defense_pact"
+      }
+    ],
+    "status": "active",
+    "version": 2,
+    "proposed_by": "fac_dmx",
+    "created_at": "2026-05-01T00:00:00Z",
+    "duration_days": 30,
+    "preamble": "Shared harbors.",
+    "closing": "Done.",
+    "signed_at": "2026-05-02T00:00:00Z",
+    "amendment": {
+      "version": 3,
+      "proposed_by": "fac_wrd",
+      "at": "2026-06-01T00:00:00Z",
+      "name": "Harbor Pact",
+      "public": true,
+      "clauses": [
+        {
+          "type": "tribute",
+          "credits": 100,
+          "grantor": "fac_dmx"
+        }
+      ]
+    },
+    "history": [
+      {
+        "version": 1,
+        "proposed_by": "fac_dmx",
+        "at": "2026-05-01T00:00:00Z",
+        "name": "Harbor Pact",
+        "public": false,
+        "clauses": [
+          {
+            "type": "defense_pact"
+          }
+        ]
+      }
+    ],
+    "rendered_text": "The parties agree.\nSecond line."
+  }
+}
