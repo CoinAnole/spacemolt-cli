@@ -421,6 +421,9 @@ describe('insufficient_credits', () => {
     expect(underscore).toContain('The other declaration types are not that fee');
     expect(underscore).toContain('does not read the payload');
     expect(underscore).toContain('does not refuse the call');
+    expect(underscore).toContain(
+      "A war declaration against a faction already at war with you declares war back in that same war, under your faction's name, for the same 50,000 credits, and does not start a second war.",
+    );
     expect(underscore).toContain('spacemolt get_status');
     expect(underscore).not.toContain('If the server message names the faction treasury');
     expect(underscore).not.toContain('dry_run');

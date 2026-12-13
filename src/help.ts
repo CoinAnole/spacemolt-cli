@@ -1287,9 +1287,9 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction invite <player>           Invite player (requires invite permission)
     faction kick <player>             Kick member (requires kick permission)
     faction promote <player> <role>   Promote/demote (recruit/member/officer/leader)
-    faction treaty_accept <treaty_id> [confirm_wars=true/false]  Sign a proposal or accept an amendment
+    faction treaty_accept <treaty_id> [confirm_wars=true/false]  Sign a proposal, amendment, invitation, or proclamation to co-sign
     faction treaty_amend <treaty_id> [clauses=JSON]  Change an active treaty or your declaration
-    faction treaty_cancel <treaty_id>  End an active treaty
+    faction treaty_cancel <treaty_id>  Leave a treaty; two parties end it, a larger one goes on
     faction treaty_counter <treaty_id> clauses=JSON  Counter a proposal or amendment
     faction treaty_declare <declaration_type> [target_faction_id=...]  War, grant, embargo, or proclamation
     faction treaty_decline <treaty_id>  Refuse a proposal or amendment
@@ -1297,7 +1297,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction treaty_list                 Your treaties, proposals, and declarations
     faction treaty_propose <target_faction_id> clauses=JSON  Propose a treaty
     faction treaty_public <target_faction_id>  Another faction's public treaties
-    faction treaty_revoke <treaty_id>   End your grant, embargo, or proclamation
+    faction treaty_revoke <treaty_id>   End a solo grant, embargo, or proclamation; a shared one drops your name
     faction treaty_view <treaty_id>     One treaty
     faction treaty_withdraw <treaty_id>  Withdraw a proposal or amendment you sent
     faction create_role <name> <priority> [permissions=..]  Custom role

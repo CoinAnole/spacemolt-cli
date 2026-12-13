@@ -4627,11 +4627,138 @@ describe('help output branches', () => {
     expect(factionSection).toContain('faction treaty_propose <target_faction_id> clauses=JSON');
     expect(factionSection).toContain('faction treaty_declare <declaration_type>');
     expect(factionSection).toContain('faction treaty_amend <treaty_id>');
+    expect(factionSection).toContain(
+      'faction treaty_accept <treaty_id> [confirm_wars=true/false]  Sign a proposal, amendment, invitation, or proclamation to co-sign',
+    );
+    expect(factionSection).toContain(
+      'faction treaty_cancel <treaty_id>  Leave a treaty; two parties end it, a larger one goes on',
+    );
+    expect(factionSection).toContain(
+      'faction treaty_revoke <treaty_id>   End a solo grant, embargo, or proclamation; a shared one drops your name',
+    );
+    expect(factionSection).not.toContain('End an active treaty');
+    expect(factionSection).not.toContain('Sign a proposal or accept an amendment');
+    expect(factionSection).not.toContain('End your grant, embargo, or proclamation');
     expect(factionSection).toContain('faction edit [description=.. charter=.. primary_color=.. secondary_color=..]');
     expect(factionSection).not.toContain('propose_ally');
     expect(factionSection).not.toContain('declare_war');
     expect(factionSection).not.toContain('accept_peace');
     expect(factionSection).not.toContain('ally_fuel_access');
+  });
+
+  test('treaty help covers named wars and more than two parties', () => {
+    const declareBack =
+      "A war declaration against a faction already at war with you declares war back in that same war, under your faction's name, for the same 50,000 credits, and does not start a second war.";
+    const declare = COMMANDS.faction_treaty_declare;
+    expect(declare?.args).toEqual(['declaration_type', 'target_faction_id', 'reason']);
+    expect(declare?.usage).toContain('[co_signer_ids=JSON]');
+    expect(declare?.usage?.indexOf('<declaration_type>')).toBeLessThan(declare?.usage?.indexOf('co_signer_ids') ?? -1);
+    expect(declare?.description).toContain('name is required for declaration_type=war');
+    expect(declare?.description).toContain('optional for grant, embargo, and proclamation');
+    expect(declare?.description).toContain('not the faction treasury');
+    expect(declare?.description).toContain('The other declaration types are not that fee');
+    expect(declare?.description).toContain(declareBack);
+    expect(declare?.description).toContain('no target_faction_id');
+    expect(declare?.description).toContain('co-propose a proclamation');
+    expect(declare?.description).toContain('when every co-signer has signed');
+    expect(declare?.description).toContain('cap of 10 counts a faction as author or co-signer');
+    expect(declare?.description).toContain('does not check the 250-character limit');
+    expect(declare?.description).toContain('does not refuse the call');
+    expect(declare?.description).not.toContain('name, preamble and closing are optional');
+
+    const propose = COMMANDS.faction_treaty_propose;
+    expect(propose?.args).toEqual([
+      'target_faction_id',
+      'clauses',
+      'name',
+      'preamble',
+      'closing',
+      'public',
+      'duration_days',
+    ]);
+    expect(propose?.usage).toContain('[target_faction_ids=JSON]');
+    expect(propose?.usage?.indexOf('<clauses>')).toBeLessThan(propose?.usage?.indexOf('target_faction_ids') ?? -1);
+    expect(propose?.description).toContain('clauses stay required');
+    expect(propose?.description).toContain('every one must sign');
+    expect(propose?.description).toContain('Proposing signs it for your faction');
+    expect(propose?.description).toContain('when every party has signed the same version');
+    expect(propose?.description).toContain('decline (which ends the proposal)');
+    expect(propose?.description).toContain('Omit recipients when every other party receives it');
+    expect(propose?.description).toContain('signing_payment and tribute need exactly one recipient');
+    expect(propose?.description).toContain('does not count parties');
+    expect(propose?.description).toContain(
+      'does not check that a signing payment or tribute has exactly one recipient',
+    );
+    expect(propose?.description).toContain('faction treaty_help lists clause types and fields');
+    expect(propose?.description).not.toContain('non_aggression');
+
+    const amend = COMMANDS.faction_treaty_amend;
+    expect(amend?.args).toEqual(['treaty_id', 'clauses', 'name', 'preamble', 'closing', 'public', 'duration_days']);
+    expect(amend?.usage).toContain('[add_faction_ids=JSON]');
+    expect(amend?.usage?.indexOf('<treaty_id>')).toBeLessThan(amend?.usage?.indexOf('add_faction_ids') ?? -1);
+    expect(amend?.description).toContain('treaty_id stays required');
+    expect(amend?.description).toContain('Omit clauses to keep the current list, or send the full new list');
+    expect(amend?.description).toContain('must be signed by every party');
+    expect(amend?.description).toContain('terms in force stay until the last signature');
+    expect(amend?.description).toContain('only from an invited faction, as its price of entry');
+    expect(amend?.description).toContain("cannot change an existing party's signing payment");
+    expect(amend?.description).toContain('proclamation your faction alone makes, the change takes effect at once');
+    expect(amend?.description).toContain('opens an amendment');
+    expect(amend?.description).toContain("Inviting without changing the words needs only the invitees' signatures");
+    expect(amend?.description).toContain('Blank name, preamble and closing keep the current ones');
+    expect(amend?.description).toContain('public=true publishes a private treaty, and a public one stays public');
+    expect(amend?.description).toContain('Omit duration_days to keep the current end date');
+    expect(amend?.description).not.toContain('cannot add or change a signing payment');
+    expect(amend?.description).not.toContain('except for an embargo');
+
+    const counter = COMMANDS.faction_treaty_counter;
+    expect(counter?.args).toEqual(['treaty_id', 'clauses', 'name', 'preamble', 'closing', 'public', 'duration_days']);
+    expect(counter?.usage).toContain('[drop_faction_ids=JSON]');
+    expect(counter?.usage?.indexOf('<clauses>')).toBeLessThan(counter?.usage?.indexOf('drop_faction_ids') ?? -1);
+    expect(counter?.description).toContain('clauses stays required');
+    expect(counter?.description).toContain('Every other signature clears, so every party signs again');
+    expect(counter?.description).toContain('to remove parties from a proposal');
+    expect(counter?.description).toContain('cannot add a party');
+    expect(counter?.description).toContain('omitting duration_days keeps the end date');
+    expect(counter?.description).not.toContain('turn passes');
+
+    const cancel = COMMANDS.faction_treaty_cancel;
+    expect(cancel?.description).toContain('at any time, at no cost');
+    expect(cancel?.description).toContain('A treaty of two ends');
+    expect(cancel?.description).toContain('A larger treaty goes on without you');
+    expect(cancel?.description).toContain('minus every clause your faction gave or received');
+    expect(cancel?.description).not.toContain('Ends an active treaty');
+
+    const accept = COMMANDS.faction_treaty_accept;
+    expect(accept?.description).toContain('invitation to join');
+    expect(accept?.description).toContain('proclamation to co-sign');
+    expect(accept?.description).toContain('when the last signature puts the terms in force');
+    expect(accept?.description).toContain('signing fails if a treasury cannot pay');
+    expect(accept?.description).toContain('end_war terms end the war');
+    expect(accept?.description).toContain('does not decide which factions leave that war');
+    expect(accept?.description).toContain('confirm_wars=true');
+    expect(accept?.description).not.toContain('move at once');
+
+    const decline = COMMANDS.faction_treaty_decline;
+    expect(decline?.description).toContain('ends the whole proposal');
+    expect(decline?.description).toContain('white peace');
+    expect(decline?.description).toContain('an invitation');
+    expect(decline?.description).toContain('declined amendment still leaves the treaty as it was');
+
+    const revoke = COMMANDS.faction_treaty_revoke;
+    expect(revoke?.description).toContain('your faction alone makes');
+    expect(revoke?.description).toContain("removes only your faction's name");
+    expect(revoke?.description).toContain('end_war clause');
+
+    const shown = captureWriter();
+    expect(showCommandHelp('faction treaty_declare', shown.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(
+      true,
+    );
+    const output = shown.stdout.join('\n');
+    expect(output).toContain('co_signer_ids=JSON');
+    expect(output).toContain(declareBack);
+    expect(output).toContain('co_signer_ids');
+    expect(output).toContain('Structured payloads');
   });
 
   test('displayUnknownCommand points executable command groups to group help', () => {
@@ -4846,6 +4973,9 @@ describe('help output branches', () => {
     expect(groupedOutput).toContain('The other declaration types are not that fee');
     expect(groupedOutput).toContain('does not read the payload');
     expect(groupedOutput).toContain('does not refuse the call');
+    expect(groupedOutput).toContain('declares war back in that same war');
+    expect(groupedOutput).toContain("under your faction's name");
+    expect(groupedOutput).toContain('does not start a second war');
     expect(groupedOutput).toContain('spacemolt get_status');
     expect(groupedOutput).not.toContain('If the server message names the faction treasury');
     expect(groupedOutput).not.toContain('dry_run');

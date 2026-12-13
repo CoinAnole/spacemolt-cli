@@ -226,7 +226,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   faction_treaty_accept: {
     usage: '<treaty_id> [confirm_wars=true/false]',
     description:
-      'Signs the latest version of a proposal, or accepts an amendment, your faction received. Signing payments move at once and signing fails if a treasury cannot pay; end_war terms end the war. If a war pact joins your faction to wars, the first accept lists them and you accept again with confirm_wars=true. Requires manage_diplomacy.',
+      'Signing covers a proposal, an amendment, an invitation to join, or a proclamation to co-sign. Signing payments move when the last signature puts the terms in force, and signing fails if a treasury cannot pay. end_war terms end the war. The client does not decide which factions leave that war. If a war pact joins your faction to wars, the first accept lists them and you accept again with confirm_wars=true. The client does not read the payload and does not refuse the call. The server message prints as sent. Requires manage_diplomacy.',
     example:
       'spacemolt faction treaty_accept <treaty_id>; spacemolt faction treaty_accept <treaty_id> confirm_wars=true',
     category: 'Factions',
@@ -234,9 +234,10 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     positionals: ['treaty_id', 'confirm_wars'],
   },
   faction_treaty_amend: {
-    usage: '<treaty_id> [clauses=JSON] [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N]',
+    usage:
+      '<treaty_id> [clauses=JSON] [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N] [add_faction_ids=JSON]',
     description:
-      "Changes the terms of an active treaty or of your faction's own declaration. treaty_id is required, and so is the full new clauses list except for an embargo. On a treaty it opens an amendment: the other faction may accept, decline or counter it, you may withdraw it, and the terms in force stay until it is accepted; one at a time, and it cannot add or change a signing payment. On your own grant, proclamation or embargo (preamble is its reason) the change takes effect at once. Blank name, preamble and closing keep the current ones; public=true publishes a private treaty, and a public one stays public. Omit duration_days to keep the current end date; 0 makes it indefinite; N runs N days from the amendment. Requires manage_diplomacy.",
+      "Changes the terms of an active treaty or of your faction's own declaration. treaty_id stays required. Omit clauses to keep the current list, or send the full new list. An amendment of a treaty must be signed by every party. Each may accept, decline or counter it, you may withdraw it, and one is open at a time. Pass add_faction_ids as a JSON array to invite new parties. They sign too, and the terms in force stay until the last signature. It can add a signing payment only from an invited faction, as its price of entry, and it cannot change an existing party's signing payment. On your own grant or embargo (preamble is its reason), or a proclamation your faction alone makes, the change takes effect at once. A proclamation with several authors, or one that invites co-signers, opens an amendment. Inviting without changing the words needs only the invitees' signatures. Blank name, preamble and closing keep the current ones; public=true publishes a private treaty, and a public one stays public. Omit duration_days to keep the current end date; 0 makes it indefinite; N runs N days from the amendment. The client does not read the payload and does not refuse the call. The server message prints as sent. Requires manage_diplomacy.",
     example: 'spacemolt faction treaty_amend <treaty_id> --payload-json \'{"clauses":[]}\'',
     seeAlso: ['faction_treaty_help'],
     category: 'Factions',
@@ -245,16 +246,18 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   },
   faction_treaty_cancel: {
     usage: '<treaty_id>',
-    description: 'Ends an active treaty. Either party may cancel at any time, at no cost. Requires manage_diplomacy.',
+    description:
+      'Your faction leaves an active treaty at any time, at no cost. A treaty of two ends. A larger treaty goes on without you, minus every clause your faction gave or received. The client does not count parties and does not refuse the call. The server message prints as sent. Requires manage_diplomacy.',
     example: 'spacemolt faction treaty_cancel <treaty_id>',
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/treaty_cancel',
     positionals: ['treaty_id'],
   },
   faction_treaty_counter: {
-    usage: '<treaty_id> <clauses> [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N]',
+    usage:
+      '<treaty_id> <clauses> [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N] [drop_faction_ids=JSON]',
     description:
-      'Replaces the terms of a proposal or amendment your faction received with your own version (clauses required, other terms optional); the turn passes back to the other faction. On an amendment, omitting duration_days keeps the end date. Requires manage_diplomacy.',
+      'Replaces the terms of a proposal or amendment your faction received with your own version. clauses stays required; other terms are optional. Every other signature clears, so every party signs again. Pass drop_faction_ids as a JSON array to remove parties from a proposal. A counter cannot add a party. On an amendment, omitting duration_days keeps the end date. The client does not read the payload and does not refuse the call. The server message prints as sent. Requires manage_diplomacy.',
     example: 'spacemolt faction treaty_counter <treaty_id> --payload-json \'{"clauses":[]}\'',
     seeAlso: ['faction_treaty_help'],
     category: 'Factions',
@@ -263,11 +266,11 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   },
   faction_treaty_declare: {
     usage:
-      '<declaration_type> [target_faction_id=...] [clauses=JSON] [reason=...] [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N]',
+      '<declaration_type> [target_faction_id=...] [clauses=JSON] [reason=...] [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N] [co_signer_ids=JSON]',
     description:
-      'Makes a one-sided declaration, active at once: about another faction, or to all for a proclamation. declaration_type: war (50,000 credits from your wallet to your empire treasury; reason optional), grant (clauses your faction gives them; private unless public=true), embargo (your stations and gates refuse their members) or proclamation (no target_faction_id; clauses of type free_text addressed to all; always public; duration_days optional, 0 = until revoked; at most 10 active per faction). name, preamble and closing are optional. Requires manage_diplomacy.',
+      "Makes a one-sided declaration, active at once: about another faction, or to all for a proclamation. name is required for declaration_type=war (the name your faction gives the war, max 250 characters) and optional for grant, embargo, and proclamation. A declaration_type=war costs 50,000 credits from your wallet, not the faction treasury, to your empire treasury. The other declaration types are not that fee. reason is optional on a war. A war declaration against a faction already at war with you declares war back in that same war, under your faction's name, for the same 50,000 credits, and does not start a second war. A war declaration without a name is refused. grant: clauses your faction gives them, private unless public=true. embargo: your stations and gates refuse their members. A proclamation has no target_faction_id. Its clauses are type free_text, addressed to all. It is always public. duration_days is optional, and 0 means until revoked. The cap of 10 counts a faction as author or co-signer. Pass co_signer_ids as a JSON array to co-propose a proclamation. It takes effect when every co-signer has signed. preamble and closing are optional. The client does not read the payload, does not check the 250-character limit, and does not refuse the call. The server message prints as sent. Requires manage_diplomacy.",
     example:
-      'spacemolt faction treaty_declare declaration_type=war target_faction_id=<faction>; spacemolt faction treaty_declare declaration_type=proclamation',
+      'spacemolt faction treaty_declare declaration_type=war target_faction_id=<faction> name=<war name>; spacemolt faction treaty_declare declaration_type=proclamation',
     seeAlso: ['faction_treaty_help'],
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/treaty_declare',
@@ -276,7 +279,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   faction_treaty_decline: {
     usage: '<treaty_id>',
     description:
-      'Refuses a proposal or amendment your faction received, including a white peace. A declined amendment leaves the treaty as it was. Requires manage_diplomacy.',
+      'A decline ends the whole proposal, including a white peace and an invitation. A declined amendment still leaves the treaty as it was. Requires manage_diplomacy.',
     example: 'spacemolt faction treaty_decline <treaty_id>',
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/treaty_decline',
@@ -296,9 +299,9 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   },
   faction_treaty_propose: {
     usage:
-      '<target_faction_id> <clauses> [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N]',
+      '<target_faction_id> <clauses> [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N] [target_faction_ids=JSON]',
     description:
-      'Proposes a treaty to another faction. target_faction_id (ID or tag) and clauses are required; name, preamble, closing (max 2000 characters each), public and duration_days (0 = indefinite) are optional. The other faction may accept, decline or counter. Requires manage_diplomacy. treaty_help lists clause types and fields.',
+      'Proposes a treaty. target_faction_id (ID or tag) and clauses stay required. Pass target_faction_ids as a JSON array to add more factions, and every one must sign. name, preamble, closing (max 2000 characters each), public and duration_days (0 = indefinite) are optional. Proposing signs it for your faction. It takes effect when every party has signed the same version. Each other party may accept, decline (which ends the proposal), or counter. A clause recipients array names who receives that term from the grantor. Omit recipients when every other party receives it. With more than two parties, signing_payment and tribute need exactly one recipient, the party that is paid. The client does not read the payload, does not count parties, does not check that a signing payment or tribute has exactly one recipient, and does not refuse the call. The server message prints as sent. Requires manage_diplomacy. faction treaty_help lists clause types and fields.',
     example: 'spacemolt faction treaty_propose <target_faction_id> --payload-json \'{"clauses":[]}\'',
     seeAlso: ['faction_treaty_help'],
     category: 'Factions',
@@ -317,7 +320,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   faction_treaty_revoke: {
     usage: '<treaty_id>',
     description:
-      "Ends your faction's own grant, embargo or proclamation. A war ends only by a treaty with an end_war clause. Requires manage_diplomacy.",
+      "A grant, embargo, or proclamation your faction alone makes still ends. On a proclamation with several authors, revoke removes only your faction's name. A war still ends only by a treaty with an end_war clause. Requires manage_diplomacy.",
     example: 'spacemolt faction treaty_revoke <treaty_id>',
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/treaty_revoke',

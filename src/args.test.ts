@@ -2199,6 +2199,48 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(payload.id).toBeUndefined();
   });
 
+  test('treaty party arrays are JSON key=value fields and do not take earlier positionals', () => {
+    const declared = parseInternalOk([
+      'faction_treaty_declare',
+      'war',
+      'faction_xyz',
+      'reason=territorial dispute',
+      'name=Border War',
+      'co_signer_ids=["BETA"]',
+    ]);
+    expect(declared.payload.declaration_type).toBe('war');
+    expect(declared.payload.target_faction_id).toBe('faction_xyz');
+    expect(declared.payload.reason).toBe('territorial dispute');
+    expect(declared.payload.name).toBe('Border War');
+    expect(convertInternalPayloadTypes(declared.payload, 'faction_treaty_declare').co_signer_ids).toEqual(['BETA']);
+
+    const proposed = parseInternalOk([
+      'faction_treaty_propose',
+      'NOVA',
+      '[{"type":"free_text","text":"x"}]',
+      'target_faction_ids=["BETA","GAMMA"]',
+    ]);
+    expect(proposed.payload.target_faction_id).toBe('NOVA');
+    expect(convertInternalPayloadTypes(proposed.payload, 'faction_treaty_propose').target_faction_ids).toEqual([
+      'BETA',
+      'GAMMA',
+    ]);
+
+    const amended = parseInternalOk(['faction_treaty_amend', 'treaty-1', 'add_faction_ids=["BETA"]']);
+    expect(amended.payload.treaty_id).toBe('treaty-1');
+    expect(amended.payload.clauses).toBeUndefined();
+    expect(convertInternalPayloadTypes(amended.payload, 'faction_treaty_amend').add_faction_ids).toEqual(['BETA']);
+
+    const countered = parseInternalOk([
+      'faction_treaty_counter',
+      'treaty-1',
+      '[{"type":"free_text","text":"x"}]',
+      'drop_faction_ids=["BETA"]',
+    ]);
+    expect(countered.payload.treaty_id).toBe('treaty-1');
+    expect(convertInternalPayloadTypes(countered.payload, 'faction_treaty_counter').drop_faction_ids).toEqual(['BETA']);
+  });
+
   test('faction_create_role with permissions', () => {
     const { payload } = parseInternalOk(['faction_create_role', 'Officer', '2', 'recruit,kick']);
     expect(payload.name).toBe('Officer');
