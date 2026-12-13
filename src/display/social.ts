@@ -57,6 +57,12 @@ function emitOptionalLine(label: string, value: unknown): void {
   emitLine(`${label}: ${value}`);
 }
 
+function emitNonBlankSentLine(label: string, value: unknown): void {
+  const text = nonBlankSent(value);
+  if (text === undefined) return;
+  emitLine(`${label}: ${text}`);
+}
+
 function emitBody(title: string, value: unknown): boolean {
   if (typeof value !== 'string' || nonBlankSent(value) === undefined) return false;
   emitLine(`\n${c.bright}${title}:${c.reset}`);
@@ -755,6 +761,9 @@ function listBattleColumns(rows: Array<Record<string, unknown>>): Array<[string,
   add('Top', ['top_damage_display']);
   add('Station', ['station_display'], hasAnyField(rows, ['has_station']));
   add('Origin', ['origin_poi']);
+  // Non-blank strings only. An omitted key stays blank and does not open the column.
+  add('Origin name', ['origin_name_display']);
+  add('Origin type', ['origin_type_display']);
   add('ID', ['battle_id']);
   return columns;
 }
@@ -2819,6 +2828,9 @@ export const socialFormatters = [
           : r.system_id;
         emitOptionalLine('System', system);
       }
+      emitNonBlankSentLine('Origin', r.origin_poi);
+      emitNonBlankSentLine('Origin name', r.origin_poi_name);
+      emitNonBlankSentLine('Origin type', r.origin_poi_type);
       emitOptionalLine('Status', r.status);
       emitOptionalLine('Category', r.category);
       const labels = battleLabels(battleRulesetFromCategory(r.category));
@@ -2885,6 +2897,8 @@ export const socialFormatters = [
           winning_side_display: formatWinningSide(row.winning_side),
           top_damage_display: formatTopDamageCell(row.top_damage),
           station_display: formatYesNo(row.has_station),
+          origin_name_display: nonBlankSent(row.origin_poi_name),
+          origin_type_display: nonBlankSent(row.origin_poi_type),
         }));
         const columns = listBattleColumns(rows);
         if (columns.length > 0) {

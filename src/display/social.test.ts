@@ -9731,6 +9731,63 @@ test('get_battle_summary omits Has Station when has_station is absent', () => {
   expect(stdout).not.toContain('Has Station:');
 });
 
+test('get_battle_summary prints origin id, name, and type when they are non-blank strings', () => {
+  const fixture = structuredClone(battleSummaryFixture) as Record<string, unknown>;
+  fixture.origin_poi = 'sol_belt';
+  fixture.origin_poi_name = 'Sol Belt';
+  fixture.origin_poi_type = 'asteroid_belt';
+  const stdout = renderBattleSummary(fixture);
+  const origin = stdout.indexOf('Origin: sol_belt');
+  const name = stdout.indexOf('Origin name: Sol Belt');
+  const type = stdout.indexOf('Origin type: asteroid_belt');
+
+  expect(origin).toBeGreaterThan(stdout.indexOf('System:'));
+  expect(name).toBeGreaterThan(origin);
+  expect(type).toBeGreaterThan(name);
+  expect(type).toBeLessThan(stdout.indexOf('Status:'));
+  expect(stdout).not.toContain('an uncharted location');
+});
+
+test('get_battle_summary prints a hidden POI name as sent and omits a missing origin id', () => {
+  const fixture = structuredClone(battleSummaryFixture) as Record<string, unknown>;
+  fixture.origin_poi_name = 'an uncharted location';
+  fixture.origin_poi_type = 'gas_cloud';
+  const stdout = renderBattleSummary(fixture);
+
+  expect(stdout).toContain('Origin name: an uncharted location');
+  expect(stdout).toContain('Origin type: gas_cloud');
+  expect(stdout.split('\n').filter((line) => line.startsWith('Origin:'))).toEqual([]);
+});
+
+test('get_battle_summary omits origin lines when the keys are absent, blank, or not strings', () => {
+  const absent = renderBattleSummary(structuredClone(battleSummaryFixture) as Record<string, unknown>);
+  expect(absent).not.toContain('Origin');
+
+  for (const value of ['', '   ', 1, true, null]) {
+    const fixture = structuredClone(battleSummaryFixture) as Record<string, unknown>;
+    fixture.origin_poi = value;
+    fixture.origin_poi_name = value;
+    fixture.origin_poi_type = value;
+    const stdout = renderBattleSummary(fixture);
+    expect(stdout).not.toContain('Origin:');
+    expect(stdout).not.toContain('Origin name:');
+    expect(stdout).not.toContain('Origin type:');
+  }
+});
+
+test('get_battle_summary JSON passthrough keeps origin fields', () => {
+  const fixture = structuredClone(battleSummaryFixture) as Record<string, unknown>;
+  fixture.origin_poi = 'sol_belt';
+  fixture.origin_poi_name = 'an uncharted location';
+  fixture.origin_poi_type = 'asteroid_belt';
+  const rendered = renderStructuredResult('get_battle_summary', fixture, { ...options, format: 'json' }, context);
+  const parsed = JSON.parse(rendered.stdout.join('\n')) as Record<string, unknown>;
+
+  expect(parsed.origin_poi).toBe('sol_belt');
+  expect(parsed.origin_poi_name).toBe('an uncharted location');
+  expect(parsed.origin_poi_type).toBe('asteroid_belt');
+});
+
 test('get_battle_summary interrupted fixture prints Outcome and omits Winning Side and Destroyed', () => {
   const stdout = renderStructuredResult(
     'get_battle_summary',
@@ -13483,10 +13540,103 @@ test('list_battles wildlife row prints origin and active status without Ended', 
   expect(listBattlesCell(stdout, LIST_BATTLE_WILDLIFE_ID, 'Status')).toBe('active');
   expect(listBattlesCell(stdout, LIST_BATTLE_WILDLIFE_ID, 'Category')).toBe('wildlife');
   expect(listBattlesCell(stdout, LIST_BATTLE_WILDLIFE_ID, 'Origin')).toBe('aster_deep_belt');
+  expect(columns).not.toContain('Origin name');
+  expect(columns).not.toContain('Origin type');
   expect(listBattlesCell(stdout, LIST_BATTLE_WILDLIFE_ID, 'Destroyed')).toBe('0');
   expect(listBattlesCell(stdout, LIST_BATTLE_WILDLIFE_ID, 'Damage')).toBe('0');
   expect(stdout).not.toContain('=== Captures ===');
   expect(stdout).not.toContain('(None)');
+});
+
+test('list_battles adds Origin name and Origin type when any row sends a non-blank string', () => {
+  const stdout = renderListBattles({
+    battles: [
+      {
+        battle_id: 'named-poi',
+        status: 'completed',
+        origin_poi: 'sol_belt',
+        origin_poi_name: 'Sol Belt',
+        origin_poi_type: 'asteroid_belt',
+      },
+      {
+        battle_id: 'hidden-poi',
+        status: 'completed',
+        origin_poi_name: 'an uncharted location',
+        origin_poi_type: 'gas_cloud',
+      },
+      {
+        battle_id: 'older-poi',
+        status: 'completed',
+      },
+    ],
+    has_more: false,
+    total: 3,
+  });
+  const columns = listBattlesColumns(stdout);
+  const origin = columns.indexOf('Origin');
+
+  expect(origin).toBeGreaterThanOrEqual(0);
+  expect(columns.indexOf('Origin name')).toBe(origin + 1);
+  expect(columns.indexOf('Origin type')).toBe(origin + 2);
+  expect(columns.indexOf('ID')).toBe(origin + 3);
+  expect(columns).not.toContain('Participants');
+  expect(listBattlesCell(stdout, 'named-poi', 'Origin')).toBe('sol_belt');
+  expect(listBattlesCell(stdout, 'named-poi', 'Origin name')).toBe('Sol Belt');
+  expect(listBattlesCell(stdout, 'named-poi', 'Origin type')).toBe('asteroid_belt');
+  expect(listBattlesCell(stdout, 'hidden-poi', 'Origin')).toBe('');
+  expect(listBattlesCell(stdout, 'hidden-poi', 'Origin name')).toBe('an uncharted location');
+  expect(listBattlesCell(stdout, 'hidden-poi', 'Origin type')).toBe('gas_cloud');
+  expect(listBattlesCell(stdout, 'older-poi', 'Origin')).toBe('');
+  expect(listBattlesCell(stdout, 'older-poi', 'Origin name')).toBe('');
+  expect(listBattlesCell(stdout, 'older-poi', 'Origin type')).toBe('');
+});
+
+test('list_battles prints Origin name and type without an Origin id column', () => {
+  const stdout = renderListBattles({
+    battles: [
+      {
+        battle_id: 'hidden-only',
+        status: 'completed',
+        origin_poi_name: 'an uncharted location',
+        origin_poi_type: 'asteroid_belt',
+      },
+    ],
+    has_more: false,
+    total: 1,
+  });
+  const columns = listBattlesColumns(stdout);
+
+  expect(columns).not.toContain('Origin');
+  expect(columns).toContain('Origin name');
+  expect(columns).toContain('Origin type');
+  expect(columns).not.toContain('Participants');
+  expect(listBattlesCell(stdout, 'hidden-only', 'Origin name')).toBe('an uncharted location');
+  expect(listBattlesCell(stdout, 'hidden-only', 'Origin type')).toBe('asteroid_belt');
+});
+
+test('list_battles omits Origin name and Origin type when no row has a non-blank string', () => {
+  const stdout = renderListBattles({
+    battles: [
+      {
+        battle_id: 'blank-name',
+        status: 'completed',
+        origin_poi: 'sol_belt',
+        origin_poi_name: '   ',
+        origin_poi_type: 1,
+      },
+      { battle_id: 'missing-name', status: 'completed', origin_poi_name: '', origin_poi_type: null },
+    ],
+    has_more: false,
+    total: 2,
+  });
+  const columns = listBattlesColumns(stdout);
+
+  expect(columns).toContain('Origin');
+  expect(columns).not.toContain('Origin name');
+  expect(columns).not.toContain('Origin type');
+  expect(columns).not.toContain('Participants');
+  expect(listBattlesCell(stdout, 'blank-name', 'Origin')).toBe('sol_belt');
+  expect(stdout).not.toContain('an uncharted location');
 });
 
 test('list_battles arena capture table omits Prize and Location', () => {
