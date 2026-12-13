@@ -1112,6 +1112,48 @@ function emitIntelDescription(value: unknown, indent: string, printedMessage: st
   emitLine(`${indent}Description: ${text}`);
 }
 
+function finiteIntegerText(value: unknown): string | undefined {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  return BigInt(value).toString();
+}
+
+function finiteIntegerOrBigintText(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toString();
+  return finiteIntegerText(value);
+}
+
+function intelMineObjects(value: unknown): Array<Record<string, unknown>> | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const entries = value.filter(isRecord);
+  return entries.length > 0 ? entries : undefined;
+}
+
+function emitIntelMineLine(entry: Record<string, unknown>): void {
+  const parts: string[] = [];
+  if (typeof entry.mine_type === 'string') parts.push(`type: ${entry.mine_type}`);
+  const count = finiteIntegerText(entry.count);
+  if (count !== undefined) parts.push(`count: ${count}`);
+  const ours = finiteIntegerText(entry.ours);
+  if (ours !== undefined) parts.push(`ours: ${ours}`);
+  emitLine(parts.length > 0 ? `      - ${parts.join(', ')}` : '      -');
+}
+
+function emitIntelMines(poi: Record<string, unknown>): void {
+  const entries = intelMineObjects(poi.mines);
+  if (entries) {
+    emitLine('    Mines:');
+    for (const entry of entries) emitIntelMineLine(entry);
+  }
+  const tick = finiteIntegerOrBigintText(poi.mines_read_at_tick);
+  if (tick !== undefined) {
+    emitLine(`    Mines read at tick: ${tick}`);
+    return;
+  }
+  if (entries && !Object.hasOwn(poi, 'mines_read_at_tick')) {
+    emitLine('    The mine list is unverified.');
+  }
+}
+
 function nonEmptyStationString(value: unknown): string | undefined {
   return typeof value === 'string' && hasNonEmptyBaseId(value) ? value : undefined;
 }
@@ -1844,6 +1886,7 @@ export const marketFormatters = [
               : display;
             emitLine(`    - ${resourceId}: richness ${resource.richness ?? '?'}, ${remaining}${depletion}`);
           }
+          emitIntelMines(poi);
         }
       }
 

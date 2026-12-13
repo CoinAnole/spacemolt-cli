@@ -1672,6 +1672,153 @@ test('faction_query_intel keeps an internal newline and repeated spaces in a des
   expect(stdout).not.toContain('    line two');
 });
 
+function intelMineLines(stdout: string): string[] {
+  return stdout.split('\n').filter((line) => line.startsWith('      -') || line === '      -');
+}
+
+test('faction_query_intel prints mine readings as sent', () => {
+  const fixture = cloneIntelFixture();
+  firstIntelPoi(fixture).mines = [
+    null,
+    'nope',
+    false,
+    { mine_type: 'scrap_mine', count: 4, ours: 1 },
+    { mine_type: 'plasma', count: 0 },
+    { mine_type: '  spaced  ', count: 0, ours: 0 },
+    { mine_type: 'neg', count: -3, ours: -0 },
+    { mine_type: 'big', count: Number.POSITIVE_INFINITY, ours: 2 },
+    { mine_type: 'text', count: '9', ours: null },
+    { mine_type: 'wide', count: 1000, ours: 7n },
+    { mine_type: 'count_bigint', count: 9n, ours: 3 },
+    { mine_type: 'unknown_future_mine', count: 8, ours: 0 },
+    { mine_type: '', count: 1 },
+    { count: 5, ours: 1 },
+    {},
+    [],
+  ];
+  const stdout = renderIntel(fixture);
+
+  expect(intelMineLines(stdout)).toEqual([
+    '      - type: scrap_mine, count: 4, ours: 1',
+    '      - type: plasma, count: 0',
+    '      - type:   spaced  , count: 0, ours: 0',
+    '      - type: neg, count: -3, ours: 0',
+    '      - type: big, ours: 2',
+    '      - type: text',
+    '      - type: wide, count: 1000',
+    '      - type: count_bigint, ours: 3',
+    '      - type: unknown_future_mine, count: 8, ours: 0',
+    '      - type: , count: 1',
+    '      - count: 5, ours: 1',
+    '      -',
+  ]);
+  expect(stdout).not.toContain('nope');
+  expect(stdout).not.toContain('Scrap Mine');
+  expect(stdout).not.toContain('1,000');
+  expect(stdout).not.toContain('ours: 7');
+  expect(stdout).not.toContain('count: 9');
+  expect(stdout).not.toContain('Yours');
+  expect(stdout).not.toContain('=== Mines ===');
+  expect(stdout).toContain('    The mine list is unverified.');
+  expect(stdout).not.toContain('Mines read at tick');
+  expect(stdout.indexOf('argon_gas')).toBeLessThan(stdout.indexOf('    Mines:'));
+  expect(stdout.indexOf('    Mines:')).toBeLessThan(stdout.indexOf('    The mine list is unverified.'));
+  expect(stdout.indexOf('    Read at tick: unverified')).toBeLessThan(stdout.indexOf('    Mines:'));
+});
+
+test('faction_query_intel prints mines read at tick including 0 and bigint', () => {
+  for (const tick of [0, -0, 0n, 900680n, -1, 9007199254740993n]) {
+    const fixture = cloneIntelFixture();
+    firstIntelPoi(fixture).mines = [{ mine_type: 'scrap_mine', count: 1, ours: 1 }];
+    firstIntelPoi(fixture).mines_read_at_tick = tick;
+    const stdout = renderIntel(fixture);
+
+    expect(stdoutLine(stdout, 'Mines read at tick:')).toBe(`    Mines read at tick: ${tick.toString()}`);
+    expect(stdout).toContain('type: scrap_mine, count: 1, ours: 1');
+    expect(stdout).not.toContain('The mine list is unverified.');
+    expect(stdout).not.toContain('snapshot');
+    expect(stdout).not.toContain(', live');
+  }
+});
+
+test('faction_query_intel prints a mine tick without a list and skips a bad tick', () => {
+  const foundNone = cloneIntelFixture();
+  firstIntelPoi(foundNone).mines_read_at_tick = 0;
+  const foundNoneStdout = renderIntel(foundNone);
+  expect(foundNoneStdout).toContain('    Mines read at tick: 0');
+  expect(foundNoneStdout).not.toContain('    Mines:');
+  expect(foundNoneStdout).not.toContain('The mine list is unverified.');
+  expect(foundNoneStdout).toContain('    Read at tick: unverified');
+
+  for (const mines of [undefined, [], null, 'scrap_mine', [null, 'nope', 4], { mine_type: 'nested' }]) {
+    const fixture = cloneIntelFixture();
+    const poi = firstIntelPoi(fixture);
+    if (mines === undefined) delete poi.mines;
+    else poi.mines = mines;
+    poi.mines_read_at_tick = 12;
+    poi.poi = { mines: [{ mine_type: 'nested_mine', count: 9, ours: 9 }] };
+    const stdout = renderIntel(fixture);
+    expect(stdout).toContain('    Mines read at tick: 12');
+    expect(stdout).not.toContain('    Mines:');
+    expect(stdout).not.toContain('The mine list is unverified.');
+    expect(stdout).not.toContain('nested');
+    expect(stdout).not.toContain('nope');
+  }
+
+  for (const tick of [null, '0', 1.5, Number.NaN, Number.POSITIVE_INFINITY, true, { tick: 1 }]) {
+    const fixture = cloneIntelFixture();
+    firstIntelPoi(fixture).mines = [{ mine_type: 'scrap_mine', count: 2 }];
+    firstIntelPoi(fixture).mines_read_at_tick = tick;
+    const stdout = renderIntel(fixture);
+    expect(stdout).toContain('type: scrap_mine, count: 2');
+    expect(stdout).not.toContain('ours:');
+    expect(stdout).not.toContain('Mines read at tick');
+    expect(stdout).not.toContain('The mine list is unverified.');
+  }
+
+  const absent = renderIntel(cloneIntelFixture());
+  expect(absent).not.toContain('Mines');
+  expect(absent).not.toContain('The mine list is unverified.');
+  expect(absent).toContain('    Read at tick: unverified');
+
+  const skipped = cloneIntelFixture();
+  firstIntelPoi(skipped).mines = [null, 'nope', 4];
+  const skippedStdout = renderIntel(skipped);
+  expect(skippedStdout).not.toContain('    Mines:');
+  expect(skippedStdout).not.toContain('The mine list is unverified.');
+  expect(skippedStdout).not.toContain('Mines read at tick');
+  expect(skippedStdout).not.toContain('nope');
+});
+
+test('faction_query_intel keeps each POI mine list separate', () => {
+  const fixture = cloneIntelFixture();
+  const first = firstIntelPoi(fixture);
+  first.mines = [{ mine_type: 'scrap_mine', count: 2, ours: 1 }];
+  first.mines_read_at_tick = 3;
+  firstIntelEntry(fixture).pois.push({
+    id: 'sol_belt',
+    name: 'Sol Belt',
+    type: 'asteroid',
+    resources: [{ resource_id: 'iron_ore', richness: 1, remaining: 4, max_remaining: 8 }],
+    mines: [{ mine_type: 'marker', count: 0 }],
+  });
+  const stdout = renderIntel(fixture);
+  const scrapAt = stdout.indexOf('type: scrap_mine, count: 2, ours: 1');
+  const tickAt = stdout.indexOf('    Mines read at tick: 3');
+  const beltAt = stdout.indexOf('Sol Belt');
+  const markerAt = stdout.indexOf('type: marker, count: 0');
+  const unverifiedAt = stdout.indexOf('    The mine list is unverified.');
+
+  expect(scrapAt).toBeGreaterThan(-1);
+  expect(tickAt).toBeGreaterThan(scrapAt);
+  expect(beltAt).toBeGreaterThan(tickAt);
+  expect(markerAt).toBeGreaterThan(beltAt);
+  expect(unverifiedAt).toBeGreaterThan(markerAt);
+  expect(stdout.split('Mines read at tick').length).toBe(2);
+  expect(stdout).not.toContain('type: marker, count: 0, ours');
+  expect(stdout.indexOf('iron_ore')).toBeLessThan(markerAt);
+});
+
 function renderSupplyCommission(fixture: Record<string, unknown>) {
   return renderStructuredResult('commission_supply', structuredClone(fixture), options, context);
 }
