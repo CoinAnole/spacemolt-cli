@@ -471,7 +471,9 @@ describe('nested command groups', () => {
     expect(shipping?.actions.list_all?.displayName).toBe('shipping list_all');
     expect(shipping?.actions.post?.command).toBe('shipping_post');
     expect(shipping?.actions.accept?.command).toBe('shipping_accept');
-    expect(shipping?.actions.accept?.config.category).toBe('Generated API');
+    expect(shipping?.actions.accept?.config.category).toBe('Missions');
+    expect(shipping?.actions.pay_debt?.config.category).toBe('Missions');
+    expect(shipping?.actions.cancel?.config.category).toBe('Generated API');
 
     expect(Object.keys(battle?.actions ?? {}).sort()).toEqual([
       'advance',

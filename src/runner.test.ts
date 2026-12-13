@@ -542,7 +542,7 @@ describe('runInvocation option isolation', () => {
     );
 
     try {
-      const result = await captureInvocation(['--plain', 'commands', '--search', 'shipping_accept'], {
+      const result = await captureInvocation(['--plain', 'commands', '--search', 'shipping_cancel'], {
         HOME: tempDir,
         XDG_CONFIG_HOME: configHome,
         SPACEMOLT_NO_UPDATE_CHECK: 'true',
@@ -552,15 +552,15 @@ describe('runInvocation option isolation', () => {
       expect(result.stderr).toBe('');
       expect(result.stdout).toContain('(No local command matches)');
 
-      const invocation = await captureInvocation(['--plain', 'shipping_accept'], {
+      const invocation = await captureInvocation(['--plain', 'shipping_cancel'], {
         HOME: tempDir,
         XDG_CONFIG_HOME: configHome,
         SPACEMOLT_NO_UPDATE_CHECK: 'true',
       });
 
       expect(invocation.exitCode).toBe(1);
-      expect(invocation.stderr).toContain('Unknown command "shipping_accept"');
-      expect(invocation.stderr).not.toContain('Did you mean: shipping_accept');
+      expect(invocation.stderr).toContain('Unknown command "shipping_cancel"');
+      expect(invocation.stderr).not.toContain('Did you mean: shipping_cancel');
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }

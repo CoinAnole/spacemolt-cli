@@ -6957,13 +6957,15 @@ describe('command metadata', () => {
       'ship_generator',
     ]);
     for (const [group, action] of [
-      ['shipping', 'accept'],
       ['shipping', 'cancel'],
-      ['shipping', 'pay_debt'],
       ['battle', 'self_destruct'],
     ] as const) {
       expect(BUNDLED_COMMAND_REGISTRY.commandGroups[group]?.actions[action]?.config.category).toBe('Generated API');
       expect(BUNDLED_COMMAND_REGISTRY.commands[`${group}_${action}`]).toBeUndefined();
+    }
+    for (const action of ['accept', 'pay_debt'] as const) {
+      expect(BUNDLED_COMMAND_REGISTRY.commandGroups.shipping?.actions[action]?.config.category).toBe('Missions');
+      expect(BUNDLED_COMMAND_REGISTRY.commands[`shipping_${action}`]).toBeUndefined();
     }
     const shippingProfile = COMMANDS.shipping_profile;
     if (!shippingProfile) throw new Error('shipping_profile command missing');
@@ -6987,7 +6989,7 @@ describe('command metadata', () => {
     expect(shippingProfile.description).toContain('does not count contracts');
     expect(shippingProfile.description).toContain('does not count failures');
     expect(shippingProfile.description).toContain('does not refuse an accept');
-    expect(shippingProfile.description).toContain('Accept stays the generated command');
+    expect(shippingProfile.description).not.toContain('Accept stays the generated command');
     expect(shippingProfile.description).not.toContain('shipping_accept');
     expect(shippingProfile.description).toContain('No error-registry entry is added');
     expect(shippingProfile.description).toContain('prints as sent');
@@ -7300,6 +7302,40 @@ describe('command metadata', () => {
     }
     expect(shippingTrack?.description).toContain('opened, destroyed, reclaimed, or returned');
     expect(shippingPost.seeAlso).toEqual(['shipping_quote', 'shipping_list', 'shipping_active', 'get_cargo']);
+    const factionShipperMarket =
+      "A faction shipper still needs Manage Treasury and an active local Market Runner, or the faction's own active station market.";
+    expect(shippingQuote.description).toContain(factionShipperMarket);
+    expect(shippingPost.description).toContain(factionShipperMarket);
+    const shippingAccept = COMMANDS.shipping_accept;
+    if (!shippingAccept) throw new Error('shipping_accept command missing');
+    expect(shippingAccept.category).toBe('Missions');
+    expect(shippingAccept.usage).toBe('<shipment_id> [carrier=player|faction]');
+    expect(shippingAccept.args).toEqual(['shipment_id', 'carrier']);
+    expect(shippingAccept.required).toEqual(['shipment_id']);
+    expect(shippingAccept.description).toContain('carrier=faction accepts for your current faction');
+    expect(shippingAccept.description).toContain('needs Manage Treasury');
+    expect(shippingAccept.description).toContain('without a local Market Runner');
+    expect(shippingAccept.description).toContain("that carrier's storage at the origin");
+    expect(shippingAccept.description).toContain('does not check the permission or the facility');
+    expect(shippingAccept.description).toContain('does not refuse the call');
+    expect(shippingAccept.route).toEqual({ tool: 'spacemolt_shipping', action: 'accept', method: 'POST' });
+    const shippingPayDebt = COMMANDS.shipping_pay_debt;
+    if (!shippingPayDebt) throw new Error('shipping_pay_debt command missing');
+    expect(shippingPayDebt.category).toBe('Missions');
+    expect(shippingPayDebt.usage).toBe('[amount=...] [carrier=player|faction]');
+    expect(shippingPayDebt.args).toEqual(['amount', 'carrier']);
+    expect(shippingPayDebt.required ?? []).toEqual([]);
+    expect(shippingPayDebt.description).toContain(
+      "Paying faction debt needs Manage Treasury and an active local Market Runner, or the faction's own active station market.",
+    );
+    expect(shippingPayDebt.description).toContain('Reads and settlement escape paths do not require a Market Runner.');
+    expect(shippingPayDebt.description).toContain('does not check the facility or the permission');
+    expect(shippingPayDebt.description).toContain('does not refuse the call');
+    expect(shippingPayDebt.description).not.toContain('shipping list');
+    expect(shippingPayDebt.description).not.toContain('shipping cancel');
+    expect(shippingPayDebt.description).not.toContain('shipping return');
+    expect(shippingPayDebt.description).not.toContain('shipping reclaim');
+    expect(shippingPayDebt.route).toEqual({ tool: 'spacemolt_shipping', action: 'pay_debt', method: 'POST' });
     for (const cmd of [shippingQuote, shippingPost]) {
       expect(cmd.schema?.package_id?.description).toContain('package:<id>');
       expect(cmd.schema?.destination_base_id?.description).toContain('POI ID');

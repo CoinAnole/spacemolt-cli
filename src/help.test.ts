@@ -1909,7 +1909,8 @@ describe('help output branches', () => {
     showCommandSearch('shipping quote', search.writer, BUNDLED_COMMAND_REGISTRY);
 
     expect(full.stdout.join('\n')).toContain('Generated API Commands');
-    expect(full.stdout.join('\n')).toContain('shipping accept');
+    expect(full.stdout.join('\n')).toContain('shipping cancel');
+    expect(full.stdout.join('\n')).not.toContain('shipping_cancel');
     expect(full.stdout.join('\n')).not.toContain('shipping_accept');
     expect(full.stdout.join('\n')).not.toContain('shipping_quote');
     expect(command.stdout.join('\n')).toContain('spacemolt shipping quote');
@@ -2096,7 +2097,8 @@ describe('help output branches', () => {
     const group = captureWriter();
     expect(showCommandGroup('misc', group.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     expect(group.stdout.join('\n')).toContain('shipping quote');
-    expect(group.stdout.join('\n')).not.toContain('shipping accept');
+    expect(group.stdout.join('\n')).toContain('shipping accept');
+    expect(group.stdout.join('\n')).not.toContain('shipping cancel');
   });
 
   test('shipping_deliver help documents package_id dual identifier usage', () => {
@@ -2144,7 +2146,7 @@ describe('help output branches', () => {
     expect(output).toContain('does not count contracts');
     expect(output).toContain('does not count failures');
     expect(output).toContain('does not refuse an accept');
-    expect(output).toContain('Accept stays the generated command');
+    expect(output).not.toContain('Accept stays the generated command');
     expect(output).not.toContain('does not refuse shipping_accept');
     expect(output).toContain('No error-registry entry is added');
     expect(output).toContain('The server message prints as sent');
@@ -2160,7 +2162,8 @@ describe('help output branches', () => {
     const misc = captureWriter();
     expect(showCommandGroup('misc', misc.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     expect(misc.stdout.join('\n')).toContain('shipping profile');
-    expect(misc.stdout.join('\n')).not.toContain('shipping accept');
+    expect(misc.stdout.join('\n')).toContain('shipping accept');
+    expect(misc.stdout.join('\n')).not.toContain('shipping cancel');
 
     const accept = captureWriter();
     expect(showCommandHelp('shipping accept', accept.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
@@ -2216,7 +2219,8 @@ describe('help output branches', () => {
     expect(miscOutput).toContain('shipping block_carrier');
     expect(miscOutput).toContain('shipping unblock_carrier');
     expect(miscOutput).toContain('shipping list_blocked');
-    expect(miscOutput).not.toContain('shipping accept');
+    expect(miscOutput).toContain('shipping accept');
+    expect(miscOutput).not.toContain('shipping cancel');
   });
 
   test('shipping_reclaim help is curated Missions and shipping_return covers a defaulted package', () => {
@@ -2911,6 +2915,67 @@ describe('help output branches', () => {
     expect(output).toContain('Galaxy map (all systems, or one system)');
   });
 
+  test('shipping accept, quote, post, and pay_debt say which faction freight actions need a Market Runner', () => {
+    const factionShipper =
+      "A faction shipper still needs Manage Treasury and an active local Market Runner, or the faction's own active station market.";
+    for (const [name, route] of [
+      ['shipping quote', 'quote'],
+      ['shipping post', 'post'],
+    ] as const) {
+      const command = captureWriter();
+      const explanation = captureWriter();
+      expect(showCommandHelp(name, command.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+      expect(showCommandExplanation(name, explanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+      expect(command.stdout.join('\n')).toContain(factionShipper);
+      expect(explanation.stdout.join('\n')).toContain('Category: Missions');
+      expect(explanation.stdout.join('\n')).toContain(`API route: POST /api/v2/spacemolt_shipping/${route}`);
+    }
+
+    const accept = captureWriter();
+    const acceptExplanation = captureWriter();
+    expect(showCommandHelp('shipping accept', accept.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(
+      showCommandExplanation('shipping accept', acceptExplanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
+    ).toBe(true);
+    const acceptOutput = accept.stdout.join('\n');
+    expect(acceptOutput).toContain('carrier=faction accepts for your current faction and needs Manage Treasury');
+    expect(acceptOutput).toContain('You can accept without a local Market Runner');
+    expect(acceptOutput).toContain("The package goes into that carrier's storage at the origin");
+    expect(acceptOutput).toContain('does not check the permission or the facility');
+    expect(acceptOutput).toContain('does not refuse the call');
+    expect(acceptOutput).toContain('spacemolt shipping accept <shipment_id> [carrier=player|faction]');
+    expect(acceptOutput).toContain('spacemolt shipping accept shipment-1 carrier=faction');
+    expect(acceptOutput).not.toContain('Server help:');
+    expect(acceptOutput).not.toContain('No error-registry entry is added');
+    expect(acceptExplanation.stdout.join('\n')).toContain('Category: Missions');
+    expect(acceptExplanation.stdout.join('\n')).toContain('API route: POST /api/v2/spacemolt_shipping/accept');
+
+    const debt = captureWriter();
+    const debtExplanation = captureWriter();
+    expect(showCommandHelp('shipping pay_debt', debt.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    expect(
+      showCommandExplanation('shipping pay_debt', debtExplanation.writer, BUNDLED_COMMAND_REGISTRY, { plain: true }),
+    ).toBe(true);
+    const debtOutput = debt.stdout.join('\n');
+    expect(debtOutput).toContain(
+      "Paying faction debt needs Manage Treasury and an active local Market Runner, or the faction's own active station market.",
+    );
+    expect(debtOutput).toContain('Reads and settlement escape paths do not require a Market Runner.');
+    expect(debtOutput).toContain('does not check the facility or the permission');
+    expect(debtOutput).toContain('does not refuse the call');
+    expect(debtOutput).toContain('spacemolt shipping pay_debt [amount=...] [carrier=player|faction]');
+    expect(debtOutput).not.toContain('shipping list');
+    expect(debtOutput).not.toContain('shipping get');
+    expect(debtOutput).not.toContain('shipping track');
+    expect(debtOutput).not.toContain('shipping cancel');
+    expect(debtOutput).not.toContain('shipping return');
+    expect(debtOutput).not.toContain('shipping reclaim');
+    expect(debtOutput).not.toContain('shipping deliver');
+    expect(debtOutput).not.toContain('Server help:');
+    expect(debtExplanation.stdout.join('\n')).toContain('Category: Missions');
+    expect(debtExplanation.stdout.join('\n')).toContain('API route: POST /api/v2/spacemolt_shipping/pay_debt');
+  });
+
   test('Generated API Commands excludes bundled nested command actions', () => {
     const capture = captureWriter();
 
@@ -2923,8 +2988,11 @@ describe('help output branches', () => {
     expect(generatedSection).not.toContain('arena_status');
     expect(generatedSection).not.toContain('arena_challenge');
     expect(generatedSection).not.toContain('arena status');
-    expect(generatedSection).toContain('shipping accept');
+    expect(generatedSection).not.toContain('shipping accept');
+    expect(generatedSection).not.toContain('shipping pay_debt');
+    expect(generatedSection).toContain('shipping cancel');
     expect(generatedSection).not.toContain('shipping_accept');
+    expect(generatedSection).not.toContain('shipping_cancel');
     expect(generatedSection).not.toContain('shipping_list_all');
     expect(generatedSection).not.toMatch(/\n {2}shipping_list(?:\s|\[)/);
     expect(generatedSection).not.toContain('shipping_reclaim');

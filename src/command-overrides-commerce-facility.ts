@@ -74,6 +74,15 @@ const OUTPOST_FOUNDING_FEE_HELP =
 const SHIPPING_CARRIER_BLOCK_HELP =
   "A shipper can keep carriers off its freight with block_carrier, unblock_carrier, and list_blocked. A blocked carrier cannot see or accept that shipper's listings, invited ones included. Blocking a faction also covers its members hauling as themselves. Blocking a player also stops that player from accepting the shipper's listings for their faction. shipper=faction edits the faction list and needs the leader or Manage Diplomacy. It does not use Manage Treasury. That permission stays on faction posting. blocked_carrier_type is player or faction. blocked_carrier_id is that player or faction id. The client does not resolve a username, does not check diplomacy or treasury permission, does not refuse the call, and does not add an error-registry entry. The server message prints as sent. The client does not expand a faction into member rows.";
 
+const SHIPPING_FACTION_MARKET_RUNNER = "an active local Market Runner, or the faction's own active station market";
+
+const SHIPPING_FACTION_SHIPPER_MARKET_HELP = `A faction shipper still needs Manage Treasury and ${SHIPPING_FACTION_MARKET_RUNNER}.`;
+
+const SHIPPING_ACCEPT_HELP =
+  "carrier=faction accepts for your current faction and needs Manage Treasury. You can accept without a local Market Runner. The package goes into that carrier's storage at the origin. The client does not check the permission or the facility, and it does not refuse the call.";
+
+const SHIPPING_PAY_DEBT_HELP = `Paying faction debt needs Manage Treasury and ${SHIPPING_FACTION_MARKET_RUNNER}. Reads and settlement escape paths do not require a Market Runner. The client does not check the facility or the permission, and it does not refuse the call.`;
+
 export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   mission_list: {
     category: 'Missions',
@@ -213,11 +222,20 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     apiRoute: 'POST /api/v2/spacemolt_shipping/active',
     positionals: [],
   },
+  shipping_accept: {
+    usage: '<shipment_id> [carrier=player|faction]',
+    description: SHIPPING_ACCEPT_HELP,
+    example: 'spacemolt shipping accept shipment-1 carrier=faction',
+    category: 'Missions',
+    apiRoute: 'POST /api/v2/spacemolt_shipping/accept',
+    positionals: ['shipment_id', 'carrier'],
+  },
   shipping_post: {
     usage:
       '<package_id> <destination_base_id> <base_reward> [speed_bonus=...] [max_recent_defaults=...]  (package_id: bare id or package:<id>; destination_base_id: station base ID or station POI ID)',
     description:
-      'Post a sealed-package freight contract with a carrier reward you set. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first with shipping quote. A package under an open claim cannot be posted again. The client does not refuse the call and does not add an error-registry entry. The server message prints as sent. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. The client does not read recent_failures and does not refuse the call.',
+      'Post a sealed-package freight contract with a carrier reward you set. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first with shipping quote. A package under an open claim cannot be posted again. The client does not refuse the call and does not add an error-registry entry. The server message prints as sent. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. The client does not read recent_failures and does not refuse the call. ' +
+      SHIPPING_FACTION_SHIPPER_MARKET_HELP,
     example: 'spacemolt shipping post package:package-1 nova-station 5000 speed_bonus=500',
     discoverWith: ['get_cargo', 'shipping_quote', 'inspect'],
     seeAlso: ['shipping_quote', 'shipping_list', 'shipping_active', 'get_cargo'],
@@ -233,7 +251,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage:
       '<package_id> <destination_base_id> [max_recent_defaults=...]  (package_id: bare id or package:<id>; destination_base_id: station base ID or station POI ID)',
     description:
-      'Estimate freight fees and a suggested carrier reward for a sealed package. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first, then shipping post. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. The client does not read recent_failures and does not refuse the call.',
+      'Estimate freight fees and a suggested carrier reward for a sealed package. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first, then shipping post. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. The client does not read recent_failures and does not refuse the call. ' +
+      SHIPPING_FACTION_SHIPPER_MARKET_HELP,
     example: 'spacemolt shipping quote package:package-1 nova-station',
     discoverWith: ['get_cargo', 'inspect', 'shipping_post'],
     seeAlso: ['shipping_post', 'shipping_list', 'shipping_active', 'get_cargo'],
@@ -293,10 +312,18 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     seeAlso: ['shipping_active', 'shipping_get', 'shipping_track', 'shipping_return'],
     apiRoute: 'POST /api/v2/spacemolt_shipping/reclaim',
   },
+  shipping_pay_debt: {
+    usage: '[amount=...] [carrier=player|faction]',
+    description: SHIPPING_PAY_DEBT_HELP,
+    example: 'spacemolt shipping pay_debt carrier=faction',
+    category: 'Missions',
+    apiRoute: 'POST /api/v2/spacemolt_shipping/pay_debt',
+    positionals: ['amount', 'carrier'],
+  },
   shipping_profile: {
     usage: '[carrier=player|faction]',
     description:
-      'Show the carrier tier. Each tier lost to a breach or default comes back only after 10 more on-time reputation-eligible deliveries, shown as recovery_deliveries_remaining. Three breaches, defaults, or claimed packages opened within 24 hours block new acceptances for 12 hours. acceptance_blocked_until is that cooldown. recent_failures is the times of those events in the last 7 days. Active contracts are capped at 2 probationary, 4 licensed, and 8 trusted. Prime is unlimited. Self-shipping still bypasses the tier, liability, and contract-count gates. Unpaid freight debt and the cooldown still apply to it. The client does not count contracts, does not count failures, and does not refuse an accept. Accept stays the generated command. No error-registry entry is added. The server message prints as sent.',
+      'Show the carrier tier. Each tier lost to a breach or default comes back only after 10 more on-time reputation-eligible deliveries, shown as recovery_deliveries_remaining. Three breaches, defaults, or claimed packages opened within 24 hours block new acceptances for 12 hours. acceptance_blocked_until is that cooldown. recent_failures is the times of those events in the last 7 days. Active contracts are capped at 2 probationary, 4 licensed, and 8 trusted. Prime is unlimited. Self-shipping still bypasses the tier, liability, and contract-count gates. Unpaid freight debt and the cooldown still apply to it. The client does not count contracts, does not count failures, and does not refuse an accept. No error-registry entry is added. The server message prints as sent.',
     example: 'spacemolt shipping profile',
     discoverWith: ['shipping_active'],
     seeAlso: ['shipping_accept', 'shipping_active', 'shipping_pay_debt'],
