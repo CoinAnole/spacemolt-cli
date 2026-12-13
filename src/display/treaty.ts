@@ -1,6 +1,6 @@
 import { emitLine, formatter, isRecord, type ResultFormatter } from './helpers.ts';
 
-type FieldKind = 'string' | 'number' | 'boolean' | 'services';
+type FieldKind = 'string' | 'number' | 'boolean' | 'strings';
 
 const TREATY_COMMANDS = [
   'faction_treaty_accept',
@@ -37,6 +37,7 @@ const TREATY_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
   ['end_reason', 'string'],
   ['next_tribute_at', 'string'],
   ['war_id', 'string'],
+  ['signed_by', 'strings'],
 ];
 
 const PARTY_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
@@ -47,6 +48,7 @@ const PARTY_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
 const CLAUSE_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
   ['type', 'string'],
   ['grantor', 'string'],
+  ['recipients', 'strings'],
   ['text', 'string'],
   ['base_id', 'string'],
   ['gate_id', 'string'],
@@ -55,7 +57,7 @@ const CLAUSE_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
   ['price', 'number'],
   ['mode', 'string'],
   ['intel', 'string'],
-  ['services', 'services'],
+  ['services', 'strings'],
   ['war_id', 'string'],
 ];
 
@@ -65,6 +67,8 @@ const VERSION_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
   ['at', 'string'],
   ['name', 'string'],
   ['public', 'boolean'],
+  ['add_parties', 'strings'],
+  ['left_parties', 'strings'],
 ];
 
 const WAR_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
@@ -101,10 +105,10 @@ function fieldLines(record: Record<string, unknown>, fields: ReadonlyArray<reado
       if (text !== undefined) lines.push(`${key}: ${text}`);
       continue;
     }
-    if (kind === 'services') {
+    if (kind === 'strings') {
       if (!Array.isArray(value)) continue;
       const items = value.filter((item): item is string => typeof item === 'string' && item.trim() !== '');
-      if (items.length > 0) lines.push(`services: ${items.join(', ')}`);
+      if (items.length > 0) lines.push(`${key}: ${items.join(', ')}`);
       continue;
     }
     if (typeof value !== 'string' || value.trim() === '') continue;
@@ -145,13 +149,26 @@ function versionLines(record: Record<string, unknown>): string[] {
   return lines;
 }
 
+function partyBlocks(value: unknown): string[][] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isRecord)
+    .map((party) => fieldLines(party, PARTY_FIELDS))
+    .filter((lines) => lines.length > 0);
+}
+
 function emitParties(indent: string, treaty: Record<string, unknown>): void {
   if (!Object.hasOwn(treaty, 'parties') || !Array.isArray(treaty.parties)) return;
   emitLine(`${indent}parties:`);
-  for (const party of treaty.parties) {
-    if (!isRecord(party)) continue;
-    emitBlock(`${indent}  `, fieldLines(party, PARTY_FIELDS));
-  }
+  for (const block of partyBlocks(treaty.parties)) emitBlock(`${indent}  `, block);
+}
+
+function emitInvited(indent: string, treaty: Record<string, unknown>): void {
+  if (!Object.hasOwn(treaty, 'invited')) return;
+  const blocks = partyBlocks(treaty.invited);
+  if (blocks.length === 0) return;
+  emitLine(`${indent}invited:`);
+  for (const block of blocks) emitBlock(`${indent}  `, block);
 }
 
 function emitClauses(indent: string, treaty: Record<string, unknown>): void {
@@ -187,6 +204,7 @@ function emitTreaty(treaty: Record<string, unknown>): void {
   emitLine('Treaty:');
   for (const line of fieldLines(treaty, TREATY_FIELDS)) emitLine(`  ${line}`);
   emitParties('  ', treaty);
+  emitInvited('  ', treaty);
   emitClauses('  ', treaty);
   emitAmendment('  ', treaty);
   emitHistory('  ', treaty);

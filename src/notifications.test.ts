@@ -10777,6 +10777,31 @@ describe('notification formatting', () => {
       expect(zeroCredits.headline).toBe('Treaty');
       expect(zeroCredits.details).toContain('credits: 0');
       expect(zeroCredits.details.join('\n')).not.toContain('Use:');
+
+      for (const event of ['signed_by', 'treaty_invited', 'party_left', 'party_dropped', 'war_pact_conflict']) {
+        const sent = formatNotificationPreview({
+          type: 'system',
+          msg_type: 'faction_treaty',
+          data: {
+            event,
+            treaty_id: 'treaty_1',
+            kind: 'treaty',
+            name: 'Harbor Pact',
+            status: 'proposed',
+            message: 'Treaty notice.',
+          },
+        });
+        expect(sent.headline).toBe('Treaty notice.');
+        expect(sent.details[0]).toBe(`event: ${event}`);
+        expect(sent.headline).not.toContain('one party signed');
+        expect(sent.headline).not.toContain('invited to join');
+        expect(sent.headline).not.toContain('removed your faction');
+        expect(sent.headline).not.toContain('fights for neither');
+        expect(sent.details.join('\n')).not.toContain('one party signed');
+        expect(sent.details.join('\n')).not.toContain('invited to join');
+        expect(sent.details.join('\n')).not.toContain('removed your faction');
+        expect(sent.details.join('\n')).not.toContain('fights for neither');
+      }
     });
   });
 

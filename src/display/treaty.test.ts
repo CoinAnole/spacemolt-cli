@@ -61,6 +61,12 @@ test('faction treaty_view prints sent fields, history, amendment, and rendered t
   expect(stdout).toContain('Second line.');
   expect(stdout).not.toContain('declaration_type');
   expect(stdout).not.toContain('Article');
+  expect(stdout).not.toContain('signed_by');
+  expect(stdout).not.toContain('invited:');
+  expect(stdout).not.toContain('recipients:');
+  expect(stdout).not.toContain('add_parties');
+  expect(stdout).not.toContain('left_parties');
+  expect(stdout).not.toContain('every other party');
   expect(stdout).not.toContain('=== Response ===');
 });
 
@@ -219,6 +225,188 @@ test('omitted war and payment arrays print nothing, and an empty history key sti
   expect(emptyHistory).toContain('credits: 0');
   expect(emptyHistory).not.toContain('services:');
   expect(emptyHistory).not.toContain('Ended wars');
+});
+
+test('treaty output prints signers, invitees, clause recipients, and version party changes', () => {
+  const stdout = render('faction_treaty_view', {
+    action: 'view',
+    treaty: {
+      id: 'treaty_1',
+      kind: 'treaty',
+      name: 'Pact',
+      parties: [{ label: 'Drift Matrix [DMX]', faction_id: 'fac_dmx' }],
+      public: false,
+      clauses: [
+        { type: 'tribute', grantor: 'fac_dmx', recipients: ['fac_wrd', '  ', 1], credits: 10 },
+        { type: 'defense_pact', recipients: [] },
+        { type: 'embargo' },
+      ],
+      status: 'proposed',
+      version: 1,
+      proposed_by: 'fac_dmx',
+      created_at: '2026-05-01T00:00:00Z',
+      signed_by: ['fac_dmx', '', 'fac_rim'],
+      invited: [{ label: '   ', faction_id: '' }, { label: 'Wardens [WRD]', faction_id: 'fac_wrd' }, { extra: 'nope' }],
+      amendment: {
+        version: 2,
+        proposed_by: 'fac_wrd',
+        at: '2026-06-01T00:00:00Z',
+        name: 'Pact',
+        public: false,
+        add_parties: ['fac_new'],
+        left_parties: [],
+        signed_by: ['fac_secret'],
+        clauses: [{ type: 'tribute', grantor: 'fac_dmx', recipients: ['fac_new'] }],
+      },
+      history: [
+        {
+          version: 1,
+          proposed_by: 'fac_dmx',
+          at: '2026-05-01T00:00:00Z',
+          name: 'Pact',
+          public: false,
+          add_parties: ['   '],
+          left_parties: ['fac_old', 'fac_gone'],
+          invited: [{ label: 'Not a version invite', faction_id: 'fac_nope' }],
+          clauses: [{ type: 'defense_pact', recipients: 'fac_wrd' }],
+        },
+      ],
+    },
+  });
+  expect(stdout).toContain('signed_by: fac_dmx, fac_rim');
+  expect(stdout.indexOf('signed_by:')).toBeLessThan(stdout.indexOf('parties:'));
+  expect(stdout.indexOf('parties:')).toBeLessThan(stdout.indexOf('invited:'));
+  expect(stdout.indexOf('invited:')).toBeLessThan(stdout.indexOf('clauses:'));
+  expect(stdout).toContain('label: Wardens [WRD]');
+  expect(stdout).toContain('faction_id: fac_wrd');
+  expect(stdout).not.toContain('extra:');
+  expect(stdout).not.toContain('Not a version invite');
+  expect(stdout).not.toContain('fac_nope');
+  expect(stdout).not.toContain('fac_secret');
+
+  const tribute = stdout.slice(stdout.indexOf('type: tribute'), stdout.indexOf('type: defense_pact'));
+  expect(tribute.indexOf('grantor: fac_dmx')).toBeLessThan(tribute.indexOf('recipients: fac_wrd'));
+  expect(tribute).toContain('recipients: fac_wrd');
+  expect(tribute).not.toContain('recipients: fac_wrd,');
+  expect(tribute).not.toContain(', 1');
+  const defense = stdout.slice(stdout.indexOf('- type: defense_pact'), stdout.indexOf('type: embargo'));
+  expect(defense).not.toContain('recipients:');
+  const embargo = stdout.slice(stdout.indexOf('type: embargo'), stdout.indexOf('amendment:'));
+  expect(embargo).not.toContain('recipients:');
+  expect(embargo).not.toContain('every other party');
+  expect(stdout).not.toContain('Article');
+
+  const amendment = stdout.slice(stdout.indexOf('amendment:'), stdout.indexOf('history:'));
+  expect(amendment).toContain('add_parties: fac_new');
+  expect(amendment).not.toContain('left_parties');
+  expect(amendment).not.toContain('signed_by');
+  expect(amendment.indexOf('add_parties:')).toBeLessThan(amendment.indexOf('clauses:'));
+  expect(amendment).toContain('recipients: fac_new');
+  expect(amendment.indexOf('grantor: fac_dmx')).toBeLessThan(amendment.indexOf('recipients: fac_new'));
+
+  const history = stdout.slice(stdout.indexOf('history:'));
+  expect(history).toContain('left_parties: fac_old, fac_gone');
+  expect(history).not.toContain('add_parties');
+  expect(history).not.toContain('invited:');
+  expect(history).not.toContain('recipients:');
+  expect(history.indexOf('left_parties:')).toBeLessThan(history.indexOf('clauses:'));
+});
+
+test('empty signer, invite, and version party arrays print nothing, including no heading', () => {
+  const listed = render('faction_treaty_list', {
+    action: 'list',
+    treaties: [
+      {
+        id: 'treaty_1',
+        kind: 'treaty',
+        name: 'Pact',
+        parties: [],
+        public: true,
+        clauses: [{ type: 'embargo', recipients: ['', '   '] }],
+        status: 'active',
+        version: 1,
+        proposed_by: 'fac_dmx',
+        created_at: '2026-05-01T00:00:00Z',
+        signed_by: [],
+        invited: [{}, { label: '  ', faction_id: '' }, 'fac_wrd'],
+      },
+    ],
+  });
+  expect(listed).toContain('Treaty:');
+  expect(listed).toContain('parties:');
+  expect(listed).toContain('clauses:');
+  expect(listed).not.toContain('signed_by');
+  expect(listed).not.toContain('invited');
+  expect(listed).not.toContain('recipients');
+  expect(listed).not.toContain('every other party');
+
+  const accepted = render('faction_treaty_accept', {
+    action: 'accept',
+    message: 'Signed.',
+    treaty: {
+      id: 'treaty_1',
+      kind: 'treaty',
+      name: 'Pact',
+      parties: [{ faction_id: 'fac_dmx' }],
+      public: false,
+      clauses: [],
+      status: 'proposed',
+      version: 1,
+      proposed_by: 'fac_dmx',
+      created_at: '2026-05-01T00:00:00Z',
+      signed_by: 'fac_dmx',
+      invited: { label: 'Wardens [WRD]', faction_id: 'fac_wrd' },
+      history: [
+        {
+          version: 1,
+          proposed_by: 'fac_dmx',
+          at: '2026-05-01T00:00:00Z',
+          name: 'Pact',
+          public: false,
+          add_parties: [],
+          left_parties: [1, ''],
+          clauses: [],
+        },
+      ],
+      amendment: {
+        version: 2,
+        proposed_by: 'fac_wrd',
+        at: '2026-06-01T00:00:00Z',
+        name: 'Pact',
+        public: true,
+        add_parties: ['  '],
+        left_parties: [],
+        clauses: [{ type: 'tribute', recipients: [] }],
+      },
+    },
+  });
+  expect(accepted).toContain('message: Signed.');
+  expect(accepted).toContain('faction_id: fac_dmx');
+  expect(accepted).toContain('history:');
+  expect(accepted).toContain('amendment:');
+  expect(accepted).not.toContain('signed_by');
+  expect(accepted).not.toContain('invited');
+  expect(accepted).not.toContain('add_parties');
+  expect(accepted).not.toContain('left_parties');
+  expect(accepted).not.toContain('recipients');
+  expect(accepted).not.toContain('Wardens');
+
+  const published = render('faction_treaty_public', {
+    action: 'public',
+    treaties: [
+      {
+        id: 'treaty_1',
+        signed_by: ['fac_dmx', 'fac_wrd'],
+        invited: [{ label: 'Rim Compact [RIM]' }],
+        clauses: [{ type: 'market_fee', grantor: 'fac_dmx', recipients: ['fac_rim', 'fac_wrd'] }],
+      },
+    ],
+  });
+  expect(published).toContain('signed_by: fac_dmx, fac_wrd');
+  expect(published).toContain('invited:');
+  expect(published).toContain('label: Rim Compact [RIM]');
+  expect(published).toContain('recipients: fac_rim, fac_wrd');
+  expect(published.indexOf('grantor: fac_dmx')).toBeLessThan(published.indexOf('recipients: fac_rim, fac_wrd'));
 });
 
 test('treaty json output still passes the payload through', () => {
