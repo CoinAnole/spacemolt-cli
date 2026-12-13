@@ -1502,6 +1502,286 @@ describe('cached ID payload resolver', () => {
     });
   });
 
+  test('resolves cached faction ids in treaty party arrays and leaves unknown strings', () => {
+    const sessionPath = useTempSession();
+    fs.writeFileSync(
+      getIdCachePath(sessionPath),
+      `${JSON.stringify({
+        version: 1,
+        hints: [
+          {
+            kind: 'faction',
+            id: 'faction-smc',
+            name: 'SMC',
+            sourceCommand: 'faction_list',
+            seenAt: '2026-05-18T00:00:00.000Z',
+            context: { name: 'Space Mining Collective' },
+          },
+          {
+            kind: 'faction',
+            id: 'faction-beta',
+            name: 'BETA',
+            sourceCommand: 'faction_list',
+            seenAt: '2026-05-18T00:01:00.000Z',
+          },
+        ],
+      })}\n`,
+    );
+
+    const clauses = [
+      {
+        type: 'tribute',
+        grantor: 'SMC',
+        recipients: ['BETA', 'unknown-tag', 'Space Mining Collective'],
+        text: 'pay',
+      },
+    ];
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_propose',
+        {
+          target_faction_id: 'SMC',
+          name: 'SMC',
+          public: 'true',
+          duration_days: '7',
+          clauses,
+          target_faction_ids: '["SMC","BETA","faction-beta","unknown-tag","Space Mining Collective","SM",1,null]',
+        },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: {
+        target_faction_id: 'faction-smc',
+        name: 'SMC',
+        public: true,
+        duration_days: 7,
+        clauses,
+        target_faction_ids: [
+          'faction-smc',
+          'faction-beta',
+          'faction-beta',
+          'unknown-tag',
+          'Space Mining Collective',
+          'SM',
+          1,
+          null,
+        ],
+      },
+    });
+    expect(clauses[0]?.grantor).toBe('SMC');
+    expect(clauses[0]?.recipients).toEqual(['BETA', 'unknown-tag', 'Space Mining Collective']);
+
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_amend',
+        { treaty_id: 'treaty-1', add_faction_ids: ' ["SMC", "nope"] ' },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: { treaty_id: 'treaty-1', add_faction_ids: ['faction-smc', 'nope'] },
+    });
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_amend',
+        { treaty_id: 'treaty-1', add_faction_ids: 'SMC', clauses: '[]' },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: { treaty_id: 'treaty-1', add_faction_ids: 'SMC', clauses: [] },
+    });
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_amend',
+        { treaty_id: 'treaty-1', add_faction_ids: '[SMC' },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: { treaty_id: 'treaty-1', add_faction_ids: '[SMC' },
+    });
+
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_counter',
+        {
+          treaty_id: 'treaty-1',
+          clauses: '[{"type":"free_text","text":"x","grantor":"SMC","recipients":["BETA"]}]',
+          drop_faction_ids: ['SMC', 'nope', ''],
+        },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: {
+        treaty_id: 'treaty-1',
+        clauses: [{ type: 'free_text', text: 'x', grantor: 'SMC', recipients: ['BETA'] }],
+        drop_faction_ids: ['faction-smc', 'nope', ''],
+      },
+    });
+
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_declare',
+        { declaration_type: 'proclamation', co_signer_ids: '["SMC","unknown-tag"]' },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: {
+        declaration_type: 'proclamation',
+        co_signer_ids: ['faction-smc', 'unknown-tag'],
+      },
+    });
+
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_public',
+        {
+          target_faction_id: 'SMC',
+          target_faction_ids: ['SMC'],
+          add_faction_ids: ['SMC'],
+          drop_faction_ids: ['SMC'],
+          co_signer_ids: '["SMC"]',
+        },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: {
+        target_faction_id: 'faction-smc',
+        target_faction_ids: ['SMC'],
+        add_faction_ids: ['SMC'],
+        drop_faction_ids: ['SMC'],
+        co_signer_ids: '["SMC"]',
+      },
+    });
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_accept',
+        {
+          treaty_id: 'treaty-1',
+          target_faction_ids: ['SMC'],
+          add_faction_ids: ['SMC'],
+          co_signer_ids: '["SMC"]',
+        },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: {
+        treaty_id: 'treaty-1',
+        target_faction_ids: ['SMC'],
+        add_faction_ids: ['SMC'],
+        co_signer_ids: '["SMC"]',
+      },
+    });
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_list',
+        { target_faction_ids: ['SMC'], drop_faction_ids: ['SMC'], co_signer_ids: ['SMC'] },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: { target_faction_ids: ['SMC'], drop_faction_ids: ['SMC'], co_signer_ids: ['SMC'] },
+    });
+
+    const stderr: string[] = [];
+    expect(
+      preparePayload(
+        'faction_treaty_propose',
+        {
+          target_faction_id: 'faction-smc',
+          clauses: [],
+          target_faction_ids: ['SM'],
+        },
+        options({ fuzzyIds: true, plain: true }),
+        sessionPath,
+        writer([], stderr),
+        internalCommandRegistry,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: {
+        target_faction_id: 'faction-smc',
+        clauses: [],
+        target_faction_ids: ['faction-smc'],
+      },
+    });
+    expect(stderr.join('\n')).toContain(
+      'resolved faction_treaty_propose.target_faction_ids "SM" → "faction-smc" (prefix)',
+    );
+  });
+
+  test('refuses an ambiguous cached faction in a treaty party array and still sends an unknown tag', () => {
+    const sessionPath = useTempSession();
+    fs.writeFileSync(
+      getIdCachePath(sessionPath),
+      `${JSON.stringify({
+        version: 1,
+        hints: [
+          {
+            kind: 'faction',
+            id: 'faction-smc',
+            name: 'SMC',
+            sourceCommand: 'faction_list',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+          {
+            kind: 'faction',
+            id: 'faction-other',
+            name: 'SMC',
+            sourceCommand: 'faction_info',
+            seenAt: '2026-05-18T00:01:00.000Z',
+          },
+        ],
+      })}\n`,
+    );
+    const stderr: string[] = [];
+    const raw = {
+      target_faction_id: 'faction-smc',
+      clauses: [],
+      target_faction_ids: ['SMC', 'unknown-tag'],
+    };
+
+    expect(
+      preparePayload(
+        'faction_treaty_propose',
+        raw,
+        options(),
+        sessionPath,
+        writer([], stderr),
+        internalCommandRegistry,
+      ),
+    ).toEqual({ type: 'exit', exitCode: 1 });
+    expect(stderr.join('\n')).toContain('Ambiguous cached faction match for "SMC"');
+    expect(raw.target_faction_ids).toEqual(['SMC', 'unknown-tag']);
+
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_declare',
+        { declaration_type: 'proclamation', co_signer_ids: '["unknown-tag"]' },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: { declaration_type: 'proclamation', co_signer_ids: ['unknown-tag'] },
+    });
+  });
+
   test('resolves drone soft-prefix and wreck exact-name IDs from cache', () => {
     const sessionPath = useTempSession();
     fs.writeFileSync(

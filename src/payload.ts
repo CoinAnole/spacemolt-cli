@@ -16,6 +16,7 @@ import {
   STRICT_ID_RESOLUTION_POLICY,
   softIdResolutionPolicy,
 } from './id-cache.ts';
+import { parseApiJson } from './json-number.ts';
 import { wantsMachineReadableErrorOutput } from './output-state.ts';
 import { colorsForPlain } from './output-style.ts';
 import type { GlobalOptions } from './types.ts';
@@ -174,6 +175,32 @@ function restoreCommandLocalSearch(
   return { ...payload, search };
 }
 
+// Party-id arrays. Key=value JSON is still a string in this pass, before convertPayloadTypes.
+// Keep these fields aligned with COMMAND_ID_RESOLVER_RULES. Do not add public, accept, or list.
+const TREATY_FACTION_ID_ARRAY_FIELDS: Record<string, readonly string[]> = {
+  faction_treaty_amend: ['add_faction_ids'],
+  faction_treaty_counter: ['drop_faction_ids'],
+  faction_treaty_declare: ['co_signer_ids'],
+  faction_treaty_propose: ['target_faction_ids'],
+};
+
+function isTreatyFactionIdArrayField(command: string, field: string): boolean {
+  return TREATY_FACTION_ID_ARRAY_FIELDS[command]?.includes(field) ?? false;
+}
+
+function cachedIdArrayValue(command: string, field: string, value: unknown): unknown[] | undefined {
+  if (Array.isArray(value)) return value;
+  if (!isTreatyFactionIdArrayField(command, field) || typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed.startsWith('[')) return undefined;
+  try {
+    const parsed = parseApiJson(trimmed);
+    return Array.isArray(parsed) ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function resolveCachedIdsForPayload(
   command: string,
   payload: Record<string, unknown>,
@@ -205,9 +232,12 @@ function resolveCachedIdsForPayload(
     if (!kind) continue;
     const policy = policyFor(kind);
 
-    if (Array.isArray(value)) {
+    // Key=value JSON is still a string here; convertPayloadTypes runs after this pass.
+    // A bare string on a treaty party array is not a list and is left unchanged.
+    const arrayValue = cachedIdArrayValue(command, field, value);
+    if (arrayValue !== undefined) {
       const resolvedArray: unknown[] = [];
-      for (const item of value) {
+      for (const item of arrayValue) {
         if (typeof item === 'string') {
           const reservedValue = reservedIdValue(command, field, item, kind);
           if (reservedValue !== undefined) {
@@ -228,7 +258,7 @@ function resolveCachedIdsForPayload(
         }
       }
       resolvedPayload[field] = resolvedArray;
-    } else if (typeof value === 'string') {
+    } else if (typeof value === 'string' && !isTreatyFactionIdArrayField(command, field)) {
       const reservedValue = reservedIdValue(command, field, value, kind);
       if (reservedValue !== undefined) {
         resolvedPayload[field] = reservedValue;

@@ -1295,6 +1295,10 @@ describe('id cache', () => {
       ['faction_kick', 'player_id', 'id', 'player'],
       ['faction_promote', 'player_id', 'id', 'player'],
       ['faction_treaty_propose', 'target_faction_id', 'target_faction_id', 'faction'],
+      ['faction_treaty_propose', 'target_faction_ids', 'target_faction_ids', 'faction'],
+      ['faction_treaty_amend', 'add_faction_ids', 'add_faction_ids', 'faction'],
+      ['faction_treaty_counter', 'drop_faction_ids', 'drop_faction_ids', 'faction'],
+      ['faction_treaty_declare', 'co_signer_ids', 'co_signer_ids', 'faction'],
       ['battle_target', 'target_id', 'id', 'player'],
       ['treat_personnel', 'target', 'id', 'player'],
       ['transfer_personnel', 'target', 'id', 'player'],
@@ -1308,6 +1312,23 @@ describe('id cache', () => {
       const rules = commandResolverFields(command);
       expect(rules?.[kind]).toContain(normalizedField);
     }
+
+    expect(idKindForCommandField('faction_treaty_public', 'target_faction_ids')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_public', 'co_signer_ids')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_public', 'add_faction_ids')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_public', 'drop_faction_ids')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_accept', 'target_faction_ids')).not.toBe('faction');
+    expect(idKindForCommandField('faction_treaty_accept', 'add_faction_ids')).not.toBe('faction');
+    expect(idKindForCommandField('faction_treaty_accept', 'co_signer_ids')).not.toBe('faction');
+    expect(idKindForCommandField('faction_treaty_list', 'target_faction_ids')).not.toBe('faction');
+    expect(idKindForCommandField('faction_treaty_list', 'drop_faction_ids')).not.toBe('faction');
+    expect(idKindForCommandField('faction_treaty_list', 'co_signer_ids')).not.toBe('faction');
+    expect(idKindForCommandField('faction_treaty_propose', 'clauses')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_propose', 'grantor')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_propose', 'recipients')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_amend', 'clauses')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_counter', 'clauses')).toBeUndefined();
+    expect(commandResolverFields('faction_treaty_public')?.faction).toEqual(['target_faction_id']);
   });
 
   test('hintsForKind returns only cached IDs for the inferred command field kind', () => {
