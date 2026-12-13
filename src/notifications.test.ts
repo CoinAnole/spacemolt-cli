@@ -7134,7 +7134,7 @@ describe('notification formatting', () => {
           msg_type: 'player_died',
           data: { cause: 'police', killer_name: 'Radiation' },
         }).headline,
-      ).toBe('Destroyed by system police!');
+      ).toBe('Destroyed by system police (Radiation)!');
       expect(
         formatNotificationPreview({
           type: 'combat',
@@ -7142,6 +7142,98 @@ describe('notification formatting', () => {
           data: { cause: 'self_destruct', killer_name: 'Radiation' },
         }).headline,
       ).toBe('Self-destructed!');
+    });
+
+    test('player_died police keeps a sent killer name', () => {
+      const named = formatNotificationPreview({
+        type: 'combat',
+        msg_type: 'player_died',
+        data: { cause: 'police', killer_name: 'Patrol Cruiser' },
+      });
+      expect(named.headline).toBe('Destroyed by system police (Patrol Cruiser)!');
+      expect(named.headline).not.toContain('unknown');
+      expect(named.headline).not.toContain('cause');
+
+      const sentMineName = formatNotificationPreview({
+        type: 'combat',
+        msg_type: 'player_died',
+        data: { cause: 'police', killer_name: 'a mine' },
+      });
+      expect(sentMineName.headline).toBe('Destroyed by system police (a mine)!');
+
+      const omittedHeadline = 'Destroyed by system police!';
+      for (const killerName of [undefined, '', '   ']) {
+        const data: Record<string, unknown> = { cause: 'police', respawn_base: 'home' };
+        if (killerName !== undefined) data.killer_name = killerName;
+        const preview = formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data,
+        });
+        expect(preview.headline).toBe(omittedHeadline);
+        expect(preview.headline).not.toContain('unknown');
+        expect(preview.headline).not.toContain('mine');
+        expect(preview.headline).not.toContain('creature');
+        const output = stripAnsi(
+          formatNotification({
+            type: 'combat',
+            msg_type: 'player_died',
+            timestamp: '2026-05-18T12:00:00.000Z',
+            data,
+          }).join('\n'),
+        );
+        expect(output).toContain(omittedHeadline);
+        expect(output).not.toContain('unknown');
+        expect(output).not.toContain('mine');
+        expect(output).not.toContain('creature');
+      }
+
+      const namedOutput = stripAnsi(
+        formatNotification({
+          type: 'combat',
+          msg_type: 'player_died',
+          timestamp: '2026-05-18T12:00:00.000Z',
+          data: { cause: 'police', killer_name: 'Patrol Cruiser', respawn_base: 'home' },
+        }).join('\n'),
+      );
+      expect(namedOutput).toContain('Destroyed by system police (Patrol Cruiser)!');
+      expect(namedOutput).not.toContain('unknown');
+
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'pirate', killer_name: 'Red Fang' },
+        }).headline,
+      ).toBe('Destroyed by Red Fang!');
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'wildlife', killer_name: 'Void Leech' },
+        }).headline,
+      ).toBe('Destroyed by Void Leech!');
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'combat', killer_name: 'Raider' },
+        }).headline,
+      ).toBe('Destroyed by Raider!');
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'hazard', killer_name: 'Radiation' },
+        }).headline,
+      ).toBe('Destroyed by Radiation!');
+      expect(
+        formatNotificationPreview({
+          type: 'combat',
+          msg_type: 'player_died',
+          data: { cause: 'hazard' },
+        }).headline,
+      ).toBe('Destroyed by a hazard; no killer name was sent!');
     });
 
     test('player_died wreck site folds into table Message after respawn', () => {

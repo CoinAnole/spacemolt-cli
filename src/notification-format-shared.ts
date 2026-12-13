@@ -872,6 +872,8 @@ function previewPlayerDied(
   let headline: string;
   if (cause === 'self_destruct') {
     headline = 'Self-destructed!';
+  } else if (cause === 'police' && typeof killerName === 'string') {
+    headline = `Destroyed by system police (${killerName})!`;
   } else if (cause === 'police') {
     headline = 'Destroyed by system police!';
   } else if (cause === 'hazard' && typeof killerName !== 'string') {
