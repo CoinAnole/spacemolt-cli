@@ -6720,7 +6720,7 @@ describe('command metadata', () => {
     expect(BUNDLED_COMMAND_REGISTRY.commands.upload_drone).toBeUndefined();
     expect(config?.usage).toBe('<drone_id> <script>');
     expect(config?.description).toBe(
-      "Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station's base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it.",
+      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner.',
     );
     expect(config?.description).not.toContain('rejected');
     expect(config?.description).not.toContain('invalid_poi');
@@ -6731,6 +6731,12 @@ describe('command metadata', () => {
 
     const help = captureHelp('drone upload');
     expect(help).toContain("MOVE and at() accept a POI ID or that station's base ID (same system only).");
+    expect(help).toContain('At MOVE time, an uncharted hidden POI acts like an id that does not exist.');
+    expect(help).toContain('enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates.');
+    expect(help).toContain('The client does not evaluate the script and does not decide who is a partner.');
+    expect(help).not.toContain('non-aggression');
+    expect(help).not.toContain('embargo');
+    expect(help).not.toContain('faction mate');
     expect(help).toContain('spacemolt drone upload <drone_id> <script>');
     expect(help).toContain('spacemolt drone upload <drone_id> "IF enemy_nearby() THEN MOVE"');
     expect(help).toContain('Pass empty string to clear');

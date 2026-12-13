@@ -664,7 +664,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   drone_upload: {
     usage: '<drone_id> <script>',
     description:
-      "Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station's base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it.",
+      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner.',
     example: 'spacemolt drone upload <drone_id> "IF enemy_nearby() THEN MOVE"',
     discoverWith: ['drone_list', 'drone_get'],
     seeAlso: ['drone_get', 'drone_deploy'],

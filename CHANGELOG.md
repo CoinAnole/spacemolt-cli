@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `drone upload` help says `enemy_nearby()` and `ATTACK "nearest"` skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner. Help does not say they skip a non-aggression treaty, an embargo, or every faction mate. An uncharted hidden POI still fails at `MOVE` time. That failure is often silent, and this upload does not report it (gameserver 0.776.1).
+
 - `battle engage` help no longer says engaging calls your fleet, faction, and mutual allies undocked at that POI, and no longer says allies who set `ally_battle_opt_out` stay out. Only ships at that POI can engage or be pulled in. A war fight does not automatically pull fleet, faction, or allies who are not part of that war. A defense pact calls only ships whose default stance is not flee. `attack` help keeps its rule that only ships at that POI can attack into it, join it, or be pulled into it, and adds those two sentences. The client does not decide who is part of the war, does not read stance, and does not refuse the call. `hunt` help is unchanged (gameserver 0.772.2 and 0.775.0).
 
 - `distress_signal` help says a Salvage Authority tow and an idle-ship recovery both dock you at the nearest public station that sells fuel. The fee is still 500 credits, waived when you run low, higher from a hazard, plus a Pathfinder fee from the frontier. The tug still arrives in 5 minutes, and human output still prints `Tow arrives in` from `tow_arrives_seconds`. The client does not choose the station, does not check that it sells fuel, and does not refuse the call (gameserver 0.774.1).
