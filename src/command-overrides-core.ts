@@ -471,6 +471,10 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
         description:
           'A consumable item id (e.g., repair_kit, shield_charge, emergency_warp_device), or the module instance id of a fitted mine launcher or mine clearer. A launcher or clearer call is undocked and out of combat only.',
       },
+      quantity: {
+        description:
+          'On a cargo consumable, how many to use. Instant repair, shield, and fuel effects accept multiple items. Buffs and power surges consume one. On a mine launcher, a passed quantity is the mine count, not a consumable stack. Omit it for one use of the named launcher. The named launcher fires first, then every other fitted launcher of the same type loaded with the same mine, each up to its per-use count, one round per mine.',
+      },
     },
   },
   set_home_base: {

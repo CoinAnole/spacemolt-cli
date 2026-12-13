@@ -9308,16 +9308,29 @@ describe('command metadata', () => {
     expect(config.description).toContain('fitted mine launcher or mine clearer');
     expect(config.description).toContain('undocked and out of combat only');
     expect(config.description).toContain('get_poi lists the mines your ship can see');
+    expect(config.description).toContain('Omit quantity for one use of the named launcher');
+    expect(config.description).toContain('mine count, not a consumable stack');
     expect(config.description).toContain(
-      'does not check the dock, the battle, the fitted module, or the magazine, and it does not refuse the call',
+      'named launcher fires first, then every other fitted launcher of the same type loaded with the same mine',
     );
+    expect(config.description).toContain('one round per mine, in one action');
+    expect(config.description).toContain('stops at the POI mine cap instead of refusing a use that would pass it');
+    expect(config.description).toContain('one round left still places one mine');
+    expect(config.description).toContain('counts as its own mine crime');
+    expect(config.description).toContain('does not decide which other launchers fire');
+    expect(config.description).toContain(
+      'does not check the dock, the battle, the fitted module, the magazine, the cap, or the police, and it does not refuse the call',
+    );
+    expect(config.description).not.toContain('mines left in the launcher');
+    expect(config.description).not.toContain('Number to consume');
+    expect(config.description).not.toContain('using more restores more');
     expect(config.description).toContain('exact cached item id or item name still resolves');
     expect(config.description).toContain('is sent unchanged');
     expect(config.description).toContain('recovered, failed, safe_detonation, or detonated');
     expect(config.description).toContain('printed as sent');
     expect(config.description).toContain('An omitted key prints nothing');
     expect(config.description).toContain(
-      'mine_place prints quantity_used as mines placed and quantity_remaining as mines left in the launcher when those keys are sent, including 0',
+      'mine_place prints quantity_used as mines placed and quantity_remaining as rounds left across the named launcher and its matching launchers when those keys are sent, including 0',
     );
     expect(config.description).toContain('mine_clear prints quantity_used 0 when the server sends 0');
     expect(config.description).toContain('prints only when sent');
@@ -9327,6 +9340,13 @@ describe('command metadata', () => {
       'or the module instance id of a fitted mine launcher or mine clearer',
     );
     expect(config.schema?.id?.description).toContain('undocked and out of combat only');
+    expect(config.schema?.quantity?.description).toContain('mine count, not a consumable stack');
+    expect(config.schema?.quantity?.description).toContain('Omit it for one use of the named launcher');
+    expect(config.schema?.quantity?.description).toContain('Buffs and power surges consume one');
+    expect(config.schema?.quantity?.description).toContain('one round per mine');
+    expect(config.schema?.quantity?.description).not.toContain('Number to consume');
+    expect(config.schema?.quantity?.description).not.toContain('using more restores more');
+    expect(config.schema?.quantity?.description).not.toContain('For buffs, only 1 is consumed');
     expect(config.seeAlso).toEqual(['get_cargo', 'get_poi', 'get_battle_status', 'battle_stance']);
     for (const related of [...(config.discoverWith ?? []), ...(config.seeAlso ?? [])]) {
       expect(registryHasRelatedCommand(related), `use_item related command "${related}"`).toBe(true);
@@ -9342,6 +9362,13 @@ describe('command metadata', () => {
     expect(help).toContain('get_poi');
     expect(help).toContain('safe_detonation');
     expect(help).toContain('An omitted key prints nothing');
+    expect(help).toContain('rounds left across the named launcher and its matching launchers');
+    expect(help).toContain('POI mine cap');
+    expect(help).toContain('own mine crime');
+    expect(help).toContain('does not decide which other launchers fire');
+    expect(help).not.toContain('mines left in the launcher');
+    expect(help).not.toContain('Number to consume');
+    expect(help).not.toContain('using more restores more');
     expect(help).not.toContain('reload');
     expect(help).not.toContain('`');
   });
