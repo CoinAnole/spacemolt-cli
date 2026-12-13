@@ -5,6 +5,9 @@ export const READ_REPEAT_LIMITED_HELP =
   READ_REPEAT_LIMITED_RULE +
   ' The client does not count the last 10 ticks and does not refuse the call. A different ship_id, station_id, target, or client-side filter is not a separate command. get_cargo filters (--items, --top, --show-empty) and storage view search and item filters are client-side and still send that read. Do not skip the request locally.';
 
+export const FACTION_CLAIM_CONTROL_HELP =
+  'Each active claim includes its own control score from 0 to 100. Higher scores brighten the map, and control grants no exclusive rights. The client does not filter claims.';
+
 export const JOB_QUEUE_PAUSE_HELP =
   'A job that did not advance on the last tick names pause_reason. The field is omitted when the job advanced or only waited its turn. Tokens are not_docked, damaged, under_construction, rent_unpaid, no_faction_storage, storage_full, fuel_full, no_fuel_bunker, mint_cap, no_workers, owner_unavailable, not_active, docked, moving, in_battle, no_crew, pilot_action, and cargo_full. storage_full is the storage-cap wait: nothing is lost, output stays unproduced, and the job resumes when there is room. Items already over the cap stay. The client does not read the cap, does not refuse the craft, and does not resume it locally. The queue table prints Pause from that string when any job has a non-blank pause_reason, as sent, including surrounding spaces. An omitted key, a blank or whitespace-only string, or a non-string stays blank and does not open the column. The token is not rewritten as a sentence, and a job that only waited its turn does not get an invented reason.';
 
@@ -150,7 +153,8 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'View the tick-by-tick combat replay of a battle by ID, including shield/hull split and compact per-weapon defense stages.',
   insurance_quote: 'Get a risk-based insurance quote for your current ship',
   get_map:
-    "View the galaxy chart: all systems, or one system's coordinates, connections, visit state, and chart description. gate_connections lists player-built jump gates and their online state; an online gate is also in connections; an offline gate is not. The client does not decide that a cluster is public, does not hide an offline gate, and does not invent a toll.",
+    "View the galaxy chart: all systems, or one system's coordinates, connections, visit state, and chart description. gate_connections lists player-built jump gates and their online state; an online gate is also in connections; an offline gate is not. The client does not decide that a cluster is public, does not hide an offline gate, and does not invent a toll. " +
+    FACTION_CLAIM_CONTROL_HELP,
   mission_list: 'Get available missions at your current station, including the server-issued description.',
   get_nearby: 'Show visible nearby players, NPCs, creatures, and intact prizes',
   get_poi: 'Get your current POI details',
@@ -201,7 +205,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'Permanently destroy a stored ship you no longer want. A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first.',
   wreck_scrap:
     "Scrap a towed wreck at a salvage yard or your faction's own player station, or cut a wreck in place with mode=field and id. Field cutting destroys half of the hull's build materials; a salvage yard destroys 10%. The rest, plus cargo and modules still aboard, goes into your cargo, most valuable first. What does not fit is destroyed and listed in lost.",
-  search_systems: 'Search for systems by name',
+  search_systems: `Search for systems by name. ${FACTION_CLAIM_CONTROL_HELP}`,
   self_destruct: 'Destroy your own ship',
   wreck_sell: 'Sell a towed wreck to an NPC salvage yard for credits. Leftover modules go to station storage.',
   service_prize:

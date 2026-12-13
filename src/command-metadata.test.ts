@@ -8,7 +8,11 @@ import {
   validatePayloadAgainstSchema,
   validateRequiredArgs,
 } from './args';
-import { CURATED_COMMAND_DESCRIPTIONS, READ_REPEAT_LIMITED_HELP } from './command-descriptions.ts';
+import {
+  CURATED_COMMAND_DESCRIPTIONS,
+  FACTION_CLAIM_CONTROL_HELP,
+  READ_REPEAT_LIMITED_HELP,
+} from './command-descriptions.ts';
 import { commandGroup, type GroupedCommandName } from './command-groups';
 import { BATTLE_SHIPYARD_COMMAND_OVERRIDES } from './command-overrides-battle-shipyard';
 import { COMMERCE_FACILITY_COMMAND_OVERRIDES } from './command-overrides-commerce-facility';
@@ -2609,8 +2613,12 @@ describe('command metadata', () => {
 
   test('get_system help points ship counts and fuel at the replacement commands', () => {
     const description =
-      'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three.';
+      'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three. ' +
+      FACTION_CLAIM_CONTROL_HELP;
     expect(COMMANDS.get_system?.description).toBe(description);
+    expect(description).toContain('control score from 0 to 100');
+    expect(description).toContain('control grants no exclusive rights');
+    expect(description).toContain('The client does not filter claims.');
     expect(description).toContain('ship scanner');
     expect(description).toContain('ship count');
     expect(description).toContain('get_poi');
@@ -7603,8 +7611,11 @@ describe('command metadata', () => {
     expect(config.usage).toBe('[system_id]  (omit for all systems)');
     expect(config.usage).not.toContain(config.description);
     expect(config.description).toBe(
-      "View the galaxy chart: all systems, or one system's coordinates, connections, visit state, and chart description. gate_connections lists player-built jump gates and their online state; an online gate is also in connections; an offline gate is not. The client does not decide that a cluster is public, does not hide an offline gate, and does not invent a toll.",
+      "View the galaxy chart: all systems, or one system's coordinates, connections, visit state, and chart description. gate_connections lists player-built jump gates and their online state; an online gate is also in connections; an offline gate is not. The client does not decide that a cluster is public, does not hide an offline gate, and does not invent a toll. " +
+        FACTION_CLAIM_CONTROL_HELP,
     );
+    expect(config.description).toContain('control score from 0 to 100');
+    expect(config.description).toContain('The client does not filter claims.');
     expect(CURATED_COMMAND_DESCRIPTIONS.get_map).toBe(config.description);
     expect(config.example).toBe('spacemolt get_map; spacemolt get_map sol');
     expect(config.seeAlso).toEqual(['get_system', 'search_systems', 'find_route', 'get_location']);
@@ -7622,6 +7633,23 @@ describe('command metadata', () => {
     expect(help).toContain('does not hide an offline gate');
     expect(help).toContain('does not invent a toll');
     expect(help).not.toContain('`');
+    expect(help).toContain('control score from 0 to 100');
+    expect(help).toContain('The client does not filter claims.');
+  });
+
+  test('search_systems help states claim control and does not filter claims', () => {
+    const description = `Search for systems by name. ${FACTION_CLAIM_CONTROL_HELP}`;
+    expect(CURATED_COMMAND_DESCRIPTIONS.search_systems).toBe(description);
+    expect(COMMANDS.search_systems?.description).toBe(description);
+    expect(CORE_COMMAND_OVERRIDES.search_systems?.description).toBeUndefined();
+    const help = captureHelp('search_systems');
+    expect(help).toContain('Search for systems by name.');
+    expect(help).toContain('control score from 0 to 100');
+    expect(help).toContain('Higher scores brighten the map');
+    expect(help).toContain('control grants no exclusive rights');
+    expect(help).toContain('The client does not filter claims.');
+    expect(help).not.toContain('`');
+    expect(help).not.toContain('police_level');
   });
 
   test('get_ship accepts optional ship_id and documents remote fleet reads', () => {

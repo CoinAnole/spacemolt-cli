@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import type { CliRuntimeContext, CliWriter } from './cli-context';
-import { CURATED_COMMAND_DESCRIPTIONS } from './command-descriptions';
+import { CURATED_COMMAND_DESCRIPTIONS, FACTION_CLAIM_CONTROL_HELP } from './command-descriptions';
 import { BUNDLED_COMMAND_REGISTRY, type CommandRegistrySnapshot } from './command-registry';
 import { COMMANDS } from './commands';
 import type { PlayerState } from './help';
@@ -2897,7 +2897,9 @@ describe('help output branches', () => {
     expect(output).toContain('does not decide that a cluster is public');
     expect(output).toContain('does not hide an offline gate');
     expect(output).toContain('does not invent a toll');
+    expect(output).toContain(FACTION_CLAIM_CONTROL_HELP);
     expect(output).not.toContain('`');
+    expect(output).not.toContain('police_level');
   });
 
   test('full help get_map line names all systems or one system', () => {

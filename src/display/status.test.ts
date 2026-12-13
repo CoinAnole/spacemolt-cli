@@ -5568,6 +5568,245 @@ test('get_system prints nothing for a missing, empty, or non-array active_battle
   expect(objectOut).not.toContain('battle-9');
 });
 
+function claimTableRows(stdout: string, title: string): string[][] {
+  const marker = `=== ${title} ===`;
+  const start = stdout.indexOf(marker);
+  if (start < 0) throw new Error(`missing ${marker}`);
+  const after = stdout.slice(start + marker.length);
+  const next = after.search(/\n=== /);
+  const block = next === -1 ? after : after.slice(0, next);
+  return block
+    .split('\n')
+    .filter((line) => line.includes('|') && !line.includes('-+-'))
+    .map((line) => line.split('|').map((cell) => cell.trim()));
+}
+
+test('get_system prints a Claims list in sent order and skips non-objects', () => {
+  const fixture = structuredClone(systemInfoFixture) as { system: Record<string, unknown> };
+  fixture.system.claims = [
+    null,
+    'skip-me',
+    {
+      faction_name: 'Red Nebula',
+      faction_tag: 'RNC',
+      faction_id: 'fac_z',
+      control: 40,
+      faction_color: '#11aa22',
+      extra: 'should-not-print',
+    },
+    { faction_name: '   ', faction_tag: '  kept  ', control: 0, faction_color: '' },
+    { faction_id: 'fac_a', control: -0, faction_color: ' #abc ' },
+    { faction_name: 'Out', control: 101 },
+    { faction_name: 'Bad', control: 1.5, faction_color: 12, faction_id: '   ', faction_tag: null },
+    { faction_name: 'Big', control: 0n },
+    {},
+    [],
+  ];
+  const stdout = renderStructuredResult('get_system', fixture, options, context).stdout.join('\n');
+  const lines = [
+    '  - Faction: Red Nebula, Tag: RNC, ID: fac_z, Control: 40, Color: #11aa22',
+    '  - Tag:   kept  , Control: 0',
+    '  - ID: fac_a, Control: 0, Color:  #abc ',
+    '  - Faction: Out, Control: 101',
+    '  - Faction: Bad',
+    '  - Faction: Big',
+    '  -',
+  ];
+  let cursor = -1;
+  for (const line of lines) {
+    const at = stdout.indexOf(line, cursor + 1);
+    expect(at).toBeGreaterThan(cursor);
+    cursor = at;
+  }
+  expect(stdout.indexOf('Description: Birthplace system')).toBeLessThan(stdout.indexOf('Claims:'));
+  expect(stdout.indexOf('Claims:')).toBeLessThan(stdout.indexOf('Points of Interest:'));
+  expect(stdout).toContain('Police Level: 5');
+  expect(stdout).not.toContain('=== Claims ===');
+  expect(stdout).not.toContain('should-not-print');
+  expect(stdout).not.toContain('skip-me');
+  expect(stdout).not.toContain('exclusive');
+  expect(stdout).not.toContain('unknown');
+  expect(stdout).not.toContain('[object Object]');
+
+  const colored = renderStructuredResult('get_system', fixture, { ...options, plain: false }, context).stdout.join(
+    '\n',
+  );
+  expect(colored).toContain('#11aa22');
+  expect(colored).not.toContain('\x1b[38;2;');
+
+  const json = renderStructuredResult('get_system', fixture, { ...options, format: 'json' }, context);
+  expect(json.stdout.join('\n')).toContain('"fac_z"');
+});
+
+test('get_system prints no Claims heading when claims are omitted, empty, or not objects', () => {
+  const missing = renderStructuredResult(
+    'get_system',
+    structuredClone(systemInfoFixture),
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(missing).not.toContain('Claims');
+
+  for (const claims of [[], null, 'fac_z', { faction_id: 'fac_z', control: 10 }, [null, 'nope', 4]]) {
+    const fixture = structuredClone(systemInfoFixture) as { system: Record<string, unknown> };
+    fixture.system.claims = claims;
+    const stdout = renderStructuredResult('get_system', fixture, options, context).stdout.join('\n');
+    expect(stdout).toContain('Police Level: 5');
+    expect(stdout).not.toContain('Claims');
+    expect(stdout).not.toContain('fac_z');
+    expect(stdout).not.toContain('nope');
+  }
+});
+
+test('get_map keeps Name and System ID and adds a Claims table in sent order', () => {
+  const stdout = renderStructuredResult(
+    'get_map',
+    {
+      systems: [
+        { system_id: 'sol', name: 'Sol', police_level: 87, claims: [] },
+        {
+          system_id: 'veil',
+          name: 'Veil',
+          police_level: 86,
+          claims: [
+            null,
+            { faction_name: 'Zed', faction_tag: 'ZED', faction_id: 'fac_z', control: 0, faction_color: '#11aa22' },
+            { faction_id: 'fac_a', control: 100 },
+            {},
+          ],
+        },
+        {
+          system_id: 'alpha',
+          name: 'Alpha',
+          claims: [{ faction_name: '  Ace  ', faction_tag: '   ', control: '4', faction_color: '#00ff00' }],
+        },
+      ],
+      total_count: 3,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  const systems = claimTableRows(stdout, 'Systems');
+  expect(systems[0]).toEqual(['Name', 'System ID']);
+  expect(systems.slice(1)).toEqual([
+    ['Sol', 'sol'],
+    ['Veil', 'veil'],
+    ['Alpha', 'alpha'],
+  ]);
+  expect(claimTableRows(stdout, 'Claims')).toEqual([
+    ['Name', 'System ID', 'Faction', 'Tag', 'ID', 'Control', 'Color'],
+    ['Veil', 'veil', 'Zed', 'ZED', 'fac_z', '0', '#11aa22'],
+    ['Veil', 'veil', '', '', 'fac_a', '100', ''],
+    ['Veil', 'veil', '', '', '', '', ''],
+    ['Alpha', 'alpha', 'Ace', '', '', '', '#00ff00'],
+  ]);
+  expect(stdout.indexOf('=== Systems ===')).toBeLessThan(stdout.indexOf('=== Claims ==='));
+  expect(stdout.indexOf('=== Claims ===')).toBeLessThan(stdout.indexOf('total 3'));
+  expect(stdout).not.toContain('87');
+  expect(stdout).not.toContain('86');
+  expect(stdout).not.toContain('police');
+  expect(stdout).not.toContain('Police');
+  expect(stdout).not.toContain('exclusive');
+  expect(stdout).not.toContain('[object Object]');
+  expect(stdout).toContain('  Ace  ');
+
+  const plainList = renderStructuredResult('get_map', structuredClone(getMapFixture), options, context).stdout.join(
+    '\n',
+  );
+  expect(plainList).toContain('=== Systems ===');
+  expect(plainList).not.toContain('Claims');
+});
+
+test('get_map system detail prints the Claims list and not police_level', () => {
+  const fixture = {
+    ...getMapSystemFixture,
+    police_level: 87,
+    claims: [
+      { faction_name: 'Zed', faction_tag: 'ZED', faction_id: 'fac_z', control: 0, faction_color: '#11aa22' },
+      { faction_id: 'fac_a' },
+      null,
+    ],
+  };
+  const stdout = renderStructuredResult('get_map', fixture, options, context).stdout.join('\n');
+  expect(stdout).toContain('=== System: Veiled Reach ===');
+  expect(stdout).toContain('  - Faction: Zed, Tag: ZED, ID: fac_z, Control: 0, Color: #11aa22');
+  expect(stdout).toContain('  - ID: fac_a');
+  expect(stdout.indexOf('  - Faction: Zed')).toBeLessThan(stdout.indexOf('  - ID: fac_a'));
+  expect(stdout.indexOf('Connections:')).toBeLessThan(stdout.indexOf('Claims:'));
+  expect(stdout).not.toContain('=== Claims ===');
+  expect(stdout).not.toContain('87');
+  expect(stdout).not.toContain('Police');
+  expect(stdout).not.toContain('=== Response ===');
+
+  for (const claims of [undefined, [], 'fac_z', [null, 4]]) {
+    const next = { ...getMapSystemFixture, police_level: 87, claims };
+    if (claims === undefined) delete (next as { claims?: unknown }).claims;
+    const quiet = renderStructuredResult('get_map', next, options, context).stdout.join('\n');
+    expect(quiet).toContain('=== System: Veiled Reach ===');
+    expect(quiet).not.toContain('Claims');
+    expect(quiet).not.toContain('87');
+  }
+});
+
+test('search_systems keeps the systems table and prints the Claims table', () => {
+  const fixture = {
+    query: 'sol',
+    total_found: 2,
+    message: 'Found systems',
+    systems: [
+      {
+        system_id: 'sol',
+        name: 'Sol',
+        empire: 'Terran',
+        police_level: 87,
+        claims: [
+          null,
+          { faction_name: 'Zed', faction_tag: 'ZED', faction_id: 'fac_z', control: 0, faction_color: '#11aa22' },
+          { control: 15 },
+        ],
+      },
+      { system_id: 'alpha', name: 'Alpha', claims: 'nope', police_level: 86 },
+    ],
+  };
+  const stdout = renderStructuredResult('search_systems', fixture, options, context).stdout.join('\n');
+  const systems = claimTableRows(stdout, 'Systems');
+  expect(systems[0]).toEqual(['Name', 'ID', 'Owner']);
+  expect(systems.slice(1)).toEqual([
+    ['Sol', 'sol', 'Terran'],
+    ['Alpha', 'alpha', ''],
+  ]);
+  expect(claimTableRows(stdout, 'Claims')).toEqual([
+    ['Name', 'System ID', 'Faction', 'Tag', 'ID', 'Control', 'Color'],
+    ['Sol', 'sol', 'Zed', 'ZED', 'fac_z', '0', '#11aa22'],
+    ['Sol', 'sol', '', '', '', '15', ''],
+  ]);
+  expect(stdout.indexOf('=== Systems ===')).toBeLessThan(stdout.indexOf('=== Claims ==='));
+  expect(stdout.indexOf('=== Claims ===')).toBeLessThan(stdout.indexOf('Found systems'));
+  expect(stdout).not.toContain('87');
+  expect(stdout).not.toContain('86');
+  expect(stdout).not.toContain('police');
+  expect(stdout).not.toContain('nope');
+  expect(stdout).not.toContain('exclusive');
+  expect(stdout).not.toContain('[object Object]');
+  expect(stdout).not.toContain('\x1b[38;2;');
+
+  const none = renderStructuredResult(
+    'search_systems',
+    {
+      query: 'sol',
+      total_found: 1,
+      message: 'Found systems',
+      systems: [{ system_id: 'sol', name: 'Sol', claims: [] }],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(none).toContain('=== Systems ===');
+  expect(none).toContain('Sol');
+  expect(none).not.toContain('Claims');
+});
+
 function withPoiDeepCore(
   fixture: typeof systemInfoFixture,
   listValue: unknown | undefined,

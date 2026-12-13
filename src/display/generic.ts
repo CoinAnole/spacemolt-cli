@@ -24,6 +24,7 @@ import {
   commandNameEquals,
   emitLine,
   emitPoiVisibleMines,
+  emitSystemClaimsTable,
   finiteNumber,
   firstArray,
   formatFacilityMaintenanceUpkeep,
@@ -1905,6 +1906,7 @@ export const genericFormatters = [
       printCompactTable(title, recordRows, columns.length ? columns : [['ID', ['id']]], {
         maxCellWidth: key === 'items' ? 80 : undefined,
       });
+      if (key === 'systems' && commandNameEquals(command, 'search_systems')) emitSystemClaimsTable(recordRows);
       const onlyItem = key === 'items' && recordRows.length === 1 ? recordRows[0] : undefined;
       if (
         onlyItem &&

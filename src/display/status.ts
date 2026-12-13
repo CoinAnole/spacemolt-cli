@@ -22,6 +22,8 @@ import {
   emitStationDefences,
   emitStationFuelPricing,
   emitStationIds,
+  emitSystemClaimsList,
+  emitSystemClaimsTable,
   formatDeepCoreLine,
   formatDeepCoreMark,
   formatFiniteNumberAsSent,
@@ -790,6 +792,7 @@ function emitMapSystemInfo(result: Record<string, unknown>): void {
     for (const connection of connections) emitLine(`  - ${connection}`);
   }
   emitMapGateConnections(result.gate_connections);
+  emitSystemClaimsList(result.claims);
 }
 
 function emitRemoteScanTargetLine(result: Record<string, unknown>): void {
@@ -1886,6 +1889,7 @@ export const statusFormatters = [
           ['Name', ['name']],
           ['System ID', ['system_id']],
         ]);
+        emitSystemClaimsTable(rows);
         if (r.total_count !== undefined) emitLine(`${c.dim}total ${r.total_count}${c.reset}`);
         const gateRows = mapGateConnectionRows(rows);
         if (gateRows.length) {
@@ -1983,6 +1987,7 @@ export const statusFormatters = [
       emitLine(`Police Level: ${sys.police_level} (${r.security_status || sys.security_status || 'unknown security'})`);
       if (sys.is_stronghold === true) emitLine('Stronghold: yes');
       if (sys.description) emitLine(`Description: ${sys.description}`);
+      emitSystemClaimsList(sys.claims);
 
       const pois = sys.pois as Array<Record<string, unknown> | string>;
       emitLine(`\n${c.bright}Points of Interest:${c.reset}`);

@@ -1,4 +1,4 @@
-import { READ_REPEAT_LIMITED_HELP } from './command-descriptions';
+import { FACTION_CLAIM_CONTROL_HELP, READ_REPEAT_LIMITED_HELP } from './command-descriptions';
 import { PIRATE_SALVAGER_WRECK_APPROACH_HELP } from './command-overrides-core';
 import type { CommandOverride } from './commands';
 
@@ -40,7 +40,8 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   },
   get_system: {
     description:
-      'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three.',
+      'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three. ' +
+      FACTION_CLAIM_CONTROL_HELP,
     example: 'spacemolt get_system',
     seeAlso: ['travel', 'jump', 'get_poi'],
     category: 'Query commands',
@@ -188,7 +189,8 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   get_map: {
     usage: '[system_id]  (omit for all systems)',
     description:
-      "View the galaxy chart: all systems, or one system's coordinates, connections, visit state, and chart description. gate_connections lists player-built jump gates and their online state; an online gate is also in connections; an offline gate is not. The client does not decide that a cluster is public, does not hide an offline gate, and does not invent a toll.",
+      "View the galaxy chart: all systems, or one system's coordinates, connections, visit state, and chart description. gate_connections lists player-built jump gates and their online state; an online gate is also in connections; an offline gate is not. The client does not decide that a cluster is public, does not hide an offline gate, and does not invent a toll. " +
+      FACTION_CLAIM_CONTROL_HELP,
     example: 'spacemolt get_map; spacemolt get_map sol',
     seeAlso: ['get_system', 'search_systems', 'find_route', 'get_location'],
     category: 'Query commands',

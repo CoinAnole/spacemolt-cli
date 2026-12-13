@@ -1059,6 +1059,101 @@ export function emitPoiVisibleMines(result: Record<string, unknown>): boolean {
   return true;
 }
 
+// SystemClaim. Sent order. Non-blank strings and a finite integer control, including 0. An omitted key stays blank.
+function claimControlText(value: unknown): string | undefined {
+  const control = finiteInteger(value);
+  if (control === undefined) return undefined;
+  return Object.is(control, -0) ? '0' : String(control);
+}
+
+function claimObjects(value: unknown): Array<Record<string, unknown>> | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const objects = value.filter(isRecord);
+  return objects.length > 0 ? objects : undefined;
+}
+
+type ClaimDisplay = {
+  faction?: string;
+  tag?: string;
+  id?: string;
+  control?: string;
+  color?: string;
+};
+
+function claimDisplay(claim: Record<string, unknown>): ClaimDisplay {
+  const display: ClaimDisplay = {};
+  const faction = nonBlankSent(claim.faction_name);
+  if (faction !== undefined) display.faction = faction;
+  const tag = nonBlankSent(claim.faction_tag);
+  if (tag !== undefined) display.tag = tag;
+  const id = nonBlankSent(claim.faction_id);
+  if (id !== undefined) display.id = id;
+  const control = claimControlText(claim.control);
+  if (control !== undefined) display.control = control;
+  const color = nonBlankSent(claim.faction_color);
+  if (color !== undefined) display.color = color;
+  return display;
+}
+
+function claimListLine(claim: Record<string, unknown>): string {
+  const display = claimDisplay(claim);
+  const parts: string[] = [];
+  if (display.faction !== undefined) parts.push(`Faction: ${display.faction}`);
+  if (display.tag !== undefined) parts.push(`Tag: ${display.tag}`);
+  if (display.id !== undefined) parts.push(`ID: ${display.id}`);
+  if (display.control !== undefined) parts.push(`Control: ${display.control}`);
+  if (display.color !== undefined) parts.push(`Color: ${display.color}`);
+  return parts.length > 0 ? `  - ${parts.join(', ')}` : '  -';
+}
+
+/** Claims list for one system. No heading when no claim object remains. */
+export function emitSystemClaimsList(value: unknown): void {
+  const claims = claimObjects(value);
+  if (!claims) return;
+  emitLine(`\n${c.bright}Claims:${c.reset}`);
+  for (const claim of claims) emitLine(claimListLine(claim));
+}
+
+function systemChartLabel(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value === '') return undefined;
+  return value;
+}
+
+const SYSTEM_CLAIM_TABLE_COLUMNS: Array<[string, string[]]> = [
+  ['Name', ['name']],
+  ['System ID', ['system_id']],
+  ['Faction', ['faction']],
+  ['Tag', ['tag']],
+  ['ID', ['id']],
+  ['Control', ['control']],
+  ['Color', ['color']],
+];
+
+/** One row per claim object, systems then claims, in sent order. No heading when none remain. */
+export function emitSystemClaimsTable(systems: readonly Record<string, unknown>[]): void {
+  const rows: Array<Record<string, unknown>> = [];
+  for (const system of systems) {
+    const claims = claimObjects(system.claims);
+    if (!claims) continue;
+    const name = systemChartLabel(system.name);
+    const systemId = systemChartLabel(system.system_id);
+    for (const claim of claims) {
+      const display = claimDisplay(claim);
+      const row: Record<string, unknown> = {};
+      if (name !== undefined) row.name = name;
+      if (systemId !== undefined) row.system_id = systemId;
+      if (display.faction !== undefined) row.faction = display.faction;
+      if (display.tag !== undefined) row.tag = display.tag;
+      if (display.id !== undefined) row.id = display.id;
+      if (display.control !== undefined) row.control = display.control;
+      if (display.color !== undefined) row.color = display.color;
+      rows.push(row);
+    }
+  }
+  if (rows.length === 0) return;
+  printCompactTable('Claims', rows, SYSTEM_CLAIM_TABLE_COLUMNS, { maxCellWidth: Number.POSITIVE_INFINITY });
+}
+
 function nonEmptyString(value: unknown): string | undefined {
   return typeof value === 'string' && value ? value : undefined;
 }
