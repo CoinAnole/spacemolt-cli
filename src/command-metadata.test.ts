@@ -2649,6 +2649,9 @@ describe('command metadata', () => {
     expect(description).toContain('control score from 0 to 100');
     expect(description).toContain('control grants no exclusive rights');
     expect(description).toContain('The client does not filter claims.');
+    expect(description).toContain('treaty_id is the oldest public proclamation that makes the claim.');
+    expect(description).toContain('faction treaty_view reads the terms.');
+    expect(description).toContain('The client does not check that the treaty exists.');
     expect(description).toContain('The Battles list excludes attacks on lone, undefended claim beacons.');
     expect(description).toContain('The client prints active_battle as sent.');
     expect(description).toContain('It does not drop a battle the server sent, and it does not invent a battle id.');
@@ -2682,6 +2685,9 @@ describe('command metadata', () => {
     expect(help).toContain('does not drop a battle the server sent');
     expect(help).toContain('does not invent a battle id');
     expect(help).toContain('Pilots at the POI can see the fight and join it.');
+    expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
+    expect(help).toContain('faction treaty_view reads the terms.');
+    expect(help).toContain('The client does not check that the treaty exists.');
     expect(help).toContain('See also:');
     expect(help).toContain('travel, jump, get_poi');
     expect(help).not.toContain('`');
@@ -7803,6 +7809,9 @@ describe('command metadata', () => {
     expect(help).not.toContain('`');
     expect(help).toContain('control score from 0 to 100');
     expect(help).toContain('The client does not filter claims.');
+    expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
+    expect(help).toContain('faction treaty_view reads the terms.');
+    expect(help).toContain('The client does not check that the treaty exists.');
   });
 
   test('search_systems help states claim control and does not filter claims', () => {
@@ -7816,8 +7825,12 @@ describe('command metadata', () => {
     expect(help).toContain('Higher scores brighten the map');
     expect(help).toContain('control grants no exclusive rights');
     expect(help).toContain('The client does not filter claims.');
+    expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
+    expect(help).toContain('faction treaty_view reads the terms.');
+    expect(help).toContain('The client does not check that the treaty exists.');
     expect(help).not.toContain('`');
     expect(help).not.toContain('police_level');
+    expect(help).not.toContain('operation description');
   });
 
   test('get_ship accepts optional ship_id and documents remote fleet reads', () => {

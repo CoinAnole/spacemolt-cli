@@ -1938,6 +1938,40 @@ test('inspect system prints Online and POIs when those counts are present', () =
   expect(stdout).toContain('POIs: 4');
 });
 
+test('inspect system does not print claims', () => {
+  const rendered = renderStructuredResult(
+    'inspect',
+    {
+      id: 'sol',
+      kind: 'system',
+      system: {
+        system_id: 'sol',
+        name: 'Sol',
+        claims: [
+          {
+            faction_name: 'Zed',
+            faction_tag: 'ZED',
+            faction_id: 'fac_z',
+            control: 40,
+            faction_color: '#11aa22',
+            treaty_id: 'treaty-sol',
+          },
+        ],
+      },
+    },
+    options,
+    context,
+  );
+
+  expect(rendered.success).toBe(true);
+  const stdout = rendered.stdout.join('\n');
+  expect(stdout).toContain('System: Sol');
+  expect(stdout).not.toContain('Claims');
+  expect(stdout).not.toContain('treaty-sol');
+  expect(stdout).not.toContain('fac_z');
+  expect(stdout).not.toContain('Zed');
+});
+
 test('prints Online: 0 and POIs: 0 for zero system counts', () => {
   const rendered = renderStructuredResult(
     'inspect',

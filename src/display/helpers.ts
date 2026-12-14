@@ -1107,6 +1107,7 @@ type ClaimDisplay = {
   id?: string;
   control?: string;
   color?: string;
+  treaty?: string;
 };
 
 function claimDisplay(claim: Record<string, unknown>): ClaimDisplay {
@@ -1121,6 +1122,8 @@ function claimDisplay(claim: Record<string, unknown>): ClaimDisplay {
   if (control !== undefined) display.control = control;
   const color = nonBlankSent(claim.faction_color);
   if (color !== undefined) display.color = color;
+  const treaty = nonBlankSent(claim.treaty_id);
+  if (treaty !== undefined) display.treaty = treaty;
   return display;
 }
 
@@ -1132,6 +1135,7 @@ function claimListLine(claim: Record<string, unknown>): string {
   if (display.id !== undefined) parts.push(`ID: ${display.id}`);
   if (display.control !== undefined) parts.push(`Control: ${display.control}`);
   if (display.color !== undefined) parts.push(`Color: ${display.color}`);
+  if (display.treaty !== undefined) parts.push(`Treaty: ${display.treaty}`);
   return parts.length > 0 ? `  - ${parts.join(', ')}` : '  -';
 }
 
@@ -1148,6 +1152,7 @@ function systemChartLabel(value: unknown): string | undefined {
   return value;
 }
 
+// Treaty stays even when every treaty_id is blank. It is not a row color.
 const SYSTEM_CLAIM_TABLE_COLUMNS: Array<[string, string[]]> = [
   ['Name', ['name']],
   ['System ID', ['system_id']],
@@ -1156,6 +1161,7 @@ const SYSTEM_CLAIM_TABLE_COLUMNS: Array<[string, string[]]> = [
   ['ID', ['id']],
   ['Control', ['control']],
   ['Color', ['color']],
+  ['Treaty', ['treaty']],
 ];
 
 /** One row per claim object, systems then claims, in sent order. No heading when none remain. */
@@ -1176,6 +1182,7 @@ export function emitSystemClaimsTable(systems: readonly Record<string, unknown>[
       if (display.id !== undefined) row.id = display.id;
       if (display.control !== undefined) row.control = display.control;
       if (display.color !== undefined) row.color = display.color;
+      if (display.treaty !== undefined) row.treaty = display.treaty;
       rows.push(row);
     }
   }
