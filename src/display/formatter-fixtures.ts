@@ -2,6 +2,7 @@ import { arenaFixtureCases, arenaHighValueFixtures } from './arena.fixtures.ts';
 import { citizenshipHighValueFixtures } from './citizenship.fixtures.ts';
 import { factionAchievementFixtures } from './faction-achievements.fixtures.ts';
 import { findRouteHighValueFixtures } from './find-route.fixtures.ts';
+import { finesHighValueFixtures } from './fines.fixtures.ts';
 import { genericFixtureCases, genericHighValueFixtures } from './generic.fixtures.ts';
 import { inspectHighValueFixtures } from './inspect.fixtures.ts';
 import { jettisonHighValueFixtures } from './jettison.fixtures.ts';
@@ -24,6 +25,7 @@ export * from './arena.fixtures.ts';
 export * from './citizenship.fixtures.ts';
 export * from './faction-achievements.fixtures.ts';
 export * from './find-route.fixtures.ts';
+export * from './fines.fixtures.ts';
 export * from './generic.fixtures.ts';
 export * from './inspect.fixtures.ts';
 export * from './jettison.fixtures.ts';
@@ -92,5 +94,6 @@ export const highValueCommandFixtures: Record<string, HighValueFixtureEntry> = {
   ...findRouteHighValueFixtures,
   ...jettisonHighValueFixtures,
   ...localLawsHighValueFixtures,
+  ...finesHighValueFixtures,
   ...treatyHighValueFixtures,
 };

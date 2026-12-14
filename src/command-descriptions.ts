@@ -27,6 +27,9 @@ export const REFUSED_HOME_BASE_RESPAWN_HELP =
 export const LOST_DOCKING_HOME_RESET_HELP =
   "If a pilot loses docking permission at their home station, their home resets to their empire's capital. This includes a ban, an embargo, loss of private access, or the end of a required treaty grant. Restoring access does not restore the old home. Unpaid fines and temporary outages never change the saved home. Neither command chooses the new home. The client does not refuse the call.";
 
+const FACTION_FINE_CLIENT_HELP =
+  'The client does not check the permission, the cooldown, the hour, the battle, or the allegation, and it does not refuse the call. The server message prints as sent (gameserver 0.790.0 and 0.791.0).';
+
 export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   mission_abandon:
     'Abandon an active mission. Missing cargo becomes fixer debt only on a smuggling courier. Other missions charge the wallet, capped at the balance, with no debt.',
@@ -97,11 +100,17 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   faction_facility_list:
     'List faction facilities at the current station, including status (active, damaged, repairing, under construction, dismantling). Table output prints Missed when any row sends missed_rent_cycles, including an explicit 0. An omitted key on a row stays blank. When no row sends the key, the Missed column is omitted. An omitted key is not 0. Grace remaining prints when the faction rent bill sends grace_cycles as a finite number or bigint, including 0. An omitted grace_cycles prints nothing and is not 0. Current bills omit grace_cycles. This help states no cycle count.',
   faction_facility_owned: 'List faction facilities across all stations.',
+  faction_get_fines:
+    "Shows incoming notices by default. issued=true lists your faction's outgoing notices and needs issue_fines. Page numbers start at 1, with 50 notices per page, newest first. Open notices stay until settled. Closed notices stay for seven days. A fine never proves a violation. " +
+    FACTION_FINE_CLIENT_HELP,
   faction_get_invites: 'View pending faction invitations',
   faction_info:
     'View faction details. When faction_rent is present, table output prints the treasury facility bill, and an explicit 0 prints 0cr/cycle; an omitted faction_rent prints nothing (a non-member, or a faction that owns no facilities — not an error and not zero rent). Per-facility rates are faction facility_owned. When mobile_base is present, table output prints the member snapshot after the rent lines; an omitted key prints nothing. An empty current_system_id prints System: (empty) and the departure system is the Origin line. Explicit 0 ticks and empty endpoints print as zero or empty. mobile_base_commission prints the commission id and archetype while a base is under construction and prints nothing when omitted. The two are mutually exclusive on the server. Escrow is not on this command; use faction get_mobile_base. offset and limit page the member list. members_offset, members_limit, and members_truncated describe that member-list page. members_limit is the page size, not the faction member cap. A full faction rejects joins with faction_full, and that error states the cap. Table output prints the member page (username, role, online, joined, last seen, and player id) when members is present. When members_truncated is true, the next page is offset = members_offset + members_limit, treating an omitted members_offset as 0. members_limit prints as the page size. An omitted pagination field prints nothing. The home-station fuel_bunkers row is the shared station tank. Nothing in the list marks that row, so table output prints each reserve and capacity as sent and does not relabel a row as the station tank. total_fuel_reserve and total_fuel_capacity print next to that table, including an explicit 0, and those totals include that shared tank. If one total is absent, the one that arrived prints and the other stays blank. An omitted total is not 0, and the rows are not added up in its place. When ship_licenses is a non-empty array, table output prints a Ship licenses table in array order: ship name, class id, empire, and acquired time as sent. An omitted or empty array prints nothing. Omission is not an empty table, and a royalty is not computed. When allies or enemies is a non-empty array of objects, table output prints that table. Columns are Name, Tag, ID, Leader, Members, and Owned bases. A column is omitted when no row can print it. An absent or empty array prints nothing. is_ally, is_enemy, and at_war print yes or no when they are booleans, including false. Any other value prints nothing. Ally access is not printed. deny_docking_unpaid_fines prints Deny docking for unpaid fines: yes or no when it is a boolean, including false. An omitted key or any other value prints nothing. Output does not invent a credits total and does not look up fines. JSON, YAML, and compact output stay the raw payload.',
   faction_intel_status: 'View faction intel coverage statistics',
   faction_invite: 'Invite a player to your faction',
+  faction_issue_fine:
+    'Requires issue_fines. Requires player_id, system_id, and law. player_id is a pilot ID or username. system_id is a charted system ID or name. law is murder, aggression, piracy, mine_placement, entry, or extraction. alleged_at is an optional RFC3339 time in the past 24 hours and defaults to now. The notice requests the published amount. Payment is voluntary. Each player, system, and law gets one notice per issuing faction per UTC hour of alleged conduct. New notices to the same pilot have a one-minute cooldown. The server does not say whether the allegation is true. ' +
+    FACTION_FINE_CLIENT_HELP,
   faction_join:
     "Join a faction via invitation. You must have a pending invite. While you fight in a battle against one of that faction's stations, faction join returns own_faction_station. Leave the battle first, then retry.",
   faction_kick: 'Kick a player from your faction',
@@ -109,6 +118,9 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     "Leave your faction. When you are the last member and leader, leaving disbands the faction. If a claim beacon at any of your faction's bases is in battle, disbanding returns beacon_in_battle. Wait for the battle to end. During a wreck update at the base, the command returns wreck_busy. Retry next tick. The client does not check the battle, does not retry, and does not refuse the call. The server message prints as sent.",
   faction_list: 'List all factions',
   faction_list_missions: 'List your faction posted contracts at this station, including bounty targets.',
+  faction_pay_fine:
+    'Requires fine_id from get_fines. Payment is the full amount from your wallet, needs no docking, and waits until battle or transit ends. Once no open fines remain with that issuer, its fine restriction ends. Other docking rules still apply. Payment grants no permit or safe passage. Ignoring a fine never debits the wallet. If the issuer destroys your ship, it writes off all of its open fines against you. ' +
+    FACTION_FINE_CLIENT_HELP,
   faction_personnel: "View, recruit, or transfer personnel held in your faction's local reserve",
   faction_post_mission: 'Post a mission on your faction mission board.',
   faction_promote: 'Promote or demote a faction member',
@@ -120,6 +132,9 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   faction_submit_trade_intel: 'Submit market price observations to your faction trade ledger.',
   faction_trade_intel_status: 'View faction trade intelligence coverage statistics',
   faction_visit_room: 'Visit a room in your faction common space and read its description.',
+  faction_waive_fine:
+    'Requires issue_fines and fine_id from get_fines with issued=true. Waiving closes the notice without moving credits or earning control. ' +
+    FACTION_FINE_CLIENT_HELP,
   faction_withdraw_credits:
     'Transfer credits from the faction treasury to your wallet. Faction treasury credits (item_id=credits) never auto-dock and work anywhere, including in space. Withdrawals still need manage treasury.',
   faction_withdraw_invite: 'Withdraw a pending invite you sent',

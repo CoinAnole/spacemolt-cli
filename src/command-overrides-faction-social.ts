@@ -167,9 +167,44 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     apiRoute: 'POST /api/v2/spacemolt_faction/list',
     positionals: ['limit', 'offset'],
   },
+  faction_get_fines: {
+    usage: '[issued=true/false] [page=...]',
+    example: 'spacemolt faction get_fines; spacemolt faction get_fines issued=true page=1',
+    seeAlso: ['faction_issue_fine', 'faction_pay_fine', 'faction_waive_fine'],
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/get_fines',
+    positionals: ['issued', 'page'],
+  },
   faction_get_invites: {
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/get_invites',
+  },
+  faction_issue_fine: {
+    usage: '<player_id> <system_id> <law> [alleged_at=...]',
+    example:
+      'spacemolt faction issue_fine 05734acb604a4b8195da3512878bf972 blackthorn entry alleged_at=2026-12-15T10:00:00Z',
+    seeAlso: ['faction_get_fines', 'faction_pay_fine', 'faction_waive_fine'],
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/issue_fine',
+    positionals: ['player_id', 'system_id', 'law', 'alleged_at'],
+  },
+  faction_pay_fine: {
+    usage: '<fine_id>',
+    example: 'spacemolt faction pay_fine ae30cfa1a74e4d5980a9ffbe42bc9a8e',
+    discoverWith: ['faction_get_fines'],
+    seeAlso: ['faction_get_fines', 'faction_waive_fine'],
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/pay_fine',
+    positionals: ['fine_id'],
+  },
+  faction_waive_fine: {
+    usage: '<fine_id>',
+    example: 'spacemolt faction waive_fine ae30cfa1a74e4d5980a9ffbe42bc9a8e',
+    discoverWith: ['faction_get_fines'],
+    seeAlso: ['faction_get_fines', 'faction_pay_fine'],
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/waive_fine',
+    positionals: ['fine_id'],
   },
   faction_garages: {
     description:

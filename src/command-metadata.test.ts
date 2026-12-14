@@ -6743,6 +6743,139 @@ describe('command metadata', () => {
     });
   });
 
+  test('faction fine commands are curated from the operations', () => {
+    const cases = [
+      {
+        command: 'faction_get_fines',
+        action: 'get_fines',
+        helpName: 'faction get_fines',
+        route: 'POST /api/v2/spacemolt_faction/get_fines',
+        args: ['issued', 'page'],
+        required: undefined,
+        usage: '[issued=true/false] [page=...]',
+        synopsis: 'faction get_fines [issued=true/false] [page=...]',
+        phrases: [
+          'incoming notices by default',
+          "issued=true lists your faction's outgoing notices",
+          'issue_fines',
+          'Page numbers start at 1',
+          '50 notices per page',
+          'newest first',
+          'Open notices stay until settled',
+          'Closed notices stay for seven days',
+          'A fine never proves a violation',
+        ],
+      },
+      {
+        command: 'faction_issue_fine',
+        action: 'issue_fine',
+        helpName: 'faction issue_fine',
+        route: 'POST /api/v2/spacemolt_faction/issue_fine',
+        args: ['player_id', 'system_id', 'law', 'alleged_at'],
+        required: ['player_id', 'system_id', 'law'],
+        usage: '<player_id> <system_id> <law> [alleged_at=...]',
+        synopsis: 'faction issue_fine <player_id> <system_id> <law> [alleged_at=...]',
+        phrases: [
+          'Requires issue_fines',
+          'player_id is a pilot ID or username',
+          'system_id is a charted system ID or name',
+          'murder, aggression, piracy, mine_placement, entry, or extraction',
+          'RFC3339 time in the past 24 hours',
+          'defaults to now',
+          'published amount',
+          'Payment is voluntary',
+          'one notice per issuing faction per UTC hour',
+          'one-minute cooldown',
+          'does not say whether the allegation is true',
+        ],
+      },
+      {
+        command: 'faction_pay_fine',
+        action: 'pay_fine',
+        helpName: 'faction pay_fine',
+        route: 'POST /api/v2/spacemolt_faction/pay_fine',
+        args: ['fine_id'],
+        required: ['fine_id'],
+        usage: '<fine_id>',
+        synopsis: 'faction pay_fine <fine_id>',
+        phrases: [
+          'fine_id from get_fines',
+          'full amount from your wallet',
+          'needs no docking',
+          'waits until battle or transit ends',
+          'its fine restriction ends',
+          'Other docking rules still apply',
+          'no permit or safe passage',
+          'never debits the wallet',
+          'writes off all of its open fines against you',
+        ],
+      },
+      {
+        command: 'faction_waive_fine',
+        action: 'waive_fine',
+        helpName: 'faction waive_fine',
+        route: 'POST /api/v2/spacemolt_faction/waive_fine',
+        args: ['fine_id'],
+        required: ['fine_id'],
+        usage: '<fine_id>',
+        synopsis: 'faction waive_fine <fine_id>',
+        phrases: ['Requires issue_fines', 'issued=true', 'without moving credits or earning control'],
+      },
+    ] as const;
+
+    const full = captureFullHelp();
+    const generatedIndex = full.indexOf('Generated API Commands');
+    const generated = generatedIndex === -1 ? '' : full.slice(generatedIndex);
+
+    for (const entry of cases) {
+      const description = CURATED_COMMAND_DESCRIPTIONS[entry.command];
+      if (!description) throw new Error(`${entry.command} missing description`);
+      const config = BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions[entry.action]?.config;
+      const generatedRoute = GENERATED_API_ROUTES[entry.route];
+      expect(description, entry.command).toBeTruthy();
+      expect(COMMANDS[entry.command]?.description, entry.command).toBe(description);
+      expect(FACTION_SOCIAL_COMMAND_OVERRIDES[entry.command]?.description, entry.command).toBeUndefined();
+      expect(config?.description, entry.command).toBe(description);
+      expect(config?.category, entry.command).toBe('Factions');
+      expect(config?.category, entry.command).not.toBe('Generated API');
+      expect(BUNDLED_COMMAND_REGISTRY.commands[entry.command], entry.command).toBeUndefined();
+      expect(config?.args, entry.command).toEqual([...entry.args]);
+      expect(config?.required, entry.command).toEqual(entry.required === undefined ? undefined : [...entry.required]);
+      expect(config?.usage, entry.command).toBe(entry.usage);
+      expect(config?.route, entry.command).toEqual(generatedRoute?.route);
+      expect(config?.schema, entry.command).toEqual(generatedRoute?.schema);
+      expect(description, entry.command).not.toContain('`');
+      expect(description, entry.command).toContain('does not check the permission');
+      expect(description, entry.command).toContain('does not refuse the call');
+      expect(description, entry.command).toContain('The server message prints as sent');
+      expect(description, entry.command).not.toContain('proves an offense');
+      for (const phrase of entry.phrases) expect(description, `${entry.command} ${phrase}`).toContain(phrase);
+
+      const help = captureHelp(entry.helpName);
+      expect(help, entry.command).toContain(description);
+      expect(help, entry.command).toContain(entry.usage);
+      expect(help, entry.command).not.toContain('`');
+      expect(full, entry.command).toContain(entry.synopsis);
+      expect(generated, entry.command).not.toContain(entry.helpName);
+    }
+
+    expect(GENERATED_API_ROUTES['POST /api/v2/spacemolt_faction/issue_fine']?.schema?.law?.enum).toEqual([
+      'entry',
+      'extraction',
+      'murder',
+      'piracy',
+      'mine_placement',
+      'aggression',
+    ]);
+    const issued = parseArgs(['faction_get_fines', 'issued=false', 'page=1'], { registry: internalCommandRegistry });
+    expect(issued).toEqual({ ok: true, command: 'faction_get_fines', payload: { issued: 'false', page: '1' } });
+    if (!issued.ok) throw new Error('faction get_fines should accept issued and page');
+    expect(convertPayloadTypes(issued.payload, 'faction_get_fines', internalCommandRegistry)).toEqual({
+      issued: false,
+      page: 1,
+    });
+  });
+
   test('facility production commands have curated routes and help', () => {
     const expected: Record<
       string,

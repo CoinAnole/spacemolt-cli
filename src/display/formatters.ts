@@ -4,6 +4,7 @@ import { combatFormatters } from './combat.ts';
 import { empireFormatters } from './empire.ts';
 import { factionAchievementFormatters } from './faction-achievements.ts';
 import { findRouteFormatters } from './find-route.ts';
+import { fineFormatters } from './fines.ts';
 import { fitPreviewFormatters } from './fit-preview.ts';
 import { genericFormatters } from './generic.ts';
 import type { ResultFormatter } from './helpers.ts';
@@ -48,5 +49,6 @@ export const resultFormatters: ResultFormatter[] = [
   ...combatFormatters,
   ...findRouteFormatters,
   ...localLawsFormatters,
+  ...fineFormatters,
   ...genericFormatters,
 ];
