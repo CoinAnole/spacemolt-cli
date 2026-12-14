@@ -184,6 +184,33 @@ describe('station_under_attack', () => {
   });
 });
 
+describe('outstanding_fines', () => {
+  test('names faction fine commands and does not treat dock as payment', () => {
+    expect(ERROR_REGISTRY.outstanding_fines?.retryable).toBe(false);
+    expect(ERROR_REGISTRY.outstanding_fines?.auth).toBe(false);
+    expect(isRetryableError('outstanding_fines')).toBe(false);
+    expect(isAuthError('outstanding_fines')).toBe(false);
+    expect(isKnownErrorCode('outstanding_fines')).toBe(true);
+    expect(ERROR_CODES).toContain('outstanding_fines');
+    const suggestion = getErrorSuggestion('outstanding_fines');
+    expect(suggestion).toContain('faction get_fines');
+    expect(suggestion).toContain('faction pay_fine');
+    expect(suggestion).toContain('Docking never pays the fine');
+    expect(suggestion).toContain('A treaty docking grant or active freight access can still allow the dock');
+    expect(suggestion).toContain('The server message prints as sent');
+    expect(suggestion).toContain('Do not parse a number out of it');
+    expect(suggestion).toContain('faction waive_fine');
+    expect(suggestion).toContain('Each fleet member needs their own clearance');
+    expect(suggestion).not.toContain('outstanding_fine_total');
+    expect(getRelatedCommands('outstanding_fines')).toEqual([
+      'faction_get_fines',
+      'faction_pay_fine',
+      'faction_waive_fine',
+      'dock',
+    ]);
+  });
+});
+
 describe('station_in_battle', () => {
   test('suggests waiting until the battle ends and does not name details or a retry field', () => {
     expect(ERROR_REGISTRY.station_in_battle?.retryable).toBe(true);

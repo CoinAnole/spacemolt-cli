@@ -24,6 +24,9 @@ export const JETTISON_DOCKED_DESTROY_HELP =
 export const REFUSED_HOME_BASE_RESPAWN_HELP =
   "If your home base refuses you (an embargo, a ban, or a private station you no longer have access to), you respawn at your empire's home station. The same applies to an Emergency Warp Stabilizer jump home. The client does not choose the station and does not refuse the call.";
 
+export const LOST_DOCKING_HOME_RESET_HELP =
+  "If a pilot loses docking permission at their home station, their home resets to their empire's capital. This includes a ban, an embargo, loss of private access, or the end of a required treaty grant. Restoring access does not restore the old home. Unpaid fines and temporary outages never change the saved home. Neither command chooses the new home. The client does not refuse the call.";
+
 export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   mission_abandon:
     'Abandon an active mission. Missing cargo becomes fixer debt only on a smuggling courier. Other missions charge the wallet, capped at the balance, with no debt.',
@@ -220,7 +223,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   ship_market_place_buy_order: 'Place a standing buy order for a ship class at this station',
   ship_market_sell_to_order:
     'Sell a stored ship directly into a buy order at this station. A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first. The server refuses a prestige hull. The client does not refuse it and does not keep a list of hull ids.',
-  set_home_base: `Sets your current docked base as your home base. You respawn there if destroyed. ${REFUSED_HOME_BASE_RESPAWN_HELP}`,
+  set_home_base: `Sets your current docked base as your home base. You respawn there if destroyed. ${LOST_DOCKING_HOME_RESET_HELP}`,
   set_status:
     'Set your status message and clan tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. When username is set, an omitted status message and clan tag are kept. The client does not check the 7 days, does not compute next_rename_at, and does not refuse the call.',
   storage: 'Run station and faction storage actions.',

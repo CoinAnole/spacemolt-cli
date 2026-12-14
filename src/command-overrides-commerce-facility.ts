@@ -1,6 +1,7 @@
 import {
   FACILITY_JOB_LIST_DESCRIPTION,
   JETTISON_DOCKED_DESTROY_HELP,
+  LOST_DOCKING_HOME_RESET_HELP,
   READ_REPEAT_LIMITED_HELP,
 } from './command-descriptions.ts';
 import { RENTED_FUEL_BUNKER_FULL_HELP, RENTED_FUEL_BUNKER_RULE } from './command-overrides-core';
@@ -1249,7 +1250,9 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   station_set_public: {
     usage: '<true|false>',
-    description: 'Control whether any pilot may dock at your faction station.',
+    description:
+      'Control whether any pilot may dock at your faction station. Public access and the allow list do not override deny_docking_unpaid_fines. ' +
+      LOST_DOCKING_HOME_RESET_HELP,
     example: 'spacemolt station_set_public true',
     discoverWith: ['station_info'],
     seeAlso: ['station_info', 'station_allow_player'],

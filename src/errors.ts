@@ -174,6 +174,15 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     auth: false,
     relatedCommands: [],
   },
+  outstanding_fines: {
+    code: 'outstanding_fines',
+    message: 'The station owner denies docking and reports the total you owe it in credits.',
+    suggestion:
+      'Use "spacemolt faction get_fines" to review notices and "spacemolt faction pay_fine" to pay each one. Docking never pays the fine. A treaty docking grant or active freight access can still allow the dock. The server message prints as sent. Do not parse a number out of it. Each fleet member needs their own clearance. A waiver is "spacemolt faction waive_fine".',
+    retryable: false,
+    auth: false,
+    relatedCommands: ['faction_get_fines', 'faction_pay_fine', 'faction_waive_fine', 'dock'],
+  },
   already_traveling: {
     code: 'already_traveling',
     message: 'Already traveling.',

@@ -11,6 +11,7 @@ import {
 import {
   CURATED_COMMAND_DESCRIPTIONS,
   FACTION_CLAIM_CONTROL_HELP,
+  LOST_DOCKING_HOME_RESET_HELP,
   READ_REPEAT_LIMITED_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
 } from './command-descriptions.ts';
@@ -902,7 +903,7 @@ describe('command metadata', () => {
     expect(config?.description).toContain('mission cargo handed on arrival');
     expect(config?.description).toContain('Absent missions or cargo means unchanged');
     expect(config?.description).toBe(
-      'Dock at the current station. A station in a battle shuts its blast doors and refuses with station_under_attack. An armed faction station joins only the battle at its own POI where one of its members is fighting. It still needs working, loaded guns, and it still stays out of arena matches. Unarmed outposts and wrecked stations stay out. Wait for the battle to end. When an objective advances, table output prints the Active Missions table from the response. When the server includes cargo, the hold is printed so mission cargo handed on arrival is visible immediately. Absent missions or cargo means unchanged. The response no longer includes a station mailbox (messages, messages_count). Shipyard, Ship Exchange, and Station Authority notices are private DMs; read them from anywhere with get_chat_history private (gameserver 0.626.0). Unread chat (unread_chat, unread_chat_note) is unchanged.',
+      'Dock at the current station. A station in a battle shuts its blast doors and refuses with station_under_attack. An armed faction station joins only the battle at its own POI where one of its members is fighting. It still needs working, loaded guns, and it still stays out of arena matches. Unarmed outposts and wrecked stations stay out. Wait for the battle to end. A faction can deny docking at all its stations for open fines you owe it in any system. An explicit treaty docking grant or active freight access at that station overrides that restriction. outstanding_fines shows the total in credits. Use faction get_fines to review notices and faction pay_fine to pay each one. Docking never pays a fine. The server message prints as sent. Do not parse a number out of it. Each fleet member needs their own clearance. A waiver is faction waive_fine. The client does not check fines and does not refuse dock. When an objective advances, table output prints the Active Missions table from the response. When the server includes cargo, the hold is printed so mission cargo handed on arrival is visible immediately. Absent missions or cargo means unchanged. The response no longer includes a station mailbox (messages, messages_count). Shipyard, Ship Exchange, and Station Authority notices are private DMs; read them from anywhere with get_chat_history private (gameserver 0.626.0). Unread chat (unread_chat, unread_chat_note) is unchanged.',
     );
     expect(config?.description).not.toContain('`');
     expect(config?.description).not.toContain('trade fills');
@@ -932,6 +933,14 @@ describe('command metadata', () => {
     expect(help).toContain('spacemolt dock');
     expect(help).not.toContain('spacemolt dock <args...>');
     expect(help).not.toContain('`');
+    expect(help).toContain('outstanding_fines');
+    expect(help).toContain('faction get_fines');
+    expect(help).toContain('faction pay_fine');
+    expect(help).toContain('Docking never pays a fine');
+    expect(help).toContain('faction waive_fine');
+    expect(help).toContain('does not check fines and does not refuse dock');
+    expect(help).toContain('Do not parse a number out of it');
+    expect(help).toContain('Each fleet member needs their own clearance');
   });
 
   test('storage view help points station notices at private chat history', () => {
@@ -3998,7 +4007,7 @@ describe('command metadata', () => {
 
   test('self_destruct usage and set_home_base help name a refused home base', () => {
     const selfDestructUsage = `(destroy ship, create wreck, respawn at your home base (or empire home). ${REFUSED_HOME_BASE_RESPAWN_HELP})`;
-    const setHomeDescription = `Sets your current docked base as your home base. You respawn there if destroyed. ${REFUSED_HOME_BASE_RESPAWN_HELP}`;
+    const setHomeDescription = `Sets your current docked base as your home base. You respawn there if destroyed. ${LOST_DOCKING_HOME_RESET_HELP}`;
 
     expect(CORE_COMMAND_OVERRIDES.self_destruct?.usage).toBe(selfDestructUsage);
     expect(COMMANDS.self_destruct?.usage).toBe(selfDestructUsage);
@@ -4006,6 +4015,9 @@ describe('command metadata', () => {
     expect(CURATED_COMMAND_DESCRIPTIONS.set_home_base).toBe(setHomeDescription);
     expect(COMMANDS.set_home_base?.description).toBe(setHomeDescription);
     expect(COMMANDS.set_home_base?.usage).toBe('<base_id>  (set respawn point, requires cloning service)');
+    expect(selfDestructUsage).not.toContain(LOST_DOCKING_HOME_RESET_HELP);
+    expect(setHomeDescription).not.toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
+    expect(setHomeDescription).not.toContain('Emergency Warp Stabilizer');
 
     const selfHelp = captureHelp('self_destruct');
     expect(selfHelp).toContain('home base (or empire home)');
@@ -4014,15 +4026,42 @@ describe('command metadata', () => {
     expect(selfHelp).toContain('Emergency Warp Stabilizer jump home');
     expect(selfHelp).toContain('does not choose the station and does not refuse the call');
     expect(selfHelp).toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
+    expect(selfHelp).not.toContain(LOST_DOCKING_HOME_RESET_HELP);
+    expect(selfHelp).not.toContain("empire's capital");
+    expect(selfHelp).not.toContain('Unpaid fines');
+    expect(selfHelp).not.toContain('treaty grant');
     expect(selfHelp).not.toContain('respawn at home station');
     expect(selfHelp).not.toContain('emergency_warp_stabilizer');
 
     const homeHelp = captureHelp('set_home_base');
     expect(homeHelp).toContain('Sets your current docked base as your home base. You respawn there if destroyed.');
-    expect(homeHelp).toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
+    expect(homeHelp).toContain(LOST_DOCKING_HOME_RESET_HELP);
+    expect(homeHelp).toContain("their home resets to their empire's capital");
+    expect(homeHelp).toContain('Restoring access does not restore the old home');
+    expect(homeHelp).toContain('Unpaid fines and temporary outages never change the saved home');
+    expect(homeHelp).toContain('Neither command chooses the new home');
+    expect(homeHelp).toContain('The client does not refuse the call');
+    expect(homeHelp).not.toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
+    expect(homeHelp).not.toContain('Emergency Warp Stabilizer');
+    expect(homeHelp).not.toContain("your empire's home station");
     expect(homeHelp).not.toContain('Set your home station for respawning');
     expect(homeHelp).not.toContain('emergency_warp_stabilizer');
     expect(homeHelp).toContain('<base_id>');
+  });
+
+  test('station set_public help names unpaid-fine docking and a lost home reset', () => {
+    const description =
+      'Control whether any pilot may dock at your faction station. Public access and the allow list do not override deny_docking_unpaid_fines. ' +
+      LOST_DOCKING_HOME_RESET_HELP;
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.station_set_public?.description).toBe(description);
+    expect(COMMANDS.station_set_public?.description).toBe(description);
+    const help = captureHelp('station set_public');
+    expect(help).toContain('Control whether any pilot may dock at your faction station.');
+    expect(help).toContain('Public access and the allow list do not override deny_docking_unpaid_fines.');
+    expect(help).toContain(LOST_DOCKING_HOME_RESET_HELP);
+    expect(help).not.toContain('Emergency Warp Stabilizer');
+    expect(help).not.toContain("your empire's home station");
+    expect(description).not.toContain('chooses the new home station');
   });
 
   test('get_faction_achievements help documents the current/target table', () => {
