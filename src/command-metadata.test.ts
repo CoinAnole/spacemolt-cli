@@ -2698,8 +2698,12 @@ describe('command metadata', () => {
       " The Battles list excludes attacks on lone, undefended claim beacons. The client prints active_battle as sent. It does not drop a battle the server sent, and it does not invent a battle id. Pilots at the POI can see the fight and join it. local_laws shows each claimant's rules and your own rights. An unclaimed system omits the key.";
     expect(COMMANDS.get_system?.description).toBe(description);
     expect(description).toContain('control score from 0 to 100');
+    expect(description).toContain('The strongest rival claim reduces that score.');
     expect(description).toContain('control grants no exclusive rights');
     expect(description).toContain('The client does not filter claims.');
+    expect(description).not.toContain('score is filtered');
+    expect(description).not.toContain('visiting fleet');
+    expect(description).not.toContain('earns no points');
     expect(description).toContain('treaty_id is the oldest public proclamation that makes the claim.');
     expect(description).toContain('faction treaty_view reads the terms.');
     expect(description).toContain('The client does not check that the treaty exists.');
@@ -2736,9 +2740,11 @@ describe('command metadata', () => {
     expect(help).toContain('does not drop a battle the server sent');
     expect(help).toContain('does not invent a battle id');
     expect(help).toContain('Pilots at the POI can see the fight and join it.');
+    expect(help).toContain('The strongest rival claim reduces that score.');
     expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
     expect(help).toContain('faction treaty_view reads the terms.');
     expect(help).toContain('The client does not check that the treaty exists.');
+    expect(help).not.toContain('score is filtered');
     expect(help).toContain("local_laws shows each claimant's rules and your own rights.");
     expect(help).toContain('An unclaimed system omits the key.');
     expect(help).not.toContain('earns no points');
@@ -7929,7 +7935,9 @@ describe('command metadata', () => {
         FACTION_CLAIM_CONTROL_HELP,
     );
     expect(config.description).toContain('control score from 0 to 100');
+    expect(config.description).toContain('The strongest rival claim reduces that score.');
     expect(config.description).toContain('The client does not filter claims.');
+    expect(config.description).not.toContain('score is filtered');
     expect(CURATED_COMMAND_DESCRIPTIONS.get_map).toBe(config.description);
     expect(config.example).toBe('spacemolt get_map; spacemolt get_map sol');
     expect(config.seeAlso).toEqual(['get_system', 'search_systems', 'find_route', 'get_location']);
@@ -7948,7 +7956,11 @@ describe('command metadata', () => {
     expect(help).toContain('does not invent a toll');
     expect(help).not.toContain('`');
     expect(help).toContain('control score from 0 to 100');
+    expect(help).toContain('The strongest rival claim reduces that score.');
     expect(help).toContain('The client does not filter claims.');
+    expect(help).not.toContain('score is filtered');
+    expect(help).not.toContain('visiting fleet');
+    expect(help).not.toContain('earns no points');
     expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
     expect(help).toContain('faction treaty_view reads the terms.');
     expect(help).toContain('The client does not check that the treaty exists.');
@@ -7962,9 +7974,13 @@ describe('command metadata', () => {
     const help = captureHelp('search_systems');
     expect(help).toContain('Search for systems by name.');
     expect(help).toContain('control score from 0 to 100');
+    expect(help).toContain('The strongest rival claim reduces that score.');
     expect(help).toContain('Higher scores brighten the map');
     expect(help).toContain('control grants no exclusive rights');
     expect(help).toContain('The client does not filter claims.');
+    expect(help).not.toContain('score is filtered');
+    expect(help).not.toContain('visiting fleet');
+    expect(help).not.toContain('earns no points');
     expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
     expect(help).toContain('faction treaty_view reads the terms.');
     expect(help).toContain('The client does not check that the treaty exists.');

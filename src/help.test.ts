@@ -2950,6 +2950,10 @@ describe('help output branches', () => {
     expect(output).toContain('does not hide an offline gate');
     expect(output).toContain('does not invent a toll');
     expect(output).toContain(FACTION_CLAIM_CONTROL_HELP);
+    expect(output).toContain('The strongest rival claim reduces that score.');
+    expect(output).not.toContain('score is filtered');
+    expect(output).not.toContain('visiting fleet');
+    expect(output).not.toContain('earns no points');
     expect(output).not.toContain('`');
     expect(output).not.toContain('police_level');
   });
