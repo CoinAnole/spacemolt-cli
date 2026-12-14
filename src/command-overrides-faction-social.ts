@@ -338,7 +338,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   faction_treaty_view: {
     usage: '<treaty_id>',
     description:
-      'Shows one treaty and its full text as formal prose (rendered_text). Members of its parties see every version (history) and any open amendment; others see the versions that took effect. Private treaties are visible only to members of their parties.',
+      'Shows one treaty and its full text as formal prose (rendered_text). Parties and factions invited by an open amendment see every version (history) and the open amendment. Others see only public versions that took effect. Use faction treaty_diff to compare terms. The client prints history and amendment only when the server sends them. It does not filter versions and does not decide who is invited.',
     example: 'spacemolt faction treaty_view <treaty_id>',
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/treaty_view',

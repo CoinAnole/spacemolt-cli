@@ -4917,6 +4917,34 @@ describe('help output branches', () => {
     expect(treatyHelp).toBeGreaterThan(diffLine);
   });
 
+  test('faction treaty_view audience help follows the treaty_view operation', () => {
+    const view = COMMANDS.faction_treaty_view;
+    expect(view?.description).toContain('formal prose (rendered_text)');
+    expect(view?.description).toContain(
+      'Parties and factions invited by an open amendment see every version (history) and the open amendment',
+    );
+    expect(view?.description).toContain('Others see only public versions that took effect');
+    expect(view?.description).toContain('Use faction treaty_diff to compare terms');
+    expect(view?.description).toContain('prints history and amendment only when the server sends them');
+    expect(view?.description).toContain('does not filter versions');
+    expect(view?.description).toContain('does not decide who is invited');
+    expect(view?.description).not.toContain('Members of its parties');
+    expect(view?.description).not.toContain('Private treaties');
+    expect(view?.description).not.toContain('members of their parties');
+    expect(view?.description).not.toContain('invitees see every version');
+
+    const shown = captureWriter();
+    expect(showCommandExplanation('faction treaty_view', shown.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(
+      true,
+    );
+    const output = shown.stdout.join('\n');
+    expect(output).toContain('factions invited by an open amendment');
+    expect(output).toContain('public versions that took effect');
+    expect(output).toContain('faction treaty_diff');
+    expect(output).not.toContain('Private treaties');
+    expect(output).toContain('POST /api/v2/spacemolt_faction/treaty_view');
+  });
+
   test('displayUnknownCommand points executable command groups to group help', () => {
     const capture = captureWriter();
 
