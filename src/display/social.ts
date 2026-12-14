@@ -2037,7 +2037,8 @@ export const socialFormatters = [
         const customsEmpireDisplay = customsInspection ? formatActionLogSentScalar(scalarFrom('empire_id')) : undefined;
         const customsSystemDisplay = customsInspection ? formatActionLogSentScalar(scalarFrom('system_id')) : undefined;
         // Mine columns only on the three named events. Damage is not Credits.
-        // A missing poi_id stays blank. Do not look up placer_id or module_instance_id.
+        // A missing poi_id stays blank. Do not treat it as cleared_by_empire or cleared_by_pirate.
+        // Do not look up placer_id or module_instance_id.
         const minePlaced = eventType === 'combat.mine_placed';
         const mineClear = eventType === 'combat.mine_clear';
         const mineLost = eventType === 'combat.mine_lost';

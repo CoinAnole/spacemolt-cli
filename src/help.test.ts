@@ -1159,7 +1159,12 @@ describe('help output branches', () => {
     expect(output).toContain('not the battle-log damage total');
     expect(output).toContain('POI prints poi_id on these three events and on combat.customs_inspection, as sent');
     expect(output).toContain('Other events do not gain these cells');
-    expect(output).toContain('A missing poi_id is not treated as an empire sweeper');
+    expect(output).toContain(
+      'poi_id is omitted when reason is cleared_by_empire or cleared_by_pirate, and an omitted key stays blank',
+    );
+    expect(output).toContain('A missing poi_id is not treated as an empire sweeper or as a pirate');
+    expect(output).toContain('a missing poi_id is not treated as an empire sweeper or as a pirate');
+    expect(output).toContain('gameserver 0.755.0 and 0.785.0');
     expect(output).toContain('placer_id and module_instance_id are not looked up');
     expect(output).toContain('gameserver 0.755.0');
     expect(output).toContain('Bounty, Officer, Empire, and System are omitted when no inspection row sends them');
