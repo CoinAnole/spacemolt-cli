@@ -12,6 +12,7 @@ import {
   CURATED_COMMAND_DESCRIPTIONS,
   FACTION_CLAIM_CONTROL_HELP,
   READ_REPEAT_LIMITED_HELP,
+  REFUSED_HOME_BASE_RESPAWN_HELP,
 } from './command-descriptions.ts';
 import { commandGroup, type GroupedCommandName } from './command-groups';
 import { BATTLE_SHIPYARD_COMMAND_OVERRIDES } from './command-overrides-battle-shipyard';
@@ -3931,6 +3932,35 @@ describe('command metadata', () => {
     expect(help).toContain('See also: insurance quote, insurance view');
     expect(help).not.toContain('get_insurance_quote');
     expect(help).not.toContain('buy_insurance');
+  });
+
+  test('self_destruct usage and set_home_base help name a refused home base', () => {
+    const selfDestructUsage = `(destroy ship, create wreck, respawn at your home base (or empire home). ${REFUSED_HOME_BASE_RESPAWN_HELP})`;
+    const setHomeDescription = `Sets your current docked base as your home base. You respawn there if destroyed. ${REFUSED_HOME_BASE_RESPAWN_HELP}`;
+
+    expect(CORE_COMMAND_OVERRIDES.self_destruct?.usage).toBe(selfDestructUsage);
+    expect(COMMANDS.self_destruct?.usage).toBe(selfDestructUsage);
+    expect(COMMANDS.self_destruct?.description).toBe('Destroy your own ship');
+    expect(CURATED_COMMAND_DESCRIPTIONS.set_home_base).toBe(setHomeDescription);
+    expect(COMMANDS.set_home_base?.description).toBe(setHomeDescription);
+    expect(COMMANDS.set_home_base?.usage).toBe('<base_id>  (set respawn point, requires cloning service)');
+
+    const selfHelp = captureHelp('self_destruct');
+    expect(selfHelp).toContain('home base (or empire home)');
+    expect(selfHelp).toContain('an embargo, a ban, or a private station you no longer have access to');
+    expect(selfHelp).toContain("your empire's home station");
+    expect(selfHelp).toContain('Emergency Warp Stabilizer jump home');
+    expect(selfHelp).toContain('does not choose the station and does not refuse the call');
+    expect(selfHelp).toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
+    expect(selfHelp).not.toContain('respawn at home station');
+    expect(selfHelp).not.toContain('emergency_warp_stabilizer');
+
+    const homeHelp = captureHelp('set_home_base');
+    expect(homeHelp).toContain('Sets your current docked base as your home base. You respawn there if destroyed.');
+    expect(homeHelp).toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
+    expect(homeHelp).not.toContain('Set your home station for respawning');
+    expect(homeHelp).not.toContain('emergency_warp_stabilizer');
+    expect(homeHelp).toContain('<base_id>');
   });
 
   test('get_faction_achievements help documents the current/target table', () => {

@@ -12,6 +12,7 @@ import {
   validatePayloadAgainstSchema,
   validateRequiredArgs,
 } from './client';
+import { REFUSED_HOME_BASE_RESPAWN_HELP } from './command-descriptions.ts';
 import { NOTIFICATION_TYPE_ENUM } from './command-overrides-query-reference';
 import { BUNDLED_COMMAND_REGISTRY, type CommandRegistrySnapshot } from './command-registry';
 import { COMMANDS } from './commands';
@@ -854,6 +855,24 @@ describe('dry-run previews', () => {
 
     expect(response.result).toContain('Station credit refueling ignores quantity and fills the tank to full.');
     expect(response.result).toContain('quantity applies only to fuel cells or ship-to-ship transfers.');
+  });
+
+  test('self_destruct dry-run notes name home base or empire home and a refused home base', () => {
+    const response = createDryRunResponse('self_destruct', {});
+    const note = `Destroys your active ship, creates a wreck, and respawns you at your home base (or empire home). ${REFUSED_HOME_BASE_RESPAWN_HELP}`;
+
+    expect(response.error).toBeUndefined();
+    expect(response.structuredContent?.server_request_sent).toBe(false);
+    expect(response.structuredContent?.notes).toEqual([note]);
+    expect(response.result).toContain(note);
+    expect(response.result).toContain('home base (or empire home)');
+    expect(response.result).toContain('an embargo, a ban, or a private station you no longer have access to');
+    expect(response.result).toContain("your empire's home station");
+    expect(response.result).toContain('Emergency Warp Stabilizer jump home');
+    expect(response.result).toContain('does not choose the station and does not refuse the call');
+    expect(response.result).not.toContain('respawns you at your home base.');
+    expect(response.result).not.toContain('respawn at home station');
+    expect(response.result).not.toContain('emergency_warp_stabilizer');
   });
 });
 

@@ -1,4 +1,5 @@
 import { applyCommandPayloadTransforms, applyPayloadTransforms, reservedRoutingActionError } from './args.ts';
+import { REFUSED_HOME_BASE_RESPAWN_HELP } from './command-descriptions.ts';
 import {
   applyPathParams,
   buildRequestUrl,
@@ -23,7 +24,9 @@ const RISK_NOTES: Record<string, string[]> = {
   ],
   jump: ['Moves your ship to a connected system and may consume fuel or time.'],
   scrap_ship: ['Permanently destroys a stored ship. This cannot be undone.'],
-  self_destruct: ['Destroys your active ship, creates a wreck, and respawns you at your home base.'],
+  self_destruct: [
+    `Destroys your active ship, creates a wreck, and respawns you at your home base (or empire home). ${REFUSED_HOME_BASE_RESPAWN_HELP}`,
+  ],
   claim_prize: [
     'Assigns minimum crew from the active ship (must keep one fit crew); starts interceptable autonomous recovery.',
   ],

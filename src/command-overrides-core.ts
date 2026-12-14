@@ -1,4 +1,4 @@
-import { JOB_QUEUE_PAUSE_HELP, USE_ITEM_DESCRIPTION } from './command-descriptions.ts';
+import { JOB_QUEUE_PAUSE_HELP, REFUSED_HOME_BASE_RESPAWN_HELP, USE_ITEM_DESCRIPTION } from './command-descriptions.ts';
 import type { CommandOverride } from './commands';
 
 export const WILDLIFE_FLEE_WINDOW_HELP =
@@ -208,7 +208,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
     positionals: ['enable'],
   },
   self_destruct: {
-    usage: '(destroy ship, create wreck, respawn at home station)',
+    usage: `(destroy ship, create wreck, respawn at your home base (or empire home). ${REFUSED_HOME_BASE_RESPAWN_HELP})`,
     category: 'Combat',
     apiRoute: 'POST /api/v2/spacemolt/self_destruct',
   },
