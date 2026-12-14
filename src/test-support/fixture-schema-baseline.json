@@ -1,5 +1,5 @@
 {
-  "generatedAtGameserver": "v0.789.1",
+  "generatedAtGameserver": "v0.792.1",
   "blockingDivergenceSignatures": [
     "abandon_mission|mission_abandon|required-missing|missions.active[0].accepted_at",
     "abandon_mission|mission_abandon|required-missing|missions.active[0].difficulty",
@@ -64,6 +64,7 @@
     "faction_info_omitted_rent|faction_info|required-missing|at_war",
     "faction_info_omitted_rent|faction_info|required-missing|charter",
     "faction_info_omitted_rent|faction_info|required-missing|created_at",
+    "faction_info_omitted_rent|faction_info|required-missing|deny_docking_unpaid_fines",
     "faction_info_omitted_rent|faction_info|required-missing|description",
     "faction_info_omitted_rent|faction_info|required-missing|is_ally",
     "faction_info_omitted_rent|faction_info|required-missing|is_enemy",
@@ -79,6 +80,7 @@
     "faction_info_zero_rent|faction_info|required-missing|at_war",
     "faction_info_zero_rent|faction_info|required-missing|charter",
     "faction_info_zero_rent|faction_info|required-missing|created_at",
+    "faction_info_zero_rent|faction_info|required-missing|deny_docking_unpaid_fines",
     "faction_info_zero_rent|faction_info|required-missing|description",
     "faction_info_zero_rent|faction_info|required-missing|is_ally",
     "faction_info_zero_rent|faction_info|required-missing|is_enemy",
@@ -94,6 +96,7 @@
     "faction_info|faction_info|required-missing|at_war",
     "faction_info|faction_info|required-missing|charter",
     "faction_info|faction_info|required-missing|created_at",
+    "faction_info|faction_info|required-missing|deny_docking_unpaid_fines",
     "faction_info|faction_info|required-missing|description",
     "faction_info|faction_info|required-missing|is_ally",
     "faction_info|faction_info|required-missing|is_enemy",
