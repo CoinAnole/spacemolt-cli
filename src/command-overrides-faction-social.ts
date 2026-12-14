@@ -285,6 +285,15 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     apiRoute: 'POST /api/v2/spacemolt_faction/treaty_decline',
     positionals: ['treaty_id'],
   },
+  faction_treaty_diff: {
+    usage: '<treaty_id> [from_version=N] [to_version=N] [pending=true/false]',
+    description:
+      'Compares terms, parties, and clauses. treaty_id stays required. from_version and to_version are optional integers, minimum 1. from_version defaults to the last version that took effect before the target. to_version defaults to the latest version that took effect. Omit to_version when pending=true. pending compares the open amendment instead of a signed version. Parties and invited factions only. It defaults to false. Signed version numbers come from faction treaty_view. A claim comparison is the systems list on each added or removed territorial clause, not a separate array. Tribute payment order is a changes row whose field is tribute_order. The client does not check party or invitee status, does not check that the versions exist, does not resolve treaty_id, and does not refuse the call.',
+    example: 'spacemolt faction treaty_diff <treaty_id>; spacemolt faction treaty_diff <treaty_id> pending=true',
+    category: 'Factions',
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_diff',
+    positionals: ['treaty_id', 'from_version', 'to_version', 'pending'],
+  },
   faction_treaty_help: {
     description: 'Lists the treaty actions, every clause type with its fields, and JSON samples.',
     example: 'spacemolt faction treaty_help',

@@ -158,7 +158,36 @@ function mutationEntry(action: string, fixture: Record<string, unknown>): HighVa
   };
 }
 
+export const treatyDiffFixture = {
+  action: 'diff',
+  treaty_id: '15cbaa958009401fab1fc347aa3c7516',
+  from_version: 1,
+  to_version: 2,
+  pending: true,
+  changes: [
+    {
+      field: 'name',
+      before: 'Treaty of Alpha and Beta',
+      after: 'Alpha and Beta Trade Accord',
+    },
+  ],
+  added_clauses: [
+    {
+      type: 'free_text',
+      text: 'Both parties will post weekly freight schedules.',
+    },
+  ],
+  removed_clauses: [],
+  added_parties: [],
+  removed_parties: [],
+};
+
 export const treatyHighValueFixtures: Record<string, HighValueFixtureEntry> = {
+  faction_treaty_diff: {
+    command: 'faction_treaty_diff',
+    fixture: treatyDiffFixture,
+    apiRoute: 'POST /api/v2/spacemolt_faction/treaty_diff',
+  },
   faction_treaty_view: {
     command: 'faction_treaty_view',
     fixture: treatyViewFixture,

@@ -1293,6 +1293,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction treaty_counter <treaty_id> clauses=JSON  Counter a proposal or amendment
     faction treaty_declare <declaration_type> [target_faction_id=...]  War, grant, embargo, or proclamation
     faction treaty_decline <treaty_id>  Refuse a proposal or amendment
+    faction treaty_diff <treaty_id> [from_version=N] [to_version=N] [pending=true/false]  Compare versions or an open amendment
     faction treaty_help                 Clause types and fields
     faction treaty_list                 Your treaties, proposals, and declarations
     faction treaty_propose <target_faction_id> clauses=JSON  Propose a treaty

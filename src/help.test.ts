@@ -6,6 +6,7 @@ import type { CliRuntimeContext, CliWriter } from './cli-context';
 import { CURATED_COMMAND_DESCRIPTIONS, FACTION_CLAIM_CONTROL_HELP } from './command-descriptions';
 import { BUNDLED_COMMAND_REGISTRY, type CommandRegistrySnapshot } from './command-registry';
 import { COMMANDS } from './commands';
+import { GENERATED_API_ROUTES } from './generated/api-commands';
 import type { PlayerState } from './help';
 import {
   displayError,
@@ -4856,6 +4857,64 @@ describe('help output branches', () => {
     expect(output).toContain(declareBack);
     expect(output).toContain('co_signer_ids');
     expect(output).toContain('Structured payloads');
+  });
+
+  test('faction treaty_diff is curated after treaty_decline and keeps the generated schema', () => {
+    const diff = COMMANDS.faction_treaty_diff;
+    const generated = GENERATED_API_ROUTES['POST /api/v2/spacemolt_faction/treaty_diff'];
+    expect(diff?.category).toBe('Factions');
+    expect(diff?.usage).toBe('<treaty_id> [from_version=N] [to_version=N] [pending=true/false]');
+    expect(diff?.args).toEqual(['treaty_id', 'from_version', 'to_version', 'pending']);
+    expect(diff?.required).toEqual(['treaty_id']);
+    expect(diff?.route).toEqual(generated?.route);
+    expect(diff?.schema).toEqual(generated?.schema);
+    expect(diff?.schema?.from_version?.type).toBe('integer');
+    expect(diff?.schema?.to_version?.type).toBe('integer');
+    expect(diff?.schema?.from_version).not.toHaveProperty('minimum');
+    expect(diff?.schema?.to_version).not.toHaveProperty('minimum');
+    expect(diff?.schema?.pending?.type).toBe('boolean');
+    expect(diff?.description).toContain('treaty_id stays required');
+    expect(diff?.description).toContain('optional integers, minimum 1');
+    expect(diff?.description).toContain('last version that took effect before the target');
+    expect(diff?.description).toContain('latest version that took effect');
+    expect(diff?.description).toContain('Omit to_version when pending=true');
+    expect(diff?.description).toContain('open amendment instead of a signed version');
+    expect(diff?.description).toContain('Parties and invited factions only');
+    expect(diff?.description).toContain('It defaults to false');
+    expect(diff?.description).toContain('faction treaty_view');
+    expect(diff?.description).toContain('systems list on each added or removed territorial clause');
+    expect(diff?.description).toContain('not a separate array');
+    expect(diff?.description).toContain('tribute_order');
+    expect(diff?.description).toContain('does not check party or invitee status');
+    expect(diff?.description).toContain('does not check that the versions exist');
+    expect(diff?.description).toContain('does not resolve treaty_id');
+    expect(diff?.description).toContain('does not refuse the call');
+    expect(diff?.description).not.toContain('manage_diplomacy');
+
+    const shown = captureWriter();
+    expect(showCommandExplanation('faction treaty_diff', shown.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(
+      true,
+    );
+    const output = shown.stdout.join('\n');
+    expect(output).toContain('faction treaty_diff <treaty_id> [from_version=N] [to_version=N] [pending=true/false]');
+    expect(output).toContain('minimum 1');
+    expect(output).not.toContain('manage_diplomacy');
+    expect(output).toContain('POST /api/v2/spacemolt_faction/treaty_diff');
+
+    const full = captureWriter();
+    showFullHelp(full.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
+    const help = full.stdout.join('\n');
+    const factionIndex = help.indexOf('\n  Faction:');
+    const factionIntelIndex = help.indexOf('Faction Intel & Trade:');
+    const factionSection = help.slice(factionIndex, factionIntelIndex);
+    const decline = factionSection.indexOf('faction treaty_decline <treaty_id>');
+    const diffLine = factionSection.indexOf(
+      'faction treaty_diff <treaty_id> [from_version=N] [to_version=N] [pending=true/false]',
+    );
+    const treatyHelp = factionSection.indexOf('faction treaty_help');
+    expect(decline).toBeGreaterThan(-1);
+    expect(diffLine).toBeGreaterThan(decline);
+    expect(treatyHelp).toBeGreaterThan(diffLine);
   });
 
   test('displayUnknownCommand points executable command groups to group help', () => {

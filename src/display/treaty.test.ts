@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { GlobalOptions } from '../types.ts';
 import { renderStructuredResult } from './index.ts';
-import { treatyAcceptFixture, treatyListFixture, treatyViewFixture } from './treaty.fixtures.ts';
+import { treatyAcceptFixture, treatyDiffFixture, treatyListFixture, treatyViewFixture } from './treaty.fixtures.ts';
 
 const options: GlobalOptions = {
   args: [],
@@ -504,4 +504,149 @@ test('treaty json output still passes the payload through', () => {
   expect(stdout).toContain('"action": "list"');
   expect(stdout).toContain('"treaty_harbor"');
   expect(stdout).not.toContain('Treaty:');
+});
+
+test('faction treaty_diff prints the structured diff and not the server result prose', () => {
+  const stdout = render('faction_treaty_diff', {
+    result:
+      'Treaty 15cbaa958009401fab1fc347aa3c7516 v1 → v2 (pending amendment)\nname: "Treaty of Alpha and Beta" → "Alpha and Beta Trade Accord"',
+    ...structuredClone(treatyDiffFixture),
+  });
+  expect(stdout).toBe(
+    [
+      'action: diff',
+      'treaty_id: 15cbaa958009401fab1fc347aa3c7516',
+      'from_version: 1',
+      'to_version: 2',
+      'pending: yes',
+      'changes:',
+      '  - field: name',
+      '    before: Treaty of Alpha and Beta',
+      '    after: Alpha and Beta Trade Accord',
+      'added_clauses:',
+      '  - type: free_text',
+      '    text: Both parties will post weekly freight schedules.',
+    ].join('\n'),
+  );
+  expect(stdout).not.toContain('pending amendment');
+  expect(stdout).not.toContain('"Treaty of Alpha and Beta"');
+  expect(stdout).not.toContain('=== Response ===');
+  expect(stdout).not.toContain('systems gained');
+  expect(stdout).not.toContain('systems lost');
+  expect(stdout).not.toContain('open amendment');
+  expect(stdout).not.toContain('took effect');
+});
+
+test('faction treaty_diff prints sent change text, clause lines, and party ids', () => {
+  const stdout = render('faction_treaty_diff', {
+    action: 'compare',
+    treaty_id: 'treaty_1',
+    from_version: 0,
+    to_version: -0,
+    pending: false,
+    changes: [
+      { field: 'duration_days', before: '', after: '0' },
+      { field: 'ends_at', before: '2026-01-01T00:00:00Z', after: '' },
+      { field: 'tribute_order', before: 'fac_a, fac_b', after: 'fac_b' },
+      { field: '   ', before: 'hidden', after: 'hidden' },
+      { before: 'no field', after: 'no field' },
+      'skip',
+      { field: 'preamble', before: 1, after: false },
+    ],
+    added_clauses: [
+      {
+        type: 'claim',
+        systems: ['sol', '', 'sirius'],
+        system_names: ['Sol', 'Sirius'],
+        article: 'Article 1. Sol (sol)',
+      },
+      { type: 'free_text', text: '' },
+      'skip',
+    ],
+    removed_clauses: [
+      {
+        type: 'acknowledge_claim',
+        grantor: 'fac_b',
+        recipients: ['fac_a', '  '],
+        systems: ['lhs_1140'],
+        system_names: [],
+      },
+    ],
+    added_parties: ['fac_new', '', '  ', 'fac_rim'],
+    removed_parties: ['fac_old'],
+  });
+  expect(stdout).toBe(
+    [
+      'action: compare',
+      'treaty_id: treaty_1',
+      'from_version: 0',
+      'to_version: 0',
+      'pending: no',
+      'changes:',
+      '  - field: duration_days',
+      '    before:',
+      '    after: 0',
+      '  - field: ends_at',
+      '    before: 2026-01-01T00:00:00Z',
+      '    after:',
+      '  - field: tribute_order',
+      '    before: fac_a, fac_b',
+      '    after: fac_b',
+      '  - field: preamble',
+      'added_clauses:',
+      '  - type: claim',
+      '    systems: sol, sirius',
+      '    system_names: Sol, Sirius',
+      '  - type: free_text',
+      'removed_clauses:',
+      '  - type: acknowledge_claim',
+      '    grantor: fac_b',
+      '    recipients: fac_a',
+      '    systems: lhs_1140',
+      'added_parties: fac_new, fac_rim',
+      'removed_parties: fac_old',
+    ].join('\n'),
+  );
+  expect(stdout).not.toContain('absent');
+  expect(stdout).not.toContain('indefinite');
+  expect(stdout).not.toContain('hidden');
+  expect(stdout).not.toContain('no field');
+  expect(stdout).not.toContain('Article');
+  expect(stdout).not.toContain('Sol (sol)');
+  expect(stdout).not.toContain('systems gained');
+  expect(stdout).not.toContain('systems lost');
+  expect(stdout.indexOf('added_clauses:')).toBeLessThan(stdout.indexOf('removed_clauses:'));
+  expect(stdout.indexOf('removed_clauses:')).toBeLessThan(stdout.indexOf('added_parties:'));
+});
+
+test('faction treaty_diff omits unsent, non-integer, and empty sections', () => {
+  const omitted = render('faction_treaty_diff', {
+    action: '   ',
+    treaty_id: '',
+    from_version: '1',
+    to_version: 1.5,
+    changes: [],
+    added_clauses: ['skip', { extra: 'nope' }],
+    removed_clauses: [],
+    added_parties: [],
+    removed_parties: [1, '', '   '],
+  });
+  expect(omitted).toBe('');
+  expect(omitted).not.toContain('action:');
+  expect(omitted).not.toContain('diff');
+  expect(omitted).not.toContain('from_version');
+  expect(omitted).not.toContain('to_version');
+  expect(omitted).not.toContain('pending');
+  expect(omitted).not.toContain('changes:');
+  expect(omitted).not.toContain('added_clauses');
+  expect(omitted).not.toContain('removed_clauses');
+  expect(omitted).not.toContain('added_parties');
+  expect(omitted).not.toContain('removed_parties');
+  expect(omitted).not.toContain('=== Response ===');
+
+  const unrecognized = render('faction_treaty_diff', {
+    result: 'Treaty diff prose that is not structured.',
+  });
+  expect(unrecognized).toContain('=== Response ===');
+  expect(unrecognized).toContain('Treaty diff prose');
 });

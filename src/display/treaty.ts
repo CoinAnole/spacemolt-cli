@@ -243,6 +243,99 @@ function emitRecordSection(
   return true;
 }
 
+const DIFF_KEYS = [
+  'action',
+  'treaty_id',
+  'from_version',
+  'to_version',
+  'pending',
+  'changes',
+  'added_clauses',
+  'removed_clauses',
+  'added_parties',
+  'removed_parties',
+] as const;
+
+function finiteIntegerText(value: unknown): string | undefined {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  return Object.is(value, -0) ? '0' : String(value);
+}
+
+function sentStringLines(key: string, value: string): string[] {
+  const parts = value.split(/\r?\n/);
+  if (parts.length === 1) return [value === '' ? `${key}:` : `${key}: ${value}`];
+  return [`${key}:`, ...parts.map((part) => `  ${part}`)];
+}
+
+function emitNonBlankString(key: string, value: unknown): void {
+  if (typeof value !== 'string' || value.trim() === '') return;
+  for (const line of sentStringLines(key, value)) emitLine(line);
+}
+
+function emitFiniteInteger(key: string, value: unknown): void {
+  const text = finiteIntegerText(value);
+  if (text !== undefined) emitLine(`${key}: ${text}`);
+}
+
+function emitBooleanYesNo(key: string, value: unknown): void {
+  if (typeof value === 'boolean') emitLine(`${key}: ${value ? 'yes' : 'no'}`);
+}
+
+function emitStringList(key: string, value: unknown): void {
+  if (!Array.isArray(value)) return;
+  const items = value.filter((item): item is string => typeof item === 'string' && item.trim() !== '');
+  if (items.length > 0) emitLine(`${key}: ${items.join(', ')}`);
+}
+
+function changeBlocks(value: unknown): string[][] {
+  if (!Array.isArray(value)) return [];
+  const blocks: string[][] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    const field = item.field;
+    if (typeof field !== 'string' || field.trim() === '') continue;
+    const lines = sentStringLines('field', field);
+    if (Object.hasOwn(item, 'before') && typeof item.before === 'string') {
+      lines.push(...sentStringLines('before', item.before));
+    }
+    if (Object.hasOwn(item, 'after') && typeof item.after === 'string') {
+      lines.push(...sentStringLines('after', item.after));
+    }
+    blocks.push(lines);
+  }
+  return blocks;
+}
+
+function emitChangeSection(value: unknown): void {
+  const blocks = changeBlocks(value);
+  if (blocks.length === 0) return;
+  emitLine('changes:');
+  for (const block of blocks) emitBlock('  ', block);
+}
+
+function emitClauseSection(title: string, value: unknown): void {
+  const blocks = clauseBlocks(value);
+  if (blocks.length === 0) return;
+  emitLine(`${title}:`);
+  for (const block of blocks) emitBlock('  ', block);
+}
+
+function formatTreatyDiff(result: Record<string, unknown>): boolean {
+  if (!DIFF_KEYS.some((key) => Object.hasOwn(result, key))) return false;
+
+  if (Object.hasOwn(result, 'action')) emitNonBlankString('action', result.action);
+  if (Object.hasOwn(result, 'treaty_id')) emitNonBlankString('treaty_id', result.treaty_id);
+  if (Object.hasOwn(result, 'from_version')) emitFiniteInteger('from_version', result.from_version);
+  if (Object.hasOwn(result, 'to_version')) emitFiniteInteger('to_version', result.to_version);
+  if (Object.hasOwn(result, 'pending')) emitBooleanYesNo('pending', result.pending);
+  if (Object.hasOwn(result, 'changes')) emitChangeSection(result.changes);
+  if (Object.hasOwn(result, 'added_clauses')) emitClauseSection('added_clauses', result.added_clauses);
+  if (Object.hasOwn(result, 'removed_clauses')) emitClauseSection('removed_clauses', result.removed_clauses);
+  if (Object.hasOwn(result, 'added_parties')) emitStringList('added_parties', result.added_parties);
+  if (Object.hasOwn(result, 'removed_parties')) emitStringList('removed_parties', result.removed_parties);
+  return true;
+}
+
 function formatTreatyResult(result: Record<string, unknown>): boolean {
   const treaties = result.treaties;
   const hasTreaties = Array.isArray(treaties);
@@ -269,4 +362,7 @@ function formatTreatyResult(result: Record<string, unknown>): boolean {
   return true;
 }
 
-export const treatyFormatters: ResultFormatter[] = [formatter(formatTreatyResult, { commands: TREATY_COMMANDS })];
+export const treatyFormatters: ResultFormatter[] = [
+  formatter(formatTreatyResult, { commands: TREATY_COMMANDS }),
+  formatter(formatTreatyDiff, { commands: ['faction_treaty_diff'] }),
+];

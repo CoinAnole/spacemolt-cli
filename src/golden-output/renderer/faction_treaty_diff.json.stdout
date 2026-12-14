@@ -1,0 +1,23 @@
+{
+  "action": "diff",
+  "treaty_id": "15cbaa958009401fab1fc347aa3c7516",
+  "from_version": 1,
+  "to_version": 2,
+  "pending": true,
+  "changes": [
+    {
+      "field": "name",
+      "before": "Treaty of Alpha and Beta",
+      "after": "Alpha and Beta Trade Accord"
+    }
+  ],
+  "added_clauses": [
+    {
+      "type": "free_text",
+      "text": "Both parties will post weekly freight schedules."
+    }
+  ],
+  "removed_clauses": [],
+  "added_parties": [],
+  "removed_parties": []
+}
