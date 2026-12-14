@@ -5382,7 +5382,7 @@ describe('command metadata', () => {
       action: 'set_contraband',
       method: 'POST',
     });
-    expect(setConfig?.stateSections).toEqual(['location']);
+    expect(setConfig?.stateSections).toEqual(['player', 'location']);
     expect(setConfig?.schema?.contraband_items?.type).toBe('array');
     expect(setConfig?.schema?.contraband_items?.description).toBe(
       'Replacement item ids for this station or mobile base market contraband list. One id, comma-separated ids, or []. [] allows all items.',
@@ -5772,7 +5772,7 @@ describe('command metadata', () => {
       action: 'set_upkeep_bucket',
       method: 'POST',
     });
-    expect(config?.stateSections).toEqual(['location']);
+    expect(config?.stateSections).toEqual(['player', 'location']);
     expect(config?.schema?.bucket?.type).toBe('string');
     expect(config?.schema?.bucket?.description).toBe(generated?.schema?.bucket?.description);
     expect(config?.discoverWith).toEqual(['station_info']);

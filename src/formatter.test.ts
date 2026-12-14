@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type { CliRuntimeContext } from './cli-context';
 import { displayStructuredResult } from './client';
 import { renderResult, renderStructuredResult } from './display';
+import { getFinesFixture, issueFineFixture } from './display/fines.fixtures';
 import {
   abandonMissionPostActionFixture,
   acceptMissionPostActionFixture,
@@ -87,6 +88,7 @@ import {
   viewShipBuyOrdersFixture,
 } from './display/formatter-fixtures';
 import { resultFormatters } from './display/formatters';
+import { getLocalLawsFixture } from './display/local-laws.fixtures';
 import {
   analyzeMarketFixture,
   cancelCommissionFixture,
@@ -239,6 +241,18 @@ const namedFormatterFixtureCases = {
       from_storage: 1,
       message: 'Sold items.',
     },
+  },
+  get_local_laws: {
+    command: 'get_local_laws',
+    fixture: getLocalLawsFixture,
+  },
+  faction_get_fines: {
+    command: 'faction_get_fines',
+    fixture: getFinesFixture,
+  },
+  faction_fine: {
+    command: 'faction_issue_fine',
+    fixture: issueFineFixture,
   },
 };
 
@@ -12752,6 +12766,25 @@ describe('structuredContent formatters', () => {
       Faction facilities pay rent from the treasury each cycle.
       Use action 'faction_list' while docked for full per-facility detail at that station."
       ,
+        "faction_fine": 
+      "
+      === Fine ===
+
+        Fine                             | Faction                          | Officer                          | Player                           | System     | Law   | Credits | Alleged              | Issued               | Status | Closed
+        ---------------------------------+----------------------------------+----------------------------------+----------------------------------+------------+-------+---------+----------------------+----------------------+--------+-------
+        ae30cfa1a74e4d5980a9ffbe42bc9a8e | f7b12c6034834c1eaea51b83e64a65fb | 04210f2e784b445eb35d421763ab1f04 | 05734acb604a4b8195da3512878bf972 | blackthorn | entry | 5000    | 2026-12-15T10:00:00Z | 2026-12-15T10:05:00Z | open   |"
+      ,
+        "faction_get_fines": 
+      "Issued: no
+      Page: 1
+      Total: 1
+
+      === Fines ===
+
+        Fine                             | Faction                          | Officer                          | Player                           | System     | Law   | Credits | Alleged              | Issued               | Status | Closed
+        ---------------------------------+----------------------------------+----------------------------------+----------------------------------+------------+-------+---------+----------------------+----------------------+--------+-------
+        ae30cfa1a74e4d5980a9ffbe42bc9a8e | f7b12c6034834c1eaea51b83e64a65fb | 04210f2e784b445eb35d421763ab1f04 | 05734acb604a4b8195da3512878bf972 | blackthorn | entry | 5000    | 2026-12-15T10:00:00Z | 2026-12-15T10:05:00Z | open   |"
+      ,
         "faction_query_intel": 
       "
       === Faction Intel ===
@@ -12868,6 +12901,28 @@ describe('structuredContent formatters', () => {
       the_whole_bar: Stock every form of alcohol in the galaxy at your bars.
       house_of_plenty: Put every dish in the galaxy on your faction's tables.
       cottage_industry: Craft items as a faction."
+      ,
+        "get_local_laws": 
+      "System: blackthorn
+
+      Local laws:
+        - Tag: HAUL, ID: f7b12c6034834c1eaea51b83e64a65fb
+          Right: entry
+          Laws:
+            - Type: aggression, Fine: 20000, Effective: 2026-12-14T10:00:00Z
+            - Type: entry, Fine: 5000, Effective: 2026-12-14T10:00:00Z
+          Scheduled:
+            - Type: extraction, Effective: 2026-12-16T10:00:00Z
+          Exemptions: aggression
+        - Tag: HIVE, ID: hive
+          Right:
+          Laws:
+            - Type: murder, Fine: 0
+          Exemptions: aggression, murder
+          Enforcement:
+            Control: -2
+            Helping: entry
+            Hurting: piracy"
       ,
         "intel": 
       "
