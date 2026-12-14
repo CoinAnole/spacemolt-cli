@@ -42,11 +42,21 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     description:
       'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three. ' +
       FACTION_CLAIM_CONTROL_HELP +
-      ' The Battles list excludes attacks on lone, undefended claim beacons. The client prints active_battle as sent. It does not drop a battle the server sent, and it does not invent a battle id. Pilots at the POI can see the fight and join it.',
+      " The Battles list excludes attacks on lone, undefended claim beacons. The client prints active_battle as sent. It does not drop a battle the server sent, and it does not invent a battle id. Pilots at the POI can see the fight and join it. local_laws shows each claimant's rules and your own rights. An unclaimed system omits the key.",
     example: 'spacemolt get_system',
     seeAlso: ['travel', 'jump', 'get_poi'],
     category: 'Query commands',
     apiRoute: 'POST /api/v2/spacemolt/get_system',
+  },
+  get_local_laws: {
+    usage: '[system_id]  (omit for the current system; charted system id or name)',
+    description:
+      "Check a charted system's laws and your own rights under each claim. Omit system_id for the current system, or pass a charted system id or name. Each claimant lists current laws, scheduled changes, and your strongest access right. Entry allows entering and staying. Extraction includes entry. An empty right means no access permit. exemptions are restricted acts your treaty permits. Under an aggression law, aggression alone permits initiating combat. Killing still requires murder authority. Only your own faction includes enforcement. The client does not check the chart and does not refuse the call.",
+    example: 'spacemolt get_local_laws; spacemolt get_local_laws blackthorn',
+    seeAlso: ['get_system', 'find_route'],
+    category: 'Query commands',
+    apiRoute: 'POST /api/v2/spacemolt/get_local_laws',
+    positionals: ['system_id'],
   },
   get_poi: {
     description:

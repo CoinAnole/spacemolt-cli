@@ -8,6 +8,7 @@ import {
   printCompactTable,
   type ResultFormatter,
 } from './helpers.ts';
+import { emitRouteStepLocalLaws } from './local-laws.ts';
 
 const FIND_ROUTE_KEYS = [
   'found',
@@ -249,6 +250,7 @@ function formatFindRoute(result: Record<string, unknown>): boolean {
   const travel = travelLine(result);
   if (travel) emitLine(travel);
   emitHop(result, status);
+  emitRouteStepLocalLaws(result.route);
   if (Object.hasOwn(result, 'fleet_fuel')) emitFleet(result.fleet_fuel);
   if (typeof result.message === 'string' && result.message) emitLine(`${c.dim}${result.message}${c.reset}`);
   return true;

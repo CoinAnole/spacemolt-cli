@@ -1099,6 +1099,7 @@ ${cacheHelpSections(options)}
 ${c.bright}Information Commands (unlimited):${c.reset}
   get_status          Your player, ship, location
   get_system          Current system's POIs and connections
+  get_local_laws [system_id]  Charted system laws and your rights
   get_poi             Current POI details and resources
   get_base            Base info (when docked)
   get_ship            Current or remote owned/faction-garage ship fit

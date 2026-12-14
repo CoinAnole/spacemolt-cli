@@ -2695,7 +2695,7 @@ describe('command metadata', () => {
     const description =
       'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three. ' +
       FACTION_CLAIM_CONTROL_HELP +
-      ' The Battles list excludes attacks on lone, undefended claim beacons. The client prints active_battle as sent. It does not drop a battle the server sent, and it does not invent a battle id. Pilots at the POI can see the fight and join it.';
+      " The Battles list excludes attacks on lone, undefended claim beacons. The client prints active_battle as sent. It does not drop a battle the server sent, and it does not invent a battle id. Pilots at the POI can see the fight and join it. local_laws shows each claimant's rules and your own rights. An unclaimed system omits the key.";
     expect(COMMANDS.get_system?.description).toBe(description);
     expect(description).toContain('control score from 0 to 100');
     expect(description).toContain('control grants no exclusive rights');
@@ -2739,6 +2739,11 @@ describe('command metadata', () => {
     expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
     expect(help).toContain('faction treaty_view reads the terms.');
     expect(help).toContain('The client does not check that the treaty exists.');
+    expect(help).toContain("local_laws shows each claimant's rules and your own rights.");
+    expect(help).toContain('An unclaimed system omits the key.');
+    expect(help).not.toContain('earns no points');
+    expect(help).not.toContain('visiting fleet');
+    expect(help).not.toContain('law credit');
     expect(help).toContain('See also:');
     expect(help).toContain('travel, jump, get_poi');
     expect(help).not.toContain('`');
@@ -2746,6 +2751,45 @@ describe('command metadata', () => {
     expect(help).not.toContain('fuel_capacity');
     expect(help).not.toContain('fuel_price');
     expect(help).not.toContain('Fuel:');
+  });
+
+  test('get_local_laws help states access rights and does not refuse the call', () => {
+    const description = COMMANDS.get_local_laws?.description ?? '';
+    expect(description).toBe(QUERY_REFERENCE_COMMAND_OVERRIDES.get_local_laws?.description ?? '');
+    expect(description).toContain("Check a charted system's laws and your own rights under each claim.");
+    expect(description).toContain('Omit system_id for the current system');
+    expect(description).toContain('charted system id or name');
+    expect(description).toContain('current laws, scheduled changes, and your strongest access right');
+    expect(description).toContain('Entry allows entering and staying.');
+    expect(description).toContain('Extraction includes entry.');
+    expect(description).toContain('An empty right means no access permit.');
+    expect(description).toContain('exemptions are restricted acts your treaty permits.');
+    expect(description).toContain('Under an aggression law, aggression alone permits initiating combat.');
+    expect(description).toContain('Killing still requires murder authority.');
+    expect(description).toContain('Only your own faction includes enforcement.');
+    expect(description).toContain('The client does not check the chart and does not refuse the call.');
+    expect(description).not.toContain('`');
+    expect(description).not.toContain('earns no points');
+    expect(description).not.toContain('visiting fleet');
+    expect(description).not.toContain('law credit');
+    expect(COMMANDS.get_local_laws?.usage).toContain('[system_id]');
+    expect(COMMANDS.get_local_laws?.args).toEqual(['system_id']);
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_local_laws?.positionals).toEqual(['system_id']);
+
+    const help = captureHelp('get_local_laws');
+    expect(help).toContain('Omit system_id for the current system');
+    expect(help).toContain('does not check the chart and does not refuse the call');
+    expect(help).toContain('See also:');
+    expect(help).toContain('get_system, find_route');
+    expect(help).not.toContain('`');
+
+    expect(COMMANDS.find_route?.description).toContain('Each charted step can include local_laws.');
+    expect(COMMANDS.find_route?.description).toContain('An uncharted or unclaimed step omits the key.');
+    expect(COMMANDS.find_route?.description).toContain('The client does not invent a law.');
+    expect(COMMANDS.get_map?.description).not.toContain('local_laws');
+    expect(COMMANDS.search_systems?.description).not.toContain('local_laws');
+    expect(COMMANDS.get_map?.description).not.toContain('law credit');
+    expect(COMMANDS.search_systems?.description).not.toContain('visiting fleet');
   });
 
   test('get_system_agents help is deprecated and Discover-with lists name get_nearby then get_system', () => {

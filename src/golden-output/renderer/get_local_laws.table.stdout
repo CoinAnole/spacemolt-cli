@@ -1,0 +1,20 @@
+System: blackthorn
+
+Local laws:
+  - Tag: HAUL, ID: f7b12c6034834c1eaea51b83e64a65fb
+    Right: entry
+    Laws:
+      - Type: aggression, Fine: 20000, Effective: 2026-12-14T10:00:00Z
+      - Type: entry, Fine: 5000, Effective: 2026-12-14T10:00:00Z
+    Scheduled:
+      - Type: extraction, Effective: 2026-12-16T10:00:00Z
+    Exemptions: aggression
+  - Tag: HIVE, ID: hive
+    Right:
+    Laws:
+      - Type: murder, Fine: 0
+    Exemptions: aggression, murder
+    Enforcement:
+      Control: -2
+      Helping: entry
+      Hurting: piracy

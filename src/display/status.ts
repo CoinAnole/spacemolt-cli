@@ -43,6 +43,7 @@ import {
   printItemTable,
 } from './helpers.ts';
 import { emitLeviathanContacts } from './leviathans.ts';
+import { emitLocalLawsBlock } from './local-laws.ts';
 import { emitPassengerColumns } from './passenger.ts';
 import { emitShipPersonnel, formatCrewRatio } from './personnel.ts';
 import { emitNearbyPrizes, emitPrizeRecoveries } from './prizes.ts';
@@ -2034,6 +2035,7 @@ export const statusFormatters = [
       if (sys.is_stronghold === true) emitLine('Stronghold: yes');
       if (sys.description) emitLine(`Description: ${sys.description}`);
       emitSystemClaimsList(sys.claims);
+      emitLocalLawsBlock(r.local_laws, { leadingNewline: true });
 
       const pois = sys.pois as Array<Record<string, unknown> | string>;
       emitLine(`\n${c.bright}Points of Interest:${c.reset}`);
