@@ -2720,7 +2720,7 @@ describe('command metadata', () => {
 
   test('passenger list_station help documents a remote charted station', () => {
     const description =
-      "List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight. A waiting passenger can show Access denied when the destination's access rules bar docking, and you can still load them. Reputation and temporary closures are separate. The client does not check access.";
+      'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight. A waiting passenger can show Access denied when station access rules deny you docking or the destination station is offline, and you can still load them. Reputation and active battles are separate. The client does not check access, does not check that the station is offline, and does not refuse passenger load.';
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.passenger?.actions.list_station?.config;
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.usage).toBe('[id]');
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.positionals).toEqual(['id']);
@@ -2747,10 +2747,13 @@ describe('command metadata', () => {
     expect(help).not.toContain('current docked station');
     expect(help).not.toContain('spacemolt list_station_passengers');
     expect(help).toContain(
-      "A waiting passenger can show Access denied when the destination's access rules bar docking, and you can still load them.",
+      'A waiting passenger can show Access denied when station access rules deny you docking or the destination station is offline, and you can still load them.',
     );
-    expect(help).toContain('Reputation and temporary closures are separate.');
-    expect(help).toContain('The client does not check access.');
+    expect(help).toContain('Reputation and active battles are separate.');
+    expect(help).not.toContain('temporary closures');
+    expect(help).toContain(
+      'The client does not check access, does not check that the station is offline, and does not refuse passenger load.',
+    );
 
     const loadHelp = captureHelp('passenger load');
     expect(loadHelp).toContain(
