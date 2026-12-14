@@ -1374,7 +1374,11 @@ describe('command metadata', () => {
       'idle-ship recovery, which also docks you at the nearest public station that sells fuel',
     );
     expect(config.description).toContain(
-      'The client does not choose the station, does not check that it sells fuel, and does not refuse the call (gameserver 0.774.1).',
+      'If that station bans you or its faction embargoes yours, neither docks you there.',
+    );
+    expect(config.description).toContain('Each docks you at the next station that sells fuel.');
+    expect(config.description).toContain(
+      'The client does not choose the station, does not check that it sells fuel, does not check a ban or an embargo, and does not refuse the call (gameserver 0.774.1 and 0.787.1).',
     );
     expect(config.description).toContain('idle-ship recovery');
     expect(config.description).toContain('500 credits');
@@ -1398,7 +1402,10 @@ describe('command metadata', () => {
       'an idle-ship recovery also docks you at the nearest public station that sells fuel',
     );
     expect(config.schema?.distress_type?.description).toContain(
-      'The client does not choose the station, does not check that it sells fuel, and does not refuse the call.',
+      'if that station bans you or its faction embargoes yours, neither docks you there, and each docks you at the next station that sells fuel',
+    );
+    expect(config.schema?.distress_type?.description).toContain(
+      'The client does not choose the station, does not check that it sells fuel, does not check a ban or an embargo, and does not refuse the call.',
     );
 
     for (const related of [...(config.discoverWith ?? []), ...(config.seeAlso ?? [])]) {
@@ -1427,8 +1434,13 @@ describe('command metadata', () => {
       'Salvage Authority tug docks you at the nearest public station that sells fuel after 5 minutes, for a fee',
     );
     expect(help).toContain('an idle-ship recovery also docks you at the nearest public station that sells fuel');
+    expect(help).toContain('If that station bans you or its faction embargoes yours, neither docks you there.');
+    expect(help).toContain('Each docks you at the next station that sells fuel.');
     expect(help).toContain(
-      'does not choose the station, does not check that it sells fuel, and does not refuse the call',
+      'if that station bans you or its faction embargoes yours, neither docks you there, and each docks you at the next station that sells fuel',
+    );
+    expect(help).toContain(
+      'does not choose the station, does not check that it sells fuel, does not check a ban or an embargo, and does not refuse the call',
     );
     expect(help).toContain('gameserver 0.696.0');
     expect(help).toContain('500 credits');
