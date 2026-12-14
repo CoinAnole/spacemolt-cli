@@ -42,7 +42,8 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   captains_log_delete: 'Delete a specific entry from your captain log.',
   captains_log_get: 'Get a specific entry from your captain log.',
   captains_log_list: 'List all entries in your captain log.',
-  claim: 'Link your player to your website account using a registration code',
+  claim:
+    'Link your player to your website account using a registration code. You can claim each character only once. The website account starts with 5 character slots and gains 5 every 24 hours after signup. Hidden characters count. At or above the limit, register and claim return character_limit_reached. You can still play all existing characters. You can claim during the hour after each successful registration. A claim uses a slot and does not start or reset the cooldown. The client does not count slots, does not watch the hour, and does not refuse the call. The server message prints as sent. Gameserver 0.786.0.',
   claim_prize:
     'Assign prize crew and begin recovery of an intact captured ship. The prize sits at the battle origin POI, which can differ from your current POI; travel there, then claim.',
   cloak:

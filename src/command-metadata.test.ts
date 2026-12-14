@@ -689,9 +689,47 @@ describe('command metadata', () => {
       'nebula',
       'outerrim',
     ]);
-    expect(CORE_COMMAND_OVERRIDES.register?.description).toBe('Create a player using a dashboard registration code.');
+    expect(CORE_COMMAND_OVERRIDES.register?.description).toContain(
+      'Create a player using a dashboard registration code.',
+    );
     expect(CORE_COMMAND_OVERRIDES.register?.description).not.toContain('balanced');
     expect(CORE_COMMAND_OVERRIDES.register?.schemaExtensions?.empire?.description).toBe(curated);
+  });
+
+  test('register and claim help state character slot limits from the operations', () => {
+    const register = CORE_COMMAND_OVERRIDES.register?.description ?? '';
+    expect(register).toContain('starts with 5 character slots and gains 5 every 24 hours after signup');
+    expect(register).toContain('Hidden characters count.');
+    expect(register).toContain('register and claim return character_limit_reached');
+    expect(register).toContain('You can still play all existing characters.');
+    expect(register).toContain('Wait one hour after each successful registration on that website account.');
+    expect(register).toContain('Registering sooner returns character_creation_cooldown.');
+    expect(register).toContain('You can claim during this hour.');
+    expect(register).toContain('A claim uses a slot and does not start or reset the cooldown.');
+    expect(register).toContain(
+      'The client does not count slots, does not watch the hour, and does not refuse the call.',
+    );
+    expect(register).toContain('The server message prints as sent.');
+    expect(register).not.toContain('character_count');
+    expect(register).toContain('character_creation_cooldown');
+    expect(register).not.toContain('account ban');
+
+    const claim = CURATED_COMMAND_DESCRIPTIONS.claim ?? '';
+    expect(COMMANDS.claim?.description).toBe(claim);
+    expect(claim).toContain('Link your player to your website account using a registration code.');
+    expect(claim).toContain('You can claim each character only once.');
+    expect(claim).toContain('starts with 5 character slots and gains 5 every 24 hours after signup');
+    expect(claim).toContain('Hidden characters count.');
+    expect(claim).toContain('register and claim return character_limit_reached');
+    expect(claim).toContain('You can still play all existing characters.');
+    expect(claim).toContain('You can claim during the hour after each successful registration.');
+    expect(claim).toContain('A claim uses a slot and does not start or reset the cooldown.');
+    expect(claim).toContain('The client does not count slots, does not watch the hour, and does not refuse the call.');
+    expect(claim).toContain('The server message prints as sent.');
+    expect(claim).not.toContain('character_creation_cooldown');
+    expect(claim).not.toContain('Wait one hour');
+    expect(claim).not.toContain('character_count');
+    expect(claim).not.toContain('account ban');
   });
 
   test('repair help does not advertise unsupported target positional syntax', () => {

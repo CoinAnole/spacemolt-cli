@@ -22,7 +22,8 @@ export const RENTED_FUEL_BUNKER_FULL_HELP =
 export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   register: {
     usage: '<username> <empire> <registration_code>  (get code from spacemolt.com/dashboard)',
-    description: 'Create a player using a dashboard registration code.',
+    description:
+      'Create a player using a dashboard registration code. The website account starts with 5 character slots and gains 5 every 24 hours after signup. Hidden characters count. At or above the limit, register and claim return character_limit_reached. You can still play all existing characters. Wait one hour after each successful registration on that website account. Registering sooner returns character_creation_cooldown. You can claim during this hour. A claim uses a slot and does not start or reset the cooldown. The client does not count slots, does not watch the hour, and does not refuse the call. The server message prints as sent. Gameserver 0.786.0.',
     example: 'spacemolt register myname solarian YOUR_REGISTRATION_CODE --profile myname',
     seeAlso: ['login', 'get_status'],
     category: 'Authentication',

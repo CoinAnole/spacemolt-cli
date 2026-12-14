@@ -1036,6 +1036,16 @@ describe('unregistered codes', () => {
   test('stay retryable', () => {
     expect(isRetryableError('not_a_tow_code')).toBe(true);
   });
+
+  test('character slot errors stay on the server message', () => {
+    for (const code of ['character_limit_reached', 'character_creation_cooldown']) {
+      expect(ERROR_REGISTRY[code]).toBeUndefined();
+      expect(isKnownErrorCode(code)).toBe(false);
+      expect(isAuthError(code)).toBe(false);
+      expect(getErrorSuggestion(code, 'register')).toBeUndefined();
+      expect(getErrorSuggestion(code, 'claim')).toBeUndefined();
+    }
+  });
 });
 
 describe('not_found', () => {

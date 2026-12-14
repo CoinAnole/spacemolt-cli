@@ -1371,9 +1371,51 @@ describe('help output branches', () => {
     );
     expect(empireField).not.toMatch(/\+|%|bonus/i);
     expect(output).toContain('Create a player using a dashboard registration code.');
+    expect(output).toContain('starts with 5 character slots and gains 5 every 24 hours after signup');
+    expect(output).toContain('character_limit_reached');
+    expect(output).toContain('character_creation_cooldown');
+    expect(output).toContain('The server message prints as sent.');
     expect(
       output.split('\n').find((line) => line.includes('Create a player using a dashboard registration code.')),
     ).not.toContain('balanced');
+  });
+
+  test('claim help states the slot limit and does not add a second timer', () => {
+    const capture = captureWriter();
+    expect(showCommandHelp('claim', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
+    const output = capture.stdout.join('\n');
+    expect(output).toContain('You can claim each character only once.');
+    expect(output).toContain('starts with 5 character slots and gains 5 every 24 hours after signup');
+    expect(output).toContain('Hidden characters count.');
+    expect(output).toContain('character_limit_reached');
+    expect(output).toContain('You can claim during the hour after each successful registration.');
+    expect(output).toContain('A claim uses a slot and does not start or reset the cooldown.');
+    expect(output).toContain('The client does not count slots, does not watch the hour, and does not refuse the call.');
+    expect(output).not.toContain('character_creation_cooldown');
+    expect(output).not.toContain('Wait one hour');
+    expect(output).not.toContain('character_count');
+  });
+
+  test('displayError prints character slot errors as the server sent them', () => {
+    const limitMessage = 'at or above the limit: 7 of 5';
+    const limit = captureWriter();
+    displayError(
+      'register',
+      { code: 'character_limit_reached', message: limitMessage },
+      { context: displayErrorContext(limit.writer, { quiet: true, plain: true }) },
+    );
+    expect(limit.stdout).toEqual([]);
+    expect(limit.stderr).toEqual([`Error [character_limit_reached]: ${limitMessage}`]);
+
+    const cooldownMessage = 'register again after the hour';
+    const cooldown = captureWriter();
+    displayError(
+      'register',
+      { code: 'character_creation_cooldown', message: cooldownMessage },
+      { context: displayErrorContext(cooldown.writer, { quiet: true, plain: true }) },
+    );
+    expect(cooldown.stdout).toEqual([]);
+    expect(cooldown.stderr).toEqual([`Error [character_creation_cooldown]: ${cooldownMessage}`]);
   });
 
   test('showCommandHelp documents gifting via storage deposit with source', () => {
