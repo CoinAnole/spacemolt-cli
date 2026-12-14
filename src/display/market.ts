@@ -7,6 +7,7 @@ import {
   firstArray,
   formatDeepCoreMark,
   formatDepletionRemainingSuffix,
+  formatFiniteNumberAsSent,
   formatHazardTypeSeverity,
   formatIntegerText,
   formatter,
@@ -1112,6 +1113,15 @@ function emitIntelDescription(value: unknown, indent: string, printedMessage: st
   emitLine(`${indent}Description: ${text}`);
 }
 
+/** `(x, y)` only when both coordinates are finite numbers. No grouping and no unit suffix. */
+function formatIntelSystemPosition(value: unknown): string | undefined {
+  if (!isRecord(value)) return undefined;
+  const x = formatFiniteNumberAsSent(value.x);
+  const y = formatFiniteNumberAsSent(value.y);
+  if (x === undefined || y === undefined) return undefined;
+  return `(${x}, ${y})`;
+}
+
 function finiteIntegerText(value: unknown): string | undefined {
   if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
   return BigInt(value).toString();
@@ -1833,6 +1843,8 @@ export const marketFormatters = [
         emitLine(`\n${c.bright}${systemName}${c.reset} ${c.dim}(${systemId})${c.reset}`);
         if (entry.empire) emitLine(`Empire: ${entry.empire}`);
         if (entry.police_level !== undefined) emitLine(`Police: ${entry.police_level}`);
+        const position = formatIntelSystemPosition(entry.position);
+        if (position !== undefined) emitLine(`Position: ${position}`);
         if (entry.submitted_at_tick !== undefined) {
           const submitter = entry.submitter_name ?? entry.submitted_by;
           const age = tickAgeSuffix(r.current_tick, entry.submitted_at_tick);

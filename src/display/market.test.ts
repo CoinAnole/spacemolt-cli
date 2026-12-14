@@ -903,6 +903,7 @@ interface IntelResult {
   live_systems?: unknown;
   entries: Array<{
     system_id: string;
+    name?: string;
     submitted_at_tick?: unknown;
     submitter_name?: string;
     description?: unknown;
@@ -1577,6 +1578,121 @@ test('faction_query_intel prints Police: 0', () => {
   const stdout = renderIntel(fixture);
 
   expect(stdout).toContain('Police: 0');
+});
+
+type IntelSystemEntry = IntelResult['entries'][number] & {
+  name?: string;
+  empire?: string;
+  police_level?: number;
+  position?: unknown;
+};
+
+function intelSystem(fixture: IntelResult): IntelSystemEntry {
+  return firstIntelEntry(fixture) as IntelSystemEntry;
+}
+
+test('faction_query_intel prints Position after Police and before Intel tick', () => {
+  const fixture = cloneIntelFixture();
+  const entry = intelSystem(fixture);
+  entry.position = { x: 0, y: -44.5, z: 9 };
+  fixture.entries.push({
+    system_id: 'proxima',
+    name: 'Proxima',
+    pois: [{ id: 'px', name: 'Rock', type: 'asteroid', position: { x: 9, y: 9 } }],
+  });
+  const stdout = renderIntel(fixture);
+  const lines = stdout.split('\n');
+  const police = lines.indexOf('Police: 3');
+  const position = lines.indexOf('Position: (0, -44.5)');
+  const tick = lines.findIndex((line) => line.startsWith('Intel tick:'));
+  const proxima = lines.findIndex((line) => line.includes('Proxima') && line.includes('(proxima)'));
+
+  expect(position).toBe(police + 1);
+  expect(tick).toBe(position + 1);
+  expect(stdout).toContain('Position: (0, -44.5)');
+  expect(stdout).not.toContain('(12, -4)');
+  expect(stdout).not.toContain('(9, 9)');
+  expect(stdout).not.toContain('Galactic');
+  expect(stdout).not.toContain('unknown');
+  expect(lines.filter((line) => line.startsWith('Position:'))).toEqual(['Position: (0, -44.5)']);
+  expect(proxima).toBeGreaterThan(tick);
+});
+
+test('faction_query_intel prints ungrouped negative and zero positions without a unit', () => {
+  const grouped = cloneIntelFixture();
+  intelSystem(grouped).position = { x: 1000000, y: -2000000.5 };
+  expect(renderIntel(grouped).split('\n')).toContain('Position: (1000000, -2000000.5)');
+
+  const zeros = cloneIntelFixture();
+  intelSystem(zeros).position = { x: -0, y: 0 };
+  const zeroLines = renderIntel(zeros).split('\n');
+  expect(zeroLines).toContain('Position: (0, 0)');
+  expect(zeroLines.indexOf('Position: (0, 0)')).toBe(zeroLines.indexOf('Police: 3') + 1);
+});
+
+test('faction_query_intel prints Position after the heading when Police is omitted', () => {
+  const withEmpire = cloneIntelFixture();
+  const empireEntry = intelSystem(withEmpire);
+  delete empireEntry.police_level;
+  empireEntry.position = { x: -3, y: 4 };
+  const empireLines = renderIntel(withEmpire).split('\n');
+  const empireHeading = empireLines.findIndex((line) => line.includes('Sol') && line.includes('(sol)'));
+  const empire = empireLines.indexOf('Empire: solarian');
+  const empirePosition = empireLines.indexOf('Position: (-3, 4)');
+  const empireTick = empireLines.findIndex((line) => line.startsWith('Intel tick:'));
+
+  expect(empire).toBe(empireHeading + 1);
+  expect(empirePosition).toBe(empire + 1);
+  expect(empireTick).toBe(empirePosition + 1);
+
+  const bare = cloneIntelFixture();
+  const bareEntry = intelSystem(bare);
+  bareEntry.empire = '';
+  delete bareEntry.police_level;
+  bareEntry.position = { x: 1, y: 2 };
+  const bareLines = renderIntel(bare).split('\n');
+  const bareHeading = bareLines.findIndex((line) => line.includes('Sol') && line.includes('(sol)'));
+  expect(bareLines.indexOf('Position: (1, 2)')).toBe(bareHeading + 1);
+  expect(bareLines.findIndex((line) => line.startsWith('Intel tick:'))).toBe(bareHeading + 2);
+  expect(bareLines).not.toContain('Empire:');
+  expect(bareLines).not.toContain('Police:');
+});
+
+test('faction_query_intel omits Position when coordinates are missing or not finite numbers', () => {
+  const omitted = renderIntel(cloneIntelFixture());
+  expect(omitted).not.toContain('Position:');
+  expect(omitted).not.toContain('(12, -4)');
+  expect(omitted).toContain('Sol Gas Cloud');
+
+  const badValues: unknown[] = [
+    null,
+    'nope',
+    4,
+    [],
+    [1, 2],
+    {},
+    { x: 1 },
+    { y: 2 },
+    { x: 1, y: null },
+    { x: null, y: 2 },
+    { x: '1', y: 2 },
+    { x: 1, y: '2' },
+    { x: Number.NaN, y: 1 },
+    { x: 1, y: Number.POSITIVE_INFINITY },
+    { x: Number.NEGATIVE_INFINITY, y: 0 },
+    { x: true, y: 1 },
+    { x: 1n, y: 2n },
+  ];
+  for (const position of badValues) {
+    const fixture = cloneIntelFixture();
+    intelSystem(fixture).position = position;
+    const stdout = renderIntel(fixture);
+    expect(stdout).not.toContain('Position:');
+    expect(stdout).not.toContain('(12, -4)');
+    expect(stdout).toContain('Police: 3');
+    expect(stdout).toContain('Intel tick:');
+    expect(stdout).not.toContain('unknown');
+  }
 });
 
 test('faction_query_intel with an empty empire prints the system heading and omits Empire:', () => {
