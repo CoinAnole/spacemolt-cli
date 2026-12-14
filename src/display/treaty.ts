@@ -1,6 +1,7 @@
 import { emitLine, formatter, isRecord, type ResultFormatter } from './helpers.ts';
+import { claimLawListLines } from './local-laws.ts';
 
-type FieldKind = 'string' | 'number' | 'boolean' | 'strings';
+type FieldKind = 'string' | 'number' | 'boolean' | 'strings' | 'claim_laws';
 
 const TREATY_COMMANDS = [
   'faction_treaty_accept',
@@ -51,6 +52,9 @@ const CLAUSE_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
   ['recipients', 'strings'],
   ['systems', 'strings'],
   ['system_names', 'strings'],
+  ['right', 'string'],
+  ['laws', 'claim_laws'],
+  ['law_schedule', 'claim_laws'],
   ['text', 'string'],
   ['base_id', 'string'],
   ['gate_id', 'string'],
@@ -111,6 +115,11 @@ function fieldLines(record: Record<string, unknown>, fields: ReadonlyArray<reado
       if (!Array.isArray(value)) continue;
       const items = value.filter((item): item is string => typeof item === 'string' && item.trim() !== '');
       if (items.length > 0) lines.push(`${key}: ${items.join(', ')}`);
+      continue;
+    }
+    if (kind === 'claim_laws') {
+      const lawLines = claimLawListLines(key, value);
+      if (lawLines) lines.push(...lawLines);
       continue;
     }
     if (typeof value !== 'string' || value.trim() === '') continue;

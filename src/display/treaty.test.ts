@@ -650,3 +650,152 @@ test('faction treaty_diff omits unsent, non-integer, and empty sections', () => 
   expect(unrecognized).toContain('=== Response ===');
   expect(unrecognized).toContain('Treaty diff prose');
 });
+
+test('treaty clauses print right, laws, and law_schedule and skip empty values', () => {
+  const stdout = render('faction_treaty_view', {
+    action: 'view',
+    treaty: {
+      id: 'treaty_1',
+      kind: 'proclamation',
+      name: 'Code',
+      parties: [],
+      public: true,
+      clauses: [
+        {
+          type: 'territorial_access',
+          grantor: 'fac_haul',
+          recipients: ['fac_ores', '  '],
+          systems: ['sol'],
+          system_names: ['Sol'],
+          right: ' entry ',
+          laws: [],
+          law_schedule: [null, 'skip'],
+          intel: 'both',
+          article: 'Article 1. Sol (sol)',
+        },
+        {
+          type: 'law_code',
+          right: '   ',
+          laws: [
+            { type: 'aggression', fine: 0, effective_at: '2026-12-14T10:00:00Z' },
+            { type: '   ', fine: 1.5, effective_at: '' },
+            { fine: -3 },
+            { type: 'entry', fine: 0n },
+            null,
+          ],
+          law_schedule: [{ type: 'extraction', effective_at: '2026-12-16T10:00:00Z' }, {}],
+        },
+        { type: 'intel_sharing', intel: 'mines', right: '', laws: 'nope', law_schedule: [] },
+      ],
+      status: 'active',
+      version: 1,
+      proposed_by: 'fac_haul',
+      created_at: '2026-05-01T00:00:00Z',
+      amendment: {
+        version: 2,
+        proposed_by: 'fac_haul',
+        at: '2026-06-01T00:00:00Z',
+        name: 'Code',
+        public: true,
+        clauses: [{ type: 'law_code', laws: [{ type: 'piracy', fine: -0 }] }],
+      },
+      history: [
+        {
+          version: 1,
+          proposed_by: 'fac_haul',
+          at: '2026-05-01T00:00:00Z',
+          name: 'Code',
+          public: true,
+          clauses: [{ type: 'territorial_access', right: 'mine_placement', laws: [{}] }],
+        },
+      ],
+    },
+  });
+
+  const access = stdout.slice(stdout.indexOf('type: territorial_access'), stdout.indexOf('type: law_code'));
+  expect(access.indexOf('grantor: fac_haul')).toBeLessThan(access.indexOf('recipients: fac_ores'));
+  expect(access.indexOf('recipients: fac_ores')).toBeLessThan(access.indexOf('systems: sol'));
+  expect(access.indexOf('systems: sol')).toBeLessThan(access.indexOf('system_names: Sol'));
+  expect(access.indexOf('system_names: Sol')).toBeLessThan(access.indexOf('right:  entry '));
+  expect(access.indexOf('right:  entry ')).toBeLessThan(access.indexOf('intel: both'));
+  expect(access).not.toContain('laws:');
+  expect(access).not.toContain('law_schedule:');
+  expect(access).not.toContain('Article');
+  expect(access).not.toContain('Sol (sol)');
+  expect(access).not.toContain('Right:');
+
+  const code = stdout.slice(stdout.indexOf('type: law_code'), stdout.indexOf('type: intel_sharing'));
+  expect(code).not.toContain('right:');
+  expect(code).toContain('    laws:');
+  expect(code).toContain('      - Type: aggression, Fine: 0, Effective: 2026-12-14T10:00:00Z');
+  expect(code).toContain('      -');
+  expect(code).toContain('      - Fine: -3');
+  expect(code).toContain('      - Type: entry');
+  expect(code).not.toContain('Fine: 0n');
+  expect(code).not.toContain('0n');
+  expect(code.indexOf('laws:')).toBeLessThan(code.indexOf('law_schedule:'));
+  expect(code).toContain('    law_schedule:');
+  expect(code).toContain('      - Type: extraction, Effective: 2026-12-16T10:00:00Z');
+  expect(code).toContain('      -');
+  expect(code).not.toContain('Article');
+
+  const intel = stdout.slice(stdout.indexOf('type: intel_sharing'), stdout.indexOf('amendment:'));
+  expect(intel).toContain('intel: mines');
+  expect(intel).not.toContain('right:');
+  expect(intel).not.toContain('laws:');
+  expect(intel).not.toContain('law_schedule:');
+
+  const amendment = stdout.slice(stdout.indexOf('amendment:'), stdout.indexOf('history:'));
+  expect(amendment).toContain('laws:');
+  expect(amendment).toContain('Type: piracy, Fine: 0');
+  expect(amendment).not.toContain('law_schedule:');
+
+  const history = stdout.slice(stdout.indexOf('history:'));
+  expect(history).toContain('right: mine_placement');
+  expect(history).toContain('laws:');
+  expect(history).toContain('      -');
+  expect(history.indexOf('right: mine_placement')).toBeLessThan(history.indexOf('laws:'));
+  expect(history).not.toContain('Article');
+
+  const diff = render('faction_treaty_diff', {
+    action: 'diff',
+    treaty_id: 'treaty_1',
+    added_clauses: [
+      {
+        type: 'law_code',
+        laws: [{ type: 'murder', fine: 100 }],
+        law_schedule: [],
+        systems: ['sol'],
+        system_names: ['Sol'],
+        article: 'Article 1. The code.',
+      },
+      { type: 'territorial_access', right: '' },
+    ],
+    removed_clauses: [{ type: 'chart_sharing', right: 1, laws: [], intel: 'both' }],
+  });
+  expect(diff).toContain('  - type: law_code');
+  expect(diff).toContain('    laws:');
+  expect(diff).toContain('      - Type: murder, Fine: 100');
+  expect(diff).toContain('    systems: sol');
+  expect(diff).toContain('    system_names: Sol');
+  expect(diff.indexOf('systems: sol')).toBeLessThan(diff.indexOf('system_names: Sol'));
+  expect(diff.indexOf('system_names: Sol')).toBeLessThan(diff.indexOf('laws:'));
+  expect(diff).not.toContain('law_schedule:');
+  expect(diff).not.toContain('Article');
+  expect(diff).not.toContain('Sol (sol)');
+  expect(diff).toContain('  - type: territorial_access');
+  expect(diff).not.toContain('right:');
+  expect(diff).toContain('intel: both');
+  expect(diff).not.toContain('right: 1');
+
+  const json = renderStructuredResult(
+    'faction_treaty_view',
+    { treaty: { clauses: [{ type: 'law_code', laws: [{ type: 'entry', fine: 0 }], right: 'entry' }] } },
+    { ...options, format: 'json' },
+    context,
+  ).stdout.join('\n');
+  expect(json).toContain('"laws"');
+  expect(json).toContain('"right": "entry"');
+  expect(json).not.toContain('Laws:');
+  expect(json).not.toContain('Type:');
+});

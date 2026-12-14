@@ -4801,6 +4801,15 @@ describe('help output branches', () => {
     expect(declare?.description).toContain(
       'when every co-signer has signed, but only for a free_text proclamation without claims',
     );
+    expect(declare?.description).toContain('one law_code clause listing laws');
+    expect(declare?.description).toContain('One code per faction covers every current and future active claim');
+    expect(declare?.description).toContain('Omit systems on that clause');
+    expect(declare?.description).toContain(
+      'Each law type is murder, aggression, piracy, mine_placement, entry, or extraction, with an optional fine',
+    );
+    expect(declare?.description).toContain('Aggression includes murder and replaces it');
+    expect(declare?.description).toContain('New restrictions and higher fines take effect after 24 hours');
+    expect(declare?.description).toContain('A proclamation with claims or a law code cannot invite co-signers');
     expect(declare?.description).toContain('cap of 10 counts a faction as author or co-signer');
     expect(declare?.description).toContain('does not resolve systems, grantor, or recipients');
     expect(declare?.description).toContain('unknown string unchanged');
@@ -4834,6 +4843,17 @@ describe('help output branches', () => {
     expect(propose?.description).toContain('systems names the systems');
     expect(propose?.description).toContain('acknowledge_claim needs grantor as the recognizing party');
     expect(propose?.description).toContain('recipients naming one claimant');
+    expect(propose?.description).toContain('territorial_access needs grantor, one or more recipients, and one right');
+    expect(propose?.description).toContain('Omit systems');
+    expect(propose?.description).toContain('The right covers all current and future active claims of the grantor');
+    expect(propose?.description).toContain('Entry permits entering and staying');
+    expect(propose?.description).toContain('Extraction includes gathering resources');
+    expect(propose?.description).toContain('Aggression permits initiating combat');
+    expect(propose?.description).toContain('Murder also permits killing under either combat law');
+    expect(propose?.description).toContain('Piracy covers forced holds, plunder, and capture');
+    expect(propose?.description).toContain('mine_placement permits laying mines');
+    expect(propose?.description).toContain('does not resolve right');
+    expect(propose?.description).toContain('does not check that the right is one of those tokens');
     expect(propose?.description).toContain('Only non-empire systems with police level 0 qualify');
     expect(propose?.description).toContain('inside the clauses JSON array');
     expect(propose?.description).toContain('does not resolve systems, grantor, or recipients');
@@ -4860,6 +4880,10 @@ describe('help output branches', () => {
     expect(amend?.description).toContain('only from an invited faction, as its price of entry');
     expect(amend?.description).toContain("cannot change an existing party's signing payment");
     expect(amend?.description).toContain('proclamation your faction alone makes, the change takes effect at once');
+    expect(amend?.description).toContain('except new restrictions and higher fines, which take effect after 24 hours');
+    expect(amend?.description).toContain('Replacing the law_code clause updates the code');
+    expect(amend?.description).toContain('Removing it repeals the code');
+    expect(amend?.description).toContain('A proclamation with claims or a law code cannot invite co-signers');
     expect(amend?.description).toContain('opens an amendment');
     expect(amend?.description).toContain("Inviting without changing the words needs only the invitees' signatures");
     expect(amend?.description).toContain('Blank name, preamble and closing keep the current ones');
@@ -4901,6 +4925,14 @@ describe('help output branches', () => {
     expect(decline?.description).toContain('white peace');
     expect(decline?.description).toContain('an invitation');
     expect(decline?.description).toContain('declined amendment still leaves the treaty as it was');
+
+    const treatyHelp = COMMANDS.faction_treaty_help;
+    expect(treatyHelp?.description).toBe(
+      'Lists the treaty actions, every clause type with its fields, and JSON samples.',
+    );
+    expect(treatyHelp?.description).not.toContain('chart_sharing');
+    expect(treatyHelp?.description).not.toContain('law_code');
+    expect(treatyHelp?.description).not.toContain('territorial_access');
 
     const revoke = COMMANDS.faction_treaty_revoke;
     expect(revoke?.description).toContain('your faction alone makes');

@@ -27,11 +27,11 @@ function emitRight(indent: string, claim: Record<string, unknown>): void {
   emitLine(claim.right === '' ? `${indent}Right:` : `${indent}Right: ${claim.right}`);
 }
 
-function emitLawList(indent: string, label: string, value: unknown): void {
+/** ClaimLaw lines. An omitted key, an empty array, or an array with no object prints nothing. */
+export function claimLawListLines(label: string, value: unknown): string[] | undefined {
   const laws = recordItems(value);
-  if (!laws) return;
-  emitLine(`${indent}${label}:`);
-  const itemIndent = `${indent}  `;
+  if (!laws) return undefined;
+  const lines = [`${label}:`];
   for (const law of laws) {
     const parts: string[] = [];
     const type = nonBlank(law.type);
@@ -40,8 +40,15 @@ function emitLawList(indent: string, label: string, value: unknown): void {
     if (fine !== undefined) parts.push(`Fine: ${fine}`);
     const effective = nonBlank(law.effective_at);
     if (effective !== undefined) parts.push(`Effective: ${effective}`);
-    emitLine(parts.length > 0 ? `${itemIndent}- ${parts.join(', ')}` : `${itemIndent}-`);
+    lines.push(parts.length > 0 ? `  - ${parts.join(', ')}` : '  -');
   }
+  return lines;
+}
+
+function emitLawList(indent: string, label: string, value: unknown): void {
+  const lines = claimLawListLines(label, value);
+  if (!lines) return;
+  for (const line of lines) emitLine(`${indent}${line}`);
 }
 
 function emitEnforcement(indent: string, value: unknown): void {
