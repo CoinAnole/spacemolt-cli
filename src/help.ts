@@ -1284,7 +1284,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction create <name> <tag>       Start a faction
     faction join <faction_id>         Join via invite
     faction leave                     Leave your faction
-    faction edit [description=.. charter=.. primary_color=.. secondary_color=..]
+    faction edit [description=.. charter=.. primary_color=.. secondary_color=.. deny_docking_unpaid_fines=true/false]
     faction invite <player>           Invite player (requires invite permission)
     faction kick <player>             Kick member (requires kick permission)
     faction promote <player> <role>   Promote/demote (recruit/member/officer/leader)

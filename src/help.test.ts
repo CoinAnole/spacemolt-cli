@@ -4761,7 +4761,9 @@ describe('help output branches', () => {
     expect(factionSection).not.toContain('End an active treaty');
     expect(factionSection).not.toContain('Sign a proposal or accept an amendment');
     expect(factionSection).not.toContain('End your grant, embargo, or proclamation');
-    expect(factionSection).toContain('faction edit [description=.. charter=.. primary_color=.. secondary_color=..]');
+    expect(factionSection).toContain(
+      'faction edit [description=.. charter=.. primary_color=.. secondary_color=.. deny_docking_unpaid_fines=true/false]',
+    );
     expect(factionSection).not.toContain('propose_ally');
     expect(factionSection).not.toContain('declare_war');
     expect(factionSection).not.toContain('accept_peace');

@@ -7861,6 +7861,47 @@ test('faction_info prints allies, enemies, and relation flags, and ignores lefto
   expect(colors).not.toContain('#abcdef');
 });
 
+test('faction_info prints the unpaid-fine docking policy from the boolean', () => {
+  const yes = factionInfoWithRent();
+  yes.deny_docking_unpaid_fines = true;
+  const yesStdout = renderFactionInfo(yes);
+  expect(yesStdout).toContain('Deny docking for unpaid fines: yes');
+  expect(yesStdout.indexOf('Treasury:')).toBeLessThan(yesStdout.indexOf('Deny docking for unpaid fines: yes'));
+  expect(yesStdout.indexOf('Deny docking for unpaid fines: yes')).toBeLessThan(
+    yesStdout.indexOf('=== Faction Facilities ==='),
+  );
+  expect(yesStdout).not.toContain('outstanding');
+  expect(yesStdout).not.toContain('fines owed');
+
+  const no = factionInfoWithRent();
+  no.deny_docking_unpaid_fines = false;
+  const noStdout = renderFactionInfo(no);
+  expect(noStdout).toContain('Deny docking for unpaid fines: no');
+  expect(noStdout).not.toContain('Deny docking for unpaid fines: yes');
+
+  const omitted = renderFactionInfo(factionInfoWithRent());
+  expect(omitted).not.toContain('Deny docking for unpaid fines');
+
+  for (const value of ['false', 'true', 0, 1, null, 'yes']) {
+    const bad = factionInfoWithRent();
+    bad.deny_docking_unpaid_fines = value;
+    expect(renderFactionInfo(bad)).not.toContain('Deny docking for unpaid fines');
+  }
+
+  const raw = factionInfoWithRent();
+  raw.deny_docking_unpaid_fines = false;
+  const json = renderFactionInfo(raw, 'json');
+  expect(json).toContain('"deny_docking_unpaid_fines": false');
+  expect(json).not.toContain('Deny docking for unpaid fines');
+  const yaml = renderFactionInfo(raw, 'yaml');
+  expect(yaml).toContain('deny_docking_unpaid_fines: false');
+  expect(yaml).not.toContain('Deny docking for unpaid fines');
+  const compact = renderStructuredResult('faction_info', raw, { ...options, compact: true }, context).stdout.join('\n');
+  expect(compact).toContain('"deny_docking_unpaid_fines":false');
+  expect(compact).not.toContain('Deny docking for unpaid fines');
+  expect(compact).not.toContain('\n');
+});
+
 test('faction_info prints war Name and Counter name from the sent strings', () => {
   const fixture = factionInfoWithRent();
   fixture.wars = [

@@ -2222,6 +2222,8 @@ export const socialFormatters = [
       if (r.treasury !== undefined) emitLine(`Treasury: ${r.treasury}`);
       if (typeof r.description === 'string' && r.description) emitLine(`Description: ${r.description}`);
       if (typeof r.charter === 'string' && r.charter) emitLine(`Charter: ${r.charter}`);
+      const denyDocking = formatYesNo(r.deny_docking_unpaid_fines);
+      if (denyDocking !== undefined) emitLine(`Deny docking for unpaid fines: ${denyDocking}`);
 
       emitFactionRelationFlags(r);
       emitFactionRelationTable('Allies', r.allies);

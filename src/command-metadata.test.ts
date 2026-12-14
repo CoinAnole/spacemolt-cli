@@ -4052,7 +4052,7 @@ describe('command metadata', () => {
 
   test('faction info help documents faction_rent omit versus zero', () => {
     const description =
-      'View faction details. When faction_rent is present, table output prints the treasury facility bill, and an explicit 0 prints 0cr/cycle; an omitted faction_rent prints nothing (a non-member, or a faction that owns no facilities — not an error and not zero rent). Per-facility rates are faction facility_owned. When mobile_base is present, table output prints the member snapshot after the rent lines; an omitted key prints nothing. An empty current_system_id prints System: (empty) and the departure system is the Origin line. Explicit 0 ticks and empty endpoints print as zero or empty. mobile_base_commission prints the commission id and archetype while a base is under construction and prints nothing when omitted. The two are mutually exclusive on the server. Escrow is not on this command; use faction get_mobile_base. offset and limit page the member list. members_offset, members_limit, and members_truncated describe that member-list page. members_limit is the page size, not the faction member cap. A full faction rejects joins with faction_full, and that error states the cap. Table output prints the member page (username, role, online, joined, last seen, and player id) when members is present. When members_truncated is true, the next page is offset = members_offset + members_limit, treating an omitted members_offset as 0. members_limit prints as the page size. An omitted pagination field prints nothing. The home-station fuel_bunkers row is the shared station tank. Nothing in the list marks that row, so table output prints each reserve and capacity as sent and does not relabel a row as the station tank. total_fuel_reserve and total_fuel_capacity print next to that table, including an explicit 0, and those totals include that shared tank. If one total is absent, the one that arrived prints and the other stays blank. An omitted total is not 0, and the rows are not added up in its place. When ship_licenses is a non-empty array, table output prints a Ship licenses table in array order: ship name, class id, empire, and acquired time as sent. An omitted or empty array prints nothing. Omission is not an empty table, and a royalty is not computed. When allies or enemies is a non-empty array of objects, table output prints that table. Columns are Name, Tag, ID, Leader, Members, and Owned bases. A column is omitted when no row can print it. An absent or empty array prints nothing. is_ally, is_enemy, and at_war print yes or no when they are booleans, including false. Any other value prints nothing. Ally access is not printed.';
+      'View faction details. When faction_rent is present, table output prints the treasury facility bill, and an explicit 0 prints 0cr/cycle; an omitted faction_rent prints nothing (a non-member, or a faction that owns no facilities — not an error and not zero rent). Per-facility rates are faction facility_owned. When mobile_base is present, table output prints the member snapshot after the rent lines; an omitted key prints nothing. An empty current_system_id prints System: (empty) and the departure system is the Origin line. Explicit 0 ticks and empty endpoints print as zero or empty. mobile_base_commission prints the commission id and archetype while a base is under construction and prints nothing when omitted. The two are mutually exclusive on the server. Escrow is not on this command; use faction get_mobile_base. offset and limit page the member list. members_offset, members_limit, and members_truncated describe that member-list page. members_limit is the page size, not the faction member cap. A full faction rejects joins with faction_full, and that error states the cap. Table output prints the member page (username, role, online, joined, last seen, and player id) when members is present. When members_truncated is true, the next page is offset = members_offset + members_limit, treating an omitted members_offset as 0. members_limit prints as the page size. An omitted pagination field prints nothing. The home-station fuel_bunkers row is the shared station tank. Nothing in the list marks that row, so table output prints each reserve and capacity as sent and does not relabel a row as the station tank. total_fuel_reserve and total_fuel_capacity print next to that table, including an explicit 0, and those totals include that shared tank. If one total is absent, the one that arrived prints and the other stays blank. An omitted total is not 0, and the rows are not added up in its place. When ship_licenses is a non-empty array, table output prints a Ship licenses table in array order: ship name, class id, empire, and acquired time as sent. An omitted or empty array prints nothing. Omission is not an empty table, and a royalty is not computed. When allies or enemies is a non-empty array of objects, table output prints that table. Columns are Name, Tag, ID, Leader, Members, and Owned bases. A column is omitted when no row can print it. An absent or empty array prints nothing. is_ally, is_enemy, and at_war print yes or no when they are booleans, including false. Any other value prints nothing. Ally access is not printed. deny_docking_unpaid_fines prints Deny docking for unpaid fines: yes or no when it is a boolean, including false. An omitted key or any other value prints nothing. Output does not invent a credits total and does not look up fines. JSON, YAML, and compact output stay the raw payload.';
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions.info?.config;
     expect(config?.description).toBe(description);
     expect(config?.description).toContain('faction_rent');
@@ -6621,12 +6621,33 @@ describe('command metadata', () => {
     expect(help).toContain('docked');
   });
 
-  test('faction edit help keeps description, charter, and colors only', () => {
+  test('faction edit help sets the unpaid-fine docking policy', () => {
+    const description =
+      "Update faction description, charter, colors, and the unpaid-fine docking policy. The leader can change every field. Other members need manage_roles for the description, charter, and colors, and manage_bases for deny_docking_unpaid_fines. True denies docking at all of the faction's stations for open fines owed to it in any system. An explicit treaty docking grant or active freight access still applies. False turns the policy off. Omit the field to keep the current policy. The client does not check the office or the permission, and it does not refuse the call (gameserver 0.791.0).";
+    const usage = '[description] [charter] [primary_color] [secondary_color] [deny_docking_unpaid_fines=true/false]';
+    const generatedDescription =
+      'Deny docking at all your stations for open fines owed to your faction. Requires the leader or manage_bases. False disables the restriction (default). Omit to leave unchanged.';
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions.edit?.config;
-    expect(config?.usage).toBe('[description] [charter] [primary_color] [secondary_color]');
-    expect(config?.description).toBe('Update faction description, charter, and colors');
+    expect(config?.usage).toBe(usage);
+    expect(config?.description).toBe(description);
+    expect(COMMANDS.faction_edit?.description).toBe(description);
+    expect(CURATED_COMMAND_DESCRIPTIONS.faction_edit).toBe(description);
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_edit?.description).toBe(description);
+    expect(config?.args).toEqual([
+      'description',
+      'charter',
+      'primary_color',
+      'secondary_color',
+      'deny_docking_unpaid_fines',
+    ]);
     expect(config?.example).toContain('description=');
     expect(config?.example).toContain('primary_color=');
+    expect(config?.example).toContain('deny_docking_unpaid_fines=true');
+    const generated =
+      GENERATED_API_ROUTES['POST /api/v2/spacemolt_faction_admin/edit']?.schema?.deny_docking_unpaid_fines;
+    expect(generated?.type).toBe('boolean');
+    expect(generated?.description).toBe(generatedDescription);
+    expect(config?.schema?.deny_docking_unpaid_fines).toEqual(generated);
     for (const toggle of [
       'ally_fuel_access',
       'ally_facility_access',
@@ -6641,19 +6662,41 @@ describe('command metadata', () => {
     }
     expect(Object.keys(config?.schema ?? {}).sort()).toEqual([
       'charter',
+      'deny_docking_unpaid_fines',
       'description',
       'primary_color',
       'secondary_color',
     ]);
 
     const help = captureHelp('faction edit');
-    expect(help).toContain('[description] [charter] [primary_color] [secondary_color]');
-    expect(help).toContain('Update faction description, charter, and colors');
+    expect(help).toContain(usage);
+    expect(help).toContain(description);
+    expect(help).toContain(generatedDescription);
+    expect(help).toContain('does not check the office or the permission');
+    expect(help).toContain('does not refuse the call');
     expect(help).not.toContain('ally_fuel_access');
     expect(help).not.toContain('ally_facility_access');
     expect(help).not.toContain('ally_intel_opt_out');
     expect(help).not.toContain('ally_battle_opt_out');
     expect(help).not.toContain('ally_shipyard_access');
+
+    const denied = parseArgs(['faction_edit', 'deny_docking_unpaid_fines=false'], {
+      registry: internalCommandRegistry,
+    });
+    expect(denied).toEqual({
+      ok: true,
+      command: 'faction_edit',
+      payload: { deny_docking_unpaid_fines: 'false' },
+    });
+    if (!denied.ok) throw new Error('faction edit should accept deny_docking_unpaid_fines=false');
+    expect(convertPayloadTypes(denied.payload, 'faction_edit', internalCommandRegistry)).toEqual({
+      deny_docking_unpaid_fines: false,
+    });
+    expect(parseArgs(['faction_edit', 'description=Hello'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'faction_edit',
+      payload: { description: 'Hello' },
+    });
   });
 
   test('facility production commands have curated routes and help', () => {
