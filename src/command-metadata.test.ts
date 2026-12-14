@@ -5727,6 +5727,14 @@ describe('command metadata', () => {
       expect(config?.description).toContain('omitted target, target=self, or target=faction');
       expect(config?.description).toContain("auto-dock at the current POI's base");
       expect(config?.description).toContain('fleet leader docks the fleet');
+      expect(config?.description).toContain(
+        'A fleet member whose faction is embargoed no longer docks at the station when the fleet leader docks.',
+      );
+      expect(config?.description).toContain(
+        'The client does not check embargoes and does not refuse dock (gameserver 0.785.1).',
+      );
+      expect(config?.description).not.toContain('embargoed_member');
+      expect(config?.description).not.toContain('fleet_embargo');
     }
     expect(deposit?.description).toContain('before deposit validation');
     expect(deposit?.description).toContain('failed deposit may still leave you docked');
@@ -5814,6 +5822,10 @@ describe('command metadata', () => {
     expect(withdraw?.schema?.item_id?.description).toContain('must be at the same station');
 
     const depositHelp = captureHelp('storage deposit');
+    expect(depositHelp).toContain(
+      'A fleet member whose faction is embargoed no longer docks at the station when the fleet leader docks.',
+    );
+    expect(depositHelp).toContain('does not check embargoes and does not refuse dock');
     expect(depositHelp).toContain('tow');
     expect(depositHelp).toContain('ship');
     expect(depositHelp).toContain('same scale is allowed');
@@ -5832,6 +5844,10 @@ describe('command metadata', () => {
     const withdrawHelp = captureHelp('storage withdraw');
     expect(withdrawHelp).toContain("auto-dock at the current POI's base");
     expect(withdrawHelp).toContain('fleet leader docks the fleet');
+    expect(withdrawHelp).toContain(
+      'A fleet member whose faction is embargoed no longer docks at the station when the fleet leader docks.',
+    );
+    expect(withdrawHelp).toContain('does not check embargoes and does not refuse dock');
     expect(withdrawHelp).toContain('local withdrawal path can auto-dock first');
     expect(withdrawHelp).toContain('wreck release');
     expect(withdrawHelp).not.toContain('release_tow');

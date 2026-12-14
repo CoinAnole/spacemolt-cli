@@ -4773,6 +4773,12 @@ describe('help output branches', () => {
     expect(declare?.usage?.indexOf('<declaration_type>')).toBeLessThan(declare?.usage?.indexOf('co_signer_ids') ?? -1);
     expect(declare?.description).toContain('name is required for declaration_type=war');
     expect(declare?.description).toContain('optional for grant, embargo, and proclamation');
+    expect(declare?.description).toContain('embargo: your stations and gates refuse their members.');
+    expect(declare?.description).toContain(
+      "When a faction declares an embargo, the target faction's pilots docked at its stations are undocked at once (gameserver 0.785.1).",
+    );
+    expect(declare?.description).not.toContain('embargoed_member');
+    expect(declare?.description).not.toContain('fleet_embargo');
     expect(declare?.description).toContain('not the faction treasury');
     expect(declare?.description).toContain('The other declaration types are not that fee');
     expect(declare?.description).toContain(declareBack);
@@ -4902,6 +4908,9 @@ describe('help output branches', () => {
     const output = shown.stdout.join('\n');
     expect(output).toContain('co_signer_ids=JSON');
     expect(output).toContain(declareBack);
+    expect(output).toContain(
+      "When a faction declares an embargo, the target faction's pilots docked at its stations are undocked at once",
+    );
     expect(output).toContain('co_signer_ids');
     expect(output).toContain('Structured payloads');
   });
