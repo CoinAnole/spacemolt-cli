@@ -11923,6 +11923,7 @@ describe('structuredContent formatters', () => {
     expect(stdout).toContain('Faction facilities pay rent from the treasury each cycle.');
     expect(stdout).not.toContain('Ship licenses');
     expect(stdout).not.toContain('=== Response ===');
+    expect(stdout).not.toContain('Recruitment upkeep');
   });
 
   test('get_ship shows passive processing details', () => {

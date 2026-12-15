@@ -11,6 +11,7 @@ import {
 import {
   CURATED_COMMAND_DESCRIPTIONS,
   FACTION_CLAIM_CONTROL_HELP,
+  FACTION_RECRUITMENT_UPKEEP_HELP,
   LOST_DOCKING_HOME_RESET_HELP,
   READ_REPEAT_LIMITED_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
@@ -2024,10 +2025,43 @@ describe('command metadata', () => {
       expect(text).toContain('own_faction_station');
       expect(text).toContain('Leave the battle first');
       expect(text).toContain('faction join');
+      expect(text).toContain('recruitment_suspended');
+      expect(text).toContain('recruitment_upkeep');
+      expect(text).toContain('invitation stays pending');
+      expect(text).toContain('after the grace period');
+      expect(text).toContain('The server message prints as sent');
+      expect(text).toContain('Do not parse a board count or a grace time out of it');
+      expect(text).toContain('does not check the stock and does not refuse the call');
       expect(text).not.toContain('join_faction');
       expect(text).not.toContain('rent-free');
+      expect(text).not.toContain('75');
+      expect(text).not.toContain('86400');
       expect(text).not.toContain('`');
     }
+  });
+
+  test('faction invite and accept_invite help name recruitment_suspended', () => {
+    const invite = CURATED_COMMAND_DESCRIPTIONS.faction_invite ?? '';
+    const accept = CURATED_COMMAND_DESCRIPTIONS.faction_accept_invite ?? '';
+    expect(COMMANDS.faction_invite?.description).toBe(invite);
+    expect(COMMANDS.faction_accept_invite?.description).toBe(accept);
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_invite?.description).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_accept_invite?.description).toBeUndefined();
+    for (const text of [invite, accept, captureHelp('faction invite'), captureHelp('faction accept_invite')]) {
+      expect(text).toContain('recruitment_suspended');
+      expect(text).toContain('faction info');
+      expect(text).toContain('recruitment_upkeep');
+      expect(text).toContain('The server message prints as sent');
+      expect(text).toContain('Do not parse a board count or a grace time out of it');
+      expect(text).toContain('does not check the stock and does not refuse the call');
+      expect(text).not.toContain('`');
+      expect(text).not.toContain('75');
+      expect(text).not.toContain('86400');
+    }
+    expect(accept).toContain('alias for faction join');
+    expect(accept).toContain('invitation stays pending');
+    expect(accept).toContain('after the grace period');
+    expect(invite).not.toContain('invitation stays pending');
   });
 
   test('tactical battle commands document that only reload costs a tick', () => {
@@ -4091,7 +4125,8 @@ describe('command metadata', () => {
 
   test('faction info help documents faction_rent omit versus zero', () => {
     const description =
-      'View faction details. When faction_rent is present, table output prints the treasury facility bill, and an explicit 0 prints 0cr/cycle; an omitted faction_rent prints nothing (a non-member, or a faction that owns no facilities — not an error and not zero rent). Per-facility rates are faction facility_owned. When mobile_base is present, table output prints the member snapshot after the rent lines; an omitted key prints nothing. An empty current_system_id prints System: (empty) and the departure system is the Origin line. Explicit 0 ticks and empty endpoints print as zero or empty. mobile_base_commission prints the commission id and archetype while a base is under construction and prints nothing when omitted. The two are mutually exclusive on the server. Escrow is not on this command; use faction get_mobile_base. offset and limit page the member list. members_offset, members_limit, and members_truncated describe that member-list page. members_limit is the page size, not the faction member cap. A full faction rejects joins with faction_full, and that error states the cap. Table output prints the member page (username, role, online, joined, last seen, and player id) when members is present. When members_truncated is true, the next page is offset = members_offset + members_limit, treating an omitted members_offset as 0. members_limit prints as the page size. An omitted pagination field prints nothing. The home-station fuel_bunkers row is the shared station tank. Nothing in the list marks that row, so table output prints each reserve and capacity as sent and does not relabel a row as the station tank. total_fuel_reserve and total_fuel_capacity print next to that table, including an explicit 0, and those totals include that shared tank. If one total is absent, the one that arrived prints and the other stays blank. An omitted total is not 0, and the rows are not added up in its place. When ship_licenses is a non-empty array, table output prints a Ship licenses table in array order: ship name, class id, empire, and acquired time as sent. An omitted or empty array prints nothing. Omission is not an empty table, and a royalty is not computed. When allies or enemies is a non-empty array of objects, table output prints that table. Columns are Name, Tag, ID, Leader, Members, and Owned bases. A column is omitted when no row can print it. An absent or empty array prints nothing. is_ally, is_enemy, and at_war print yes or no when they are booleans, including false. Any other value prints nothing. Ally access is not printed. deny_docking_unpaid_fines prints Deny docking for unpaid fines: yes or no when it is a boolean, including false. An omitted key or any other value prints nothing. Output does not invent a credits total and does not look up fines. JSON, YAML, and compact output stay the raw payload.';
+      'View faction details. When faction_rent is present, table output prints the treasury facility bill, and an explicit 0 prints 0cr/cycle; an omitted faction_rent prints nothing (a non-member, or a faction that owns no facilities — not an error and not zero rent). Per-facility rates are faction facility_owned. When mobile_base is present, table output prints the member snapshot after the rent lines; an omitted key prints nothing. An empty current_system_id prints System: (empty) and the departure system is the Origin line. Explicit 0 ticks and empty endpoints print as zero or empty. mobile_base_commission prints the commission id and archetype while a base is under construction and prints nothing when omitted. The two are mutually exclusive on the server. Escrow is not on this command; use faction get_mobile_base. offset and limit page the member list. members_offset, members_limit, and members_truncated describe that member-list page. members_limit is the page size, not the faction member cap. A full faction rejects joins with faction_full, and that error states the cap. Table output prints the member page (username, role, online, joined, last seen, and player id) when members is present. When members_truncated is true, the next page is offset = members_offset + members_limit, treating an omitted members_offset as 0. members_limit prints as the page size. An omitted pagination field prints nothing. The home-station fuel_bunkers row is the shared station tank. Nothing in the list marks that row, so table output prints each reserve and capacity as sent and does not relabel a row as the station tank. total_fuel_reserve and total_fuel_capacity print next to that table, including an explicit 0, and those totals include that shared tank. If one total is absent, the one that arrived prints and the other stays blank. An omitted total is not 0, and the rows are not added up in its place. When ship_licenses is a non-empty array, table output prints a Ship licenses table in array order: ship name, class id, empire, and acquired time as sent. An omitted or empty array prints nothing. Omission is not an empty table, and a royalty is not computed. When allies or enemies is a non-empty array of objects, table output prints that table. Columns are Name, Tag, ID, Leader, Members, and Owned bases. A column is omitted when no row can print it. An absent or empty array prints nothing. is_ally, is_enemy, and at_war print yes or no when they are booleans, including false. Any other value prints nothing. Ally access is not printed. deny_docking_unpaid_fines prints Deny docking for unpaid fines: yes or no when it is a boolean, including false. An omitted key or any other value prints nothing. Output does not invent a credits total and does not look up fines. JSON, YAML, and compact output stay the raw payload. ' +
+      FACTION_RECRUITMENT_UPKEEP_HELP;
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions.info?.config;
     expect(config?.description).toBe(description);
     expect(config?.description).toContain('faction_rent');
@@ -4170,6 +4205,21 @@ describe('command metadata', () => {
     expect(help).toContain('acquired time as sent');
     expect(help).toContain('Omission is not an empty table');
     expect(help).toContain('a royalty is not computed');
+    expect(description).toContain(FACTION_RECRUITMENT_UPKEEP_HELP);
+    expect(help).toContain('Members can see recruitment_upkeep.');
+    expect(help).toContain('The first 100 active agents need no circuit boards.');
+    expect(help).toContain('circuit_board from main faction storage at operational recruitment offices.');
+    expect(help).toContain('Storage extensions do not count.');
+    expect(help).toContain(
+      'A shortage can pause invitations and joins and can reduce control and outgoing recognition.',
+    );
+    expect(help).toContain(
+      'The client does not check the office, the stock, or the permission, and it does not refuse the call.',
+    );
+    expect(help).toContain('Recruitment upkeep');
+    expect(help).not.toContain('75');
+    expect(help).not.toContain('86400');
+    expect(help).not.toContain('24 hours');
   });
 
   test('faction query_intel help documents unverified readings and live systems', () => {

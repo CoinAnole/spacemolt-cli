@@ -211,6 +211,30 @@ describe('outstanding_fines', () => {
   });
 });
 
+describe('recruitment_suspended', () => {
+  test('names faction info and recruitment_upkeep and does not parse the server message', () => {
+    expect(ERROR_REGISTRY.recruitment_suspended?.retryable).toBe(false);
+    expect(ERROR_REGISTRY.recruitment_suspended?.auth).toBe(false);
+    expect(isRetryableError('recruitment_suspended')).toBe(false);
+    expect(isAuthError('recruitment_suspended')).toBe(false);
+    expect(isKnownErrorCode('recruitment_suspended')).toBe(true);
+    expect(ERROR_CODES).toContain('recruitment_suspended');
+    expect(ERROR_REGISTRY.recruitment_suspended?.commandSuggestions).toBeUndefined();
+    const suggestion = getErrorSuggestion('recruitment_suspended');
+    expect(suggestion).toContain('faction info');
+    expect(suggestion).toContain('recruitment_upkeep');
+    expect(suggestion).toContain('The server message prints as sent');
+    expect(suggestion).toContain('Do not parse a board count or a grace time out of it');
+    expect(suggestion).not.toContain('75');
+    expect(suggestion).not.toContain('86400');
+    expect(suggestion).not.toContain('grace_seconds');
+    expect(getErrorSuggestion('recruitment_suspended', 'faction invite')).toBe(suggestion);
+    expect(getErrorSuggestion('recruitment_suspended', 'faction_join')).toBe(suggestion);
+    expect(getErrorSuggestion('recruitment_suspended', 'faction accept_invite')).toBe(suggestion);
+    expect(getRelatedCommands('recruitment_suspended')).toEqual(['faction_info']);
+  });
+});
+
 describe('station_in_battle', () => {
   test('suggests waiting until the battle ends and does not name details or a retry field', () => {
     expect(ERROR_REGISTRY.station_in_battle?.retryable).toBe(true);

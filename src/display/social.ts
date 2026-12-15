@@ -176,6 +176,29 @@ function emitFactionRelationTable(title: string, value: unknown): void {
   printCompactTable(title, rows, columns, { maxCellWidth: Number.POSITIVE_INFINITY });
 }
 
+function finiteIntegerAsSent(value: unknown): string | undefined {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  return Object.is(value, -0) ? '0' : String(value);
+}
+
+function emitRecruitmentUpkeep(value: unknown): void {
+  if (!isRecord(value)) return;
+  emitLine(`${c.bright}Recruitment upkeep:${c.reset}`);
+  const activeAgents = finiteIntegerAsSent(value.active_agents);
+  if (activeAgents !== undefined) emitLine(`Active agents: ${activeAgents}`);
+  const boardsPerDay = formatFiniteNumberAsSent(value.boards_per_day);
+  if (boardsPerDay !== undefined) emitLine(`Boards per day: ${boardsPerDay}`);
+  const boardsAvailable = finiteIntegerAsSent(value.boards_available);
+  if (boardsAvailable !== undefined) emitLine(`Boards available: ${boardsAvailable}`);
+  const graceSeconds = finiteIntegerAsSent(value.grace_seconds);
+  if (graceSeconds !== undefined) emitLine(`Grace seconds: ${graceSeconds}`);
+  if (typeof value.recruitment_blocked === 'boolean') {
+    emitLine(`Recruitment blocked: ${value.recruitment_blocked ? 'yes' : 'no'}`);
+  }
+  const penaltyPercent = formatFiniteNumberAsSent(value.penalty_percent);
+  if (penaltyPercent !== undefined) emitLine(`Penalty percent: ${penaltyPercent}`);
+}
+
 // Server totals. Do not sum fuel_bunkers, and do not treat a missing side as 0.
 function emitFactionFuelTotals(result: Record<string, unknown>): void {
   const reserve = formatExactGroupedInteger(result.total_fuel_reserve);
@@ -2224,6 +2247,7 @@ export const socialFormatters = [
       if (typeof r.charter === 'string' && r.charter) emitLine(`Charter: ${r.charter}`);
       const denyDocking = formatYesNo(r.deny_docking_unpaid_fines);
       if (denyDocking !== undefined) emitLine(`Deny docking for unpaid fines: ${denyDocking}`);
+      emitRecruitmentUpkeep(r.recruitment_upkeep);
 
       emitFactionRelationFlags(r);
       emitFactionRelationTable('Allies', r.allies);

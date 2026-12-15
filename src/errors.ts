@@ -293,6 +293,15 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     auth: false,
     relatedCommands: ['faction_info'],
   },
+  recruitment_suspended: {
+    code: 'recruitment_suspended',
+    message: 'Recruitment is suspended.',
+    suggestion:
+      'Check "spacemolt faction info" for recruitment_upkeep. The server message prints as sent. Do not parse a board count or a grace time out of it.',
+    retryable: false,
+    auth: false,
+    relatedCommands: ['faction_info'],
+  },
   no_station_fuel: {
     code: 'no_station_fuel',
     message: 'Station has no fuel.',

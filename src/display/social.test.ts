@@ -7902,6 +7902,136 @@ test('faction_info prints the unpaid-fine docking policy from the boolean', () =
   expect(compact).not.toContain('\n');
 });
 
+test('faction_info prints recruitment upkeep after the unpaid-fine docking line', () => {
+  const full = factionInfoWithRent();
+  full.deny_docking_unpaid_fines = false;
+  full.recruitment_upkeep = {
+    active_agents: 0,
+    boards_per_day: 0,
+    boards_available: 0,
+    grace_seconds: 0,
+    recruitment_blocked: false,
+    penalty_percent: -0,
+  };
+  const stdout = renderFactionInfo(full);
+  const lines = [
+    'Recruitment upkeep:',
+    'Active agents: 0',
+    'Boards per day: 0',
+    'Boards available: 0',
+    'Grace seconds: 0',
+    'Recruitment blocked: no',
+    'Penalty percent: 0',
+  ];
+  let cursor = stdout.indexOf('Deny docking for unpaid fines: no');
+  expect(cursor).toBeGreaterThanOrEqual(0);
+  for (const line of lines) {
+    const index = stdout.indexOf(line, cursor);
+    expect(index).toBeGreaterThan(cursor);
+    cursor = index;
+  }
+  expect(cursor).toBeLessThan(stdout.indexOf('=== Faction Facilities ==='));
+  expect(stdout).not.toContain('86400');
+  expect(stdout).not.toContain('24 hours');
+  expect(stdout).not.toContain('Boards per day: 75');
+
+  const sent = factionInfoWithRent();
+  sent.recruitment_upkeep = {
+    active_agents: 300,
+    boards_per_day: 10.5,
+    boards_available: 150,
+    grace_seconds: 100,
+    recruitment_blocked: true,
+    penalty_percent: 12.5,
+  };
+  const sentStdout = renderFactionInfo(sent);
+  expect(sentStdout).toContain('Active agents: 300');
+  expect(sentStdout).toContain('Boards per day: 10.5');
+  expect(sentStdout).not.toContain('Boards per day: 75');
+  expect(sentStdout).toContain('Boards available: 150');
+  expect(sentStdout).toContain('Grace seconds: 100');
+  expect(sentStdout).not.toContain('86400');
+  expect(sentStdout).toContain('Recruitment blocked: yes');
+  expect(sentStdout).toContain('Penalty percent: 12.5');
+
+  const partial = factionInfoWithRent();
+  partial.recruitment_upkeep = { active_agents: 0, boards_per_day: 1.5 };
+  const partialStdout = renderFactionInfo(partial);
+  expect(partialStdout).toContain('Active agents: 0');
+  expect(partialStdout).toContain('Boards per day: 1.5');
+  expect(partialStdout).not.toContain('Boards available');
+  expect(partialStdout).not.toContain('Grace seconds');
+  expect(partialStdout).not.toContain('Recruitment blocked');
+  expect(partialStdout).not.toContain('Penalty percent');
+
+  const omitted = renderFactionInfo(factionInfoWithRent());
+  expect(omitted).not.toContain('Recruitment upkeep');
+  expect(omitted).not.toContain('Active agents');
+  expect(omitted).not.toContain('Boards per day');
+
+  for (const value of [null, 'upkeep', 0, [], true]) {
+    const bad = factionInfoWithRent();
+    bad.recruitment_upkeep = value;
+    const badStdout = renderFactionInfo(bad);
+    expect(badStdout).not.toContain('Recruitment upkeep');
+    expect(badStdout).not.toContain('Active agents');
+    expect(badStdout).not.toContain('Boards per day');
+  }
+
+  const empty = factionInfoWithRent();
+  empty.recruitment_upkeep = {};
+  const emptyStdout = renderFactionInfo(empty);
+  expect(emptyStdout).toContain('Recruitment upkeep:');
+  expect(emptyStdout).not.toContain('Active agents');
+  expect(emptyStdout).not.toContain('Boards per day');
+  expect(emptyStdout).not.toContain('Recruitment blocked');
+
+  const badFields = factionInfoWithRent();
+  badFields.recruitment_upkeep = {
+    active_agents: 1.5,
+    boards_per_day: '10',
+    boards_available: 1n,
+    grace_seconds: Number.POSITIVE_INFINITY,
+    recruitment_blocked: 'false',
+    penalty_percent: Number.NaN,
+  };
+  const badFieldsStdout = renderFactionInfo(badFields);
+  expect(badFieldsStdout).toContain('Recruitment upkeep:');
+  expect(badFieldsStdout).not.toContain('Active agents');
+  expect(badFieldsStdout).not.toContain('Boards per day');
+  expect(badFieldsStdout).not.toContain('Boards available');
+  expect(badFieldsStdout).not.toContain('Grace seconds');
+  expect(badFieldsStdout).not.toContain('Recruitment blocked');
+  expect(badFieldsStdout).not.toContain('Penalty percent');
+  expect(badFieldsStdout).not.toContain('86400');
+
+  const raw = factionInfoWithRent();
+  raw.recruitment_upkeep = {
+    active_agents: 0,
+    boards_per_day: 0,
+    boards_available: 0,
+    grace_seconds: 0,
+    recruitment_blocked: false,
+    penalty_percent: 0,
+  };
+  const json = renderFactionInfo(raw, 'json');
+  expect(json).toContain('"recruitment_upkeep"');
+  expect(json).toContain('"active_agents": 0');
+  expect(json).toContain('"recruitment_blocked": false');
+  expect(json).not.toContain('Recruitment upkeep');
+  expect(json).not.toContain('Active agents');
+  expect(json).not.toContain('Recruitment blocked');
+  const yaml = renderFactionInfo(raw, 'yaml');
+  expect(yaml).toContain('recruitment_upkeep:');
+  expect(yaml).not.toContain('Recruitment upkeep:');
+  expect(yaml).not.toContain('Active agents');
+  const compact = renderStructuredResult('faction_info', raw, { ...options, compact: true }, context).stdout.join('\n');
+  expect(compact).toContain('"recruitment_upkeep"');
+  expect(compact).not.toContain('Recruitment upkeep');
+  expect(compact).not.toContain('Active agents');
+  expect(compact).not.toContain('\n');
+});
+
 test('faction_info prints war Name and Counter name from the sent strings', () => {
   const fixture = factionInfoWithRent();
   fixture.wars = [

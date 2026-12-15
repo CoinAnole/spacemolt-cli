@@ -4172,6 +4172,26 @@ describe('help output branches', () => {
     expect(output).not.toContain('This error may be retryable.');
   });
 
+  test('displayError prints recruitment_suspended as the server sent it', () => {
+    const capture = captureWriter();
+    const message =
+      'Recruitment is suspended until circuit boards are supplied. Grace was 12 seconds and demand was 75 boards.';
+    displayError(
+      'faction join',
+      { code: 'recruitment_suspended', message },
+      { context: displayErrorContext(capture.writer) },
+    );
+    const output = capture.stderr.join('\n');
+    expect(output).toContain(`Error [recruitment_suspended]: ${message}`);
+    expect(output).toContain('faction info');
+    expect(output).toContain('recruitment_upkeep');
+    expect(output).toContain('The server message prints as sent');
+    expect(output).toContain('Do not parse a board count or a grace time out of it');
+    expect(output).not.toContain('This error may be retryable.');
+    expect(output.match(/75/g)?.length).toBe(1);
+    expect(output).not.toContain('86400');
+  });
+
   test('displayError gives faction join own_faction_station a leave-then-retry overlay', () => {
     const capture = captureWriter();
     displayError(
