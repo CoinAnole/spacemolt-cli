@@ -487,7 +487,7 @@ export function validatePayloadAgainstSchema(
     const fieldSchema = schemaFieldForKey(config, key);
     if (!fieldSchema) continue;
 
-    if (fieldSchema.enum && fieldSchema.enum.length > 0) {
+    if (fieldSchema.enum && fieldSchema.enum.length > 0 && !fieldSchema.skipEnumValidation) {
       const values = Array.isArray(value)
         ? value
         : config.arrayFields?.includes(key) && typeof value === 'string'

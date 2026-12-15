@@ -35,6 +35,8 @@ export interface V2Route {
 export interface CommandFieldSchema {
   type?: OpenApiFieldType;
   enum?: string[];
+  /** Help still lists enum values. The client does not refuse other values. */
+  skipEnumValidation?: boolean;
   description?: string;
   positionalIndex?: number;
   minimum?: number;

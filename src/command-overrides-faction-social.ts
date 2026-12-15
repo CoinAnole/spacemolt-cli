@@ -707,10 +707,15 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     positionals: ['index'],
   },
   forum_list: {
-    usage: '[search=.. category=.. author=.. limit=.. page=..]  (list threads)',
+    usage:
+      '[search=.. category=.. author=.. limit=.. page=.. sort_by=newest|hot|most_replies|most_upvotes date_from=YYYY-MM-DD date_to=YYYY-MM-DD faction_tag=.. dev_only=true/false]  (list threads)',
     category: 'Forum',
     apiRoute: 'POST /api/v2/spacemolt_social/forum_list',
     positionals: ['search', 'category', 'author', 'limit', 'page'],
+    schemaExtensions: {
+      category: { skipEnumValidation: true },
+      sort_by: { skipEnumValidation: true },
+    },
   },
   forum_get_thread: {
     usage: '<thread_id> [page=1] [limit=20]  (view thread + paginated replies)',
