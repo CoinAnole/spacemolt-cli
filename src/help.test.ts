@@ -3119,7 +3119,7 @@ describe('help output branches', () => {
     const analyzeDescription =
       "Get actionable trading insights at your current station. Insights only reference stations in systems you have visited. They show no other faction's private orders, no fuel sell orders, and no contraband you cannot trade at that station. Your own faction's Company Store can still appear, the same as on market view. Contraband you can trade at that station is included, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed. Price data refreshes every 5 minutes (gameserver 0.651.1), so an insight can lag the newest trades by up to 5 minutes. Outlier trades are filtered against galaxy-wide prices.";
     const queryDescription =
-      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed.";
+      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed. Trade intel sharing ends at the treaty deadline, including for a faction that joined late. The client does not decide that the clause has expired and does not refuse the call.";
 
     const analyze = captureWriter();
     expect(showCommandHelp('market analyze', analyze.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
@@ -4872,6 +4872,15 @@ describe('help output branches', () => {
     expect(propose?.usage?.indexOf('<clauses>')).toBeLessThan(propose?.usage?.indexOf('target_faction_ids') ?? -1);
     expect(propose?.description).toContain('clauses stay required');
     expect(propose?.description).toContain('every one must sign');
+    expect(propose?.description).toContain('unless the proposal includes independent_accession');
+    expect(propose?.description).toContain(
+      'For mutual intel_sharing, chart_sharing, or trade_intel_sharing, with optional free_text, add independent_accession as a separate clause with no fields',
+    );
+    expect(propose?.description).toContain('The second signature activates the compact for signers');
+    expect(propose?.description).toContain(
+      'Remaining invitees can join immediately by accepting, or decline individually',
+    );
+    expect(propose?.description).toContain('does not read the clauses to decide who must sign');
     expect(propose?.description).toContain('Proposing signs it for your faction');
     expect(propose?.description).toContain('when every party has signed the same version');
     expect(propose?.description).toContain('decline (which ends the proposal)');
@@ -4916,7 +4925,8 @@ describe('help output branches', () => {
     expect(propose?.description).toContain('faction treaty_help lists clause types and fields');
     expect(propose?.description).not.toContain('non_aggression');
     expect(propose?.description).not.toContain('defense_pact');
-    expect(propose?.description).not.toContain('free_text');
+    expect(propose?.description).toContain('optional free_text');
+    expect(propose?.description).not.toContain('clauses are free_text');
     expect(propose?.args).not.toContain('systems');
 
     const amend = COMMANDS.faction_treaty_amend;
@@ -4924,6 +4934,13 @@ describe('help output branches', () => {
     expect(amend?.usage).toContain('[add_faction_ids=JSON]');
     expect(amend?.usage?.indexOf('<treaty_id>')).toBeLessThan(amend?.usage?.indexOf('add_faction_ids') ?? -1);
     expect(amend?.description).toContain('treaty_id stays required');
+    expect(amend?.description).toContain(
+      'To convert a pending mutual mines-only intel proposal with at least two signatures, the proposer sends only treaty_id and a clauses array containing one independent_accession clause',
+    );
+    expect(amend?.description).toContain('preserves terms, signatures, and invitations');
+    expect(amend?.description).toContain('Resolve all compact invitations before a regular amendment');
+    expect(amend?.description).toContain('Changing the terms or adding invitees still opens a normal amendment');
+    expect(amend?.description).toContain('does not check the signature count');
     expect(amend?.description).toContain('Omit clauses to keep the current list, or send the full new list');
     expect(amend?.description).toContain('must be signed by every party');
     expect(amend?.description).toContain('terms in force stay until the last signature');
@@ -4962,6 +4979,11 @@ describe('help output branches', () => {
 
     const accept = COMMANDS.faction_treaty_accept;
     expect(accept?.description).toContain('invitation to join');
+    expect(accept?.description).toContain(
+      'Accepting an independent_accession invitation joins the compact immediately',
+    );
+    expect(accept?.description).toContain('The last signature needed still puts other terms in force');
+    expect(accept?.description).toContain('does not decide that the compact started');
     expect(accept?.description).toContain('proclamation to co-sign');
     expect(accept?.description).toContain('when the last signature puts the terms in force');
     expect(accept?.description).toContain('signing fails if a treasury cannot pay');
@@ -4971,10 +4993,14 @@ describe('help output branches', () => {
     expect(accept?.description).not.toContain('move at once');
 
     const decline = COMMANDS.faction_treaty_decline;
-    expect(decline?.description).toContain('ends the whole proposal');
+    expect(decline?.description).toContain('Declining an independent_accession invitation removes only your faction');
+    expect(decline?.description).toContain(
+      'Other declines end the proposal, including a white peace, or close the amendment without changing the treaty',
+    );
+    expect(decline?.description).toContain('does not decide which kind of invitation it is');
+    expect(decline?.description).toContain('does not refuse the call');
+    expect(decline?.description).not.toContain('ends the whole proposal');
     expect(decline?.description).toContain('white peace');
-    expect(decline?.description).toContain('an invitation');
-    expect(decline?.description).toContain('declined amendment still leaves the treaty as it was');
 
     const treatyHelp = COMMANDS.faction_treaty_help;
     expect(treatyHelp?.description).toBe(
@@ -4983,6 +5009,29 @@ describe('help output branches', () => {
     expect(treatyHelp?.description).not.toContain('chart_sharing');
     expect(treatyHelp?.description).not.toContain('law_code');
     expect(treatyHelp?.description).not.toContain('territorial_access');
+
+    const listed = COMMANDS.faction_treaty_list;
+    expect(listed?.description).toContain('active treaties, invitations, open proposals both ways');
+    expect(listed?.description).toContain('declarations by and against it');
+    expect(listed?.description).toContain('parties and invited as separate blocks');
+    expect(listed?.description).toContain('on an active treaty only members that have joined');
+    expect(listed?.description).toContain(
+      'invited is factions invited by an open amendment or awaiting independent_accession',
+    );
+    expect(listed?.description).toContain('omitted for outsiders or when none remain');
+    expect(listed?.description).not.toContain('invitations table');
+
+    const withdraw = COMMANDS.faction_treaty_withdraw;
+    expect(withdraw?.args).toEqual(['treaty_id']);
+    expect(withdraw?.usage).toBe('<treaty_id> [drop_faction_ids=JSON]');
+    expect(withdraw?.description).toContain(
+      'Pass drop_faction_ids as a JSON array of IDs or tags to withdraw specific unsigned compact invitations',
+    );
+    expect(withdraw?.description).toContain('Signatures stay valid');
+    expect(withdraw?.description).toContain('the first remaining party manages invitations');
+    expect(withdraw?.description).toContain('An unknown string, including a tag, is sent unchanged');
+    expect(withdraw?.description).toContain('Fields inside clauses are not resolved');
+    expect(withdraw?.description).toContain('does not check manage_diplomacy and does not refuse the call');
 
     const revoke = COMMANDS.faction_treaty_revoke;
     expect(revoke?.description).toContain('your faction alone makes');

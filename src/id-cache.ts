@@ -120,6 +120,7 @@ const COMMAND_ID_RESOLVER_RULES: Record<string, Partial<Record<IdKind, string[]>
   faction_treaty_declare: { faction: ['target_faction_id', 'co_signer_ids'] },
   faction_treaty_propose: { faction: ['target_faction_id', 'target_faction_ids'] },
   faction_treaty_public: { faction: ['target_faction_id'] },
+  faction_treaty_withdraw: { faction: ['drop_faction_ids'] },
   sell: { item: ['item_id', 'id'] },
   buy: { item: ['item_id', 'id'] },
   storage_view: { poi: ['station_id'] },

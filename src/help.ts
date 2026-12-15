@@ -1296,12 +1296,12 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction treaty_decline <treaty_id>  Refuse a proposal or amendment
     faction treaty_diff <treaty_id> [from_version=N] [to_version=N] [pending=true/false]  Compare versions or an open amendment
     faction treaty_help                 Clause types and fields
-    faction treaty_list                 Your treaties, proposals, and declarations
+    faction treaty_list                 Your treaties, invitations, proposals, and declarations
     faction treaty_propose <target_faction_id> clauses=JSON  Propose a treaty
     faction treaty_public <target_faction_id>  Another faction's public treaties
     faction treaty_revoke <treaty_id>   End a solo grant, embargo, or proclamation; a shared one drops your name
     faction treaty_view <treaty_id>     One treaty
-    faction treaty_withdraw <treaty_id>  Withdraw a proposal or amendment you sent
+    faction treaty_withdraw <treaty_id> [drop_faction_ids=JSON]  Withdraw a proposal or amendment you sent
     faction create_role <name> <priority> [permissions=..]  Custom role
     faction edit_role <role_id> [name=.. permissions=..]  Edit role
     faction delete_role <role_id>      Delete custom role

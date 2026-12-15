@@ -1298,6 +1298,7 @@ describe('id cache', () => {
       ['faction_treaty_propose', 'target_faction_ids', 'target_faction_ids', 'faction'],
       ['faction_treaty_amend', 'add_faction_ids', 'add_faction_ids', 'faction'],
       ['faction_treaty_counter', 'drop_faction_ids', 'drop_faction_ids', 'faction'],
+      ['faction_treaty_withdraw', 'drop_faction_ids', 'drop_faction_ids', 'faction'],
       ['faction_treaty_declare', 'co_signer_ids', 'co_signer_ids', 'faction'],
       ['battle_target', 'target_id', 'id', 'player'],
       ['treat_personnel', 'target', 'id', 'player'],
@@ -1333,6 +1334,9 @@ describe('id cache', () => {
     expect(idKindForCommandField('faction_treaty_declare', 'recipients')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_amend', 'clauses')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_counter', 'clauses')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_withdraw', 'clauses')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_withdraw', 'grantor')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_withdraw', 'recipients')).toBeUndefined();
     expect(commandResolverFields('faction_treaty_public')?.faction).toEqual(['target_faction_id']);
   });
 

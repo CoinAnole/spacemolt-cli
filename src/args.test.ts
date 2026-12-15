@@ -2258,6 +2258,18 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     ]);
     expect(countered.payload.treaty_id).toBe('treaty-1');
     expect(convertInternalPayloadTypes(countered.payload, 'faction_treaty_counter').drop_faction_ids).toEqual(['BETA']);
+
+    const withdrawn = parseInternalOk([
+      'faction_treaty_withdraw',
+      'treaty-1',
+      'drop_faction_ids=["BETA","unknown-tag"]',
+    ]);
+    expect(withdrawn.payload.treaty_id).toBe('treaty-1');
+    expect(withdrawn.payload.clauses).toBeUndefined();
+    expect(convertInternalPayloadTypes(withdrawn.payload, 'faction_treaty_withdraw').drop_faction_ids).toEqual([
+      'BETA',
+      'unknown-tag',
+    ]);
   });
 
   test('faction_create_role with permissions', () => {

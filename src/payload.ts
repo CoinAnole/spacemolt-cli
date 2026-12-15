@@ -182,6 +182,7 @@ const TREATY_FACTION_ID_ARRAY_FIELDS: Record<string, readonly string[]> = {
   faction_treaty_counter: ['drop_faction_ids'],
   faction_treaty_declare: ['co_signer_ids'],
   faction_treaty_propose: ['target_faction_ids'],
+  faction_treaty_withdraw: ['drop_faction_ids'],
 };
 
 function isTreatyFactionIdArrayField(command: string, field: string): boolean {

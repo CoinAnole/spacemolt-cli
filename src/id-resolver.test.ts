@@ -1636,6 +1636,29 @@ describe('cached ID payload resolver', () => {
       },
     });
 
+    const withdrawClauses = [{ type: 'independent_accession', grantor: 'SMC', recipients: ['BETA'] }];
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_withdraw',
+        {
+          treaty_id: 'treaty-1',
+          drop_faction_ids: '["SMC","nope",""]',
+          clauses: withdrawClauses,
+        },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: {
+        treaty_id: 'treaty-1',
+        drop_faction_ids: ['faction-smc', 'nope', ''],
+        clauses: withdrawClauses,
+      },
+    });
+    expect(withdrawClauses[0]?.grantor).toBe('SMC');
+    expect(withdrawClauses[0]?.recipients).toEqual(['BETA']);
+
     expect(
       prepareInternalPayload(
         'faction_treaty_declare',
