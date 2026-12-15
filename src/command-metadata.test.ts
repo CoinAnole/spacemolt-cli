@@ -864,6 +864,16 @@ describe('command metadata', () => {
     expect(config?.usage).toContain('repeater_id from get_nearby');
     expect(config?.description).toContain('A repeater_id from get_nearby is also accepted.');
     expect(config?.description).toContain('That target no longer returns invalid_target.');
+    expect(config?.description).toContain(
+      'repeater_id is the attack target id. The same hull keeps that id when it moves.',
+    );
+    expect(config?.description).toContain('The client prints the sent id and forgets it when the row leaves the list.');
+    expect(config?.description?.indexOf('same hull keeps that id') ?? -1).toBeLessThan(
+      config?.description?.indexOf('The repeaters array is repeaters') ?? -1,
+    );
+    expect(config?.description?.indexOf('omitted when none are here.') ?? -1).toBeLessThan(
+      config?.description?.indexOf('forgets it when the row leaves the list') ?? -1,
+    );
     expect(config?.description).toContain('Pass mode=cargo with a player target');
     expect(config?.description).toContain('The cargo-scan contest also subtracts cargo shielding.');
     expect(config?.description).toContain('The client does not compute it.');
@@ -889,6 +899,10 @@ describe('command metadata', () => {
     expect(config?.schema?.id?.description).toContain(
       'A repeater_id from get_nearby is also accepted. That target no longer returns invalid_target.',
     );
+    expect(config?.schema?.id?.description).toContain(
+      'repeater_id is the attack target id. The same hull keeps that id when it moves.',
+    );
+    expect(config?.schema?.id?.description).not.toContain('forgets it when the row leaves the list');
     expect(config?.schema?.id?.description).not.toBe(generatedId);
     expect(config?.schema?.mode?.description).toContain('a player undocked at your POI');
     expect(config?.schema?.mode?.description).not.toMatch(/repeater/i);
@@ -1814,6 +1828,7 @@ describe('command metadata', () => {
     const config = BUNDLED_COMMAND_REGISTRY.commands.attack;
     expect(config?.usage).toMatch(/player.*pirate.*empire NPC.*wildlife.*intact prize.*station/i);
     expect(config?.usage).toContain('claim beacon');
+    expect(config?.usage).toContain('repeater_id from get_nearby');
     expect(config?.description).toContain('the battle at that POI');
     expect(config?.description).toContain('Only ships at that POI can attack into it');
     expect(config?.description).toContain("Arriving at the battle's POI joins you at once");
@@ -1899,6 +1914,12 @@ describe('command metadata', () => {
       expect(text).toContain('own_faction_beacon');
       expect(text).toContain('target_type=claim_beacon');
       expect(text).toContain('prints that target_type as sent');
+      expect(text).toContain('A repeater_id from get_nearby is the attack target.');
+      expect(text).toContain('The id is sent as given.');
+      expect(text).toContain('target_type=repeater');
+      expect(text).toContain('The client does not keep a target allowlist.');
+      expect(text).not.toContain('goal');
+      expect(text).not.toContain('objective');
       expect(text).toContain('kind stays station');
       expect(text).toContain('player_id is the beacon id');
       expect(text).toContain('Loot recovers some of the crafting materials after destruction');
@@ -2311,6 +2332,14 @@ describe('command metadata', () => {
     expect(nearby?.description).toContain('every unit in the system turns on that pilot');
     expect(nearby?.description).toContain('Monoliths at the Threshold');
     expect(nearby?.description).toContain('seam glass or Repeater parts');
+    expect(nearby?.description).toContain(
+      'repeater_id is the attack target id. The same hull keeps that id when it moves. The client prints the sent id and forgets it when the row leaves the list.',
+    );
+    expect(nearby?.description).not.toContain('goal');
+    expect(nearby?.description).not.toContain('objective');
+    expect(nearby?.description?.indexOf('same hull keeps that id') ?? -1).toBeLessThan(
+      nearby?.description?.indexOf('mines at the place where they sit') ?? -1,
+    );
     expect(nearby?.description).toContain('total_players');
     expect(nearby?.description).toContain('every other player at this POI you can see, listed or not');
     expect(nearby?.description).toContain('nearby holds at most 50');
@@ -2333,6 +2362,8 @@ describe('command metadata', () => {
     expect(help).toContain('primary_color');
     expect(help).toContain('secondary_color');
     expect(help).toContain('seam glass or Repeater parts');
+    expect(help).toContain('repeater_id is the attack target id. The same hull keeps that id when it moves.');
+    expect(help).toContain('forgets it when the row leaves the list');
     expect(help).toContain('total_players');
     expect(help).toContain('every other player at this POI you can see, listed or not');
     expect(help).toContain('nearby holds at most 50');
@@ -10584,7 +10615,7 @@ describe('command metadata', () => {
     const factionSensed =
       'When signature_detected is true, table output prints "Cloaked signature sensed, not identified (10 power below detection)." That is a cloaked ship or creature the scan sensed and did not identify. false and an omitted field print nothing.';
     const scan =
-      "Run a long-range sensor scan from your faction's sensor facility coverage. For a station, pass its station base ID or station POI ID. Also lists leviathans at that POI when any are there. aggressive means that stage attacks ships at the POI and does not join a fight already in progress. The id is the creature_id for hunt while you are at its POI. The repeaters array is repeaters at the POI and is omitted when none are here. A hidden POI your faction has not charted returns poi_not_found, the same as an unknown id. Chart it with survey_system, by arriving, or through faction intel. " +
+      "Run a long-range sensor scan from your faction's sensor facility coverage. For a station, pass its station base ID or station POI ID. Also lists leviathans at that POI when any are there. aggressive means that stage attacks ships at the POI and does not join a fight already in progress. The id is the creature_id for hunt while you are at its POI. The repeaters array is repeaters at the POI and is omitted when none are here. repeater_id is the attack target id. The same hull keeps that id when it moves. The client prints the sent id and forgets it when the row leaves the list. A hidden POI your faction has not charted returns poi_not_found, the same as an unknown id. Chart it with survey_system, by arriving, or through faction intel. " +
       factionSensed;
     const status =
       'Inspect player, ship, current system, current POI, dock state, cargo/fuel, and nearby players. ' +
@@ -10610,6 +10641,12 @@ describe('command metadata', () => {
     expect(COMMANDS.travel?.description).not.toContain('star_sightings');
     expect(COMMANDS.jump?.description).not.toContain('star_sightings');
     expect(COMMANDS.faction_scan_poi?.description).toBe(scan);
+    expect(scan).toContain(
+      'repeater_id is the attack target id. The same hull keeps that id when it moves. The client prints the sent id and forgets it when the row leaves the list.',
+    );
+    expect(scan).not.toContain('goal');
+    expect(scan).not.toContain('objective');
+    expect(scan).not.toContain('stance');
     expect(COMMANDS.faction_scan_poi?.description).toContain(factionSensed);
     expect(scan).toContain('poi_not_found');
     expect(scan).toContain('survey_system');

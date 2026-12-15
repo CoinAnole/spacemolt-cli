@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `get_nearby`, `scan`, and `faction scan_poi` say `repeater_id` is the attack target id. The same hull keeps that id when it moves. The client prints the sent id and forgets it when the row leaves the list. `attack` says a `repeater_id` from `get_nearby` is the attack target, the id is sent as given, and a sent `target_type` of `repeater` prints as sent. The client does not keep a target allowlist and does not refuse the call. The attack formatter is unchanged. Mining, every unit in the system, seam glass, Repeater parts, and Monoliths stay where they are. Help does not add a goal, stance, or objective (gameserver 0.796.0).
+
 - `wreck list` help says player and pirate wrecks last until salvaged. Repeater wrecks contain only cargo and can disappear sooner. Help does not name a duration. `expire_tick` and `expires_at` stay the leviathan carcass lifetime already documented. The table is unchanged: same columns, no wreck-kind column, no dropped modules, and no filtered rows. Jettison, carrion, and hidden-POI sentences stay (gameserver 0.796.0).
 
 - `wreck scrap` and `wreck tow` say you cannot scrap a Repeater wreck, and you cannot tow one. Use `wreck loot` for their cargo. That sentence is on the curated `wreck scrap` description, the longer `wreck scrap` help, and both `wreck tow` texts. The client does not detect a Repeater wreck, does not read `type`, and does not refuse the call. The server message prints as sent. Help does not name an error code. `wreck sell`, `wreck release`, and `wreck loot` are unchanged (gameserver 0.796.0).
