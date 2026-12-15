@@ -40,6 +40,18 @@ export function claimLawListLines(label: string, value: unknown): string[] | und
     if (fine !== undefined) parts.push(`Fine: ${fine}`);
     const effective = nonBlank(law.effective_at);
     if (effective !== undefined) parts.push(`Effective: ${effective}`);
+    if (law.all_wild === true) parts.push('All wild: yes');
+    for (const [partLabel, key] of [
+      ['Cargo', 'cargo'],
+      ['Fitted', 'fitted'],
+      ['Species', 'species'],
+      ['Brands', 'brands'],
+    ] as const) {
+      const items = nonBlankStrings(law[key]);
+      if (items) parts.push(`${partLabel}: ${items.join(', ')}`);
+    }
+    const maxGuns = finiteIntegerText(law.max_guns);
+    if (maxGuns !== undefined) parts.push(`Max guns: ${maxGuns}`);
     lines.push(parts.length > 0 ? `  - ${parts.join(', ')}` : '  -');
   }
   return lines;
@@ -73,6 +85,7 @@ function emitClaim(claim: Record<string, unknown>, indent: string): void {
   emitRight(body, claim);
   emitLawList(body, 'Laws', claim.laws);
   emitLawList(body, 'Scheduled', claim.scheduled);
+  emitLawList(body, 'Licenses', claim.licenses);
   const exemptions = nonBlankStrings(claim.exemptions);
   if (exemptions) emitLine(`${body}Exemptions: ${exemptions.join(', ')}`);
   emitEnforcement(body, claim.enforcement);
@@ -114,10 +127,19 @@ export function emitRouteStepLocalLaws(route: unknown): boolean {
   return true;
 }
 
+/** Sent string, including none. A blank or non-string prints nothing. */
+export function emitLocalLawsEtag(value: unknown, options?: { leadingNewline?: boolean }): boolean {
+  if (typeof value !== 'string' || value.trim() === '') return false;
+  const line = `Local laws etag: ${value}`;
+  emitLine(options?.leadingNewline ? `\n${line}` : line);
+  return true;
+}
+
 function formatGetLocalLaws(result: Record<string, unknown>): boolean {
   const systemId = nonBlank(result.system_id);
   if (systemId !== undefined) emitLine(`System: ${systemId}`);
-  emitLocalLawsBlock(result.claims, { leadingNewline: systemId !== undefined });
+  const printedEtag = emitLocalLawsEtag(result.local_laws_etag);
+  emitLocalLawsBlock(result.claims, { leadingNewline: systemId !== undefined || printedEtag });
   return true;
 }
 

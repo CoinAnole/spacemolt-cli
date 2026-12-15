@@ -312,4 +312,217 @@ describe('local laws', () => {
     expect(omitted).not.toContain('Local laws');
     expect(stdoutOf('find_route', routeFixture([]))).not.toContain('Local laws');
   });
+
+  test('claim lines add wild, cargo, fitted, species, brands, and max guns when sent', () => {
+    const stdout = stdoutOf('get_local_laws', {
+      system_id: 'sol',
+      claims: [
+        {
+          faction_tag: 'HAUL',
+          right: '',
+          laws: [
+            {
+              type: 'hunting',
+              fine: 10,
+              effective_at: '2026-12-14T10:00:00Z',
+              all_wild: true,
+              species: ['  glintfin  ', ''],
+              cargo: [],
+              fitted: 'mine_launcher_i',
+              brands: [' ', 'fac_ranch'],
+              max_guns: 1.5,
+            },
+            { type: 'fleet_passage', max_guns: 0, all_wild: false },
+            {
+              type: 'contraband',
+              cargo: ['standard_mines', '  sealed  '],
+              fitted: ['mine_launcher_i', '   '],
+            },
+            { fine: 4, max_guns: -0 },
+            null,
+            'skip',
+          ],
+          scheduled: [{ type: 'entry' }],
+          licenses: [
+            null,
+            { type: 'hunting', species: ['glintfin'], all_wild: false },
+            { type: 'livestock', brands: ['fac_a', 'fac_b'] },
+            { type: 'entry', cargo: ['ore'] },
+            { type: '   ' },
+          ],
+          exemptions: ['fleet_passage'],
+        },
+      ],
+    });
+    const lines = [
+      '    Right:',
+      '    Laws:',
+      '      - Type: hunting, Fine: 10, Effective: 2026-12-14T10:00:00Z, All wild: yes, Species:   glintfin  , Brands: fac_ranch',
+      '      - Type: fleet_passage, Max guns: 0',
+      '      - Type: contraband, Cargo: standard_mines,   sealed  , Fitted: mine_launcher_i',
+      '      - Fine: 4, Max guns: 0',
+      '    Scheduled:',
+      '      - Type: entry',
+      '    Licenses:',
+      '      - Type: hunting, Species: glintfin',
+      '      - Type: livestock, Brands: fac_a, fac_b',
+      '      - Type: entry, Cargo: ore',
+      '      -',
+      '    Exemptions: fleet_passage',
+    ];
+    let cursor = -1;
+    for (const line of lines) {
+      const at = stdout.indexOf(line, cursor + 1);
+      expect(at).toBeGreaterThan(cursor);
+      cursor = at;
+    }
+    expect(stdout).not.toContain('All wild: no');
+    expect(stdout).not.toContain('All wild: false');
+    expect(stdout).not.toContain('Max guns: 1.5');
+    expect(stdout).not.toContain('skip');
+    expect(stdout).not.toContain('Right: entry');
+    expect(stdout).not.toContain('Glintfin');
+    expect(stdout.split('All wild: yes')).toHaveLength(2);
+    expect(stdout.indexOf('Laws:')).toBeLessThan(stdout.indexOf('Scheduled:'));
+    expect(stdout.indexOf('Scheduled:')).toBeLessThan(stdout.indexOf('Licenses:'));
+    expect(stdout.indexOf('Licenses:')).toBeLessThan(stdout.indexOf('Exemptions:'));
+
+    const noLicense = stdoutOf('get_local_laws', {
+      system_id: 'sol',
+      claims: [{ faction_tag: 'HAUL', right: 'entry', laws: [{ type: 'murder' }], scheduled: [] }],
+    });
+    expect(noLicense).toContain('Type: murder');
+    expect(noLicense).not.toContain('Licenses:');
+    for (const licenses of [[], [null, 'nope'], 'entry']) {
+      const next = stdoutOf('get_local_laws', {
+        system_id: 'sol',
+        claims: [{ faction_tag: 'HAUL', right: '', laws: [{ type: 'murder' }], scheduled: [], licenses }],
+      });
+      expect(next).not.toContain('Licenses:');
+      expect(next).toContain('Type: murder');
+    }
+  });
+
+  test('get_local_laws prints local laws etag after System and before the laws block', () => {
+    const stdout = stdoutOf('get_local_laws', {
+      system_id: 'sol',
+      local_laws_etag: '  none  ',
+      claims: [haulClaim],
+    });
+    expect(stdout.indexOf('System: sol')).toBeLessThan(stdout.indexOf('Local laws etag:   none  '));
+    expect(stdout.indexOf('Local laws etag:   none  ')).toBeLessThan(stdout.indexOf('Local laws:'));
+    expect(stdout).not.toContain('unclaimed');
+
+    const empty = stdoutOf('get_local_laws', { system_id: 'sol', local_laws_etag: 'none', claims: [] });
+    expect(empty).toBe('System: sol\nLocal laws etag: none');
+    expect(empty).not.toContain('unclaimed');
+
+    expect(stdoutOf('get_local_laws', { local_laws_etag: 'abc' })).toBe('Local laws etag: abc');
+
+    for (const localLawsEtag of ['', '   ', 1, null, false, { etag: 'abc' }]) {
+      expect(stdoutOf('get_local_laws', { system_id: 'sol', claims: [], local_laws_etag: localLawsEtag })).toBe(
+        'System: sol',
+      );
+    }
+    expect(stdoutOf('get_local_laws', { system_id: 'sol', claims: [] })).toBe('System: sol');
+
+    const payload = {
+      system_id: 'sol',
+      local_laws_etag: 'none',
+      claims: [{ faction_tag: 'HAUL', right: 'entry', laws: [], scheduled: [], licenses: [{ type: 'hunting' }] }],
+    };
+    const json = stdoutOf('get_local_laws', payload, { format: 'json' });
+    expect(json).toContain('"local_laws_etag": "none"');
+    expect(json).toContain('"licenses"');
+    expect(json).not.toContain('Local laws etag:');
+    expect(json).not.toContain('Licenses:');
+    const yaml = stdoutOf('get_local_laws', payload, { format: 'yaml' });
+    expect(yaml).toContain('local_laws_etag:');
+    expect(yaml).not.toContain('Local laws etag:');
+    const compact = stdoutOf('get_local_laws', payload, { compact: true });
+    expect(compact).toContain('"local_laws_etag":"none"');
+    expect(compact).not.toContain('Local laws etag:');
+  });
+
+  test('get_system prints local laws etag after Claims and before Local laws', () => {
+    const stdout = stdoutOf(
+      'get_system',
+      systemFixture(
+        { local_laws_etag: 'etag-1', local_laws: [haulClaim] },
+        { claims: [{ faction_name: 'Red Nebula', faction_tag: 'RNC', faction_id: 'fac_z', control: 40 }] },
+      ),
+    );
+    expect(stdout.indexOf('Claims:')).toBeLessThan(stdout.indexOf('Local laws etag: etag-1'));
+    expect(stdout.indexOf('Local laws etag: etag-1')).toBeLessThan(stdout.indexOf('Local laws:'));
+    expect(stdout.indexOf('Local laws:')).toBeLessThan(stdout.indexOf('Points of Interest:'));
+    expect(stdout).not.toContain('unclaimed');
+
+    const omittedLaws = stdoutOf(
+      'get_system',
+      systemFixture({ local_laws_etag: 'none' }, { claims: [{ faction_tag: 'RNC', faction_id: 'fac_z', control: 1 }] }),
+    );
+    expect(omittedLaws.indexOf('Claims:')).toBeLessThan(omittedLaws.indexOf('Local laws etag: none'));
+    expect(omittedLaws.indexOf('Local laws etag: none')).toBeLessThan(omittedLaws.indexOf('Points of Interest:'));
+    expect(omittedLaws).not.toContain('Local laws:');
+    expect(omittedLaws).not.toContain('unclaimed');
+
+    const noClaims = stdoutOf('get_system', systemFixture({ local_laws_etag: 'hash' }));
+    expect(noClaims).not.toContain('Claims:');
+    expect(noClaims.indexOf('Local laws etag: hash')).toBeLessThan(noClaims.indexOf('Points of Interest:'));
+
+    const nested = systemFixture({}, { local_laws_etag: 'nested' });
+    expect(stdoutOf('get_system', nested)).not.toContain('Local laws etag');
+
+    for (const localLawsEtag of ['', '  ', 0, null]) {
+      const fixture = systemFixture({ local_laws_etag: localLawsEtag });
+      const next = stdoutOf('get_system', fixture);
+      expect(next).not.toContain('Local laws etag');
+      expect(next).toContain('Points of Interest:');
+    }
+    expect(stdoutOf('get_system', systemFixture())).not.toContain('Local laws etag');
+  });
+
+  test('find_route prints claim law details and does not print an etag line', () => {
+    const stdout = stdoutOf(
+      'find_route',
+      routeFixture(
+        [
+          {
+            system_id: 'sol',
+            name: 'Sol',
+            jumps: 0,
+            local_laws_etag: 'step-etag',
+            local_laws: [
+              {
+                faction_tag: 'HAUL',
+                right: 'entry',
+                laws: [
+                  {
+                    type: 'contraband',
+                    cargo: ['standard_mines'],
+                    fitted: ['mine_launcher_i'],
+                    max_guns: 2,
+                  },
+                ],
+                scheduled: [],
+                licenses: [{ type: 'hunting', all_wild: true }],
+              },
+            ],
+          },
+        ],
+        { local_laws_etag: 'route-etag' },
+      ),
+    );
+    const route = between(stdout, '=== Route ===', 'Local laws:');
+    expect(route).not.toContain('Etag');
+    expect(route).not.toContain('Laws');
+    expect(stdout).toContain('Cargo: standard_mines');
+    expect(stdout).toContain('Fitted: mine_launcher_i');
+    expect(stdout).toContain('Max guns: 2');
+    expect(stdout).toContain('Licenses:');
+    expect(stdout).toContain('All wild: yes');
+    expect(stdout).not.toContain('Local laws etag');
+    expect(stdout).not.toContain('step-etag');
+    expect(stdout).not.toContain('route-etag');
+  });
 });

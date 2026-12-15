@@ -799,3 +799,35 @@ test('treaty clauses print right, laws, and law_schedule and skip empty values',
   expect(json).not.toContain('Laws:');
   expect(json).not.toContain('Type:');
 });
+
+test('treaty laws and law_schedule use the same ClaimLaw detail line', () => {
+  const stdout = render('faction_treaty_view', {
+    treaty: {
+      id: 'treaty_1',
+      clauses: [
+        {
+          type: 'law_code',
+          laws: [
+            {
+              type: 'hunting',
+              fine: 10,
+              effective_at: '2026-12-14T10:00:00Z',
+              all_wild: true,
+              species: ['glintfin'],
+            },
+            { type: 'fleet_passage', max_guns: 0, cargo: ['  ', 'standard_mines'], fitted: [], brands: 'fac' },
+          ],
+          law_schedule: [{ type: 'livestock', brands: ['fac_a', 'fac_b'], all_wild: false }],
+        },
+      ],
+    },
+  });
+  expect(stdout).toContain(
+    'Type: hunting, Fine: 10, Effective: 2026-12-14T10:00:00Z, All wild: yes, Species: glintfin',
+  );
+  expect(stdout).toContain('Type: fleet_passage, Cargo: standard_mines, Max guns: 0');
+  expect(stdout).not.toContain('Fitted:');
+  expect(stdout).not.toContain('All wild: false');
+  expect(stdout).toContain('Type: livestock, Brands: fac_a, fac_b');
+  expect(stdout.indexOf('laws:')).toBeLessThan(stdout.indexOf('law_schedule:'));
+});

@@ -2738,7 +2738,7 @@ describe('command metadata', () => {
     const description =
       'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three. ' +
       FACTION_CLAIM_CONTROL_HELP +
-      " The Battles list excludes attacks on lone, undefended claim beacons. The client prints active_battle as sent. It does not drop a battle the server sent, and it does not invent a battle id. Pilots at the POI can see the fight and join it. local_laws shows each claimant's rules and your own rights. An unclaimed system omits the key.";
+      " The Battles list excludes attacks on lone, undefended claim beacons. The client prints active_battle as sent. It does not drop a battle the server sent, and it does not invent a battle id. Pilots at the POI can see the fight and join it. local_laws shows each claimant's rules and your own rights. An unclaimed system omits the key. police_level measures empire security. Factions can patrol a claimed system and enforce their own laws. The printed number stays the sent police_level. The client does not add faction patrols into it. Compare local_laws_etag across visits. Control scores and enforcement reports can change without changing the etag. The value none means no active claim.";
     expect(COMMANDS.get_system?.description).toBe(description);
     expect(description).toContain('control score from 0 to 100');
     expect(description).toContain('The strongest rival claim reduces that score.');
@@ -2790,6 +2790,15 @@ describe('command metadata', () => {
     expect(help).not.toContain('score is filtered');
     expect(help).toContain("local_laws shows each claimant's rules and your own rights.");
     expect(help).toContain('An unclaimed system omits the key.');
+    expect(help).toContain('police_level measures empire security.');
+    expect(help).toContain('Factions can patrol a claimed system and enforce their own laws.');
+    expect(help).toContain('The printed number stays the sent police_level.');
+    expect(help).toContain('The client does not add faction patrols into it.');
+    expect(help).toContain('Compare local_laws_etag across visits.');
+    expect(help).toContain('Control scores and enforcement reports can change without changing the etag.');
+    expect(help).toContain('The value none means no active claim.');
+    expect(help).not.toContain('24-hour');
+    expect(help).not.toContain('lower gun');
     expect(help).not.toContain('earns no points');
     expect(help).not.toContain('visiting fleet');
     expect(help).not.toContain('law credit');
@@ -2817,6 +2826,12 @@ describe('command metadata', () => {
     expect(description).toContain('Killing still requires murder authority.');
     expect(description).toContain('Only your own faction includes enforcement.');
     expect(description).toContain('The client does not check the chart and does not refuse the call.');
+    expect(description).toContain('Check licenses for specific cargo, fitted modules, wild species, and ranch brands.');
+    expect(description).toContain('exemptions may include fleet_passage, which waives the fleet gun limit only.');
+    expect(description).toContain('Compare local_laws_etag with the last visit.');
+    expect(description).toContain('The value none means no active faction claim.');
+    expect(description).not.toContain('24-hour');
+    expect(description).not.toContain('lower gun');
     expect(description).not.toContain('`');
     expect(description).not.toContain('earns no points');
     expect(description).not.toContain('visiting fleet');
@@ -2828,6 +2843,10 @@ describe('command metadata', () => {
     const help = captureHelp('get_local_laws');
     expect(help).toContain('Omit system_id for the current system');
     expect(help).toContain('does not check the chart and does not refuse the call');
+    expect(help).toContain('Check licenses for specific cargo, fitted modules, wild species, and ranch brands.');
+    expect(help).toContain('fleet_passage, which waives the fleet gun limit only');
+    expect(help).toContain('Compare local_laws_etag with the last visit.');
+    expect(help).toContain('The value none means no active faction claim.');
     expect(help).toContain('See also:');
     expect(help).toContain('get_system, find_route');
     expect(help).not.toContain('`');
@@ -2839,6 +2858,11 @@ describe('command metadata', () => {
     expect(COMMANDS.search_systems?.description).not.toContain('local_laws');
     expect(COMMANDS.get_map?.description).not.toContain('law credit');
     expect(COMMANDS.search_systems?.description).not.toContain('visiting fleet');
+    expect(COMMANDS.find_route?.description).not.toContain('local_laws_etag');
+    expect(COMMANDS.get_map?.description).not.toContain('local_laws_etag');
+    expect(COMMANDS.search_systems?.description).not.toContain('local_laws_etag');
+    expect(COMMANDS.get_map?.description).not.toContain('police_level');
+    expect(COMMANDS.search_systems?.description).not.toContain('empire security');
   });
 
   test('get_system_agents help is deprecated and Discover-with lists name get_nearby then get_system', () => {
