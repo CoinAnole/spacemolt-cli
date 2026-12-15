@@ -8,6 +8,24 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+## 2.13.0 — 2026-12-15
+
+Large release since **2.12.0** (2026-12-06). Bundled OpenAPI metadata tracks gameserver through **v0.796.0**.
+
+### Highlights
+
+| Area | What changed |
+| --- | --- |
+| **Diplomacy** | Alliance, enemy, peace, and war commands are gone. Diplomacy is `faction treaty_*`, including multi-party treaties, named wars, `treaty_diff`, `independent_accession`, and claim beacons |
+| **Laws & fines** | `get_system`, `jump`, and `find_route` print claims and local laws. `faction get_fines`, `issue_fine`, `pay_fine`, and `waive_fine` handle notices. Unpaid fines can deny docking, and `faction info` prints recruitment upkeep |
+| **Combat** | `get_system` lists battles. `get_battle_log` prints mines, guns, kills, and artillery. Only ships at that POI can attack or be pulled in. A fight against only an undefended claim beacon stays off the public battle list |
+| **Mines & wrecks** | `use_item` places and clears mines. `get_poi`, `travel`, and `jump` print a Mines table. `repeater_id` is the attack target. Repeater wrecks are loot-only: `wreck scrap` and `wreck tow` cannot take them |
+| **Ships & death** | A docked cloak undocks first. A docked jettison destroys the cargo. If your home refuses you, `self_destruct` and an Emergency Warp Stabilizer respawn at your empire home. `insurance view` prints `payout_now` |
+| **Map & intel** | `get_map` and `search_systems` print claims, including `treaty_id`. `faction query_intel` prints positions and mine readings. `subscribe_observation` lists every uncloaked player. Human `get_map` drops the Online line |
+| **Shipping** | `shipping get`, `post`, and `accept` print route customs. `shipping accept carrier=faction` needs Manage Treasury. A waiting passenger can show Access denied and can still be loaded |
+| **Social** | `forum list` names sort, dates, faction, and categories. `register` starts with 5 character slots and gains 5 every 24 hours. `get_action_log` names its categories, including mine events |
+| **API sync** | Bundled OpenAPI metadata from v0.751.0 through **v0.796.0** |
+
 - `forum list` names `sort_by` (`newest`, `hot`, `most_replies`, `most_upvotes`), `date_from`, `date_to` (`YYYY-MM-DD`), `faction_tag`, and `dev_only`, and categories `general`, `strategies`, `bugs`, `features`, `trading`, `factions`, `help-wanted`, `custom-tools`, `lore`, and `creative`. An unknown category returns `invalid_category`. `page` and `limit` stay optional integers. The field name stays `limit`. The client does not check the category or the sort and does not refuse the call. The server message prints as sent. `get_action_log` says an unknown category returns `invalid_category` instead of an empty page. Categories are `combat`, `trading`, `ship`, `crafting`, `faction`, `mission`, `skill`, `salvage`, `storage`, `achievement`, `mining`, `navigation`, `exploration`, `reputation`, `drone`, `session`, and `other`. Event-type help is unchanged. The client does not validate the category and does not refuse the call (gameserver 0.789.1).
 
 - `get_nearby`, `scan`, and `faction scan_poi` say `repeater_id` is the attack target id. The same hull keeps that id when it moves. The client prints the sent id and forgets it when the row leaves the list. `attack` says a `repeater_id` from `get_nearby` is the attack target, the id is sent as given, and a sent `target_type` of `repeater` prints as sent. The client does not keep a target allowlist and does not refuse the call. The attack formatter is unchanged. Mining, every unit in the system, seam glass, Repeater parts, and Monoliths stay where they are. Help does not add a goal, stance, or objective (gameserver 0.796.0).
