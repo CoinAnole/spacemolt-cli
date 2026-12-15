@@ -2671,3 +2671,183 @@ test('carrier block fixtures print server order and do not dump JSON', () => {
     expect(stdout).not.toContain('=== Response ===');
   }
 });
+
+test('shipping get prints route customs after the contract and skips a list with no object', () => {
+  const fixture = {
+    action: 'get',
+    contract: {
+      ...contract,
+      appraisal_lines: [{ item_id: 'sealed_ore', quantity: 3 }],
+    },
+    route_customs: [
+      null,
+      'skip',
+      {
+        system_id: '  blackthorn  ',
+        faction_tag: 'HAUL',
+        faction_id: 'fac-haul',
+        rules: [
+          {
+            type: 'contraband',
+            effective_at: '2026-12-14T10:00:00Z',
+            cargo: ['standard_mines', '  '],
+            fitted: ['mine_launcher_i'],
+            fine: 0,
+            all_wild: false,
+          },
+          { type: 'hunting', all_wild: true, species: ['glintfin'], max_guns: 0 },
+        ],
+        licenses: [{ type: 'entry', cargo: ['ore'] }],
+      },
+      { system_id: '   ', faction_tag: '', faction_id: 4, rules: [] },
+      { rules: [{ type: 'entry', effective_at: '2026-12-20T00:00:00Z' }] },
+      { system_id: 'quiet', faction_tag: ' ', faction_id: '  ', rules: [null, 'x'] },
+    ],
+  };
+  const stdout = output('shipping_get', fixture);
+  const printed = stdout.split('\n');
+  const beacon = printed.indexOf('Latest beacon at: 2026-07-17T10:10:00Z');
+  const start = printed.indexOf('Route customs:');
+  expect(beacon).toBeGreaterThan(-1);
+  expect(start).toBeGreaterThan(beacon);
+  expect(printed.slice(start, start + 10)).toEqual([
+    'Route customs:',
+    '  - System:   blackthorn  , Tag: HAUL, ID: fac-haul',
+    '    Rules:',
+    '      - Type: contraband, Fine: 0, Effective: 2026-12-14T10:00:00Z, Cargo: standard_mines, Fitted: mine_launcher_i',
+    '      - Type: hunting, All wild: yes, Species: glintfin, Max guns: 0',
+    '  -',
+    '  -',
+    '    Rules:',
+    '      - Type: entry, Effective: 2026-12-20T00:00:00Z',
+    '  - System: quiet',
+  ]);
+  expect(stdout).toContain('=== Freight Contract ===');
+  expect(stdout).not.toContain('Licenses');
+  expect(stdout).not.toContain('Cargo: ore');
+  expect(stdout).not.toContain('sealed_ore');
+  expect(stdout).not.toContain('All wild: no');
+  expect(stdout).not.toContain('skip');
+  expect(stdout).not.toContain('=== Response ===');
+
+  const emptyObject = output('shipping_get', { action: 'get', contract, route_customs: [{}] });
+  expect(emptyObject).toContain('Route customs:');
+  expect(emptyObject).toContain('  -');
+  expect(emptyObject).not.toContain('Rules:');
+
+  for (const routeCustoms of [undefined, [], [null, 'x'], 'nope', { system_id: 'sol' }] as const) {
+    const omitted = output('shipping_get', {
+      action: 'get',
+      contract,
+      ...(routeCustoms === undefined ? {} : { route_customs: routeCustoms }),
+    });
+    expect(omitted).toContain('=== Freight Contract ===');
+    expect(omitted).not.toContain('Route customs');
+  }
+});
+
+test('shipping post and accept print route customs only when that response sends the array', () => {
+  const routeCustoms = [
+    {
+      system_id: 'sol',
+      faction_tag: 'EMP',
+      faction_id: 'fac-emp',
+      rules: [{ type: 'contraband', cargo: ['ore'] }],
+    },
+  ];
+  const posted = output('shipping_post', {
+    details: { action: 'post', contract, route_customs: routeCustoms },
+    route_customs: [{ system_id: 'outer', faction_tag: 'OUT', faction_id: 'nope', rules: [{ type: 'murder' }] }],
+  });
+  expect(posted).toContain('=== Posted Freight Contract ===');
+  expect(posted).toContain('Route customs:');
+  expect(posted).toContain('System: sol, Tag: EMP, ID: fac-emp');
+  expect(posted).toContain('Type: contraband, Cargo: ore');
+  expect(posted).not.toContain('System: outer');
+  expect(posted).not.toContain('Type: murder');
+  expect(posted).not.toContain('=== Response ===');
+
+  const acceptedOmitted = output('shipping_accept', { details: { action: 'accept', contract } });
+  expect(acceptedOmitted).toContain('=== Accepted Freight Contract ===');
+  expect(acceptedOmitted).not.toContain('Route customs');
+
+  const accepted = output('shipping_accept', {
+    details: { action: 'accept', contract, route_customs: routeCustoms },
+  });
+  expect(accepted).toContain('=== Accepted Freight Contract ===');
+  expect(accepted).toContain('Route customs:');
+  expect(accepted).toContain('System: sol, Tag: EMP, ID: fac-emp');
+});
+
+test('shipping list, track, and quote do not print route customs', () => {
+  const routeCustoms = [{ system_id: 'sol', faction_tag: 'EMP', faction_id: 'fac-emp', rules: [{ type: 'entry' }] }];
+  const listed = output('shipping_list', {
+    action: 'list',
+    shipments: [{ contract, route_customs: routeCustoms }],
+    route_customs: routeCustoms,
+    page: 1,
+    total: 1,
+  });
+  expect(listed).toContain('=== Freight Contracts ===');
+  expect(listed).not.toContain('Route customs');
+
+  const tracked = output('shipping_track', {
+    action: 'track',
+    contract,
+    events: [],
+    route_customs: routeCustoms,
+  });
+  expect(tracked).toContain('=== Freight Tracking ===');
+  expect(tracked).not.toContain('Route customs');
+
+  const quoted = output('shipping_quote', {
+    action: 'quote',
+    quote: { package_id: 'package-1' },
+    route_customs: routeCustoms,
+  });
+  expect(quoted).toContain('=== Freight Quote ===');
+  expect(quoted).not.toContain('Route customs');
+});
+
+test('shipping get json, yaml, and compact output keep route_customs raw', () => {
+  const fixture = {
+    action: 'get',
+    contract,
+    route_customs: [
+      {
+        system_id: 'sol',
+        faction_tag: 'EMP',
+        faction_id: 'fac-emp',
+        rules: [{ type: 'contraband', cargo: ['ore'] }],
+      },
+    ],
+  };
+  const json = renderStructuredResult(
+    'shipping_get',
+    structuredClone(fixture),
+    { ...options, format: 'json' },
+    context,
+  );
+  expect(JSON.parse(json.stdout.join('\n'))).toEqual(fixture);
+
+  const yaml = renderStructuredResult(
+    'shipping_get',
+    structuredClone(fixture),
+    { ...options, format: 'yaml' },
+    context,
+  );
+  const yamlText = yaml.stdout.join('\n');
+  expect(yamlText).toContain('route_customs:');
+  expect(yamlText).toContain('system_id:');
+  expect(yamlText).not.toContain('Route customs:');
+
+  const compact = renderStructuredResult(
+    'shipping_get',
+    structuredClone(fixture),
+    { ...options, compact: true },
+    context,
+  );
+  const compactText = compact.stdout.join('\n');
+  expect(JSON.parse(compactText)).toEqual(fixture);
+  expect(compactText).not.toContain('Route customs:');
+});

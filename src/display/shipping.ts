@@ -8,6 +8,7 @@ import {
   isRecord,
   printCompactTable,
 } from './helpers.ts';
+import { claimLawListLines } from './local-laws.ts';
 import { formatCompactTable } from './tables.ts';
 
 type ValueFormatter = (value: unknown) => string | undefined;
@@ -209,6 +210,27 @@ function renderContract(contract: Record<string, unknown>, title: string, compac
   emitField('Claim paid', contract.claim_paid, formatCredits);
   emitField('Insurer', contract.insurer, formatActor);
   emitField('Salvage owner', contract.salvage_owner, formatActor);
+}
+
+// After the contract. An omitted key, an empty array, or an array with no object prints nothing.
+function emitRouteCustoms(value: unknown): void {
+  if (!Array.isArray(value)) return;
+  const entries = value.filter(isRecord);
+  if (entries.length === 0) return;
+  emitLine(`\n${c.bright}Route customs:${c.reset}`);
+  for (const entry of entries) {
+    const head: string[] = [];
+    const systemId = presentString(entry.system_id);
+    const tag = presentString(entry.faction_tag);
+    const id = presentString(entry.faction_id);
+    if (systemId !== undefined) head.push(`System: ${systemId}`);
+    if (tag !== undefined) head.push(`Tag: ${tag}`);
+    if (id !== undefined) head.push(`ID: ${id}`);
+    emitLine(head.length > 0 ? `  - ${head.join(', ')}` : '  -');
+    const lawLines = claimLawListLines('Rules', entry.rules);
+    if (!lawLines) continue;
+    for (const line of lawLines) emitLine(`    ${line}`);
+  }
 }
 
 function contractTitle(command: string | undefined): string {
@@ -596,6 +618,7 @@ export const shippingFormatters = [
     (result, command) => {
       if (!isRecord(result.contract)) return false;
       renderContract(result.contract, contractTitle(command));
+      emitRouteCustoms(result.route_customs);
       return true;
     },
     {

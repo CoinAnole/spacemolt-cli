@@ -80,7 +80,7 @@ const SHIPPING_FACTION_MARKET_RUNNER = "an active local Market Runner, or the fa
 const SHIPPING_FACTION_SHIPPER_MARKET_HELP = `A faction shipper still needs Manage Treasury and ${SHIPPING_FACTION_MARKET_RUNNER}.`;
 
 const SHIPPING_ACCEPT_HELP =
-  "carrier=faction accepts for your current faction and needs Manage Treasury. You can accept without a local Market Runner. The package goes into that carrier's storage at the origin. The client does not check the permission or the facility, and it does not refuse the call.";
+  "carrier=faction accepts for your current faction and needs Manage Treasury. You can accept without a local Market Runner. The package goes into that carrier's storage at the origin. Check shipping get for the route_customs preview before accepting. The client does not check the permission or the facility, and it does not refuse the call.";
 
 const SHIPPING_PAY_DEBT_HELP = `Paying faction debt needs Manage Treasury and ${SHIPPING_FACTION_MARKET_RUNNER}. Reads and settlement escape paths do not require a Market Runner. The client does not check the facility or the permission, and it does not refuse the call.`;
 
@@ -266,7 +266,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   shipping_get: {
     usage: '[package_id=...] [shipment_id=...]  (provide exactly one)',
     description:
-      'Find one visible freight contract you can ask for, including a closed one, by shipment_id or by package_id (bare id or package:<id>). The client does not store contracts and does not apply a 500-row cap.',
+      "Find one visible freight contract you can ask for, including a closed one, by shipment_id or by package_id (bare id or package:<id>). The client does not store contracts and does not apply a 500-row cap. For a posted shipment, route_customs lists public contraband rules in force or scheduled along a charted route. The preview checks neither the sealed manifest nor the caller's permits. A missing field does not guarantee clearance.",
     example: 'spacemolt shipping get package_id=package-relief-1',
     category: 'Missions',
     discoverWith: ['shipping_active', 'get_cargo'],

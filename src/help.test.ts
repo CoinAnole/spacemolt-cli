@@ -2087,6 +2087,13 @@ describe('help output branches', () => {
     expect(trackOutput).toContain('opened, destroyed, reclaimed, or returned');
     expect(trackOutput).not.toContain('stop reason');
     expect(trackOutput).not.toContain('Stop reason');
+    expect(trackOutput).not.toContain('route_customs');
+    const getOutput = got.stdout.join('\n');
+    expect(getOutput).toContain(
+      'route_customs lists public contraband rules in force or scheduled along a charted route',
+    );
+    expect(getOutput).toContain("checks neither the sealed manifest nor the caller's permits");
+    expect(getOutput).toContain('A missing field does not guarantee clearance');
   });
 
   test('shipping_post help documents package and station identifier forms', () => {
@@ -2993,6 +3000,7 @@ describe('help output branches', () => {
     expect(acceptOutput).toContain('carrier=faction accepts for your current faction and needs Manage Treasury');
     expect(acceptOutput).toContain('You can accept without a local Market Runner');
     expect(acceptOutput).toContain("The package goes into that carrier's storage at the origin");
+    expect(acceptOutput).toContain('Check shipping get for the route_customs preview before accepting');
     expect(acceptOutput).toContain('does not check the permission or the facility');
     expect(acceptOutput).toContain('does not refuse the call');
     expect(acceptOutput).toContain('spacemolt shipping accept <shipment_id> [carrier=player|faction]');

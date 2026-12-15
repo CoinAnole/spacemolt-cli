@@ -7829,6 +7829,12 @@ describe('command metadata', () => {
       expect(description).not.toContain('restart');
     }
     expect(shippingTrack?.description).toContain('opened, destroyed, reclaimed, or returned');
+    expect(shippingTrack?.description).not.toContain('route_customs');
+    expect(shippingGet?.description).toContain(
+      'route_customs lists public contraband rules in force or scheduled along a charted route',
+    );
+    expect(shippingGet?.description).toContain("checks neither the sealed manifest nor the caller's permits");
+    expect(shippingGet?.description).toContain('A missing field does not guarantee clearance');
     expect(shippingPost.seeAlso).toEqual(['shipping_quote', 'shipping_list', 'shipping_active', 'get_cargo']);
     const factionShipperMarket =
       "A faction shipper still needs Manage Treasury and an active local Market Runner, or the faction's own active station market.";
@@ -7844,6 +7850,7 @@ describe('command metadata', () => {
     expect(shippingAccept.description).toContain('needs Manage Treasury');
     expect(shippingAccept.description).toContain('without a local Market Runner');
     expect(shippingAccept.description).toContain("that carrier's storage at the origin");
+    expect(shippingAccept.description).toContain('Check shipping get for the route_customs preview before accepting');
     expect(shippingAccept.description).toContain('does not check the permission or the facility');
     expect(shippingAccept.description).toContain('does not refuse the call');
     expect(shippingAccept.route).toEqual({ tool: 'spacemolt_shipping', action: 'accept', method: 'POST' });
