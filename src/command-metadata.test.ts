@@ -3959,6 +3959,10 @@ describe('command metadata', () => {
     expect(wrecksHelp).toContain('container');
     expect(wrecksHelp).toContain('despawn after 10 minutes');
     expect(wrecksHelp).toMatch(/settle/);
+    expect(wrecksHelp).toContain('Player and pirate wrecks last until salvaged');
+    expect(wrecksHelp).toContain('Repeater wrecks contain only cargo and can disappear sooner');
+    expect(wrecksHelp).not.toContain('persist until looted or salvaged');
+    expect(wrecksHelp).not.toContain('Ship and pirate');
     expect(CURATED_COMMAND_DESCRIPTIONS.wreck_list).toContain('jettison containers');
 
     const actionLogHelp = captureHelp('get_action_log');
@@ -3995,6 +3999,10 @@ describe('command metadata', () => {
     expect(BUNDLED_COMMAND_REGISTRY.commands.get_wrecks).toBeUndefined();
     const description =
       commandGroup(BUNDLED_COMMAND_REGISTRY.commandGroups, 'wreck')?.actions.list?.config.description ?? '';
+    expect(description).toContain('Player and pirate wrecks last until salvaged');
+    expect(description).toContain('Repeater wrecks contain only cargo and can disappear sooner');
+    expect(description).not.toContain('persist until looted or salvaged');
+    expect(description).not.toContain('Ship and pirate');
     expect(description).toContain('Carrion');
     expect(description).toContain('died of age');
     expect(description).toContain('wreck loot');
@@ -4020,6 +4028,10 @@ describe('command metadata', () => {
     expect(description).not.toContain('nearest charted');
 
     const help = captureHelp('wreck list');
+    expect(help).toContain('Player and pirate wrecks last until salvaged');
+    expect(help).toContain('Repeater wrecks contain only cargo and can disappear sooner');
+    expect(help).not.toContain('persist until looted or salvaged');
+    expect(help).not.toContain('Ship and pirate');
     expect(help).toContain('Carrion');
     expect(help).toContain('died of age');
     expect(help).toContain('wreck loot');

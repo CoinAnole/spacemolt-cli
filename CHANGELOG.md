@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `wreck list` help says player and pirate wrecks last until salvaged. Repeater wrecks contain only cargo and can disappear sooner. Help does not name a duration. `expire_tick` and `expires_at` stay the leviathan carcass lifetime already documented. The table is unchanged: same columns, no wreck-kind column, no dropped modules, and no filtered rows. Jettison, carrion, and hidden-POI sentences stay (gameserver 0.796.0).
+
 - `wreck scrap` and `wreck tow` say you cannot scrap a Repeater wreck, and you cannot tow one. Use `wreck loot` for their cargo. That sentence is on the curated `wreck scrap` description, the longer `wreck scrap` help, and both `wreck tow` texts. The client does not detect a Repeater wreck, does not read `type`, and does not refuse the call. The server message prints as sent. Help does not name an error code. `wreck sell`, `wreck release`, and `wreck loot` are unchanged (gameserver 0.796.0).
 
 - `use_item` says that on `mine_clear`, `quantity_remaining` is how many mines the ship can still see at the POI after the attempt. `0` means none are visible. That number is the POI count. Cargo is `get_cargo`. On `mine_place`, `quantity_remaining` is still rounds left across the named launcher and its matching launchers. On any other effect, `quantity_remaining` is how many items of this type are left in cargo. Human output still prints `Quantity Remaining` from the sent integer, including `0`. The client does not decide which mines are visible, does not read cargo from this response, and does not refuse the call (gameserver 0.795.1).
