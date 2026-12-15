@@ -1070,6 +1070,14 @@ describe('command metadata', () => {
       "The leader's jump response prints bearing on the Pathfinder receipt and does not print another member's fuel.",
     );
     expect(config?.description).toContain('Gameserver 0.730.0.');
+    expect(config?.description).toContain(
+      'On arrival, claims and local_laws list the active claimants, restrictions, and treaty permissions.',
+    );
+    expect(config?.description).toContain('Compare local_laws_etag per system.');
+    expect(config?.description).toContain('The value none means no active claim.');
+    expect(config?.description).toContain('The client does not judge a violation and does not refuse the jump.');
+    expect(config?.description).not.toContain('max_guns');
+    expect(config?.description).not.toContain('fleet gun');
     expect(config?.schema?.id?.description).toContain('fleet_no_pathfinder_drive');
     expect(config?.schema?.id?.description).toContain('fleet_no_fuel');
     expect(config?.description).not.toContain('invalid_poi');
@@ -1111,6 +1119,14 @@ describe('command metadata', () => {
     expect(help).not.toContain('storm region');
     expect(help).toContain("does not print another member's fuel");
     expect(help).toContain('Gameserver 0.730.0.');
+    expect(help).toContain(
+      'On arrival, claims and local_laws list the active claimants, restrictions, and treaty permissions.',
+    );
+    expect(help).toContain('Compare local_laws_etag per system.');
+    expect(help).toContain('The value none means no active claim.');
+    expect(help).toContain('does not judge a violation and does not refuse the jump');
+    expect(help).not.toContain('max_guns');
+    expect(help).not.toContain('fleet gun');
     expect(help).not.toContain('invalid_poi');
     expect(help).not.toContain('`');
     expect(help).not.toContain('arrival distance');

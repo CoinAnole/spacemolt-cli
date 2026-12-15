@@ -1,4 +1,12 @@
-import { c, emitLine, isRecord, namedFormatter, type ResultFormatter } from './helpers.ts';
+import {
+  c,
+  emitLine,
+  emitSystemClaimsList,
+  isRecord,
+  namedFormatter,
+  type ResultFormatter,
+  systemClaimsListLines,
+} from './helpers.ts';
 
 function nonBlank(value: unknown): string | undefined {
   if (typeof value !== 'string' || value.trim() === '') return undefined;
@@ -20,11 +28,6 @@ function recordItems(value: unknown): Record<string, unknown>[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const items = value.filter(isRecord);
   return items.length > 0 ? items : undefined;
-}
-
-function emitRight(indent: string, claim: Record<string, unknown>): void {
-  if (typeof claim.right !== 'string') return;
-  emitLine(claim.right === '' ? `${indent}Right:` : `${indent}Right: ${claim.right}`);
 }
 
 /** ClaimLaw lines. An omitted key, an empty array, or an array with no object prints nothing. */
@@ -57,42 +60,56 @@ export function claimLawListLines(label: string, value: unknown): string[] | und
   return lines;
 }
 
-function emitLawList(indent: string, label: string, value: unknown): void {
-  const lines = claimLawListLines(label, value);
-  if (!lines) return;
-  for (const line of lines) emitLine(`${indent}${line}`);
-}
-
-function emitEnforcement(indent: string, value: unknown): void {
-  if (!isRecord(value)) return;
-  emitLine(`${indent}Enforcement:`);
-  const control = finiteIntegerText(value.control);
-  if (control !== undefined) emitLine(`${indent}  Control: ${control}`);
-  const helping = nonBlankStrings(value.helping);
-  if (helping) emitLine(`${indent}  Helping: ${helping.join(', ')}`);
-  const hurting = nonBlankStrings(value.hurting);
-  if (hurting) emitLine(`${indent}  Hurting: ${hurting.join(', ')}`);
-}
-
-function emitClaim(claim: Record<string, unknown>, indent: string): void {
+function claimTextLines(claim: Record<string, unknown>, indent: string): string[] {
+  const lines: string[] = [];
   const head: string[] = [];
   const tag = nonBlank(claim.faction_tag);
   const id = nonBlank(claim.faction_id);
   if (tag !== undefined) head.push(`Tag: ${tag}`);
   if (id !== undefined) head.push(`ID: ${id}`);
-  emitLine(head.length > 0 ? `${indent}- ${head.join(', ')}` : `${indent}-`);
+  lines.push(head.length > 0 ? `${indent}- ${head.join(', ')}` : `${indent}-`);
   const body = `${indent}  `;
-  emitRight(body, claim);
-  emitLawList(body, 'Laws', claim.laws);
-  emitLawList(body, 'Scheduled', claim.scheduled);
-  emitLawList(body, 'Licenses', claim.licenses);
+  if (typeof claim.right === 'string') {
+    lines.push(claim.right === '' ? `${body}Right:` : `${body}Right: ${claim.right}`);
+  }
+  for (const [label, key] of [
+    ['Laws', 'laws'],
+    ['Scheduled', 'scheduled'],
+    ['Licenses', 'licenses'],
+  ] as const) {
+    const lawLines = claimLawListLines(label, claim[key]);
+    if (!lawLines) continue;
+    for (const line of lawLines) lines.push(`${body}${line}`);
+  }
   const exemptions = nonBlankStrings(claim.exemptions);
-  if (exemptions) emitLine(`${body}Exemptions: ${exemptions.join(', ')}`);
-  emitEnforcement(body, claim.enforcement);
+  if (exemptions) lines.push(`${body}Exemptions: ${exemptions.join(', ')}`);
+  if (isRecord(claim.enforcement)) {
+    lines.push(`${body}Enforcement:`);
+    const control = finiteIntegerText(claim.enforcement.control);
+    if (control !== undefined) lines.push(`${body}  Control: ${control}`);
+    const helping = nonBlankStrings(claim.enforcement.helping);
+    if (helping) lines.push(`${body}  Helping: ${helping.join(', ')}`);
+    const hurting = nonBlankStrings(claim.enforcement.hurting);
+    if (hurting) lines.push(`${body}  Hurting: ${hurting.join(', ')}`);
+  }
+  return lines;
+}
+
+function emitClaim(claim: Record<string, unknown>, indent: string): void {
+  for (const line of claimTextLines(claim, indent)) emitLine(line);
 }
 
 function emitClaimList(claims: readonly Record<string, unknown>[], indent: string): void {
   for (const claim of claims) emitClaim(claim, indent);
+}
+
+/** Local laws block lines, including the heading. Empty when no claim object remains. */
+export function localLawViewLines(claims: unknown, claimIndent = '  '): string[] {
+  const objects = recordItems(claims);
+  if (!objects) return [];
+  const lines = ['Local laws:'];
+  for (const claim of objects) lines.push(...claimTextLines(claim, claimIndent));
+  return lines;
 }
 
 /** One Local laws block. An omitted, empty, or non-object list prints nothing. */
@@ -100,11 +117,11 @@ export function emitLocalLawsBlock(
   claims: unknown,
   options?: { leadingNewline?: boolean; claimIndent?: string },
 ): boolean {
-  const objects = recordItems(claims);
-  if (!objects) return false;
-  const heading = `${c.bright}Local laws:${c.reset}`;
+  const lines = localLawViewLines(claims, options?.claimIndent ?? '  ');
+  if (lines.length === 0) return false;
+  const heading = `${c.bright}${lines[0]}${c.reset}`;
   emitLine(options?.leadingNewline ? `\n${heading}` : heading);
-  emitClaimList(objects, options?.claimIndent ?? '  ');
+  for (const line of lines.slice(1)) emitLine(line);
   return true;
 }
 
@@ -128,11 +145,33 @@ export function emitRouteStepLocalLaws(route: unknown): boolean {
 }
 
 /** Sent string, including none. A blank or non-string prints nothing. */
+export function localLawsEtagLine(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  return `Local laws etag: ${value}`;
+}
+
+/** Sent string, including none. A blank or non-string prints nothing. */
 export function emitLocalLawsEtag(value: unknown, options?: { leadingNewline?: boolean }): boolean {
-  if (typeof value !== 'string' || value.trim() === '') return false;
-  const line = `Local laws etag: ${value}`;
+  const line = localLawsEtagLine(value);
+  if (line === undefined) return false;
   emitLine(options?.leadingNewline ? `\n${line}` : line);
   return true;
+}
+
+/** Claims, then the etag line, then local laws. Same rules as get_system. */
+export function jumpArrivalLawLines(record: Record<string, unknown>): string[] {
+  const lines = [...systemClaimsListLines(record.claims)];
+  const etag = localLawsEtagLine(record.local_laws_etag);
+  if (etag !== undefined) lines.push(etag);
+  lines.push(...localLawViewLines(record.local_laws));
+  return lines;
+}
+
+/** Claims, then the etag line, then local laws. An omitted key prints nothing. */
+export function emitJumpArrivalLawBlocks(record: Record<string, unknown>): void {
+  emitSystemClaimsList(record.claims);
+  emitLocalLawsEtag(record.local_laws_etag, { leadingNewline: true });
+  emitLocalLawsBlock(record.local_laws, { leadingNewline: true });
 }
 
 function formatGetLocalLaws(result: Record<string, unknown>): boolean {

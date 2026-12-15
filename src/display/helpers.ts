@@ -1139,12 +1139,19 @@ function claimListLine(claim: Record<string, unknown>): string {
   return parts.length > 0 ? `  - ${parts.join(', ')}` : '  -';
 }
 
+/** Claims list lines. Empty when no claim object remains. */
+export function systemClaimsListLines(value: unknown): string[] {
+  const claims = claimObjects(value);
+  if (!claims) return [];
+  return ['Claims:', ...claims.map((claim) => claimListLine(claim))];
+}
+
 /** Claims list for one system. No heading when no claim object remains. */
 export function emitSystemClaimsList(value: unknown): void {
-  const claims = claimObjects(value);
-  if (!claims) return;
-  emitLine(`\n${c.bright}Claims:${c.reset}`);
-  for (const claim of claims) emitLine(claimListLine(claim));
+  const lines = systemClaimsListLines(value);
+  if (lines.length === 0) return;
+  emitLine(`\n${c.bright}${lines[0]}${c.reset}`);
+  for (const line of lines.slice(1)) emitLine(line);
 }
 
 function systemChartLabel(value: unknown): string | undefined {

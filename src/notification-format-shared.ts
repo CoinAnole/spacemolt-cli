@@ -3,6 +3,7 @@ import { formatCreatureBrandSuffix } from './display/creatures.ts';
 import { formatDockStateLine, formatNameId } from './display/dock-state.ts';
 import { activeMissionProgressEntries, isV2MissionsEnvelope } from './display/generic.ts';
 import { formatFiniteNumberAsSent, formatIntegerText, hazardLabelParts } from './display/helpers.ts';
+import { jumpArrivalLawLines } from './display/local-laws.ts';
 import { formatPrizeCaptureSite, prizeFieldText } from './display/prize-location.ts';
 import {
   formatMissingMaterialsPreview,
@@ -632,6 +633,13 @@ function previewActionResult(
 
   if (data.auto_docked === true) details.push('auto-docked');
   if (data.auto_undocked === true) details.push('auto-undocked');
+
+  if (command === 'jump' && result && isRecord(result.details)) {
+    for (const line of jumpArrivalLawLines(result.details)) {
+      const text = truncate(line, options);
+      if (text) details.push(text);
+    }
+  }
 
   const dockLine = formatDockStateLine(result?.location);
   if (dockLine && !(command === 'fleet_dock' && fleetDockIdentity(data))) {
@@ -3216,7 +3224,15 @@ function previewOk(
   }
 
   if (!headline) headline = 'OK';
-  return details.length ? detailPreview(tag, headline, details, options) : headlinePreview(tag, headline, options);
+  const preview = details.length
+    ? detailPreview(tag, headline, details, options)
+    : headlinePreview(tag, headline, options);
+  if (action !== 'jumped' && action !== 'pathfinder_arrival') return preview;
+  const lawLines = jumpArrivalLawLines(data)
+    .map((line) => truncate(line, options))
+    .filter((line) => line.length > 0);
+  if (lawLines.length === 0) return preview;
+  return { ...preview, details: [...preview.details, ...lawLines] };
 }
 
 function previewFleet(

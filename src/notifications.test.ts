@@ -3818,6 +3818,152 @@ describe('notification formatting', () => {
         expect(stdout).toContain(jumpedHeadline);
         expect(stdout).not.toContain('=== Response ===');
       });
+
+      test('jumped and pathfinder_arrival print claims, etag, and local laws after the headline', () => {
+        const laws = {
+          claims: [{ faction_name: 'Red Nebula', faction_tag: 'RNC', faction_id: 'fac_z', control: 0 }],
+          local_laws_etag: 'none',
+          local_laws: [
+            {
+              faction_tag: 'HAUL',
+              faction_id: 'fac_haul',
+              right: 'entry',
+              laws: [{ type: 'entry', fine: 0 }],
+              scheduled: [],
+            },
+          ],
+        };
+        const lines = [
+          'Claims:',
+          '  - Faction: Red Nebula, Tag: RNC, ID: fac_z, Control: 0',
+          'Local laws etag: none',
+          'Local laws:',
+          '  - Tag: HAUL, ID: fac_haul',
+          '    Right: entry',
+          '    Laws:',
+          '      - Type: entry, Fine: 0',
+        ];
+        const jumpedNote = note('ok', {
+          ...jumped,
+          ...laws,
+          location: { claims: [{ faction_name: 'Location Claim' }] },
+        });
+        const preview = formatNotificationPreview(jumpedNote);
+        expect(preview.headline).toBe(jumpedHeadline);
+        expect(preview.details).toEqual(lines);
+        expect(preview.details.join('\n')).not.toContain('Location Claim');
+        expect(preview.details.join('\n')).not.toContain('unclaimed');
+        const output = stripAnsi(formatNotification(jumpedNote).join('\n'));
+        const headlineAt = output.indexOf(jumpedHeadline);
+        expect(headlineAt).toBeGreaterThan(-1);
+        let cursor = headlineAt;
+        for (const line of lines) {
+          const at = output.indexOf(line, cursor);
+          expect(at).toBeGreaterThan(cursor);
+          cursor = at;
+        }
+
+        const pathfinder = formatNotificationPreview(
+          note('ok', { action: 'pathfinder_arrival', system: 'Procyon', ...laws }),
+        );
+        expect(pathfinder.headline).toBe('Pathfinder arrival; system Procyon');
+        expect(pathfinder.details).toEqual(lines);
+
+        const omitted = formatNotificationPreview(note('ok', jumped));
+        expect(omitted.details).toEqual([]);
+        expect(omitted.headline).toBe(jumpedHeadline);
+
+        const blank = formatNotificationPreview(
+          note('ok', {
+            action: 'jumped',
+            system: 'Sol',
+            local_laws_etag: '   ',
+            claims: [],
+            local_laws: [null, 'nope'],
+          }),
+        );
+        expect(blank.headline).toBe('Jumped; system Sol');
+        expect(blank.details).toEqual([]);
+        expect(blank.headline).not.toContain('Local laws');
+
+        const arrived = formatNotificationPreview(
+          note('ok', { action: 'arrived', poi: 'Earth', poi_id: 'sol_earth', ...laws }),
+        );
+        expect(arrived.headline).toBe('Arrived; POI Earth (sol_earth)');
+        expect(arrived.details).toEqual([]);
+        expect(arrived.headline).not.toContain('Red Nebula');
+        expect(arrived.headline).not.toContain('Local laws');
+
+        const fleet = formatNotificationPreview(
+          note('ok', {
+            action: 'fleet_jump',
+            destination: 'alpha_centauri',
+            destination_name: 'Alpha Centauri',
+            arrival_tick: 40,
+            ...laws,
+          }),
+        );
+        expect(fleet.headline).toBe('Fleet jumping → Alpha Centauri (alpha_centauri) (arrival tick 40)');
+        expect(fleet.details).toEqual([]);
+        expect(fleet.headline).not.toContain('Red Nebula');
+        expect(fleet.details.join('\n')).not.toContain('Local laws');
+      });
+
+      test('a jump action_result prints the three blocks from result.details only', () => {
+        const laws = {
+          claims: [{ faction_name: 'Red Nebula', faction_tag: 'RNC', faction_id: 'fac_z', control: 1 }],
+          local_laws_etag: 'etag-1',
+          local_laws: [{ faction_tag: 'HAUL', right: '', laws: [{ type: 'aggression' }], scheduled: [] }],
+        };
+        const preview = formatNotificationPreview(
+          note('action_result', {
+            command: 'jump',
+            tick: 9,
+            result: {
+              message: 'Arrived in Alfirk.',
+              claims: [{ faction_name: 'Result Claim', faction_id: 'res' }],
+              local_laws_etag: 'result-etag',
+              location: { claims: [{ faction_name: 'Location Claim', faction_id: 'loc' }] },
+              details: laws,
+            },
+          }),
+        );
+        expect(preview.headline).toBe('jump completed (tick 9)');
+        expect(preview.details[0]).toBe('Arrived in Alfirk.');
+        expect(preview.details).toContain('Claims:');
+        expect(preview.details).toContain('  - Faction: Red Nebula, Tag: RNC, ID: fac_z, Control: 1');
+        expect(preview.details).toContain('Local laws etag: etag-1');
+        expect(preview.details).toContain('    Right:');
+        expect(preview.details).toContain('      - Type: aggression');
+        expect(preview.details.join('\n')).not.toContain('Result Claim');
+        expect(preview.details.join('\n')).not.toContain('Location Claim');
+        expect(preview.details.join('\n')).not.toContain('result-etag');
+        const messageAt = preview.details.indexOf('Arrived in Alfirk.');
+        const claimsAt = preview.details.indexOf('Claims:');
+        expect(messageAt).toBeGreaterThanOrEqual(0);
+        expect(claimsAt).toBeGreaterThan(messageAt);
+
+        const omitted = formatNotificationPreview(
+          note('action_result', {
+            command: 'jump',
+            tick: 9,
+            result: { message: 'Arrived in Alfirk.', claims: laws.claims, local_laws: laws.local_laws },
+          }),
+        );
+        expect(omitted.details).toEqual(['Arrived in Alfirk.']);
+
+        const pathfinder = formatNotificationPreview(
+          note('action_result', {
+            command: 'pathfinder_arrival',
+            tick: 9,
+            result: { details: laws },
+          }),
+        );
+        expect(pathfinder.headline).toBe('Pathfinder arrival (tick 9)');
+        expect(pathfinder.details.join('\n')).not.toContain('Claims:');
+        expect(pathfinder.details.join('\n')).not.toContain('Local laws');
+        expect(pathfinder.details.join('\n')).not.toContain('Red Nebula');
+      });
     });
 
     test('unknown action uses tag OK and prefers the server message', () => {

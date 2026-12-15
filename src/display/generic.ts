@@ -35,6 +35,7 @@ import {
   printCompactTable,
   withPausedRentSuffix,
 } from './helpers.ts';
+import { emitJumpArrivalLawBlocks } from './local-laws.ts';
 
 function inventoryCount(value: unknown): string | undefined {
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
@@ -2040,12 +2041,14 @@ export const genericFormatters = [
       const depositGoodwill =
         commandNameEquals(command, 'storage_deposit') && isRecord(r.goodwill) ? r.goodwill : undefined;
       const travelOrJump = commandNameEquals(command, 'travel') || commandNameEquals(command, 'jump');
+      const jumpCommand = commandNameEquals(command, 'jump');
       const insuranceBuy = commandNameEquals(command, 'insurance_buy');
       const entries = Object.entries(r).filter(([key, value]) => {
         if (depositFixer && key === 'fixer') return false;
         if (depositGoodwill && key === 'goodwill') return false;
         if (travelOrJump && key === 'poi_hazard' && isRecord(value)) return false;
         if (travelOrJump && key === 'mines') return false;
+        if (travelOrJump && (key === 'claims' || key === 'local_laws' || key === 'local_laws_etag')) return false;
         if (isEmptyNoExpiryDeadline(r, key, value)) return false;
         if (isAliasCopiedDumpKey(r, key)) return false;
         // Omitted or non-numeric refunded is not 0. A bigint must stay on this receipt.
@@ -2088,6 +2091,7 @@ export const genericFormatters = [
       if (entries.length === 1 && r.action !== undefined) emitLine(`${c.green}OK${c.reset}`);
       if (depositGoodwill) emitReceiptGoodwill(depositGoodwill);
       if (depositFixer) emitFixerAccount(depositFixer, true);
+      if (jumpCommand) emitJumpArrivalLawBlocks(r);
       if (travelOrJump) emitPoiVisibleMines(r);
       return true;
     },

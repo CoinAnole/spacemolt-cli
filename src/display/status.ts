@@ -43,7 +43,7 @@ import {
   printItemTable,
 } from './helpers.ts';
 import { emitLeviathanContacts } from './leviathans.ts';
-import { emitLocalLawsBlock, emitLocalLawsEtag } from './local-laws.ts';
+import { emitJumpArrivalLawBlocks, emitLocalLawsBlock, emitLocalLawsEtag } from './local-laws.ts';
 import { emitPassengerColumns } from './passenger.ts';
 import { emitShipPersonnel, formatCrewRatio } from './personnel.ts';
 import { emitNearbyPrizes, emitPrizeRecoveries } from './prizes.ts';
@@ -2376,7 +2376,7 @@ export const statusFormatters = [
   namedFormatter(
     'arrival',
     ['poi_id', 'online_players'],
-    (r) => {
+    (r, command) => {
       if (!r.poi_id || !Array.isArray(r.online_players)) return false;
       emitLine(`\n${c.green}Arrived at ${c.bright}${r.poi || r.poi_id}${c.reset}`);
       const arrivalHazard = formatHazardTypeSeverity(r.poi_hazard);
@@ -2393,6 +2393,7 @@ export const statusFormatters = [
       }
       const offlineCollapsed = formatOfflineCollapsedText(r.offline_collapsed);
       if (offlineCollapsed !== undefined) emitLine(`${c.dim}${offlineCollapsed}${c.reset}`);
+      if (commandNameEquals(command, 'jump')) emitJumpArrivalLawBlocks(r);
       emitPoiVisibleMines(r);
       return true;
     },

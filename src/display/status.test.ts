@@ -8036,6 +8036,149 @@ test('flat jump without online_players falls through to Jumped', () => {
   expect(stdout).not.toContain('offline collapsed');
 });
 
+test('jump prints claims, the etag, and local laws without poi_id or online_players', () => {
+  const laws = {
+    claims: [null, 'skip', { faction_name: 'Red Nebula', faction_tag: 'RNC', faction_id: 'fac_z', control: 0 }],
+    local_laws_etag: 'none',
+    local_laws: [
+      {
+        faction_tag: 'HAUL',
+        faction_id: 'fac_haul',
+        right: 'entry',
+        laws: [{ type: 'entry', fine: 0 }],
+        scheduled: [],
+      },
+    ],
+  };
+  const flat = renderArrival('jump', {
+    ...schemaJumpDetails,
+    ...laws,
+    mines: [{ mine_type: 'scrap_mine', count: 1, yours: 0 }],
+  });
+  expect(flat).toContain('=== Jumped ===');
+  expect(flat).not.toContain('Arrived at');
+  expect(flat.indexOf('Claims:')).toBeLessThan(flat.indexOf('Local laws etag: none'));
+  expect(flat.indexOf('Local laws etag: none')).toBeLessThan(flat.indexOf('Local laws:'));
+  expect(flat.indexOf('Local laws:')).toBeLessThan(flat.indexOf('=== Mines ==='));
+  expect(flat).toContain('Faction: Red Nebula, Tag: RNC, ID: fac_z, Control: 0');
+  expect(flat).toContain('Right: entry');
+  expect(flat).toContain('Type: entry, Fine: 0');
+  expect(flat).not.toContain('unclaimed');
+  expect(flat).not.toContain('Local Laws Etag');
+  expect(flat).not.toContain('item(s)');
+  expect(flat).not.toContain('skip');
+
+  const arrived = renderArrival('jump', {
+    details: {
+      ...schemaJumpDetails,
+      ...laws,
+      poi: 'Procyon A',
+      poi_id: 'procyon_a',
+      online_players: [],
+    },
+    location: {
+      claims: [{ faction_name: 'Location Claim', faction_id: 'loc' }],
+      local_laws: [{ faction_tag: 'LOC', right: 'murder', laws: [{ type: 'murder' }], scheduled: [] }],
+      local_laws_etag: 'from-location',
+      poi_id: 'other',
+      poi_name: 'Other',
+      nearby_players: [{ username: 'Ibis' }],
+    },
+  });
+  expect(arrived).toContain('Arrived at Procyon A');
+  expect(arrived).not.toContain('=== Jumped ===');
+  expect(arrived.indexOf('(No other players here)')).toBeLessThan(arrived.indexOf('Claims:'));
+  expect(arrived).toContain('Faction: Red Nebula');
+  expect(arrived).toContain('Local laws etag: none');
+  expect(arrived).not.toContain('Location Claim');
+  expect(arrived).not.toContain('from-location');
+  expect(arrived).not.toContain('Tag: LOC');
+  expect(arrived).not.toContain('Type: murder');
+
+  const copied = renderArrival('jump', {
+    details: schemaJumpDetails,
+    location: {
+      claims: [{ faction_name: 'Location Claim', faction_id: 'loc' }],
+      local_laws: [{ faction_tag: 'LOC', right: '', laws: [{ type: 'piracy' }], scheduled: [] }],
+      local_laws_etag: 'from-location',
+      poi_id: 'procyon_a',
+      poi_name: 'Procyon A',
+      nearby_players: [],
+    },
+  });
+  expect(copied).toContain('Arrived at Procyon A');
+  expect(copied).not.toContain('Claims:');
+  expect(copied).not.toContain('Local laws');
+  expect(copied).not.toContain('Location Claim');
+  expect(copied).not.toContain('from-location');
+
+  const travel = renderArrival('travel', {
+    details: {
+      action: 'travel',
+      poi: 'Earth',
+      poi_id: 'sol_earth',
+      online_players: [],
+      ...laws,
+    },
+  });
+  expect(travel).toContain('Arrived at Earth');
+  expect(travel).not.toContain('Claims:');
+  expect(travel).not.toContain('Local laws');
+  expect(travel).not.toContain('Red Nebula');
+  expect(travel).not.toContain('HAUL');
+
+  const travelFlat = renderArrival('travel', {
+    action: 'arrived',
+    poi: 'Earth',
+    message: 'Arrived.',
+    ...laws,
+  });
+  expect(travelFlat).toContain('=== Arrived ===');
+  expect(travelFlat).not.toContain('Claims:');
+  expect(travelFlat).not.toContain('Local laws');
+  expect(travelFlat).not.toContain('Red Nebula');
+  expect(travelFlat).not.toContain('=== Response ===');
+
+  const omitted = renderArrival('jump', schemaJumpDetails);
+  expect(omitted).toContain('=== Jumped ===');
+  expect(omitted).not.toContain('Claims:');
+  expect(omitted).not.toContain('Local laws');
+
+  for (const local_laws_etag of ['', '   ', 1, null, false] as const) {
+    const stdout = renderArrival('jump', { ...schemaJumpDetails, local_laws_etag, claims: [], local_laws: [] });
+    expect(stdout).toContain('=== Jumped ===');
+    expect(stdout).not.toContain('Local laws etag');
+    expect(stdout).not.toContain('Claims:');
+    expect(stdout).not.toContain('Local laws:');
+  }
+  const nonObjects = renderArrival('jump', {
+    ...schemaJumpDetails,
+    claims: [null, 'skip'],
+    local_laws: ['nope'],
+  });
+  expect(nonObjects).not.toContain('Claims:');
+  expect(nonObjects).not.toContain('Local laws:');
+  expect(nonObjects).not.toContain('skip');
+
+  const etagOnly = renderArrival('jump', { ...schemaJumpDetails, local_laws_etag: '  none  ' });
+  expect(etagOnly).toContain('Local laws etag:   none  ');
+  expect(etagOnly).not.toContain('Claims:');
+  expect(etagOnly).not.toContain('Local laws:');
+  expect(etagOnly).not.toContain('unclaimed');
+
+  const payload = { ...schemaJumpDetails, ...laws };
+  const json = renderStructuredResult('jump', payload, { ...options, format: 'json' }, context).stdout.join('\n');
+  expect(json).toContain('"local_laws_etag": "none"');
+  expect(json).not.toContain('Local laws etag:');
+  expect(json).not.toContain('Claims:');
+  const yaml = renderStructuredResult('jump', payload, { ...options, format: 'yaml' }, context).stdout.join('\n');
+  expect(yaml).toContain('local_laws_etag:');
+  expect(yaml).not.toContain('Local laws etag:');
+  const compact = renderStructuredResult('jump', payload, { ...options, compact: true }, context).stdout.join('\n');
+  expect(compact).toContain('"local_laws_etag":"none"');
+  expect(compact).not.toContain('Local laws etag:');
+});
+
 test('enveloped jump without nearby_players falls through to Jumped', () => {
   const stdout = renderArrival('jump', {
     details: schemaJumpDetails,
