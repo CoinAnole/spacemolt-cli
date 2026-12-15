@@ -15,6 +15,7 @@ import {
   LOST_DOCKING_HOME_RESET_HELP,
   READ_REPEAT_LIMITED_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
+  REPEATER_WRECK_SCRAP_TOW_HELP,
 } from './command-descriptions.ts';
 import { commandGroup, type GroupedCommandName } from './command-groups';
 import { BATTLE_SHIPYARD_COMMAND_OVERRIDES } from './command-overrides-battle-shipyard';
@@ -6069,6 +6070,12 @@ describe('command metadata', () => {
     expect(tow?.description).toContain('wreck_not_here');
     expect(tow?.description).toContain('at your POI');
     expect(tow?.description).not.toContain('smaller-scale');
+    expect(tow?.description).toContain(REPEATER_WRECK_SCRAP_TOW_HELP);
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_tow).toContain(REPEATER_WRECK_SCRAP_TOW_HELP);
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_tow).toContain('Attach a tow line to a wreck for hauling.');
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_tow).not.toBe(
+      GENERATED_API_ROUTES['POST /api/v2/spacemolt_salvage/tow']?.summary,
+    );
     expect(tow?.seeAlso).toContain('storage_deposit');
     expect(tow?.schema?.id?.description).toContain('wreck list');
     expect(tow?.schema?.id?.description).not.toContain('get_wrecks');
@@ -8126,6 +8133,14 @@ describe('command metadata', () => {
     expect(COMMANDS.wreck_scrap?.description).toContain('listed in lost');
     expect(COMMANDS.wreck_scrap?.description).toContain('invalid_payload');
     expect(COMMANDS.wreck_scrap?.description).toContain('another pilot is towing');
+    expect(COMMANDS.wreck_scrap?.description).toContain(REPEATER_WRECK_SCRAP_TOW_HELP);
+    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_scrap).toContain(REPEATER_WRECK_SCRAP_TOW_HELP);
+    expect(COMMANDS.wreck_sell?.description).not.toContain('Repeater');
+    expect(COMMANDS.wreck_release?.description).not.toContain('Repeater');
+    expect(COMMANDS.wreck_loot?.description).not.toContain('Repeater');
+    expect(GENERATED_API_ROUTES['POST /api/v2/spacemolt_salvage/scrap']?.summary).toBe(
+      'Scrap a ship hull at a salvage yard or in the field',
+    );
     expect(COMMANDS.wreck_scrap?.example).toBe('spacemolt wreck scrap mode=field id=wreck-1');
     expect(COMMANDS.wreck_scrap?.seeAlso).toEqual(['wreck_sell', 'wreck_tow', 'wreck_list', 'storage_view']);
     expect(COMMANDS.wreck_scrap?.schema?.id?.description).toContain('wreck list');

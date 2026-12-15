@@ -1,3 +1,4 @@
+import { REPEATER_WRECK_SCRAP_TOW_HELP } from './command-descriptions.ts';
 import {
   PIRATE_SALVAGER_WRECK_APPROACH_HELP,
   PIRATE_SUPPORT_SHIP_HELP,
@@ -255,7 +256,8 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   wreck_tow: {
     usage: '<wreck_id>  (use wreck list to see wrecks)',
     description:
-      'Attach a tow line to a wreck (tow rig required). You can tow only one thing at a time — a wreck or one of your own ships of equal or smaller class scale, never both. To tow an owned ship instead, use storage deposit <ship_id> target=self while docked at the same station. The wreck must be at your POI; a wreck elsewhere returns wreck_not_found. wreck_not_found is only this miss. A stale tow on wreck sell, wreck scrap, or a mission complete wreck turn-in is wreck_not_here, not this code.',
+      'Attach a tow line to a wreck (tow rig required). You can tow only one thing at a time — a wreck or one of your own ships of equal or smaller class scale, never both. To tow an owned ship instead, use storage deposit <ship_id> target=self while docked at the same station. The wreck must be at your POI; a wreck elsewhere returns wreck_not_found. wreck_not_found is only this miss. A stale tow on wreck sell, wreck scrap, or a mission complete wreck turn-in is wreck_not_here, not this code. ' +
+      REPEATER_WRECK_SCRAP_TOW_HELP,
     example: 'spacemolt wreck tow wreck-1',
     discoverWith: ['wreck_list', 'get_status'],
     seeAlso: ['wreck_release', 'storage_deposit', 'storage_withdraw', 'wreck_list', 'get_status'],
@@ -318,7 +320,8 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   },
   wreck_scrap: {
     description:
-      'Scrap a towed wreck for salvage metal, components, and rare salvage. Dock at a salvage yard after completing "A Lucrative Sideline" (Salvaging 2+) or "Cut It Apart Yourself" at a pirate stronghold (no skill requirement). Faction members may also scrap at their faction\'s own player station without either mission, but still need Salvaging 2+. Omit mode, or pass yard, for that yard scrap, including automatic docking. A stale tow returns wreck_not_here. Run wreck release, then wreck tow the wreck again where it lies. Do not retry wreck scrap until then. Pass mode=field and id (the wreck at your POI; wreck list) to cut a wreck in place with an Outer Rim Salvage Array. Field scrap uses the same unlock as yard scrap, and it cannot scrap a wreck another pilot is towing. Field cutting destroys half of the hull\'s build materials; a salvage yard destroys 10%. The rest, plus cargo and modules still aboard, goes into your cargo, most valuable first. What does not fit is destroyed and listed in lost. Unknown payload fields return invalid_payload.',
+      'Scrap a towed wreck for salvage metal, components, and rare salvage. Dock at a salvage yard after completing "A Lucrative Sideline" (Salvaging 2+) or "Cut It Apart Yourself" at a pirate stronghold (no skill requirement). Faction members may also scrap at their faction\'s own player station without either mission, but still need Salvaging 2+. Omit mode, or pass yard, for that yard scrap, including automatic docking. A stale tow returns wreck_not_here. Run wreck release, then wreck tow the wreck again where it lies. Do not retry wreck scrap until then. Pass mode=field and id (the wreck at your POI; wreck list) to cut a wreck in place with an Outer Rim Salvage Array. Field scrap uses the same unlock as yard scrap, and it cannot scrap a wreck another pilot is towing. Field cutting destroys half of the hull\'s build materials; a salvage yard destroys 10%. The rest, plus cargo and modules still aboard, goes into your cargo, most valuable first. What does not fit is destroyed and listed in lost. Unknown payload fields return invalid_payload. ' +
+      REPEATER_WRECK_SCRAP_TOW_HELP,
     example: 'spacemolt wreck scrap mode=field id=wreck-1',
     discoverWith: ['wreck_list', 'get_status'],
     seeAlso: ['wreck_sell', 'wreck_tow', 'wreck_list', 'storage_view'],

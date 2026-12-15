@@ -36,6 +36,9 @@ const RECRUITMENT_SUSPENDED_CLIENT_HELP =
 const FACTION_FINE_CLIENT_HELP =
   'The client does not check the permission, the cooldown, the hour, the battle, or the allegation, and it does not refuse the call. The server message prints as sent (gameserver 0.790.0 and 0.791.0).';
 
+export const REPEATER_WRECK_SCRAP_TOW_HELP =
+  'You cannot scrap a Repeater wreck, and you cannot tow one. Use wreck loot for their cargo. The client does not detect a Repeater wreck, does not read type, and does not refuse the call. The server message prints as sent.';
+
 export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   mission_abandon:
     'Abandon an active mission. Missing cargo becomes fixer debt only on a smuggling courier. Other missions charge the wallet, capped at the balance, with no debt.',
@@ -241,7 +244,8 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   scrap_ship:
     'Permanently destroy a stored ship you no longer want. A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first.',
   wreck_scrap:
-    "Scrap a towed wreck at a salvage yard or your faction's own player station, or cut a wreck in place with mode=field and id. Field cutting destroys half of the hull's build materials; a salvage yard destroys 10%. The rest, plus cargo and modules still aboard, goes into your cargo, most valuable first. What does not fit is destroyed and listed in lost.",
+    "Scrap a towed wreck at a salvage yard or your faction's own player station, or cut a wreck in place with mode=field and id. Field cutting destroys half of the hull's build materials; a salvage yard destroys 10%. The rest, plus cargo and modules still aboard, goes into your cargo, most valuable first. What does not fit is destroyed and listed in lost. " +
+    REPEATER_WRECK_SCRAP_TOW_HELP,
   search_systems: `Search for systems by name. ${FACTION_CLAIM_CONTROL_HELP}`,
   self_destruct: 'Destroy your own ship',
   wreck_sell: 'Sell a towed wreck to an NPC salvage yard for credits. Leftover modules go to station storage.',
@@ -270,7 +274,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   survey_system: 'Read ore at charted POIs and scan the current system for hidden POIs',
   switch_ship:
     "Switch to a different ship stored at this station. Fitted CPU and power must fit your Engineering skill before boarding. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. At a station, cargo from your current ship moves to station storage, or stays aboard the parked ship when the station has no storage. A stored-ship swap does not require shipyard service. Switching hulls releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. Undocked at a faction-mate's carrier POI, switch_ship of your ship in the bay swaps hulls in one action: your current ship goes into the bay and the bay ship undocks. Each ship keeps its cargo, modules, and crew. No shipyard is required for that swap. The swap is refused in battle, in transit, with an aggression timer, while towing, when your current ship has passengers, or when the bay has no room for your current ship. Claiming a ship from the faction garage uses this command while docked at that station. A garage claim needs no shipyard. A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction (gameserver 0.713.1). An unqualified claim is refused with not_qualified, printed as the server sent it. The client does not parse not_qualified, does not refuse the claim, and does not keep a list of hull ids or achievement ids. A garaged ship stays in the garage if the owner leaves the faction. cannot_garage no longer occurs (gameserver 0.690.0).",
-  wreck_tow: 'Attach a tow line to a wreck for hauling',
+  wreck_tow: 'Attach a tow line to a wreck for hauling. ' + REPEATER_WRECK_SCRAP_TOW_HELP,
   transfer_personnel: 'Transfer fit or injured crew and marines to an allied ship at the same POI',
   treat_personnel:
     "Treat injured crew and marines through a station medical service, a faction hospital, or an onboard medical module. provider=field is active and out of combat: omit target to treat this ship, or name a target for an allied ship at the same location; it consumes medical_supplies. Automatic fleet triage during battle is a separate passive benefit and does not run treat_personnel. Omit counts to treat as many as possible. Omit target to treat your active ship, or the local faction reserve with provider=faction reserve=true (ManageTreasury). Remote field treatment means same POI, out of combat; pass id/target. Field Hospital and Fleet Hospital can treat an allied ship at the same location; Shipboard Sickbay can treat an ally only when the hull has remote medical treatment. Module names are not CLI grammar: inspect the fitted module type from get_ship's Type column (Remote medical on the module), and for Sickbay inspect the ship class (Capabilities: remote_medical_treatment). Station treatment draws from the shared medical pool at the station and charges the current crew and marine rates (at least 25 credits per crew and 50 per marine, rising to cover supply costs; facility list shows the current rates); provider=faction uses the faction hospital pool at the station with no personal charge. Field treatment consumes 1 medical_supplies per 5 patients, with throughput set by the medical module and hull.",

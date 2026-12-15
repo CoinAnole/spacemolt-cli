@@ -2777,6 +2777,12 @@ describe('help output branches', () => {
     expect(output).toContain('invalid_payload');
     expect(output).toContain('another pilot is towing');
     expect(output).toContain('same unlock as yard scrap');
+    expect(output).toContain('You cannot scrap a Repeater wreck, and you cannot tow one.');
+    expect(output).toContain('Use wreck loot for their cargo.');
+    expect(output).toContain('does not detect a Repeater wreck');
+    expect(output).toContain('does not read type');
+    expect(output).toContain('does not refuse the call');
+    expect(output).toContain('The server message prints as sent.');
     expect(output).toContain('spacemolt wreck scrap mode=field id=wreck-1');
     expect(output).toContain('See also: wreck sell, wreck tow, wreck list, storage view');
     expect(output).not.toContain('storage_view');
@@ -2864,6 +2870,12 @@ describe('help output branches', () => {
     const output = capture.stdout.join('\n');
     expect(output).toContain('wreck_not_found');
     expect(output).toContain('wreck_not_here');
+    expect(output).toContain('You cannot scrap a Repeater wreck, and you cannot tow one.');
+    expect(output).toContain('Use wreck loot for their cargo.');
+    expect(output).toContain('does not detect a Repeater wreck');
+    expect(output).toContain('does not read type');
+    expect(output).toContain('does not refuse the call');
+    expect(output).toContain('The server message prints as sent.');
   });
 
   test('switch_ship and ship_market buy help name already_towing', () => {
