@@ -7,6 +7,13 @@ export function formatCreatureBrandSuffix(creature: Record<string, unknown>): st
   return '';
 }
 
+/** Non-blank hunt_restrictions strings in sent order. Keeps padding. Undefined when nothing remains. */
+export function formatHuntRestrictionList(value: unknown): string | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const items = value.filter((item): item is string => typeof item === 'string' && item.trim() !== '');
+  return items.length > 0 ? items.join(', ') : undefined;
+}
+
 export function formatCreatureLine(creature: Record<string, unknown>): string {
   const name = creature.name || creature.creature_id || creature.species || 'Unknown';
   const species = creature.species ? ` (${creature.species})` : '';
@@ -17,7 +24,9 @@ export function formatCreatureLine(creature: Record<string, unknown>): string {
       : '';
   const combat = creature.in_combat ? ' - in combat' : '';
   const id = creature.creature_id && creature.creature_id !== name ? ` [${creature.creature_id}]` : '';
-  return `${name}${id}${species}${role}${hull}${combat}${formatCreatureBrandSuffix(creature)}`;
+  const restrictions = formatHuntRestrictionList(creature.hunt_restrictions);
+  const hunt = restrictions === undefined ? '' : ` - hunt ${restrictions}`;
+  return `${name}${id}${species}${role}${hull}${combat}${formatCreatureBrandSuffix(creature)}${hunt}`;
 }
 
 function trimmedBrandText(value: unknown): string | undefined {

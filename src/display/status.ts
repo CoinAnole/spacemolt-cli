@@ -5,7 +5,7 @@ import { formatBerthSummary } from './berths.ts';
 import { joinStringIds } from './catalog-detail.ts';
 import { emitCitizenshipsLine } from './citizenship.ts';
 import { emitShipCombatEffects } from './combat-effects.ts';
-import { formatCreatureLine } from './creatures.ts';
+import { formatCreatureLine, formatHuntRestrictionList } from './creatures.ts';
 import { isAliasCopiedDumpKey, isFlattenedDetailsView } from './dock-state.ts';
 import { emitFixerAccount, selectFixerDebt } from './fixer.ts';
 import { emitActiveMissionsTable } from './generic.ts';
@@ -903,6 +903,50 @@ function emitCargoScan(
   emitCargoScanUsage(result);
   if (hasItems) printItemTable(items, '  ', 'Cargo');
   else if (emptyHold) emitLine('Empty hold.');
+}
+
+function emitHuntRestrictions(result: Record<string, unknown>): void {
+  const text = formatHuntRestrictionList(result.hunt_restrictions);
+  if (text === undefined) return;
+  emitLine(`Hunt restrictions: ${text}`);
+}
+
+const SCANNED_MODULE_COLUMNS: Array<[string, string[]]> = [
+  ['Type', ['type_id']],
+  ['Ammo', ['loaded_ammo_id']],
+  ['Rounds', ['current_ammo']],
+];
+
+function nonBlankModuleText(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  return value;
+}
+
+function finiteIntegerText(value: unknown): string | undefined {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  return Object.is(value, -0) ? '0' : String(value);
+}
+
+function emitScannedFitted(result: Record<string, unknown>): void {
+  if (!Array.isArray(result.fitted)) return;
+  if (result.fitted.length === 0) {
+    emitLine('Fitted: (none)');
+    return;
+  }
+  const rows: Array<Record<string, unknown>> = [];
+  for (const entry of result.fitted) {
+    if (!isRecord(entry)) continue;
+    const row: Record<string, unknown> = {};
+    const typeId = nonBlankModuleText(entry.type_id);
+    if (typeId !== undefined) row.type_id = typeId;
+    const ammo = nonBlankModuleText(entry.loaded_ammo_id);
+    if (ammo !== undefined) row.loaded_ammo_id = ammo;
+    const rounds = finiteIntegerText(entry.current_ammo);
+    if (rounds !== undefined) row.current_ammo = rounds;
+    rows.push(row);
+  }
+  if (!rows.length) return;
+  printCompactTable('Fitted', rows, SCANNED_MODULE_COLUMNS, { maxCellWidth: Number.POSITIVE_INFINITY });
 }
 
 function emitScanRevealedInfo(result: Record<string, unknown>): void {
@@ -2292,6 +2336,8 @@ export const statusFormatters = [
       if (chartDescription(r.brand_ranch)) {
         emitLine(`Ranch: ${r.brand_ranch}`);
       }
+      emitHuntRestrictions(r);
+      emitScannedFitted(r);
       emitScanRevealedInfo(r);
       if (nativeScanField(r, 'mode') === 'cargo') emitCargoScan(r);
       emitScanRepeaters(r);

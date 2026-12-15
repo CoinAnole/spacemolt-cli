@@ -186,6 +186,133 @@ test('scan with branded false still prints non-empty Brand and Ranch strings', (
   expect(stdout.indexOf('Brand:')).toBeLessThan(stdout.indexOf('Revealed:'));
 });
 
+function fittedRow(stdout: string, needle: string): Record<string, string> {
+  const lines = stdout.split('\n');
+  const start = lines.findIndex((line) => line.includes('=== Fitted ==='));
+  const block = start < 0 ? [] : lines.slice(start, start + 20);
+  const header = block.find((line) => line.includes('|') && line.includes('Type') && !line.includes('---'));
+  const row = block.find(
+    (line) => line.includes('|') && line.includes(needle) && !line.includes('---') && line !== header,
+  );
+  const headers = (header ?? '').split('|').map((part) => part.trim());
+  const cells = (row ?? '').split('|').map((part) => part.trim());
+  return Object.fromEntries(headers.map((name, index) => [name, cells[index] ?? '']));
+}
+
+test('direct creature scan prints hunt restrictions after brand lines and before revealed info', () => {
+  const fixture = structuredClone(scanCreatureFixture) as Record<string, unknown>;
+  fixture.branded = true;
+  fixture.brand_faction = '[RNC] Ranchers Co-op';
+  fixture.brand_ranch = 'cloudbank-ranch';
+  fixture.hunt_restrictions = ['  [SOL] hunting  ', '', '   ', '[RNC] livestock', 1, null];
+  const stdout = renderScan(fixture);
+
+  expect(stdout).toContain('Hunt restrictions:   [SOL] hunting  , [RNC] livestock');
+  expect(stdout.indexOf('Ranch:')).toBeLessThan(stdout.indexOf('Hunt restrictions:'));
+  expect(stdout.indexOf('Hunt restrictions:')).toBeLessThan(stdout.indexOf('Revealed:'));
+  expect(stdout).not.toContain('Hunt restrictions: none');
+  expect(stdout).not.toContain('lawful');
+  expect(stdout).not.toContain('Defense');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test.each([
+  ['omitted', undefined],
+  ['non-array', '[SOL] hunting'],
+  ['empty', []],
+  ['blank strings', ['', '   ', 4, null]],
+] as const)('direct scan prints no hunt restriction line when the list is %s', (_label, value) => {
+  const fixture = structuredClone(scanCreatureFixture) as Record<string, unknown>;
+  if (value !== undefined) fixture.hunt_restrictions = value;
+  const stdout = renderScan(fixture);
+
+  expect(stdout).toContain('Revealed:');
+  expect(stdout).not.toContain('Hunt restrictions');
+  expect(stdout).not.toContain('none');
+  expect(stdout).not.toContain('lawful');
+});
+
+test('direct scan prints a fitted table after ship lines and before revealed info', () => {
+  const stdout = renderScan({
+    ...structuredClone(scanFixture),
+    scan_power: 10,
+    fitted: [
+      'skip',
+      null,
+      { type_id: '  ', loaded_ammo_id: '   ', current_ammo: 1.5 },
+      { type_id: 'laser', loaded_ammo_id: 'pulse', current_ammo: 0 },
+      { type_id: 'empty_gun' },
+      { current_ammo: -0 },
+      { loaded_ammo_id: '  missile  ', current_ammo: '4' },
+    ],
+  });
+
+  expect(stdout.indexOf('Cloaked:')).toBeLessThan(stdout.indexOf('=== Fitted ==='));
+  expect(stdout.indexOf('=== Fitted ===')).toBeLessThan(stdout.indexOf('Revealed:'));
+  expect(stdout).not.toContain('skip');
+  expect(stdout).not.toContain('unknown');
+  expect(stdout).not.toContain('Fitted: (none)');
+  expect(fittedRow(stdout, 'laser')).toEqual({ Type: 'laser', Ammo: 'pulse', Rounds: '0' });
+  expect(fittedRow(stdout, 'empty_gun')).toEqual({ Type: 'empty_gun', Ammo: '', Rounds: '' });
+  expect(fittedRow(stdout, 'missile')).toEqual({ Type: '', Ammo: 'missile', Rounds: '' });
+  const blank = stdout
+    .split('\n')
+    .find(
+      (line) =>
+        line.includes('|') &&
+        !line.includes('Type') &&
+        !line.includes('---') &&
+        !line.includes('laser') &&
+        !line.includes('empty_gun') &&
+        !line.includes('missile'),
+    );
+  expect(blank?.split('|').map((part) => part.trim())).toEqual(['', '', '']);
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('direct scan prints Fitted: (none) for an empty array and nothing when fitted is omitted or not an array', () => {
+  const empty = renderScan({ ...structuredClone(scanFixture), fitted: [] });
+  expect(empty).toContain('Fitted: (none)');
+  expect(empty).not.toContain('=== Fitted ===');
+  expect(empty).not.toContain('unknown');
+  expect(empty.indexOf('Cloaked:')).toBeLessThan(empty.indexOf('Fitted: (none)'));
+  expect(empty.indexOf('Fitted: (none)')).toBeLessThan(empty.indexOf('Revealed:'));
+
+  const omitted = renderScan(scanFixture);
+  expect(omitted).not.toContain('Fitted');
+  expect(omitted).not.toContain('unknown');
+
+  for (const fitted of ['laser', { type_id: 'laser' }, 60, null]) {
+    const stdout = renderScan({ ...structuredClone(scanFixture), fitted });
+    expect(stdout).not.toContain('Fitted');
+    expect(stdout).not.toContain('laser');
+    expect(stdout).not.toContain('unknown');
+  }
+});
+
+test('direct scan skips a fitted array that contains no module objects', () => {
+  const stdout = renderScan({ ...structuredClone(scanFixture), fitted: ['laser', null, 1] });
+  expect(stdout).toContain('Target: Ibis');
+  expect(stdout).not.toContain('Fitted');
+  expect(stdout).not.toContain('laser');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('remote poi scan does not print hunt restrictions or fitted modules', () => {
+  const stdout = renderScan({
+    ...structuredClone(scanPoiFixture),
+    hunt_restrictions: ['[SOL] hunting'],
+    fitted: [{ type_id: 'laser', loaded_ammo_id: 'pulse', current_ammo: 4 }],
+  });
+
+  expect(stdout).toContain('POI: sol_central');
+  expect(stdout).not.toContain('Hunt restrictions');
+  expect(stdout).not.toContain('[SOL] hunting');
+  expect(stdout).not.toContain('Fitted');
+  expect(stdout).not.toContain('laser');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
 test('scan omits Description when the lore string is already in revealed_info', () => {
   const fixture = structuredClone(scanCreatureFixture) as Record<string, unknown>;
   const description = fixture.description;
@@ -7423,6 +7550,98 @@ test('subscribe_observation human output prints creature brand fields', () => {
   expect(stdout).toContain(
     'Pilot-Whale Pod [creature-pilot-whale-7] (pilot_whale) - grazer - hull 80/120 - brand smc, cloudbank-ranch',
   );
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('get_nearby prints hunt restrictions after the brand suffix', () => {
+  const stdout = renderNearbyTable('get_nearby', {
+    nearby: [],
+    creatures: [
+      {
+        creature_id: 'creature-wild-1',
+        name: 'Belt-Grazer',
+        species: 'belt_grazer',
+        role: 'grazer',
+        hull: 40,
+        max_hull: 40,
+      },
+      {
+        creature_id: 'creature-brand-2',
+        name: '[RNC] Belt-Grazer',
+        species: 'belt_grazer',
+        role: 'grazer',
+        hull: 40,
+        max_hull: 40,
+        brand_faction: '[RNC] Ranchers Co-op',
+        brand_ranch: 'cloudbank-ranch',
+        hunt_restrictions: ['[SOL] hunting', '  ', '[RNC] livestock'],
+      },
+    ],
+  });
+
+  const wild = '  Belt-Grazer [creature-wild-1] (belt_grazer) - grazer - hull 40/40';
+  const restricted =
+    '  [RNC] Belt-Grazer [creature-brand-2] (belt_grazer) - grazer - hull 40/40 - brand [RNC] Ranchers Co-op, cloudbank-ranch - hunt [SOL] hunting, [RNC] livestock';
+  expectNearbyFormatterEngaged(stdout);
+  expect(stdout).toContain(wild);
+  expect(stdout).toContain(restricted);
+  expect(stdout).not.toContain(`${wild} - hunt`);
+  expect(stdout).not.toContain('Hunt restrictions:');
+  expect(stdout).not.toContain('none');
+  expect(stdout).not.toContain('lawful');
+  expect(stdout).not.toContain('Defense');
+});
+
+test.each([
+  ['omitted', undefined],
+  ['non-array', '[SOL] hunting'],
+  ['empty', []],
+  ['blank strings', ['', '   ']],
+] as const)('get_nearby keeps a creature and omits hunt text when restrictions are %s', (_label, value) => {
+  const creature: Record<string, unknown> = {
+    creature_id: 'creature-wild-1',
+    name: 'Belt-Grazer',
+    species: 'belt_grazer',
+    role: 'grazer',
+    hull: 40,
+    max_hull: 40,
+  };
+  if (value !== undefined) creature.hunt_restrictions = value;
+  const stdout = renderNearbyTable('get_nearby', { nearby: [], creatures: [creature] });
+  const line = '  Belt-Grazer [creature-wild-1] (belt_grazer) - grazer - hull 40/40';
+
+  expectNearbyFormatterEngaged(stdout);
+  expect(stdout.split('\n')).toContain(line);
+  expect(stdout).not.toContain('hunt');
+  expect(stdout).not.toContain('none');
+});
+
+test('subscribe_observation prints the hunt suffix only on the creature that sends it', () => {
+  const fixture = structuredClone(subscribeObservationFixture) as {
+    creatures: Array<Record<string, unknown>>;
+  };
+  const branded = fixture.creatures[0];
+  if (!branded) throw new Error('expected observation creature');
+  fixture.creatures = [
+    { ...branded, hunt_restrictions: ['  [SOL] hunting  ', '', '[RNC] livestock'] },
+    {
+      creature_id: 'creature-wild-2',
+      name: 'Belt-Grazer',
+      species: 'belt_grazer',
+      role: 'grazer',
+      hull: 40,
+      max_hull: 40,
+    },
+  ];
+  const stdout = renderStructuredResult('subscribe_observation', fixture, options, context).stdout.join('\n');
+
+  expect(stdout).toContain(
+    'Pilot-Whale Pod [creature-pilot-whale-7] (pilot_whale) - grazer - hull 80/120 - brand smc, cloudbank-ranch - hunt   [SOL] hunting  , [RNC] livestock',
+  );
+  expect(stdout).toContain('Belt-Grazer [creature-wild-2] (belt_grazer) - grazer - hull 40/40');
+  expect(stdout).not.toContain('Belt-Grazer [creature-wild-2] (belt_grazer) - grazer - hull 40/40 - hunt');
+  expect(stdout).not.toContain('Hunt restrictions:');
+  expect(stdout).not.toContain('none');
   expect(stdout).not.toContain('=== Response ===');
 });
 

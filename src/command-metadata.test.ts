@@ -818,6 +818,9 @@ describe('command metadata', () => {
     expect(config?.description).toContain('Branded');
     expect(config?.description).toContain('the ranch');
     expect(config?.description).toContain('See hunt');
+    expect(config?.description).toContain(
+      'A direct player scan at effective power 60 or higher reveals fitted modules and loaded rounds in fitted. An empty list means no modules. Omitted means unknown. A creature scan includes hunt_restrictions when local laws restrict the hunt. The client does not compute the power and does not refuse the call.',
+    );
     expect(config?.discoverWith).toEqual(['get_nearby']);
     expect(config?.seeAlso).toEqual(['hunt', 'attack', 'get_ship', 'get_system']);
     expect(config?.example).toBe('spacemolt scan');
@@ -840,6 +843,9 @@ describe('command metadata', () => {
     expect(help).toContain('Branded');
     expect(help).toContain('the ranch');
     expect(help).toContain('See hunt');
+    expect(help).toContain(
+      'A direct player scan at effective power 60 or higher reveals fitted modules and loaded rounds in fitted. An empty list means no modules. Omitted means unknown. A creature scan includes hunt_restrictions when local laws restrict the hunt. The client does not compute the power and does not refuse the call.',
+    );
     expect(config?.description).toContain('mode=cargo');
     expect(config?.description).toContain('over 3 ticks');
     expect(config?.description).toContain('never returns credits');
@@ -2189,6 +2195,9 @@ describe('command metadata', () => {
     expect(hunt?.description).toContain('The owners are told who killed it');
     expect(hunt?.description).toContain('does not count toward a hunt mission');
     expect(hunt?.description).toContain('Loot is unchanged');
+    expect(hunt?.description).toContain(
+      'Check hunt_restrictions on get_nearby or scan before choosing a target. Choosing a protected target counts even if it survives. Defense against the animal that attacked is lawful. The client does not read the array to refuse hunt.',
+    );
     expect(hunt?.description).toContain('[RNC] Belt-Grazer');
     expect(hunt?.description).not.toContain('leviathan_id=');
     expect(hunt?.description).not.toContain('target_id');
@@ -2265,6 +2274,9 @@ describe('command metadata', () => {
     expect(help).toContain('The owners are told who killed it');
     expect(help).toContain('does not count toward a hunt mission');
     expect(help).toContain('Loot is unchanged');
+    expect(help).toContain(
+      'Check hunt_restrictions on get_nearby or scan before choosing a target. Choosing a protected target counts even if it survives. Defense against the animal that attacked is lawful. The client does not read the array to refuse hunt.',
+    );
     expect(help).toContain('[RNC] Belt-Grazer');
     expect(help).not.toContain('leviathan_id=');
     expect(help).not.toContain('target_id');
@@ -2287,6 +2299,9 @@ describe('command metadata', () => {
     expect(nearby?.description).toContain('creature_count');
     expect(nearby?.description).toContain('branded livestock');
     expect(nearby?.description).toContain('already includes the faction tag');
+    expect(nearby?.description).toContain(
+      'Each creature can include hunt_restrictions after treaty permissions. An omitted key means none apply.',
+    );
     expect(nearby?.description).toContain('frontier repeaters');
     expect(nearby?.description).toContain('repeater_count');
     expect(nearby?.description).toContain('repeater_id');
@@ -2311,6 +2326,9 @@ describe('command metadata', () => {
     expect(help).toContain('creature_count');
     expect(help).toContain('branded livestock');
     expect(help).toContain('already includes the faction tag');
+    expect(help).toContain(
+      'Each creature can include hunt_restrictions after treaty permissions. An omitted key means none apply.',
+    );
     expect(help).toContain('primary_color');
     expect(help).toContain('secondary_color');
     expect(help).toContain('seam glass or Repeater parts');
