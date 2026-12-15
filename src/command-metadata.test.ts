@@ -10111,12 +10111,25 @@ describe('command metadata', () => {
     );
     expect(config.description).toContain('mine_clear prints quantity_used 0 when the server sends 0');
     expect(config.description).toContain(
+      'On mine_clear, quantity_remaining is how many mines the ship can still see at the POI after the attempt',
+    );
+    expect(config.description).toContain('0 means none are visible');
+    expect(config.description).toContain('That number is the POI count');
+    expect(config.description).toContain('Cargo is get_cargo');
+    expect(config.description).toContain(
+      'On any other effect, quantity_remaining is how many items of this type are left in cargo',
+    );
+    expect(config.description).toContain('Human output prints Quantity Remaining from the sent integer, including 0');
+    expect(config.description).toContain(
+      'does not decide which mines are visible, does not read cargo from this response, and does not refuse the call',
+    );
+    expect(config.description).toContain(
       'placer is the sent player username or pirate name for a recovered mine, and it prints only when sent',
     );
     expect(config.description).toContain('does not look up a pirate');
     expect(config.description).toContain('does not decide that a name is a pirate');
     expect(config.description).not.toContain('username of the pilot who placed');
-    expect(config.description).toContain('gameserver 0.755.0, 0.772.0, and 0.785.0');
+    expect(config.description).toContain('gameserver 0.755.0, 0.772.0, 0.785.0, and 0.795.1');
     expect(config.description).not.toContain('reload');
     expect(config.description).not.toContain('module_id');
     expect(config.schema?.id?.description).toContain(
@@ -10146,6 +10159,14 @@ describe('command metadata', () => {
     expect(help).toContain('safe_detonation');
     expect(help).toContain('An omitted key prints nothing');
     expect(help).toContain('rounds left across the named launcher and its matching launchers');
+    expect(help).toContain('how many mines the ship can still see at the POI after the attempt');
+    expect(help).toContain('0 means none are visible');
+    expect(help).toContain('That number is the POI count');
+    expect(help).toContain('Cargo is get_cargo');
+    expect(help).toContain('how many items of this type are left in cargo');
+    expect(help).toContain('Quantity Remaining');
+    expect(help).toContain('does not decide which mines are visible');
+    expect(help).toContain('does not read cargo from this response');
     expect(help).toContain('POI mine cap');
     expect(help).toContain('own mine crime');
     expect(help).toContain('does not decide which other launchers fire');

@@ -1825,6 +1825,7 @@ test('use_item mine_clear prints quantity_used 0 and placer only when sent', () 
   });
   expect(recovered).toContain('Effect Type: mine_clear');
   expect(recovered).toContain('Quantity Used: 0');
+  expect(recovered).toContain('Quantity Remaining: 1');
   expect(recovered).toContain('Clear Outcome: recovered');
   expect(recovered).toContain('Placer: ada');
   expect(recovered).not.toMatch(/puts the mine|leaves it|no blast|sets it off/);
@@ -1840,6 +1841,7 @@ test('use_item mine_clear prints quantity_used 0 and placer only when sent', () 
     mine_type: 'scrap_mines',
   });
   expect(failed).toContain('Quantity Used: 0');
+  expect(failed).toContain('Quantity Remaining: 0');
   expect(failed).toContain('Clear Outcome: failed');
   expect(failed).not.toContain('Placer');
 
@@ -1856,7 +1858,9 @@ test('use_item mine_clear prints quantity_used 0 and placer only when sent', () 
   expect(detonated).toContain('Clear Outcome: detonated');
   expect(detonated).toContain('Damage Taken: 0');
   expect(detonated).toContain('Quantity Used: 0');
+  expect(detonated).toContain('Quantity Remaining: 0');
   expect(detonated).not.toContain('Placer');
+  expect(detonated).not.toContain('Mines Visible');
 
   const omitted = clearStdout({
     action: 'use_item',
@@ -1868,6 +1872,7 @@ test('use_item mine_clear prints quantity_used 0 and placer only when sent', () 
   expect(omitted).not.toContain('Clear Outcome');
   expect(omitted).not.toContain('Placer');
   expect(omitted).not.toContain('Quantity Used');
+  expect(omitted).toContain('Quantity Remaining: 0');
   expect(omitted).not.toContain('Damage Taken');
 });
 
