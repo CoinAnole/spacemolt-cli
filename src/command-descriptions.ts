@@ -120,7 +120,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'Invite a player to your faction. If recruitment is suspended, faction invite returns recruitment_suspended. ' +
     RECRUITMENT_SUSPENDED_CLIENT_HELP,
   faction_issue_fine:
-    'Requires issue_fines. Requires player_id, system_id, and law. player_id is a pilot ID or username. system_id is a charted system ID or name. law is murder, aggression, piracy, mine_placement, entry, or extraction. alleged_at is an optional RFC3339 time in the past 24 hours and defaults to now. The notice requests the published amount. Payment is voluntary. Each player, system, and law gets one notice per issuing faction per UTC hour of alleged conduct. New notices to the same pilot have a one-minute cooldown. The server does not say whether the allegation is true. ' +
+    'Requires issue_fines. Requires player_id, system_id, and law. player_id is a pilot ID or username. system_id is a charted system ID or name. law is murder, aggression, piracy, mine_placement, entry, extraction, fleet_passage, contraband, hunting, or livestock. alleged_at is an optional RFC3339 time in the past 24 hours and defaults to now. The notice requests the published amount. Payment is voluntary. Each player, system, and law gets one notice per issuing faction per UTC hour of alleged conduct. New notices to the same pilot have a one-minute cooldown. The server does not say whether the allegation is true. ' +
     FACTION_FINE_CLIENT_HELP,
   faction_join:
     "Join a faction via invitation. You must have a pending invite. While you fight in a battle against one of that faction's stations, faction join returns own_faction_station. Leave the battle first, then retry. " +

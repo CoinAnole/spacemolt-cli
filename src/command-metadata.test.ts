@@ -6887,7 +6887,7 @@ describe('command metadata', () => {
           'Requires issue_fines',
           'player_id is a pilot ID or username',
           'system_id is a charted system ID or name',
-          'murder, aggression, piracy, mine_placement, entry, or extraction',
+          'murder, aggression, piracy, mine_placement, entry, extraction, fleet_passage, contraband, hunting, or livestock',
           'RFC3339 time in the past 24 hours',
           'defaults to now',
           'published amount',
@@ -6973,8 +6973,18 @@ describe('command metadata', () => {
       'murder',
       'piracy',
       'mine_placement',
+      'contraband',
+      'hunting',
+      'livestock',
+      'fleet_passage',
       'aggression',
     ]);
+    const issueFine = CURATED_COMMAND_DESCRIPTIONS.faction_issue_fine ?? '';
+    expect(issueFine).not.toContain('max_guns');
+    expect(issueFine).not.toContain('cargo');
+    expect(issueFine).not.toContain('species');
+    expect(issueFine).not.toContain('all_wild');
+    expect(issueFine).not.toContain('brands');
     const issued = parseArgs(['faction_get_fines', 'issued=false', 'page=1'], { registry: internalCommandRegistry });
     expect(issued).toEqual({ ok: true, command: 'faction_get_fines', payload: { issued: 'false', page: '1' } });
     if (!issued.ok) throw new Error('faction get_fines should accept issued and page');

@@ -4833,10 +4833,19 @@ describe('help output branches', () => {
     expect(declare?.description).toContain('One code per faction covers every current and future active claim');
     expect(declare?.description).toContain('Omit systems on that clause');
     expect(declare?.description).toContain(
-      'Each law type is murder, aggression, piracy, mine_placement, entry, or extraction, with an optional fine',
+      'Each law type is murder, aggression, piracy, mine_placement, entry, extraction, fleet_passage, contraband, hunting, or livestock, each with an optional fine',
     );
+    expect(declare?.description).toContain('Contraband needs cargo item ids, fitted module type ids, or both');
+    expect(declare?.description).toContain('Hunting takes species ids or all_wild true');
+    expect(declare?.description).toContain('Livestock covers all brands');
+    expect(declare?.description).toContain('For fleet_passage, set max_guns from 0 to 50');
+    expect(declare?.description).toContain('Count fitted weapon modules across the ships jumping together');
+    expect(declare?.description).toContain('Exclude boarding defenses');
+    expect(declare?.description).toContain('Only the leader or solo pilot can violate the limit on arrival');
     expect(declare?.description).toContain('Aggression includes murder and replaces it');
     expect(declare?.description).toContain('New restrictions and higher fines take effect after 24 hours');
+    expect(declare?.description).not.toContain('takes effect immediately');
+    expect(declare?.description).not.toContain('control score');
     expect(declare?.description).toContain('A proclamation with claims or a law code cannot invite co-signers');
     expect(declare?.description).toContain('cap of 10 counts a faction as author or co-signer');
     expect(declare?.description).toContain('does not resolve systems, grantor, or recipients');
@@ -4880,8 +4889,21 @@ describe('help output branches', () => {
     expect(propose?.description).toContain('Murder also permits killing under either combat law');
     expect(propose?.description).toContain('Piracy covers forced holds, plunder, and capture');
     expect(propose?.description).toContain('mine_placement permits laying mines');
-    expect(propose?.description).toContain('does not resolve right');
-    expect(propose?.description).toContain('does not check that the right is one of those tokens');
+    expect(propose?.description).toContain(
+      "The fleet_passage right waives the gun limit when a recipient's pilot leads the jump or travels alone",
+    );
+    expect(propose?.description).toContain('It grants no entry or extraction rights');
+    expect(propose?.description).toContain(
+      'For a contraband permit, list cargo item ids, fitted module type ids, or both',
+    );
+    expect(propose?.description).toContain(
+      'List species ids for a wild hunting permit, or ranch-owner factions in brands for a livestock permit',
+    );
+    expect(propose?.description).toContain('These grants never open a border');
+    expect(propose?.description).toContain('does not resolve right or the id lists');
+    expect(propose?.description).toContain('does not check that a token is one of those rights');
+    expect(propose?.description).not.toContain('takes effect immediately');
+    expect(propose?.description).not.toContain('control score');
     expect(propose?.description).toContain('Only non-empire systems with police level 0 qualify');
     expect(propose?.description).toContain('inside the clauses JSON array');
     expect(propose?.description).toContain('does not resolve systems, grantor, or recipients');

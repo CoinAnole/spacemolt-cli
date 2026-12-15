@@ -831,3 +831,81 @@ test('treaty laws and law_schedule use the same ClaimLaw detail line', () => {
   expect(stdout).toContain('Type: livestock, Brands: fac_a, fac_b');
   expect(stdout.indexOf('laws:')).toBeLessThan(stdout.indexOf('law_schedule:'));
 });
+
+test('treaty clauses print permit id lists after right and before laws', () => {
+  const stdout = render('faction_treaty_view', {
+    treaty: {
+      id: 'treaty_1',
+      clauses: [
+        {
+          type: 'territorial_access',
+          right: 'contraband',
+          cargo: ['standard_mines', '  ', 'ore_iron'],
+          fitted: ['mine_launcher_i'],
+          species: ['glintfin', ''],
+          brands: ['fac_ranch'],
+          all_wild: true,
+          max_guns: 4,
+          laws: [{ type: 'fleet_passage', max_guns: 4, all_wild: true }],
+        },
+        {
+          type: 'territorial_access',
+          right: 'hunting',
+          cargo: 'standard_mines',
+          fitted: [],
+          species: ['   '],
+          brands: [1, null, ''],
+        },
+        { type: 'territorial_access', right: 'entry' },
+      ],
+    },
+  });
+
+  const permit = stdout.slice(stdout.indexOf('right: contraband'), stdout.indexOf('right: hunting'));
+  expect(permit.indexOf('right: contraband')).toBeLessThan(permit.indexOf('cargo: standard_mines, ore_iron'));
+  expect(permit.indexOf('cargo: standard_mines, ore_iron')).toBeLessThan(permit.indexOf('fitted: mine_launcher_i'));
+  expect(permit.indexOf('fitted: mine_launcher_i')).toBeLessThan(permit.indexOf('species: glintfin'));
+  expect(permit.indexOf('species: glintfin')).toBeLessThan(permit.indexOf('brands: fac_ranch'));
+  expect(permit.indexOf('brands: fac_ranch')).toBeLessThan(permit.indexOf('laws:'));
+  expect(permit).toContain('Type: fleet_passage, All wild: yes, Max guns: 4');
+  expect(permit).not.toContain('max_guns:');
+  expect(permit).not.toContain('all_wild:');
+  expect(permit.match(/Max guns: 4/g)?.length).toBe(1);
+  expect(permit.match(/All wild: yes/g)?.length).toBe(1);
+
+  const empty = stdout.slice(stdout.indexOf('right: hunting'), stdout.indexOf('right: entry'));
+  expect(empty).not.toContain('cargo:');
+  expect(empty).not.toContain('fitted:');
+  expect(empty).not.toContain('species:');
+  expect(empty).not.toContain('brands:');
+  expect(empty).not.toContain('standard_mines');
+
+  const omitted = stdout.slice(stdout.lastIndexOf('right: entry'));
+  expect(omitted).not.toContain('cargo:');
+  expect(omitted).not.toContain('fitted:');
+  expect(omitted).not.toContain('species:');
+  expect(omitted).not.toContain('brands:');
+
+  const diff = render('faction_treaty_diff', {
+    added_clauses: [
+      {
+        type: 'territorial_access',
+        right: 'livestock',
+        brands: ['fac_a', '  ', 'fac_b'],
+        cargo: [],
+      },
+    ],
+  });
+  expect(diff.indexOf('right: livestock')).toBeLessThan(diff.indexOf('brands: fac_a, fac_b'));
+  expect(diff).not.toContain('cargo:');
+
+  const json = renderStructuredResult(
+    'faction_treaty_view',
+    { treaty: { clauses: [{ type: 'territorial_access', right: 'hunting', species: ['glintfin'] }] } },
+    { ...options, format: 'json' },
+    context,
+  ).stdout.join('\n');
+  expect(json).toContain('"species"');
+  expect(json).toContain('glintfin');
+  expect(json).not.toContain('species: glintfin');
+});
