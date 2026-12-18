@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `uninstall_mod` help says removing a drone bay module is refused while the drones in that bay would not fit the remaining bay capacity. Move them to cargo with `drone unload` first. The client does not count the bay and does not refuse the call. The server message prints as sent. That refusal does not name an error code.
+
 - `switch_ship` help says drones racked in a ship's drone bay stay with that ship, and switching leaves them aboard. Storage deposit ship-gift help says `gift_ship` hands those drones to the new owner. `ship_market buy` help says drones racked in the bought ship's bay go to the buyer. `drone deploy` and `drone unload` help say they reach only the current ship's bay. `drone recall` help says recall needs room in that bay. The client does not check the bay and does not refuse the call. The server message prints as sent. Switch, gift, and sale output do not invent a drones array.
 
 - `craft` and `facility job_list` help list `fuel_empty` with the other `pause_reason` tokens. `fuel_empty` is not enough fuel in the tank the job draws from. `not_active` also covers a specialist line without its supplied station role. The queue table still prints a non-blank `pause_reason` as sent, including surrounding spaces. The token is not rewritten as a sentence, and the client does not resume the job.

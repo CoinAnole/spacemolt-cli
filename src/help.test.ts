@@ -2525,9 +2525,13 @@ describe('help output branches', () => {
     expect(uninstallOutput).toContain('A module that costs capacity is not refused for that reason.');
     expect(uninstallOutput).toContain('A module built into the hull is refused with module_fixed.');
     expect(uninstallOutput).toContain(
-      'The client does not refuse the call and does not keep a list of hulls or module ids.',
+      'Removing a drone bay module is refused while the drones in that bay would not fit the remaining bay capacity. Move them to cargo with drone unload first (gameserver 0.802.2).',
+    );
+    expect(uninstallOutput).toContain(
+      'The client does not count the bay, does not refuse the call, and does not keep a list of hulls or module ids.',
     );
     expect(uninstallOutput).toContain('The server message prints as sent.');
+    expect(uninstallOutput).not.toMatch(/drone bay module is refused with [a-z0-9_]+/);
     expect(uninstallOutput).toContain('A stored ship is still uninstalled only while you are docked at its station.');
   });
 

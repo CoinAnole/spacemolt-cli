@@ -1468,6 +1468,13 @@ describe('command metadata', () => {
     expect(CURATED_COMMAND_DESCRIPTIONS.use_item).toBe(COMMANDS.use_item?.description);
     expect(CURATED_COMMAND_DESCRIPTIONS.install_mod).toBe(COMMANDS.install_mod?.description);
     expect(CURATED_COMMAND_DESCRIPTIONS.uninstall_mod).toBe(COMMANDS.uninstall_mod?.description);
+    expect(CURATED_COMMAND_DESCRIPTIONS.uninstall_mod).toContain(
+      'Removing a drone bay module is refused while the drones in that bay would not fit the remaining bay capacity. Move them to cargo with drone unload first (gameserver 0.802.2).',
+    );
+    expect(CURATED_COMMAND_DESCRIPTIONS.uninstall_mod).toContain(
+      'The client does not count the bay, does not refuse the call, and does not keep a list of hulls or module ids.',
+    );
+    expect(CURATED_COMMAND_DESCRIPTIONS.uninstall_mod).not.toMatch(/drone bay module is refused with [a-z0-9_]+/);
     expect(CORE_COMMAND_OVERRIDES.jettison).toBeUndefined();
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.jettison?.description).toContain(sentence);
     expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('settles back into the belt');
