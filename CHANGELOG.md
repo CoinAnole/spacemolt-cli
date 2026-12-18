@@ -8,6 +8,7 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `faction treaty_declare`, `faction treaty_propose`, and `faction treaty_amend` help name `object_claim` and `construction_permit`. `object_claim` names `claimant` (a faction id or tag) and `systems`, and omits `grantor` and `recipients`. The author needs no site or claim of their own. A proclamation with `claim`, `object_claim`, or `law_code` cannot invite co-signers. `construction_permit` names `grantor`, `recipients`, and `systems`. It waives only that grantor's construction restriction in those systems and does not grant entry. Treaty clause lines print a sent non-blank `claimant` and `claimant_label`. The client does not resolve `claimant` and does not refuse the call.
 - System claims on `get_system`, `get_map`, `search_systems`, and jump arrival print `Restricted: yes` when `construction_restricted` is true. The claims table adds a Restricted column only when a row sends true. An omitted flag, or any value that is not true, prints nothing. Control is not used as a substitute.
 - Claim law lines append `War exempt: yes` or `War exempt: no` when `respect_declared_wars` is boolean true or false. An omitted key prints nothing and is not shown as no. `get_local_laws`, `get_system`, jump arrival, `find_route`, shipping route customs, and treaty law clauses use these lines. The client does not apply the flag to piracy, entry, or any other law, and does not decide who is a war opponent.
 

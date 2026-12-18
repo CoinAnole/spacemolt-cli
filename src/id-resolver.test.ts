@@ -1673,6 +1673,23 @@ describe('cached ID payload resolver', () => {
         co_signer_ids: ['faction-smc', 'unknown-tag'],
       },
     });
+    expect(
+      prepareInternalPayload(
+        'faction_treaty_declare',
+        {
+          declaration_type: 'proclamation',
+          clauses: '[{"type":"object_claim","claimant":"SMC","systems":["LHS 1140"]}]',
+        },
+        options(),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: {
+        declaration_type: 'proclamation',
+        clauses: [{ type: 'object_claim', claimant: 'SMC', systems: ['LHS 1140'] }],
+      },
+    });
 
     expect(
       prepareInternalPayload(

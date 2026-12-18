@@ -1332,6 +1332,9 @@ describe('id cache', () => {
     expect(idKindForCommandField('faction_treaty_declare', 'systems')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_declare', 'grantor')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_declare', 'recipients')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_declare', 'claimant')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_propose', 'claimant')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_amend', 'claimant')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_amend', 'clauses')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_counter', 'clauses')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_withdraw', 'clauses')).toBeUndefined();

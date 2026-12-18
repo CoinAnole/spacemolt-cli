@@ -4858,9 +4858,20 @@ describe('help output branches', () => {
     expect(declare?.description).toContain('New restrictions and higher fines take effect after 24 hours');
     expect(declare?.description).not.toContain('takes effect immediately');
     expect(declare?.description).not.toContain('control score');
-    expect(declare?.description).toContain('A proclamation with claims or a law code cannot invite co-signers');
+    expect(declare?.description).toContain('object_claim names claimant (a faction id or tag) and systems');
+    expect(declare?.description).toContain('omits grantor and recipients');
+    expect(declare?.description).toContain('The author needs no site or claim of their own');
+    expect(declare?.description).toContain(
+      'construction_permit is a treaty clause with grantor, recipients, and systems',
+    );
+    expect(declare?.description).toContain("waives only that grantor's construction restriction");
+    expect(declare?.description).toContain('It does not grant entry');
+    expect(declare?.description).not.toContain('suspend');
+    expect(declare?.description).toContain(
+      'A proclamation with claim, object_claim, or law_code cannot invite co-signers',
+    );
     expect(declare?.description).toContain('cap of 10 counts a faction as author or co-signer');
-    expect(declare?.description).toContain('does not resolve systems, grantor, or recipients');
+    expect(declare?.description).toContain('does not resolve systems, grantor, recipients, or claimant');
     expect(declare?.description).toContain('unknown string unchanged');
     expect(declare?.description).toContain('does not check police level, empire space, or the public map');
     expect(declare?.description).toContain('does not check the 250-character limit');
@@ -4901,6 +4912,18 @@ describe('help output branches', () => {
     expect(propose?.description).toContain('systems names the systems');
     expect(propose?.description).toContain('acknowledge_claim needs grantor as the recognizing party');
     expect(propose?.description).toContain('recipients naming one claimant');
+    expect(propose?.description).toContain('object_claim names claimant (a faction id or tag) and systems');
+    expect(propose?.description).toContain('omits grantor and recipients');
+    expect(propose?.description).toContain('The author needs no site or claim of their own');
+    expect(propose?.description).toContain(
+      'A proclamation with claim, object_claim, or law_code cannot invite co-signers',
+    );
+    expect(propose?.description).toContain(
+      'construction_permit is a treaty clause with grantor, recipients, and systems',
+    );
+    expect(propose?.description).toContain("waives only that grantor's construction restriction");
+    expect(propose?.description).toContain('It does not grant entry');
+    expect(propose?.description).not.toContain('suspend');
     expect(propose?.description).toContain('territorial_access needs grantor, one or more recipients, and one right');
     expect(propose?.description).toContain('Omit systems');
     expect(propose?.description).toContain('The right covers all current and future active claims of the grantor');
@@ -4927,7 +4950,7 @@ describe('help output branches', () => {
     expect(propose?.description).not.toContain('control score');
     expect(propose?.description).toContain('Only non-empire systems with police level 0 qualify');
     expect(propose?.description).toContain('inside the clauses JSON array');
-    expect(propose?.description).toContain('does not resolve systems, grantor, or recipients');
+    expect(propose?.description).toContain('does not resolve systems, grantor, recipients, or claimant');
     expect(propose?.description).toContain('unknown string unchanged');
     expect(propose?.description).toContain('does not check police level, empire space, or the public map');
     expect(propose?.description).toContain('does not count parties');
@@ -4962,7 +4985,19 @@ describe('help output branches', () => {
     expect(amend?.description).toContain('except new restrictions and higher fines, which take effect after 24 hours');
     expect(amend?.description).toContain('Replacing the law_code clause updates the code');
     expect(amend?.description).toContain('Removing it repeals the code');
-    expect(amend?.description).toContain('A proclamation with claims or a law code cannot invite co-signers');
+    expect(amend?.description).toContain('object_claim names claimant (a faction id or tag) and systems');
+    expect(amend?.description).toContain('omits grantor and recipients');
+    expect(amend?.description).toContain('The author needs no site or claim of their own');
+    expect(amend?.description).toContain(
+      'construction_permit is a treaty clause with grantor, recipients, and systems',
+    );
+    expect(amend?.description).toContain("waives only that grantor's construction restriction");
+    expect(amend?.description).toContain('It does not grant entry');
+    expect(amend?.description).not.toContain('suspend');
+    expect(amend?.description).toContain('does not resolve claimant with a cache');
+    expect(amend?.description).toContain(
+      'A proclamation with claim, object_claim, or law_code cannot invite co-signers',
+    );
     expect(amend?.description).toContain('opens an amendment');
     expect(amend?.description).toContain("Inviting without changing the words needs only the invitees' signatures");
     expect(amend?.description).toContain('Blank name, preamble and closing keep the current ones');

@@ -909,3 +909,70 @@ test('treaty clauses print permit id lists after right and before laws', () => {
   expect(json).toContain('glintfin');
   expect(json).not.toContain('species: glintfin');
 });
+
+test('treaty clauses print a sent non-blank claimant and claimant_label', () => {
+  const stdout = render('faction_treaty_view', {
+    treaty: {
+      id: 'treaty_1',
+      clauses: [
+        {
+          type: 'object_claim',
+          claimant: ' fac_beta ',
+          claimant_label: 'Beta [BETA]',
+          systems: ['lhs_1140', '  '],
+          system_names: ['LHS 1140'],
+        },
+        {
+          type: 'object_claim',
+          claimant: '   ',
+          claimant_label: '',
+          systems: ['sol'],
+        },
+        {
+          type: 'construction_permit',
+          grantor: 'fac_alph',
+          recipients: ['fac_beta'],
+          systems: ['lhs_1140'],
+          claimant: 1,
+          claimant_label: '   ',
+        },
+      ],
+      amendment: {
+        version: 2,
+        clauses: [{ type: 'object_claim', claimant: 'fac_haul', claimant_label: 'Haulers [HAUL]' }],
+      },
+    },
+  });
+
+  const objection = stdout.slice(stdout.indexOf('type: object_claim'), stdout.indexOf('systems: sol'));
+  expect(objection.indexOf('claimant:  fac_beta ')).toBeLessThan(objection.indexOf('claimant_label: Beta [BETA]'));
+  expect(objection.indexOf('claimant_label: Beta [BETA]')).toBeLessThan(objection.indexOf('systems: lhs_1140'));
+  expect(objection.indexOf('systems: lhs_1140')).toBeLessThan(objection.indexOf('system_names: LHS 1140'));
+  expect(objection).not.toContain('grantor:');
+  expect(objection).not.toContain('recipients:');
+
+  const blank = stdout.slice(stdout.indexOf('systems: sol'), stdout.indexOf('type: construction_permit'));
+  expect(blank).not.toContain('claimant:');
+  expect(blank).not.toContain('claimant_label:');
+
+  const permit = stdout.slice(stdout.indexOf('type: construction_permit'), stdout.indexOf('amendment:'));
+  expect(permit.indexOf('grantor: fac_alph')).toBeLessThan(permit.indexOf('recipients: fac_beta'));
+  expect(permit.indexOf('recipients: fac_beta')).toBeLessThan(permit.indexOf('systems: lhs_1140'));
+  expect(permit).not.toContain('claimant:');
+  expect(permit).not.toContain('claimant_label:');
+  expect(permit).not.toContain('suspend');
+
+  const amendment = stdout.slice(stdout.indexOf('amendment:'));
+  expect(amendment.indexOf('claimant: fac_haul')).toBeLessThan(amendment.indexOf('claimant_label: Haulers [HAUL]'));
+
+  const diff = render('faction_treaty_diff', {
+    added_clauses: [{ type: 'object_claim', claimant: 'fac_beta', claimant_label: 'Beta [BETA]', systems: ['sol'] }],
+    removed_clauses: [{ type: 'object_claim', claimant: '  ', claimant_label: '' }],
+  });
+  expect(diff).toContain('claimant: fac_beta');
+  expect(diff).toContain('claimant_label: Beta [BETA]');
+  expect(diff.indexOf('claimant: fac_beta')).toBeLessThan(diff.indexOf('claimant_label: Beta [BETA]'));
+  expect(diff.indexOf('claimant_label: Beta [BETA]')).toBeLessThan(diff.indexOf('systems: sol'));
+  expect(diff).not.toContain('claimant:  ');
+  expect(diff.match(/claimant_label:/g)?.length).toBe(1);
+});
