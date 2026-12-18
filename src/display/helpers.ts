@@ -1108,6 +1108,7 @@ type ClaimDisplay = {
   control?: string;
   color?: string;
   treaty?: string;
+  restricted?: string;
 };
 
 function claimDisplay(claim: Record<string, unknown>): ClaimDisplay {
@@ -1124,6 +1125,8 @@ function claimDisplay(claim: Record<string, unknown>): ClaimDisplay {
   if (color !== undefined) display.color = color;
   const treaty = nonBlankSent(claim.treaty_id);
   if (treaty !== undefined) display.treaty = treaty;
+  // Boolean true only. Omitted, false, and non-booleans are not a restriction. Control is not a substitute.
+  if (claim.construction_restricted === true) display.restricted = 'yes';
   return display;
 }
 
@@ -1136,6 +1139,7 @@ function claimListLine(claim: Record<string, unknown>): string {
   if (display.control !== undefined) parts.push(`Control: ${display.control}`);
   if (display.color !== undefined) parts.push(`Color: ${display.color}`);
   if (display.treaty !== undefined) parts.push(`Treaty: ${display.treaty}`);
+  if (display.restricted !== undefined) parts.push(`Restricted: ${display.restricted}`);
   return parts.length > 0 ? `  - ${parts.join(', ')}` : '  -';
 }
 
@@ -1171,6 +1175,9 @@ const SYSTEM_CLAIM_TABLE_COLUMNS: Array<[string, string[]]> = [
   ['Treaty', ['treaty']],
 ];
 
+// Present only when some claim sends boolean true. An empty cell is not a restriction.
+const SYSTEM_CLAIM_RESTRICTED_COLUMN: [string, string[]] = ['Restricted', ['restricted']];
+
 /** One row per claim object, systems then claims, in sent order. No heading when none remain. */
 export function emitSystemClaimsTable(systems: readonly Record<string, unknown>[]): void {
   const rows: Array<Record<string, unknown>> = [];
@@ -1190,11 +1197,15 @@ export function emitSystemClaimsTable(systems: readonly Record<string, unknown>[
       if (display.control !== undefined) row.control = display.control;
       if (display.color !== undefined) row.color = display.color;
       if (display.treaty !== undefined) row.treaty = display.treaty;
+      if (display.restricted !== undefined) row.restricted = display.restricted;
       rows.push(row);
     }
   }
   if (rows.length === 0) return;
-  printCompactTable('Claims', rows, SYSTEM_CLAIM_TABLE_COLUMNS, { maxCellWidth: Number.POSITIVE_INFINITY });
+  const columns = rows.some((row) => row.restricted === 'yes')
+    ? [...SYSTEM_CLAIM_TABLE_COLUMNS, SYSTEM_CLAIM_RESTRICTED_COLUMN]
+    : SYSTEM_CLAIM_TABLE_COLUMNS;
+  printCompactTable('Claims', rows, columns, { maxCellWidth: Number.POSITIVE_INFINITY });
 }
 
 function nonEmptyString(value: unknown): string | undefined {

@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- System claims on `get_system`, `get_map`, `search_systems`, and jump arrival print `Restricted: yes` when `construction_restricted` is true. The claims table adds a Restricted column only when a row sends true. An omitted flag, or any value that is not true, prints nothing. Control is not used as a substitute.
+
 ## 2.13.0 — 2026-12-15
 
 Large release since **2.12.0** (2026-12-06). Bundled OpenAPI metadata tracks gameserver through **v0.796.0**.

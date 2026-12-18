@@ -6197,6 +6197,109 @@ test('search_systems keeps the systems table and prints the Claims table', () =>
   expect(none).not.toContain('Claims');
 });
 
+test('system claims print Restricted only when construction_restricted is true', () => {
+  const system = structuredClone(systemInfoFixture) as { system: Record<string, unknown> };
+  system.system.claims = [
+    {
+      faction_name: 'Red Nebula',
+      faction_tag: 'RNC',
+      faction_id: 'fac_z',
+      control: 75,
+      faction_color: '#11aa22',
+      treaty_id: 'treaty-red',
+      construction_restricted: true,
+    },
+    { faction_name: 'Open', control: 75, construction_restricted: false },
+    { faction_name: 'Word', control: 80, construction_restricted: 'true' },
+    { faction_name: 'One', control: 100, construction_restricted: 1 },
+    { faction_name: 'Nil', construction_restricted: null },
+    { faction_name: 'High', control: 75 },
+  ];
+  const stdout = renderStructuredResult('get_system', system, options, context).stdout.join('\n');
+  expect(stdout).toContain(
+    '  - Faction: Red Nebula, Tag: RNC, ID: fac_z, Control: 75, Color: #11aa22, Treaty: treaty-red, Restricted: yes',
+  );
+  expect(stdout).toContain('  - Faction: Open, Control: 75');
+  expect(stdout).toContain('  - Faction: Word, Control: 80');
+  expect(stdout).toContain('  - Faction: One, Control: 100');
+  expect(stdout).toContain('  - Faction: Nil');
+  expect(stdout).toContain('  - Faction: High, Control: 75');
+  expect(stdout.split('\n').filter((line) => line.includes('Restricted'))).toEqual([
+    '  - Faction: Red Nebula, Tag: RNC, ID: fac_z, Control: 75, Color: #11aa22, Treaty: treaty-red, Restricted: yes',
+  ]);
+
+  const map = renderStructuredResult(
+    'get_map',
+    {
+      systems: [
+        {
+          system_id: 'veil',
+          name: 'Veil',
+          claims: [
+            { faction_name: 'Red Nebula', control: 75, construction_restricted: true },
+            { faction_name: 'Open', control: 75 },
+            { faction_name: 'Closed', control: 90, construction_restricted: false },
+          ],
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(claimTableRows(map, 'Claims')).toEqual([
+    ['Name', 'System ID', 'Faction', 'Tag', 'ID', 'Control', 'Color', 'Treaty', 'Restricted'],
+    ['Veil', 'veil', 'Red Nebula', '', '', '75', '', '', 'yes'],
+    ['Veil', 'veil', 'Open', '', '', '75', '', '', ''],
+    ['Veil', 'veil', 'Closed', '', '', '90', '', '', ''],
+  ]);
+
+  const unrestricted = renderStructuredResult(
+    'search_systems',
+    {
+      query: 'sol',
+      total_found: 1,
+      message: 'Found systems',
+      systems: [
+        {
+          system_id: 'sol',
+          name: 'Sol',
+          claims: [
+            { faction_name: 'Open', control: 75, construction_restricted: false },
+            { faction_name: 'High', control: 75 },
+          ],
+        },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(claimTableRows(unrestricted, 'Claims')[0]).toEqual([
+    'Name',
+    'System ID',
+    'Faction',
+    'Tag',
+    'ID',
+    'Control',
+    'Color',
+    'Treaty',
+  ]);
+  expect(unrestricted).not.toContain('Restricted');
+
+  const jumped = renderArrival('jump', {
+    action: 'jumped',
+    system: 'Procyon',
+    claims: [{ faction_name: 'Red Nebula', control: 75, construction_restricted: true }],
+  });
+  expect(jumped).toContain('Faction: Red Nebula, Control: 75, Restricted: yes');
+  const openJump = renderArrival('jump', {
+    action: 'jumped',
+    system: 'Procyon',
+    claims: [{ faction_name: 'High', control: 75 }],
+  });
+  expect(openJump).toContain('Faction: High, Control: 75');
+  expect(openJump).not.toContain('Restricted');
+});
+
 function withPoiDeepCore(
   fixture: typeof systemInfoFixture,
   listValue: unknown | undefined,
