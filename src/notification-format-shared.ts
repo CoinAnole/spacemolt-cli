@@ -3142,6 +3142,48 @@ function arrivalOkHeadline(
   return fitArrivalHeadline(lead, missing.join('; '), options.maxLineLength);
 }
 
+function artilleryHitId(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  return nonEmptyString(value.split(/\r?\n/, 1)[0] ?? '');
+}
+
+/** Integer as sent, including 0. Floats and non-numeric values are omitted. */
+function artilleryHitDamage(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value === 'number' && Number.isInteger(value)) return String(value);
+  return undefined;
+}
+
+function artilleryHitFacts(data: Record<string, unknown>): string[] {
+  const facts: string[] = [];
+  const stationId = artilleryHitId(data.station_id);
+  if (stationId !== undefined) facts.push(`station_id ${stationId}`);
+  const poiId = artilleryHitId(data.poi_id);
+  if (poiId !== undefined) facts.push(`poi_id ${poiId}`);
+  const damage = artilleryHitDamage(data.damage);
+  if (damage !== undefined) facts.push(`damage ${damage}`);
+  return facts;
+}
+
+/** ok data.type artillery_hit omits action. It is a system frame, not a combat copy. */
+function previewArtilleryHit(
+  data: Record<string, unknown>,
+  messageLine: string,
+  options: ResolvedPreviewOptions,
+): NotificationPreview {
+  const facts = artilleryHitFacts(data).filter((fact) => !messageLine || !textHasFact(messageLine, fact));
+  const factLine = facts.join('; ');
+  let headline: string;
+  if (!messageLine) {
+    headline = factLine ? `Artillery hit; ${factLine}` : 'Artillery hit';
+  } else if (!factLine) {
+    headline = messageLine;
+  } else {
+    headline = fitArrivalHeadline(messageLine, factLine, options.maxLineLength);
+  }
+  return headlinePreview('OK', headline, options);
+}
+
 function previewOk(
   data: Record<string, unknown>,
   _notification: NormalizedNotification,
@@ -3150,6 +3192,11 @@ function previewOk(
   const action = previewToken(data.action);
   const message = safeScalar(data.message);
   const messageLine = message !== undefined ? firstLine(String(message)) : '';
+
+  // type artillery_hit omits action. Do not read it as a fleet, arrival, or combat frame.
+  if (previewToken(data.type) === 'artillery_hit') {
+    return previewArtilleryHit(data, messageLine, options);
+  }
 
   if (action === 'fleet_dock') {
     return previewFleetDock(data, _notification, options);

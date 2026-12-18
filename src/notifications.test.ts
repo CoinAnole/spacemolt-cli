@@ -3625,6 +3625,164 @@ describe('notification formatting', () => {
       });
     });
 
+    describe('artillery_hit ok frames (0.798.0)', () => {
+      const openApiHit = {
+        type: 'artillery_hit',
+        message: 'Bombardment Battery of Highwater hit your ship for 1200 damage.',
+        station_id: '9e264fc464204c8d90468fdb0d76b191',
+        poi_id: 'blackthorn_belt',
+        damage: 1200,
+      };
+      const facts = 'station_id 9e264fc464204c8d90468fdb0d76b191; poi_id blackthorn_belt; damage 1200';
+      const headline = `Bombardment Battery of Highwater hit your ship for 1200 damage. — ${facts}`;
+
+      test('previews the message and adds station_id, poi_id, and damage', () => {
+        expect(hasPreviewHandler('ok')).toBe(true);
+        expect(hasPreviewHandler('artillery_hit')).toBe(false);
+        expect(NOTIFICATION_TYPES).toContain('ok');
+        expect(NOTIFICATION_TYPES).not.toContain('artillery_hit');
+
+        const notification = note('ok', { ...openApiHit });
+        const preview = formatNotificationPreview(notification);
+        expect(preview.tag).toBe('OK');
+        expect(preview.headline).toBe(headline);
+        expect(preview.details).toEqual([]);
+        expect(tableMessageFromPreview(preview)).toBe(headline);
+        const fitted = formatNotificationPreview(notification, { maxLineLength: 120 });
+        expect(fitted.headline.length).toBeLessThanOrEqual(120);
+        expect(fitted.headline.endsWith(facts)).toBe(true);
+        expect(formatNotificationMessage(notification)).toBe(fitted.headline);
+        const output = stripAnsi(formatNotification(notification, { noTimestamp: true }).join('\n'));
+        expect(output).toContain('[OK]');
+        expect(output).toContain(headline);
+        expect(output).not.toContain('[COMBAT]');
+        expect(output).not.toContain('[FLEET]');
+        expect(output).not.toContain('[BATTLE]');
+        const text = `${preview.headline}\n${preview.details.join('\n')}\n${output}`;
+        expect(text).not.toContain('shooter');
+        expect(text).not.toContain('target ship');
+        expectNoDiagnosticTokens(text);
+      });
+
+      test('get_notifications table keeps the sent fields and does not relabel the frame as combat', () => {
+        const rendered = renderStructuredResult('get_notifications', {
+          count: 1,
+          notifications: [
+            {
+              id: 'notification_artillery',
+              type: 'system',
+              msg_type: 'ok',
+              timestamp: '2026-09-07T00:00:00Z',
+              data: openApiHit,
+            },
+          ],
+        });
+        expect(rendered.success).toBe(true);
+        const stdout = rendered.stdout.join('\n');
+        const fitted = formatNotificationMessage({ msg_type: 'ok', data: openApiHit });
+        expect(stdout).toContain(fitted);
+        expect(stdout).toContain('station_id 9e264fc464204c8d90468fdb0d76b191');
+        expect(stdout).toContain('poi_id blackthorn_belt');
+        expect(stdout).toContain('damage 1200');
+        expect(stdout).toContain('ok');
+        expect(stdout).not.toContain('combat');
+        expect(stdout).not.toContain('[COMBAT]');
+      });
+
+      test('omitted message prints Artillery hit and only the sent fields', () => {
+        expect(formatNotificationPreview(note('ok', { type: 'artillery_hit' })).headline).toBe('Artillery hit');
+        expect(
+          formatNotificationPreview(note('ok', { type: 'artillery_hit', message: '   ', damage: 0 })).headline,
+        ).toBe('Artillery hit; damage 0');
+        expect(
+          formatNotificationPreview(
+            note('ok', { type: 'artillery_hit', message: '   \nsecond line', station_id: 'base-1' }),
+          ).headline,
+        ).toBe('Artillery hit; station_id base-1');
+        expect(
+          formatNotificationPreview(note('ok', { type: 'ARTILLERY_HIT', poi_id: '  belt  ', damage: -0 })).headline,
+        ).toBe('Artillery hit; poi_id belt; damage 0');
+        expect(
+          formatNotificationPreview(note('ok', { type: 'artillery_hit', damage: 9007199254740993n })).headline,
+        ).toBe('Artillery hit; damage 9007199254740993');
+        expect(formatNotificationPreview(note('ok', { type: 'artillery_hit', damage: -3 })).headline).toBe(
+          'Artillery hit; damage -3',
+        );
+      });
+
+      test('a message that already shows each labeled fact is left unchanged', () => {
+        const message = `Already listed ${facts}.`;
+        const preview = formatNotificationPreview(note('ok', { ...openApiHit, message }));
+        expect(preview.headline).toBe(message);
+        expect(preview.details).toEqual([]);
+
+        const partial = formatNotificationPreview(
+          note('ok', { ...openApiHit, message: 'Hit at poi_id blackthorn_belt.' }),
+        );
+        expect(partial.headline).toBe(
+          'Hit at poi_id blackthorn_belt. — station_id 9e264fc464204c8d90468fdb0d76b191; damage 1200',
+        );
+      });
+
+      test('multiline message keeps the first line and ignores unsent or non-integer fields', () => {
+        const preview = formatNotificationPreview(
+          note('ok', {
+            type: 'artillery_hit',
+            message: '  First line.  \nstation_id should-not-parse',
+            station_id: 'base-1\nextra',
+            poi_id: 4,
+            damage: '1200',
+            base: 'Highwater',
+            target: 'ship-9',
+            shooter: 'Fort',
+          }),
+        );
+        expect(preview.tag).toBe('OK');
+        expect(preview.headline).toBe('First line. — station_id base-1');
+        expect(preview.headline).not.toContain('should-not-parse');
+        expect(preview.headline).not.toContain('extra');
+        expect(preview.headline).not.toContain('Highwater');
+        expect(preview.headline).not.toContain('ship-9');
+        expect(preview.headline).not.toContain('Fort');
+        expect(preview.details).toEqual([]);
+
+        for (const damage of [1.5, Number.NaN, Number.POSITIVE_INFINITY, '1200', null, true, {}, []] as const) {
+          const skipped = formatNotificationPreview(note('ok', { type: 'artillery_hit', message: 'Hit.', damage }));
+          expect(skipped.headline).toBe('Hit.');
+        }
+        for (const stationId of ['', '   ', 9, { id: 'base-1' }, null] as const) {
+          const skipped = formatNotificationPreview(
+            note('ok', { type: 'artillery_hit', message: 'Hit.', station_id: stationId, poi_id: '' }),
+          );
+          expect(skipped.headline).toBe('Hit.');
+        }
+      });
+
+      test('does not treat artillery_hit as fleet, arrival, or the artillery action_result command', () => {
+        const stolen = formatNotificationPreview(
+          note('ok', {
+            type: 'artillery_hit',
+            action: 'fleet_dock',
+            message: 'Your fleet has docked.',
+            base: 'Sol Central',
+            base_id: 'confederacy_central_command',
+            station_id: 'base-9',
+            destination: 'Alfirk',
+            damage: 4,
+          }),
+        );
+        expect(stolen.tag).toBe('OK');
+        expect(stolen.headline).toBe('Your fleet has docked. — station_id base-9; damage 4');
+        expect(stolen.headline).not.toContain('Sol Central');
+        expect(stolen.headline).not.toContain('Alfirk');
+
+        const command = formatNotificationPreview(note('ok', { type: 'artillery', message: 'State updated.' }));
+        expect(command.tag).toBe('OK');
+        expect(command.headline).toBe('State updated.');
+        expect(formatNotificationPreview(note('ok', { type: 'artillery' })).headline).toBe('OK');
+      });
+    });
+
     describe('arrival ok frames (0.645.3)', () => {
       const jumped = {
         action: 'jumped',

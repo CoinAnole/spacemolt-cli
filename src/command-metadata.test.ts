@@ -8909,7 +8909,7 @@ describe('command metadata', () => {
     expect(NOTIFICATION_TYPES_FIELD_DESCRIPTION).toContain('exchange_fill is under trade');
     expect(NOTIFICATION_TYPES_FIELD_DESCRIPTION).toContain('starts muted');
     expect(NOTIFICATION_TYPES_FIELD_DESCRIPTION).toBe(
-      'Filter by notification types (chat, combat, trade, market, crafting, observation, system). Omit for all types. action_result, action_error, error, drone_adrift, server_restart_warning, battle_damage, drone_scan, drone_survey, pirate_radio, arena_challenge, arena_objective, personnel_update, refueled_by, and repaired_by fall back to system, not combat; types=combat does not include them. exchange_fill is under trade, so types=trade includes it. The exchange_fills channel starts muted and is sent on no transport, including this poll, until unmute_notifications channels=exchange_fills or all=true. order_id on that frame is the resting order; pass it to market cancel_order or market modify_order while a remainder remains. total is quantity times price_each and excludes sales tax. mission_objective_completed is the command on an action_result, not its own type. It uses that system fallback: omit types, or pass types=system; types=combat does not include it. pathfinder_arrival is the command on an action_result, not its own type. It uses that system fallback: omit types, or pass types=system; types=combat does not include it.',
+      'Filter by notification types (chat, combat, trade, market, crafting, observation, system). Omit for all types. action_result, action_error, error, drone_adrift, server_restart_warning, battle_damage, drone_scan, drone_survey, pirate_radio, arena_challenge, arena_objective, personnel_update, refueled_by, and repaired_by fall back to system, not combat; types=combat does not include them. exchange_fill is under trade, so types=trade includes it. The exchange_fills channel starts muted and is sent on no transport, including this poll, until unmute_notifications channels=exchange_fills or all=true. order_id on that frame is the resting order; pass it to market cancel_order or market modify_order while a remainder remains. total is quantity times price_each and excludes sales tax. mission_objective_completed is the command on an action_result, not its own type. It uses that system fallback: omit types, or pass types=system; types=combat does not include it. pathfinder_arrival is the command on an action_result, not its own type. It uses that system fallback: omit types, or pass types=system; types=combat does not include it. An ok frame with data.type artillery_hit is a blind station hit under system. types=combat does not include this frame.',
     );
     expect(NOTIFICATION_TYPES_FIELD_DESCRIPTION).toContain(
       'mission_objective_completed is the command on an action_result, not its own type.',
@@ -8985,6 +8985,14 @@ describe('command metadata', () => {
     expect(COMMANDS.get_notifications?.description).toContain(
       'does not invent arrival_tick and does not drop destination_name.',
     );
+    expect(COMMANDS.get_notifications?.description).toContain(
+      'An ok frame with data.type artillery_hit is a blind station hit under system.',
+    );
+    expect(COMMANDS.get_notifications?.description).toContain('types=combat does not include this frame.');
+    expect(COMMANDS.get_notifications?.description).toContain(
+      'The preview does not invent a shooter name, a target ship, or a combat copy of the frame.',
+    );
+    expect(COMMANDS.get_notifications?.description).toContain('prints Artillery hit');
     expect(COMMANDS.get_notifications?.description).not.toContain('next get_notifications poll');
     expect(COMMANDS.notifications?.description).toContain(
       'An exchange_fill frame is type trade and is omitted until the exchange_fills channel is unmuted.',
@@ -9008,8 +9016,16 @@ describe('command metadata', () => {
     expect(COMMANDS.notifications?.description).toContain(
       'An ok frame with action fleet_jump keeps the destination and arrival_tick lines.',
     );
+    expect(COMMANDS.notifications?.description).toContain(
+      'An ok frame with data.type artillery_hit is a blind station hit under system.',
+    );
+    expect(COMMANDS.notifications?.description).toContain('types=combat does not include this frame.');
     expect(captureHelp('get_notifications')).toContain('fleet_pathfinder_redirect');
     expect(captureHelp('notifications')).toContain('fleet_pathfinder_redirect');
+    expect(captureHelp('get_notifications')).toContain('data.type artillery_hit');
+    expect(captureHelp('get_notifications')).toContain('types=combat does not include this frame.');
+    expect(captureHelp('notifications')).toContain('data.type artillery_hit');
+    expect(captureHelp('notifications')).toContain('blind station hit under system');
     expect(captureHelp('get_notifications')).toContain('The tag is FLEET.');
     expect(captureHelp('notifications')).toContain('including 0, as sent.');
     expect(COMMANDS.notifications?.description).not.toContain('next get_notifications poll');
