@@ -1460,6 +1460,10 @@ describe('help output branches', () => {
     expect(output).not.toContain('Only a member who has earned the achievement');
     expect(output).toContain('cannot_garage no longer occurs');
     expect(output).toContain('The pilots do not need to be in the same faction.');
+    expect(output).toContain(
+      "Drones racked in a gifted ship's drone bay stay with that ship. gift_ship hands them to the new owner (gameserver 0.803.1).",
+    );
+    expect(output).not.toContain('drone_in_other_ship');
     expect(output).toContain('An empire station does not take ships.');
     expect(output).toContain('A starter ship is scrapped, earns no goodwill, and omits fleet and petition fields.');
     expect(output).toContain('does not detect a starter hull');
@@ -2902,6 +2906,10 @@ describe('help output branches', () => {
       if (command === 'ship_market buy') {
         expect(output).toContain('before payment or boarding');
         expect(output).toContain('seller must refit');
+        expect(output).toContain(
+          "Drones racked in the bought ship's drone bay stay with that ship and go to the buyer (gameserver 0.803.1).",
+        );
+        expect(output).not.toContain('drone_in_other_ship');
       } else {
         expect(output).toContain('before boarding');
         expect(output).not.toContain('seller must refit');
@@ -2925,6 +2933,11 @@ describe('help output branches', () => {
         );
         expect(output).toContain('That swap is out of battle and has no aggression timer.');
         expect(output).not.toMatch(/flight deck[^.]*aggression/);
+        expect(output).toContain(
+          "Drones racked in a ship's drone bay stay with that ship. switch_ship leaves them aboard (gameserver 0.803.1).",
+        );
+        expect(output).toContain("Drones racked in a ship's drone bay stay with that ship)");
+        expect(output).not.toContain('drone_in_other_ship');
       }
     }
   });

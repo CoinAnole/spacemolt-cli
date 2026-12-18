@@ -6402,6 +6402,10 @@ describe('command metadata', () => {
       'target=<player_name> on a deposit gifts the ship (gift_ship). A ship that is not in a carrier bay stays parked where it is.',
     );
     expect(deposit?.description).toContain(
+      "Drones racked in a gifted ship's drone bay stay with that ship. gift_ship hands them to the new owner (gameserver 0.803.1).",
+    );
+    expect(deposit?.description).not.toContain('drone_in_other_ship');
+    expect(deposit?.description).toContain(
       'A personal-achievement prestige hull can be given to another pilot who has earned the same achievement.',
     );
     expect(deposit?.description).toContain('The pilots do not need to be in the same faction.');
@@ -7617,7 +7621,7 @@ describe('command metadata', () => {
 
   test('drone unload help returns one bay drone or every in-bay drone', () => {
     const description =
-      'Return a drone from your bay back to cargo. all=true returns every in-bay drone in one tick and skips drones that do not fit in cargo. A drone id returns that one drone. The client does not check the bay or cargo and does not skip locally.';
+      "Return a drone from your bay back to cargo. unload reaches only the current ship's bay. all=true returns every in-bay drone in one tick and skips drones that do not fit in cargo. A drone id returns that one drone. The client does not check the bay or cargo and does not skip locally. The client does not refuse the call. The server message prints as sent (gameserver 0.803.1).";
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.drone?.actions.unload?.config;
     expect(BUNDLED_COMMAND_REGISTRY.commands.unload_drone).toBeUndefined();
     expect(BUNDLED_COMMAND_REGISTRY.commands.drone_unload).toBeUndefined();
@@ -7641,6 +7645,11 @@ describe('command metadata', () => {
     expect(help).toContain('A drone id returns that one drone.');
     expect(help).toContain('does not check the bay or cargo');
     expect(help).toContain('does not skip locally');
+    expect(help).toContain("unload reaches only the current ship's bay");
+    expect(help).toContain('does not refuse the call');
+    expect(help).toContain('The server message prints as sent');
+    expect(help).not.toContain('drone_in_other_ship');
+    expect(description).not.toContain('bay_full');
     expect(help).not.toContain('<drone_id>');
     expect(help).not.toContain('unload_drone');
     expect(help).not.toContain('both');
@@ -7678,6 +7687,17 @@ describe('command metadata', () => {
     expect(help).toContain('deploy every in-bay drone');
     expect(help).toContain('spacemolt drone deploy');
     expect(help).not.toContain('deploy_drone');
+    expect(config?.description).toContain("deploy reaches only the current ship's bay");
+    expect(config?.description).toContain('does not check the bay and does not refuse the call');
+    expect(config?.description).toContain('The server message prints as sent');
+    expect(config?.description).not.toContain('drone_in_other_ship');
+    const recall = BUNDLED_COMMAND_REGISTRY.commandGroups.drone?.actions.recall?.config;
+    expect(recall?.description).toContain("recall needs room in the current ship's bay");
+    expect(recall?.description).toContain('does not check the bay and does not refuse the call');
+    expect(recall?.description).toContain('The server message prints as sent');
+    expect(recall?.description).not.toContain('bay_full');
+    expect(recall?.description).not.toContain('drone_in_other_ship');
+    expect(captureHelp('drone recall')).toContain("recall needs room in the current ship's bay");
   });
 
   test('drone upload help documents MOVE/at() POI or station base IDs', () => {
@@ -8495,9 +8515,9 @@ describe('command metadata', () => {
 
   test('switch_ship, buy_listed_ship, and complete_mission help are curated descriptions', () => {
     const switchShip =
-      "Switch to a different ship stored at this station. Fitted CPU and power must fit your Engineering skill before boarding. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. At a station, cargo from your current ship moves to station storage, or stays aboard the parked ship when the station has no storage. A stored-ship swap does not require shipyard service. Switching hulls releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. Undocked at a faction-mate's carrier POI, switch_ship of your ship in the bay swaps hulls in one action: your current ship goes into the bay and the bay ship undocks. Each ship keeps its cargo, modules, and crew. No shipyard is required for that swap. The swap is refused in battle, in transit, with an aggression timer, while towing, when your current ship has passengers, or when the bay has no room for your current ship. On a flight deck (Iron Fleet, Iron Tide), switch_ship launches even during a battle: the fighter joins the carrier's side and stays in its fleet. Claiming a ship from the faction garage uses this command while docked at that station. A garage claim needs no shipyard. A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction (gameserver 0.713.1). An unqualified claim is refused with not_qualified, printed as the server sent it. The client does not parse not_qualified, does not refuse the claim, and does not keep a list of hull ids or achievement ids. A garaged ship stays in the garage if the owner leaves the faction. cannot_garage no longer occurs (gameserver 0.690.0). The client does not keep a hull allowlist and does not refuse the call for battle, aggression, fleet size, or hull (gameserver 0.805.0).";
+      "Switch to a different ship stored at this station. Fitted CPU and power must fit your Engineering skill before boarding. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. At a station, cargo from your current ship moves to station storage, or stays aboard the parked ship when the station has no storage. A stored-ship swap does not require shipyard service. Drones racked in a ship's drone bay stay with that ship. switch_ship leaves them aboard (gameserver 0.803.1). Switching hulls releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. Undocked at a faction-mate's carrier POI, switch_ship of your ship in the bay swaps hulls in one action: your current ship goes into the bay and the bay ship undocks. Each ship keeps its cargo, modules, and crew. No shipyard is required for that swap. The swap is refused in battle, in transit, with an aggression timer, while towing, when your current ship has passengers, or when the bay has no room for your current ship. On a flight deck (Iron Fleet, Iron Tide), switch_ship launches even during a battle: the fighter joins the carrier's side and stays in its fleet. Claiming a ship from the faction garage uses this command while docked at that station. A garage claim needs no shipyard. A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction (gameserver 0.713.1). An unqualified claim is refused with not_qualified, printed as the server sent it. The client does not parse not_qualified, does not refuse the claim, and does not keep a list of hull ids or achievement ids. A garaged ship stays in the garage if the owner leaves the faction. cannot_garage no longer occurs (gameserver 0.690.0). The client does not keep a hull allowlist and does not refuse the call for battle, aggression, fleet size, or hull (gameserver 0.805.0).";
     const buyListed =
-      "Purchase a ship from the exchange. Fitted CPU and power must fit your Engineering skill before payment or boarding. The seller must refit an incompatible listing. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. Buying a listed ship releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. A listed ship in a bay or under tow cannot be bought.";
+      "Purchase a ship from the exchange. Fitted CPU and power must fit your Engineering skill before payment or boarding. The seller must refit an incompatible listing. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. Buying a listed ship releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. A listed ship in a bay or under tow cannot be bought. Drones racked in the bought ship's drone bay stay with that ship and go to the buyer (gameserver 0.803.1).";
     const completeMission =
       'Complete a mission and claim rewards. A wreck turn-in needs your tow claim and the wreck at your POI. A stale tow returns wreck_not_here. Run wreck release, then wreck tow the wreck again where it lies. Do not retry mission complete until then. An empire mission can include piloting in skill_xp_gained. A faction-posted mission does not. Once your objectives are met, mission complete returns mission_already_settled when another pilot completed that faction posting first, or when that faction disbanded. Use mission abandon to clear your copy.';
 
@@ -8566,6 +8586,16 @@ describe('command metadata', () => {
     expect(switchShip).toContain('does not keep a hull allowlist');
     expect(switchShip).toContain('does not refuse the call for battle, aggression, fleet size, or hull');
     expect(buyListed).toContain('A listed ship in a bay or under tow cannot be bought.');
+    expect(switchShip).toContain(
+      "Drones racked in a ship's drone bay stay with that ship. switch_ship leaves them aboard (gameserver 0.803.1).",
+    );
+    expect(switchShip).not.toContain('drone_in_other_ship');
+    expect(buyListed).toContain(
+      "Drones racked in the bought ship's drone bay stay with that ship and go to the buyer (gameserver 0.803.1).",
+    );
+    expect(buyListed).not.toContain('drone_in_other_ship');
+    expect(buyListed).not.toContain('bay_full');
+    expect(COMMANDS.switch_ship?.usage).toContain("Drones racked in a ship's drone bay stay with that ship");
     expect(COMMANDS.switch_ship?.usage).toContain(
       'Cargo moves to station storage, or stays aboard the parked ship when the station has no storage.',
     );
