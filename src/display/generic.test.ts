@@ -5078,6 +5078,304 @@ test('omits Produced by for a single no-venue catalog recipe', () => {
   expect(stdout).not.toContain('Produced by:');
 });
 
+function recipeTableCell(stdout: string, title: string, rowNeedle: string, column: string): string | undefined {
+  const lines = stdout.split('\n');
+  const titleIndex = lines.findIndex((line) => line.includes(`=== ${title} ===`));
+  if (titleIndex < 0) return undefined;
+  const section = lines.slice(titleIndex + 1);
+  const nextTitle = section.findIndex((line) => line.includes('=== ') && line.includes(' ==='));
+  const block = nextTitle < 0 ? section : section.slice(0, nextTitle);
+  const header = block.find((line) => line.includes('|') && line.includes('Name') && line.includes('Use'));
+  const row = block.find((line) => line.includes('|') && line.includes(rowNeedle) && !line.includes('---'));
+  if (!header || !row) return undefined;
+  const headers = header.split('|').map((part) => part.trim());
+  const cells = row.split('|').map((part) => part.trim());
+  const index = headers.indexOf(column);
+  return index >= 0 ? cells[index] : undefined;
+}
+
+function recipeTableHeader(stdout: string, title: string): string | undefined {
+  const lines = stdout.split('\n');
+  const titleIndex = lines.findIndex((line) => line.includes(`=== ${title} ===`));
+  if (titleIndex < 0) return undefined;
+  return lines
+    .slice(titleIndex + 1)
+    .find((line) => line.includes('|') && line.includes('Name') && line.includes('Use'));
+}
+
+test('catalog recipe rows print a sent station role, tier, and positive tank fuel', () => {
+  const mixed = renderStructuredResult(
+    'catalog',
+    {
+      items: [
+        {
+          category: 'Ship Passive',
+          fuel_output: 3,
+          id: 'synth_fuel',
+          inputs: [{ item_id: 'gas', quantity: 1 }],
+          level: 4,
+          name: 'Synth Fuel',
+          outputs: [{ item_id: 'iron_ingot', quantity: 2 }],
+          required_station_role: ' foundry ',
+          required_station_tier: 0,
+          tier: 9,
+        },
+        {
+          category: 'Smelting',
+          facility_only: false,
+          id: 'cargo_plate',
+          inputs: [{ item_id: 'ore_iron', quantity: 1 }],
+          level: 2,
+          name: 'Cargo Plate',
+          outputs: [{ item_id: 'iron_plate', quantity: 1 }],
+        },
+        {
+          category: 'Smelting',
+          facility_only: true,
+          fuel_output: 0,
+          id: 'blank_role',
+          inputs: [{ item_id: 'ore_iron', quantity: 1 }],
+          level: 8,
+          name: 'Blank Role',
+          outputs: [{ item_id: 'iron_plate', quantity: 1 }],
+          required_station_role: '   ',
+          required_station_tier: '2',
+        },
+      ],
+      type: 'recipes',
+    },
+    options,
+    context,
+  );
+  const stdout = mixed.stdout.join('\n');
+  const header = recipeTableHeader(stdout, 'Recipes');
+  expect(mixed.success).toBe(true);
+  expect(header).toBeDefined();
+  expect(header?.indexOf('Station role')).toBeGreaterThan(header?.indexOf('Category') ?? -1);
+  expect(header?.indexOf('Station tier')).toBeGreaterThan(header?.indexOf('Station role') ?? -1);
+  expect(header?.indexOf('Fuel output')).toBeGreaterThan(header?.indexOf('Outputs') ?? -1);
+  expect(header?.indexOf('Use')).toBeGreaterThan(header?.indexOf('Fuel output') ?? -1);
+  expect(recipeTableCell(stdout, 'Recipes', 'Synth Fuel', 'Station role')).toBe('foundry');
+  expect(recipeTableCell(stdout, 'Recipes', 'Synth Fuel', 'Station tier')).toBe('0');
+  expect(recipeTableCell(stdout, 'Recipes', 'Synth Fuel', 'Fuel output')).toBe('3');
+  expect(recipeTableCell(stdout, 'Recipes', 'Synth Fuel', 'Outputs')).toBe('2x iron_ingot');
+  expect(stdout).toContain(' foundry ');
+  expect(recipeTableCell(stdout, 'Recipes', 'Cargo Plate', 'Station role')).toBe('');
+  expect(recipeTableCell(stdout, 'Recipes', 'Cargo Plate', 'Station tier')).toBe('');
+  expect(recipeTableCell(stdout, 'Recipes', 'Cargo Plate', 'Fuel output')).toBe('');
+  expect(recipeTableCell(stdout, 'Recipes', 'Cargo Plate', 'Outputs')).toBe('1x iron_plate');
+  expect(recipeTableCell(stdout, 'Recipes', 'Blank Role', 'Station role')).toBe('');
+  expect(recipeTableCell(stdout, 'Recipes', 'Blank Role', 'Station tier')).toBe('');
+  expect(recipeTableCell(stdout, 'Recipes', 'Blank Role', 'Fuel output')).toBe('');
+  expect(stdout).not.toContain('Station tier: 4');
+  expect(stdout).not.toContain('Station tier: 9');
+  expect(stdout).not.toContain('Station tier: 8');
+  expect(stdout).not.toContain('Station tier: 2');
+  expect(stdout).not.toContain('package');
+  expect(stdout).not.toContain('100');
+  expect(stdout).not.toContain('tank');
+  expect(stdout).not.toContain('=== Response ===');
+
+  const bare = renderStructuredResult(
+    'catalog',
+    {
+      recipes: [
+        {
+          category: 'Smelting',
+          fuel_output: 0,
+          id: 'plain_plate',
+          inputs: [{ item_id: 'ore_iron', quantity: 1 }],
+          level: 5,
+          name: 'Plain Plate',
+          outputs: [{ item_id: 'iron_plate', quantity: 1 }],
+          required_station_role: '',
+          required_station_tier: Number.NaN,
+        },
+      ],
+      type: 'recipes',
+    },
+    options,
+    context,
+  );
+  const bareStdout = bare.stdout.join('\n');
+  const bareHeader = recipeTableHeader(bareStdout, 'Recipes');
+  expect(bare.success).toBe(true);
+  expect(bareHeader).toBeDefined();
+  expect(bareHeader).not.toContain('Station role');
+  expect(bareHeader).not.toContain('Station tier');
+  expect(bareHeader).not.toContain('Fuel output');
+  expect(bareStdout).not.toContain('Fuel output');
+  expect(recipeTableCell(bareStdout, 'Recipes', 'Plain Plate', 'Use')).toBe('craftable');
+  expect(bareStdout).not.toContain(' 0');
+  expect(bareStdout).not.toContain('package');
+  expect(bareStdout).not.toContain('100');
+
+  const tierOnly = renderStructuredResult(
+    'catalog',
+    {
+      items: [
+        {
+          category: 'Smelting',
+          id: 'tier_line',
+          inputs: [{ item_id: 'ore_iron', quantity: 1 }],
+          level: 3,
+          name: 'Tier Line',
+          outputs: [{ item_id: 'iron_plate', quantity: 1 }],
+          required_station_tier: 1,
+        },
+      ],
+      type: 'recipes',
+    },
+    options,
+    context,
+  );
+  const tierStdout = tierOnly.stdout.join('\n');
+  const tierHeader = recipeTableHeader(tierStdout, 'Recipes');
+  expect(tierOnly.success).toBe(true);
+  expect(tierHeader).not.toContain('Station role');
+  expect(tierHeader).toContain('Station tier');
+  expect(tierHeader).not.toContain('Fuel output');
+  expect(recipeTableCell(tierStdout, 'Recipes', 'Tier Line', 'Station tier')).toBe('1');
+  expect(tierStdout).not.toContain('Station tier: 3');
+
+  const fuelOnly = renderStructuredResult(
+    'catalog',
+    {
+      items: [
+        {
+          category: 'Ship Passive',
+          fuel_output: 1.5,
+          id: 'fractional_fuel',
+          inputs: [{ item_id: 'gas', quantity: 1 }],
+          name: 'Fractional Fuel',
+          outputs: [{ item_id: 'iron_ingot', quantity: 2 }],
+        },
+        {
+          category: 'Ship Passive',
+          fuel_output: 0,
+          id: 'zero_fuel',
+          inputs: [{ item_id: 'gas', quantity: 1 }],
+          name: 'Zero Fuel',
+          outputs: [{ item_id: 'iron_ingot', quantity: 2 }],
+        },
+      ],
+      type: 'recipes',
+    },
+    options,
+    context,
+  );
+  const fuelStdout = fuelOnly.stdout.join('\n');
+  const fuelHeader = recipeTableHeader(fuelStdout, 'Recipes');
+  expect(fuelOnly.success).toBe(true);
+  expect(fuelHeader).not.toContain('Station role');
+  expect(fuelHeader).not.toContain('Station tier');
+  expect(fuelHeader).toContain('Fuel output');
+  expect(recipeTableCell(fuelStdout, 'Recipes', 'Fractional Fuel', 'Fuel output')).toBe('1.5');
+  expect(recipeTableCell(fuelStdout, 'Recipes', 'Fractional Fuel', 'Outputs')).toBe('2x iron_ingot');
+  expect(recipeTableCell(fuelStdout, 'Recipes', 'Zero Fuel', 'Fuel output')).toBe('');
+  expect(recipeTableCell(fuelStdout, 'Recipes', 'Zero Fuel', 'Outputs')).toBe('2x iron_ingot');
+});
+
+test('catalog recipe rows omit a blank role, a non-finite tier, and fuel that is not a positive finite number', () => {
+  for (const entry of [
+    { required_station_role: '', required_station_tier: '2', fuel_output: 0 },
+    { required_station_role: '   ', required_station_tier: Number.NaN, fuel_output: -1 },
+    { required_station_role: 1, required_station_tier: true, fuel_output: '4' },
+    { required_station_tier: Number.POSITIVE_INFINITY, fuel_output: Number.POSITIVE_INFINITY },
+    { required_station_tier: 1n, fuel_output: 0n },
+    { fuel_output: -0 },
+    { level: 6 },
+    {},
+  ]) {
+    const rendered = renderStructuredResult(
+      'catalog',
+      {
+        items: [
+          {
+            category: 'Smelting',
+            id: 'plain_plate',
+            inputs: [{ item_id: 'ore_iron', quantity: 1 }],
+            name: 'Plain Plate',
+            outputs: [{ item_id: 'iron_plate', quantity: 1 }],
+            ...entry,
+          },
+        ],
+        type: 'recipes',
+      },
+      options,
+      context,
+    );
+    const stdout = rendered.stdout.join('\n');
+    const header = recipeTableHeader(stdout, 'Recipes');
+    expect(rendered.success).toBe(true);
+    expect(header).toBeDefined();
+    expect(header).not.toContain('Station role');
+    expect(header).not.toContain('Station tier');
+    expect(header).not.toContain('Fuel output');
+    expect(stdout).not.toContain('Fuel output');
+    expect(stdout).not.toContain('package');
+    expect(stdout).not.toContain('100');
+    expect(recipeTableCell(stdout, 'Recipes', 'Plain Plate', 'Outputs')).toBe('1x iron_plate');
+  }
+});
+
+test('catalog ship passive recipes print a sent station role, tier, and positive tank fuel', () => {
+  const rendered = renderStructuredResult(
+    'catalog',
+    {
+      items: [{ id: 'fuel_skiff', name: 'Fuel Skiff', class: 'Industrial', tier: 4 }],
+      passive_recipe_details: [
+        {
+          category: 'Ship Passive',
+          fuel_output: 4,
+          id: 'synth_fuel',
+          inputs: [{ item_id: 'gas', quantity: 1 }],
+          level: 7,
+          name: 'Synth Fuel',
+          outputs: [{ item_id: 'iron_ingot', quantity: 2 }],
+          required_station_role: 'foundry',
+          required_station_tier: 2,
+        },
+        {
+          category: 'Ship Passive',
+          fuel_output: 0,
+          id: 'cargo_pass',
+          inputs: [{ item_id: 'ore_iron', quantity: 1 }],
+          name: 'Cargo Pass',
+          outputs: [{ item_id: 'iron_ingot', quantity: 1 }],
+        },
+      ],
+      type: 'ships',
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  const shipHeader = stdout
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Name') && line.includes('Class'));
+  const header = recipeTableHeader(stdout, 'Passive Recipes');
+  expect(rendered.success).toBe(true);
+  expect(shipHeader).toBeDefined();
+  expect(shipHeader).not.toContain('Station role');
+  expect(shipHeader).not.toContain('Fuel output');
+  expect(header).toContain('Station role');
+  expect(header).toContain('Station tier');
+  expect(header).toContain('Fuel output');
+  expect(recipeTableCell(stdout, 'Passive Recipes', 'Synth Fuel', 'Station role')).toBe('foundry');
+  expect(recipeTableCell(stdout, 'Passive Recipes', 'Synth Fuel', 'Station tier')).toBe('2');
+  expect(recipeTableCell(stdout, 'Passive Recipes', 'Synth Fuel', 'Fuel output')).toBe('4');
+  expect(recipeTableCell(stdout, 'Passive Recipes', 'Synth Fuel', 'Use')).toBe('ship passive');
+  expect(recipeTableCell(stdout, 'Passive Recipes', 'Cargo Pass', 'Station role')).toBe('');
+  expect(recipeTableCell(stdout, 'Passive Recipes', 'Cargo Pass', 'Station tier')).toBe('');
+  expect(recipeTableCell(stdout, 'Passive Recipes', 'Cargo Pass', 'Fuel output')).toBe('');
+  expect(stdout).not.toContain('Station tier: 7');
+  expect(stdout).not.toContain('Station tier: 4');
+  expect(stdout).not.toContain('package');
+  expect(stdout).not.toContain('100');
+  expect(stdout).not.toContain('tank');
+});
+
 test('renders craft dry-run details without raw response fallback', () => {
   const rendered = renderStructuredResult(
     'craft',

@@ -588,30 +588,48 @@ function catalogListedRecipes(result: Record<string, unknown>): Array<Record<str
   return firstArray(result, ['recipes']);
 }
 
+// Tank units per Ship Passive run. 0 and an omitted key print nothing.
+function positiveFuelOutput(value: unknown): string | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value) || !(value > 0)) return undefined;
+  return String(value);
+}
+
 function printRecipeRows(
   title: string,
   recipes: Array<Record<string, unknown>>,
   options: { passive?: boolean } = {},
 ): void {
-  const rows = recipes.map((recipe) => ({
-    ...recipe,
-    inputs_summary: summarizeItemQuantities(recipe.inputs),
-    outputs_summary: summarizeItemQuantities(recipe.outputs),
-    availability: classifyRecipeVenue(recipe, options),
-  }));
-  printCompactTable(
-    title,
+  const rows = recipes.map((recipe) => {
+    const role = recipe.required_station_role;
+    return {
+      ...recipe,
+      inputs_summary: summarizeItemQuantities(recipe.inputs),
+      outputs_summary: summarizeItemQuantities(recipe.outputs),
+      availability: classifyRecipeVenue(recipe, options),
+      // Non-blank string as sent. A finite tier includes 0. Do not copy level.
+      station_role_display: typeof role === 'string' && role.trim() !== '' ? role : undefined,
+      station_tier_display: formatFiniteNumberAsSent(recipe.required_station_tier),
+      fuel_output_display: positiveFuelOutput(recipe.fuel_output),
+    };
+  });
+  const columns: Array<[string, string[]]> = [
+    ['Name', ['name']],
+    ['ID', ['id', 'recipe_id']],
+    ['Category', ['category']],
+    ['Inputs', ['inputs_summary']],
+    ['Outputs', ['outputs_summary']],
+    ['Use', ['availability']],
+  ];
+  insertOptionalColumn(columns, rows, 'Station role', ['station_role_display'], 'Category');
+  insertOptionalColumn(
+    columns,
     rows,
-    [
-      ['Name', ['name']],
-      ['ID', ['id', 'recipe_id']],
-      ['Category', ['category']],
-      ['Inputs', ['inputs_summary']],
-      ['Outputs', ['outputs_summary']],
-      ['Use', ['availability']],
-    ],
-    { maxCellWidth: 56 },
+    'Station tier',
+    ['station_tier_display'],
+    rows.some((row) => row.station_role_display !== undefined) ? 'Station role' : 'Category',
   );
+  insertOptionalColumn(columns, rows, 'Fuel output', ['fuel_output_display'], 'Outputs');
+  printCompactTable(title, rows, columns, { maxCellWidth: 56 });
 }
 
 function emitOptionalValue(label: string, value: unknown): void {
