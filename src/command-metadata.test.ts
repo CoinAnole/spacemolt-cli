@@ -3814,6 +3814,8 @@ describe('command metadata', () => {
     expect(help).not.toContain('Afterburner III');
     expect(help).not.toContain('Plasma Cannon');
     expect(help).toContain('pause_reason');
+    expect(help).toContain('fuel_empty is not enough fuel in the tank the job draws from');
+    expect(help).toContain('not_active also covers a specialist line without its supplied station role');
     expect(help).toContain('storage_full is the storage-cap wait');
     expect(help).toContain('nothing is lost, output stays unproduced, and the job resumes when there is room');
     expect(help).toContain('Items already over the cap stay.');
@@ -3829,6 +3831,7 @@ describe('command metadata', () => {
       'storage_full',
       'fuel_full',
       'no_fuel_bunker',
+      'fuel_empty',
       'mint_cap',
       'no_workers',
       'owner_unavailable',
@@ -7419,6 +7422,8 @@ describe('command metadata', () => {
     expect(jobListHelp).toContain('lists only your jobs there');
     expect(jobListHelp).toContain('does not reject other ids');
     expect(jobListHelp).toContain('pause_reason');
+    expect(jobListHelp).toContain('fuel_empty is not enough fuel in the tank the job draws from');
+    expect(jobListHelp).toContain('not_active also covers a specialist line without its supplied station role');
     expect(jobListHelp).toContain('storage_full is the storage-cap wait');
     expect(jobListHelp).toContain('nothing is lost, output stays unproduced, and the job resumes when there is room');
     expect(jobListHelp).toContain('Items already over the cap stay.');
