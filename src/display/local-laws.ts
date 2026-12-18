@@ -30,7 +30,7 @@ function recordItems(value: unknown): Record<string, unknown>[] | undefined {
   return items.length > 0 ? items : undefined;
 }
 
-/** ClaimLaw lines. An omitted key, an empty array, or an array with no object prints nothing. */
+/** ClaimLaw lines. An omitted key, an empty array, or an array with no object prints nothing. respect_declared_wars prints only when boolean. Omission is not no. */
 export function claimLawListLines(label: string, value: unknown): string[] | undefined {
   const laws = recordItems(value);
   if (!laws) return undefined;
@@ -55,6 +55,9 @@ export function claimLawListLines(label: string, value: unknown): string[] | und
     }
     const maxGuns = finiteIntegerText(law.max_guns);
     if (maxGuns !== undefined) parts.push(`Max guns: ${maxGuns}`);
+    // Sent boolean only. Do not infer an exemption from the law type or from an omitted key.
+    if (law.respect_declared_wars === true) parts.push('War exempt: yes');
+    else if (law.respect_declared_wars === false) parts.push('War exempt: no');
     lines.push(parts.length > 0 ? `  - ${parts.join(', ')}` : '  -');
   }
   return lines;

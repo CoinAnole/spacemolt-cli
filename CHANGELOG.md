@@ -9,6 +9,7 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 ## Unreleased
 
 - System claims on `get_system`, `get_map`, `search_systems`, and jump arrival print `Restricted: yes` when `construction_restricted` is true. The claims table adds a Restricted column only when a row sends true. An omitted flag, or any value that is not true, prints nothing. Control is not used as a substitute.
+- Claim law lines append `War exempt: yes` or `War exempt: no` when `respect_declared_wars` is boolean true or false. An omitted key prints nothing and is not shown as no. `get_local_laws`, `get_system`, jump arrival, `find_route`, shipping route customs, and treaty law clauses use these lines. The client does not apply the flag to piracy, entry, or any other law, and does not decide who is a war opponent.
 
 ## 2.13.0 — 2026-12-15
 

@@ -525,4 +525,48 @@ describe('local laws', () => {
     expect(stdout).not.toContain('step-etag');
     expect(stdout).not.toContain('route-etag');
   });
+
+  test('claim lines print respect_declared_wars only when it is a boolean', () => {
+    const stdout = stdoutOf('get_local_laws', {
+      system_id: 'sol',
+      claims: [
+        {
+          faction_tag: 'HAUL',
+          right: 'entry',
+          laws: [
+            { type: 'murder', fine: 10, respect_declared_wars: true },
+            { type: 'aggression', max_guns: 1, respect_declared_wars: false },
+            { type: 'piracy', fine: 5, respect_declared_wars: true },
+            { type: 'entry' },
+            { type: 'extraction', respect_declared_wars: 'true' },
+            { type: 'mine_placement', respect_declared_wars: 1 },
+            { type: 'contraband', respect_declared_wars: null },
+          ],
+          scheduled: [{ type: 'aggression', respect_declared_wars: true }],
+        },
+      ],
+    });
+    const lines = [
+      '      - Type: murder, Fine: 10, War exempt: yes',
+      '      - Type: aggression, Max guns: 1, War exempt: no',
+      '      - Type: piracy, Fine: 5, War exempt: yes',
+      '      - Type: entry',
+      '      - Type: extraction',
+      '      - Type: mine_placement',
+      '      - Type: contraband',
+      '      - Type: aggression, War exempt: yes',
+    ];
+    let cursor = -1;
+    for (const line of lines) {
+      const at = stdout.indexOf(line, cursor + 1);
+      expect(at).toBeGreaterThan(cursor);
+      cursor = at;
+    }
+    expect(stdout.split('War exempt: yes')).toHaveLength(4);
+    expect(stdout.split('War exempt: no')).toHaveLength(2);
+    expect(stdout).not.toContain('War exempt: true');
+    expect(stdout).not.toContain('opponent');
+    const entryLine = stdout.split('\n').find((line) => line.includes('Type: entry'));
+    expect(entryLine).toBe('      - Type: entry');
+  });
 });
