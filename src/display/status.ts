@@ -1741,9 +1741,33 @@ function formatDeployClaimBeacon(result: Record<string, unknown>): boolean {
   return true;
 }
 
+// FacilityFireResponse. Omitted keys print nothing. mines_destroyed 0 prints only when sent.
+function formatFactionFire(result: Record<string, unknown>): boolean {
+  const text = (value: unknown): string | undefined =>
+    typeof value === 'string' && value.trim() !== '' ? value : undefined;
+  const message = text(result.message);
+  const target = text(result.target);
+  const battleId = text(result.battle_id);
+  const hit = result.hit === true ? 'yes' : result.hit === false ? 'no' : undefined;
+  const mines = finiteIntegerLabel(result.mines_destroyed);
+  const claimed = ['message', 'target', 'battle_id', 'hit', 'mines_destroyed'].some((key) =>
+    Object.hasOwn(result, key),
+  );
+  if (!claimed) return false;
+
+  emitLine(`\n${c.bright}=== Faction Fire ===${c.reset}`);
+  if (message !== undefined) emitLine(`Message: ${message}`);
+  if (target !== undefined) emitLine(`Target: ${target}`);
+  if (battleId !== undefined) emitLine(`Battle ID: ${battleId}`);
+  if (hit !== undefined) emitLine(`Hit: ${hit}`);
+  if (mines !== undefined) emitLine(`Mines destroyed: ${mines}`);
+  return true;
+}
+
 export const statusFormatters = [
   formatter((r) => emitQueue(r.queue), { commands: ['get_queue'] }),
   formatter(formatDeployClaimBeacon, { commands: ['facility_deploy_claim_beacon'] }),
+  formatter(formatFactionFire, { commands: ['facility_faction_fire'] }),
 
   formatter(
     (r) => {

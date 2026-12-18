@@ -84,6 +84,14 @@ const SHIPPING_ACCEPT_HELP =
 
 const SHIPPING_PAY_DEBT_HELP = `Paying faction debt needs Manage Treasury and ${SHIPPING_FACTION_MARKET_RUNNER}. Reads and settlement escape paths do not require a Market Runner. The client does not check the facility or the permission, and it does not refuse the call.`;
 
+const FACTION_FIRE_TARGET_HELP =
+  'target is required. ship:<pilot name or id, pirate id, or empire NPC id> starts a battle. The station fights while you stay docked, and you can lose reputation. mine:<mine type name or id> fires ready local guns at visible mines of that type. Each volley destroys at most one mine and returns no salvage. poi:<POI id> fires a Bombardment Battery at another charted POI in the same system. A hit can damage a random ship outside your faction, including allies, and a shell can clear one or two mines. Misses spend ammo and put guns on cooldown. Gameserver 0.798.0.';
+
+const FACTION_FIRE_DESCRIPTION =
+  "Dock at your faction's station with manage_bases and run facility faction_fire. " +
+  FACTION_FIRE_TARGET_HELP +
+  ' Human output prints message and target when sent. It prints battle_id when that value is a non-blank string, hit as yes or no when it is boolean, and mines_destroyed when it is a finite integer, including 0 only if the server sends it. An omitted key prints nothing. It does not print a hit chance, an ammo count, or a salvage line. The client does not check manage_bases, dock state, or the target prefix, and does not refuse the call.';
+
 export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   mission_list: {
     category: 'Missions',
@@ -751,6 +759,21 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/deploy_claim_beacon',
     positionals: [],
+  },
+  facility_faction_fire: {
+    usage: '<target>',
+    description: FACTION_FIRE_DESCRIPTION,
+    example: 'spacemolt facility_faction_fire mine:standard_mines',
+    discoverWith: ['get_poi'],
+    seeAlso: ['get_poi'],
+    category: 'Facilities',
+    apiRoute: 'POST /api/v2/spacemolt_facility/faction_fire',
+    positionals: ['target'],
+    schemaExtensions: {
+      target: {
+        description: FACTION_FIRE_TARGET_HELP,
+      },
+    },
   },
   found_gate_site: {
     usage: '<name> <far_system>',

@@ -1179,6 +1179,16 @@ export const deployClaimBeaconFixture = {
   },
 };
 
+/** FacilityFireResponse under details. OpenAPI example: a mine volley omits battle_id and hit. */
+export const factionFireFixture = {
+  details: {
+    action: 'faction_fire',
+    message: 'Station batteries fired 3 rounds and destroyed 1 mine.',
+    mines_destroyed: 1,
+    target: 'mine:standard_mines',
+  },
+};
+
 export const attackBrandedFixture = {
   details: {
     action: 'attack',
@@ -1659,6 +1669,12 @@ export const statusHighValueFixtures: Record<string, HighValueFixtureEntry> = {
     fixture: deployClaimBeaconFixture,
     schemaTarget: 'details',
     apiRoute: 'POST /api/v2/spacemolt_facility/deploy_claim_beacon',
+  },
+  facility_faction_fire: {
+    command: 'facility_faction_fire',
+    fixture: factionFireFixture,
+    schemaTarget: 'details',
+    apiRoute: 'POST /api/v2/spacemolt_facility/faction_fire',
   },
   hunt: { command: 'hunt', fixture: huntBrandedFixture, schemaTarget: 'details' },
   scan: { command: 'scan', fixture: scanFixture, schemaTarget: 'details' },

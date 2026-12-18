@@ -1,0 +1,6 @@
+
+details:
+  action: faction_fire
+  message: "Station batteries fired 3 rounds and destroyed 1 mine."
+  mines_destroyed: 1
+  target: "mine:standard_mines"

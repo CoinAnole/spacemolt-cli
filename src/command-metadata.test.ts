@@ -6686,6 +6686,73 @@ describe('command metadata', () => {
     expect(parsed).toEqual({ ok: true, command: 'facility_deploy_claim_beacon', payload: {} });
   });
 
+  test('facility faction_fire help replaces the shared target sentence and does not refuse', () => {
+    const action = BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.faction_fire;
+    expect(action?.command).toBe('facility_faction_fire');
+    expect(action?.displayName).toBe('facility faction_fire');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.facility_faction_fire).toBeUndefined();
+    expect(action?.config.route).toEqual({
+      tool: 'spacemolt_facility',
+      action: 'faction_fire',
+      method: 'POST',
+    });
+    expect(action?.config.args).toEqual(['target']);
+    expect(action?.config.required).toEqual(['target']);
+    expect(action?.config.schema?.target?.type).toBe('string');
+    expect(COMMANDS.facility_faction_fire?.description).toBe(action?.config.description);
+    const generated =
+      GENERATED_API_ROUTES['POST /api/v2/spacemolt_facility/faction_fire']?.schema?.target?.description ?? '';
+    expect(generated).toContain('output destination');
+    expect(generated).toContain('job_add');
+    const description = action?.config.description ?? '';
+    const targetHelp = action?.config.schema?.target?.description ?? '';
+    for (const text of [description, targetHelp]) {
+      expect(text).toContain('ship:<pilot name or id, pirate id, or empire NPC id>');
+      expect(text).toContain('mine:<mine type name or id>');
+      expect(text).toContain('poi:<POI id>');
+      expect(text).toContain('at most one mine');
+      expect(text).toContain('no salvage');
+      expect(text).toContain('including allies');
+      expect(text).toContain('one or two mines');
+      expect(text).toContain('put guns on cooldown');
+      expect(text).not.toContain('output destination');
+      expect(text).not.toContain('job_add');
+      expect(text).not.toContain('defaults to source');
+      expect(text).not.toContain('`');
+    }
+    expect(description).toContain('manage_bases');
+    expect(description).toContain('including 0 only if the server sends it');
+    expect(description).toContain('does not check manage_bases, dock state, or the target prefix');
+    expect(description).toContain('does not refuse the call');
+    expect(description).toContain('hit chance');
+    expect(description).not.toContain('reach 3');
+    const help = captureHelp('facility faction_fire');
+    expect(help).toContain('ship:<pilot name or id, pirate id, or empire NPC id>');
+    expect(help).toContain('spacemolt facility faction_fire mine:standard_mines');
+    expect(help).not.toContain('output destination');
+    expect(help).not.toContain('job_add');
+    expect(help).not.toContain('`');
+    expect(
+      BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.job_add?.config.schema?.target?.description,
+    ).toContain('Package job_add output destination');
+    const anyTarget = parseArgs(['facility_faction_fire', 'not-a-prefix'], { registry: internalCommandRegistry });
+    expect(anyTarget).toEqual({
+      ok: true,
+      command: 'facility_faction_fire',
+      payload: { target: 'not-a-prefix' },
+    });
+    const mine = parseArgs(['facility_faction_fire', 'mine:standard_mines'], { registry: internalCommandRegistry });
+    expect(mine).toEqual({
+      ok: true,
+      command: 'facility_faction_fire',
+      payload: { target: 'mine:standard_mines' },
+    });
+    expect(validateRequiredArgs('facility_faction_fire', {}, internalCommandRegistry)).toBe('target');
+    expect(
+      validateRequiredArgs('facility_faction_fire', { target: 'not-a-prefix' }, internalCommandRegistry),
+    ).toBeNull();
+  });
+
   test('faction leave help says a last leader disbands and names beacon battle errors', () => {
     const description = CURATED_COMMAND_DESCRIPTIONS.faction_leave;
     expect(COMMANDS.faction_leave?.description).toBe(description);

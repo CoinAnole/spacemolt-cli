@@ -2931,6 +2931,105 @@ test('facility deploy_claim_beacon prints sent beacon fields and boolean dock fl
   expect(copied).not.toContain('POI:');
 });
 
+test('facility faction_fire prints sent result fields and skips omitted ones', () => {
+  const mine = renderStructuredResult(
+    'facility_faction_fire',
+    {
+      action: 'faction_fire',
+      message: 'Station batteries fired 3 rounds and destroyed 1 mine.',
+      target: 'mine:standard_mines',
+      mines_destroyed: 1,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(mine).toContain('=== Faction Fire ===');
+  expect(mine).toContain('Message: Station batteries fired 3 rounds and destroyed 1 mine.');
+  expect(mine).toContain('Target: mine:standard_mines');
+  expect(mine).toContain('Mines destroyed: 1');
+  expect(mine).not.toContain('Battle ID:');
+  expect(mine).not.toContain('Hit:');
+  expect(mine).not.toContain('salvage');
+  expect(mine).not.toContain('ammo');
+  expect(mine).not.toContain('chance');
+  expect(mine).not.toContain('=== Response ===');
+
+  const ship = renderStructuredResult(
+    'facility faction_fire',
+    {
+      details: {
+        action: 'faction_fire',
+        message: 'Station guns engaged.',
+        target: 'ship:pilot',
+        battle_id: 'btl-9',
+      },
+      location: { poi_id: 'station_poi', docked_at: 'base-1' },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(ship).toContain('Message: Station guns engaged.');
+  expect(ship).toContain('Target: ship:pilot');
+  expect(ship).toContain('Battle ID: btl-9');
+  expect(ship).not.toContain('Hit:');
+  expect(ship).not.toContain('Mines destroyed:');
+  expect(ship).not.toContain('station_poi');
+  expect(ship).not.toContain('=== Response ===');
+
+  const poiHit = renderStructuredResult(
+    'facility_faction_fire',
+    {
+      message: 'Shell hit.',
+      target: 'poi:belt_2',
+      hit: true,
+      mines_destroyed: 0,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(poiHit).toContain('Hit: yes');
+  expect(poiHit).toContain('Mines destroyed: 0');
+  expect(poiHit).not.toContain('Battle ID:');
+
+  const miss = renderStructuredResult(
+    'facility_faction_fire',
+    {
+      message: 'Miss.',
+      target: 'poi:belt_2',
+      hit: false,
+      battle_id: '   ',
+      mines_destroyed: 1.5,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(miss).toContain('Hit: no');
+  expect(miss).toContain('Message: Miss.');
+  expect(miss).not.toContain('Battle ID:');
+  expect(miss).not.toContain('Mines destroyed:');
+
+  const skipped = renderStructuredResult(
+    'facility_faction_fire',
+    {
+      message: '   ',
+      target: 4,
+      battle_id: '',
+      hit: 'true',
+      mines_destroyed: '0',
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(skipped).toContain('=== Faction Fire ===');
+  expect(skipped).not.toContain('=== Response ===');
+  expect(skipped).not.toContain('Message:');
+  expect(skipped).not.toContain('Target:');
+  expect(skipped).not.toContain('Battle ID:');
+  expect(skipped).not.toContain('Hit:');
+  expect(skipped).not.toContain('Mines destroyed:');
+  expect(skipped).not.toContain('[4]');
+});
+
 test('inspect, get_base, get_system, and get_nearby do not print visible mines', () => {
   const mines = [{ mine_type: 'hidden_mine', tier: 1, count: 2, yours: 1 }];
 
