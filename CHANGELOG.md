@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `distress_signal` help says a Salvage Authority tow docks at the nearest public station that sells fuel and has a route back to the lanes. A farther station is used when the nearest fuel station has no route. A pocket station whose only gate is offline is not a destination. The ban and embargo fallback is unchanged. The client does not choose the station, and the response still has no fee field.
+
 - Station `refuel` output prints `faction_fuel` and `ally_fuel` when they are finite integers, including 0. Allied fuel adds `ally_faction_tag`, or `ally_faction_id` when the tag is blank. It prints `reserve_subsidy` when that value is a finite integer and does not subtract it from `market_cost` or `cost`. It does not invent a paid fuel quantity. `refuel` help says the all-in quote is one unit before treaty discounts and the subsidy, and that `market_cost` and `cost` already include any subsidy.
 
 - Human output prints a Galactic Reserve bonus only when the server sends it, including 0. An omitted bonus prints nothing, and the client does not compute one. A freight listing adds a Reserve column when any contract sends `reserve_bonus`, and the full contract prints that amount. It is not added to `base_reward` or `carrier_payout`. Waiting passengers print `estimated_reserve_bonus`. Aboard and loaded passenger rows print `reserve_bonus`. `passenger load` and `passenger unload` print a separate Reserve bonus line that is not added to `total_fare` or `fare_collected`. `sell` prints one Reserve bonus line from the sent fill values and does not add it to earned. An `exchange_fill` preview prints `reserve_bonus` beside `total` and does not add it to `total`.

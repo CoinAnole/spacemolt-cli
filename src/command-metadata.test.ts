@@ -1533,7 +1533,10 @@ describe('command metadata', () => {
     expect(config.description).toContain('no broadcast and no cooldown');
     expect(config.description).toContain('does not block your other distress calls');
     expect(config.description).toContain('5 minutes');
-    expect(config.description).toContain('nearest public station that sells fuel');
+    expect(config.description).toContain('nearest public station that sells fuel and has a route back to the lanes');
+    expect(config.description).toContain(
+      'A pocket station whose only gate is offline is not a destination (gameserver 0.799.1).',
+    );
     expect(config.description).toContain(
       'idle-ship recovery, which also docks you at the nearest public station that sells fuel',
     );
@@ -1542,7 +1545,7 @@ describe('command metadata', () => {
     );
     expect(config.description).toContain('Each docks you at the next station that sells fuel.');
     expect(config.description).toContain(
-      'The client does not choose the station, does not check that it sells fuel, does not check a ban or an embargo, and does not refuse the call (gameserver 0.774.1 and 0.787.1).',
+      'The client does not choose the station, does not check that it sells fuel, does not check a route back to the lanes, does not check a ban or an embargo, and does not refuse the call (gameserver 0.774.1 and 0.787.1).',
     );
     expect(config.description).toContain('idle-ship recovery');
     expect(config.description).toContain('500 credits');
@@ -1560,7 +1563,10 @@ describe('command metadata', () => {
     expect(config.seeAlso).toEqual(['mission_accept', 'mission_active']);
     expect(config.schema?.distress_type?.description).toContain('Omit to default to fuel');
     expect(config.schema?.distress_type?.description).toContain(
-      'Salvage Authority tug docks you at the nearest public station that sells fuel after 5 minutes, for a fee',
+      'Salvage Authority tug docks you at the nearest public station that sells fuel and has a route back to the lanes after 5 minutes, for a fee',
+    );
+    expect(config.schema?.distress_type?.description).toContain(
+      'a pocket station whose only gate is offline is not a destination',
     );
     expect(config.schema?.distress_type?.description).toContain(
       'an idle-ship recovery also docks you at the nearest public station that sells fuel',
@@ -1569,7 +1575,7 @@ describe('command metadata', () => {
       'if that station bans you or its faction embargoes yours, neither docks you there, and each docks you at the next station that sells fuel',
     );
     expect(config.schema?.distress_type?.description).toContain(
-      'The client does not choose the station, does not check that it sells fuel, does not check a ban or an embargo, and does not refuse the call.',
+      'The client does not choose the station, does not check that it sells fuel, does not check a route back to the lanes, does not check a ban or an embargo, and does not refuse the call.',
     );
 
     for (const related of [...(config.discoverWith ?? []), ...(config.seeAlso ?? [])]) {
@@ -1594,8 +1600,11 @@ describe('command metadata', () => {
     expect(help).toContain('(fuel|repair|combat|tow)');
     expect(help).toContain('claimable rescue');
     expect(help).toContain('tow: no cooldown');
+    expect(help).toContain('nearest public station that sells fuel and has a route back to the lanes');
+    expect(help).toContain('A pocket station whose only gate is offline is not a destination (gameserver 0.799.1).');
+    expect(help).toContain('a pocket station whose only gate is offline is not a destination');
     expect(help).toContain(
-      'Salvage Authority tug docks you at the nearest public station that sells fuel after 5 minutes, for a fee',
+      'Salvage Authority tug docks you at the nearest public station that sells fuel and has a route back to the lanes after 5 minutes, for a fee',
     );
     expect(help).toContain('an idle-ship recovery also docks you at the nearest public station that sells fuel');
     expect(help).toContain('If that station bans you or its faction embargoes yours, neither docks you there.');
@@ -1604,7 +1613,7 @@ describe('command metadata', () => {
       'if that station bans you or its faction embargoes yours, neither docks you there, and each docks you at the next station that sells fuel',
     );
     expect(help).toContain(
-      'does not choose the station, does not check that it sells fuel, does not check a ban or an embargo, and does not refuse the call',
+      'does not choose the station, does not check that it sells fuel, does not check a route back to the lanes, does not check a ban or an embargo, and does not refuse the call',
     );
     expect(help).toContain('gameserver 0.696.0');
     expect(help).toContain('500 credits');
