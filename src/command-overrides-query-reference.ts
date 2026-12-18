@@ -477,7 +477,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   fleet_board: {
     usage: '<player_id> [garage=true]',
     description:
-      "Ride as passenger on a faction-mate's ship (same station + faction; carrier needs free berths). Creates fleet automatically if needed.",
+      "Ride as a passenger on a faction-mate's ship. Both players must be in the same faction and docked at the same station, or undocked at the same POI. The carrier needs a free seat: passenger berths, plus one rider seat per bay slot on a carrier hull. A faction-mate with no ship can board without a passenger cabin. A fleet is created automatically if needed. Undocked, board stows your ship in the bay (bay_ship_id) and is refused in battle, with an aggression timer, in transit, while towing, with passengers aboard, when the bay is full, or with no_ship_bay. On a flight deck (Iron Fleet, Iron Tide), a member of that carrier's fleet can also land during a battle or with an aggression timer. Landing takes them out of the battle. Each pilot who boards with their ship adds one to the fleet cap while they stay in the fleet. The client does not keep a hull allowlist and does not refuse the call for battle, aggression, fleet size, or hull. Gameserver 0.805.0.",
     example: 'spacemolt fleet_board player123',
     discoverWith: ['get_nearby', 'get_status'],
     seeAlso: ['fleet_disembark', 'fleet_status', 'passenger_list'],

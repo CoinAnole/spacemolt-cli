@@ -2920,6 +2920,11 @@ describe('help output branches', () => {
         expect(output).toContain('the faction holds its faction achievement');
         expect(output).toContain('the member leads the faction');
         expect(output).not.toContain('garages rule');
+        expect(output).toContain(
+          "On a flight deck (Iron Fleet, Iron Tide), switch_ship launches even during a battle: the fighter joins the carrier's side and stays in its fleet.",
+        );
+        expect(output).toContain('That swap is out of battle and has no aggression timer.');
+        expect(output).not.toMatch(/flight deck[^.]*aggression/);
       }
     }
   });

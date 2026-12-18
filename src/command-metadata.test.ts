@@ -3158,6 +3158,23 @@ describe('command metadata', () => {
     const help = captureHelp('fleet board');
     expect(help).toContain('See also: fleet disembark, fleet status, passenger list');
     expect(help).not.toContain('list_passengers');
+    expect(help).toContain(
+      'The carrier needs a free seat: passenger berths, plus one rider seat per bay slot on a carrier hull.',
+    );
+    expect(help).toContain('A faction-mate with no ship can board without a passenger cabin.');
+    expect(help).toContain('bay_ship_id');
+    expect(help).toContain('no_ship_bay');
+    expect(help).toContain(
+      "On a flight deck (Iron Fleet, Iron Tide), a member of that carrier's fleet can also land during a battle or with an aggression timer.",
+    );
+    expect(help).toContain('Landing takes them out of the battle.');
+    expect(help).toContain(
+      'Each pilot who boards with their ship adds one to the fleet cap while they stay in the fleet.',
+    );
+    expect(help).toContain('does not keep a hull allowlist');
+    expect(help).toContain('does not refuse the call for battle, aggression, fleet size, or hull');
+    expect(help).not.toContain('free berths');
+    expect(help).not.toContain('`');
   });
 
   test('buy_ship_license and commission_ship document per-design licensing and faction funding', () => {
@@ -8421,7 +8438,7 @@ describe('command metadata', () => {
 
   test('switch_ship, buy_listed_ship, and complete_mission help are curated descriptions', () => {
     const switchShip =
-      "Switch to a different ship stored at this station. Fitted CPU and power must fit your Engineering skill before boarding. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. At a station, cargo from your current ship moves to station storage, or stays aboard the parked ship when the station has no storage. A stored-ship swap does not require shipyard service. Switching hulls releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. Undocked at a faction-mate's carrier POI, switch_ship of your ship in the bay swaps hulls in one action: your current ship goes into the bay and the bay ship undocks. Each ship keeps its cargo, modules, and crew. No shipyard is required for that swap. The swap is refused in battle, in transit, with an aggression timer, while towing, when your current ship has passengers, or when the bay has no room for your current ship. Claiming a ship from the faction garage uses this command while docked at that station. A garage claim needs no shipyard. A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction (gameserver 0.713.1). An unqualified claim is refused with not_qualified, printed as the server sent it. The client does not parse not_qualified, does not refuse the claim, and does not keep a list of hull ids or achievement ids. A garaged ship stays in the garage if the owner leaves the faction. cannot_garage no longer occurs (gameserver 0.690.0).";
+      "Switch to a different ship stored at this station. Fitted CPU and power must fit your Engineering skill before boarding. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. At a station, cargo from your current ship moves to station storage, or stays aboard the parked ship when the station has no storage. A stored-ship swap does not require shipyard service. Switching hulls releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. Undocked at a faction-mate's carrier POI, switch_ship of your ship in the bay swaps hulls in one action: your current ship goes into the bay and the bay ship undocks. Each ship keeps its cargo, modules, and crew. No shipyard is required for that swap. The swap is refused in battle, in transit, with an aggression timer, while towing, when your current ship has passengers, or when the bay has no room for your current ship. On a flight deck (Iron Fleet, Iron Tide), switch_ship launches even during a battle: the fighter joins the carrier's side and stays in its fleet. Claiming a ship from the faction garage uses this command while docked at that station. A garage claim needs no shipyard. A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction (gameserver 0.713.1). An unqualified claim is refused with not_qualified, printed as the server sent it. The client does not parse not_qualified, does not refuse the claim, and does not keep a list of hull ids or achievement ids. A garaged ship stays in the garage if the owner leaves the faction. cannot_garage no longer occurs (gameserver 0.690.0). The client does not keep a hull allowlist and does not refuse the call for battle, aggression, fleet size, or hull (gameserver 0.805.0).";
     const buyListed =
       "Purchase a ship from the exchange. Fitted CPU and power must fit your Engineering skill before payment or boarding. The seller must refit an incompatible listing. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. Buying a listed ship releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. A listed ship in a bay or under tow cannot be bought.";
     const completeMission =
@@ -8484,6 +8501,13 @@ describe('command metadata', () => {
     expect(switchShip).toContain('when the bay has no room for your current ship');
     expect(switchShip).not.toContain('bay_full');
     expect(switchShip).not.toContain('passengers_aboard');
+    const flightDeck = switchShip.slice(switchShip.indexOf('On a flight deck'), switchShip.indexOf('Claiming a ship'));
+    expect(flightDeck).toBe(
+      "On a flight deck (Iron Fleet, Iron Tide), switch_ship launches even during a battle: the fighter joins the carrier's side and stays in its fleet. ",
+    );
+    expect(flightDeck).not.toContain('aggression');
+    expect(switchShip).toContain('does not keep a hull allowlist');
+    expect(switchShip).toContain('does not refuse the call for battle, aggression, fleet size, or hull');
     expect(buyListed).toContain('A listed ship in a bay or under tow cannot be bought.');
     expect(COMMANDS.switch_ship?.usage).toContain(
       'Cargo moves to station storage, or stays aboard the parked ship when the station has no storage.',
@@ -8498,6 +8522,10 @@ describe('command metadata', () => {
     expect(COMMANDS.switch_ship?.usage).toContain('A stored-ship swap does not require shipyard service.');
     expect(COMMANDS.switch_ship?.usage).not.toContain('requires shipyard service');
     expect(COMMANDS.switch_ship?.usage).not.toContain('garages rule');
+    expect(COMMANDS.switch_ship?.usage).toContain(
+      "That swap is out of battle and has no aggression timer. A flight deck (Iron Fleet, Iron Tide) launches even during a battle: the fighter joins the carrier's side and stays in its fleet",
+    );
+    expect(COMMANDS.switch_ship?.usage).not.toMatch(/flight deck[^.]*aggression timer allows/);
     expect(switchShip).toContain('A garage claim needs no shipyard.');
     expect(switchShip).toContain('A stored-ship swap does not require shipyard service.');
     expect(switchShip).not.toContain('requires shipyard service');
