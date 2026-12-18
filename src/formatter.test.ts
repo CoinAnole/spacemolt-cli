@@ -9797,6 +9797,97 @@ describe('structuredContent formatters', () => {
     expect(rendered.stdout).not.toContain('=== Response ===');
   });
 
+  test('passenger views print sent reserve bonuses without adding them to fares', () => {
+    function cells(stdout: string, title: string, rowName: string): Record<string, string> {
+      const lines = stdout.split('\n');
+      const titleAt = lines.findIndex((line) => line.includes(`=== ${title} ===`));
+      if (titleAt < 0) throw new Error(`missing ${title}`);
+      const header = lines.slice(titleAt + 1).find((line) => line.includes('|'));
+      const row = lines.slice(titleAt + 1).find((line) => line.includes(rowName) && line.includes('|'));
+      if (!header || !row) throw new Error(`missing ${title} row ${rowName}`);
+      const labels = header.split('|').map((cell) => cell.trim());
+      const values = row.split('|').map((cell) => cell.trim());
+      return Object.fromEntries(labels.map((label, index) => [label, values[index] ?? '']));
+    }
+
+    const waitingPassenger = listStationPassengersFixture.waiting[0];
+    if (!waitingPassenger) throw new Error('expected waiting passenger');
+    const waiting = captureStructuredOutput('passenger_list_station', {
+      ...listStationPassengersFixture,
+      waiting: [
+        { ...waitingPassenger, name: 'Bonus Pax', estimated_fare: 240, estimated_reserve_bonus: 12 },
+        { ...waitingPassenger, citizen_id: 'citizen-zero', name: 'Zero Pax', estimated_reserve_bonus: 0 },
+        { ...waitingPassenger, citizen_id: 'citizen-omit', name: 'Omit Pax' },
+        { ...waitingPassenger, citizen_id: 'citizen-text', name: 'Text Pax', estimated_reserve_bonus: '9' },
+      ],
+    });
+    expect(waiting.stderr).toBe('');
+    expect(waiting.stdout).toMatch(/Est\. Fare\s+\|\s+Reserve\s+\|\s+Bio/);
+    expect(cells(waiting.stdout, 'Passengers', 'Bonus Pax')).toMatchObject({ 'Est. Fare': '240', Reserve: '12' });
+    expect(cells(waiting.stdout, 'Passengers', 'Zero Pax').Reserve).toBe('0');
+    expect(cells(waiting.stdout, 'Passengers', 'Omit Pax').Reserve).toBe('');
+    expect(cells(waiting.stdout, 'Passengers', 'Text Pax').Reserve).toBe('');
+    expect(waiting.stdout).not.toContain('252');
+
+    const omittedWaiting = captureStructuredOutput('passenger_list_station', listStationPassengersFixture);
+    expect(omittedWaiting.stdout).not.toMatch(/\bReserve\b/);
+
+    const aboardPassenger = listPassengersFixture.passengers[0];
+    if (!aboardPassenger) throw new Error('expected aboard passenger');
+    const aboard = captureStructuredOutput('passenger_list', {
+      ...listPassengersFixture,
+      passengers: [{ ...aboardPassenger, base_fare: 125, speed_bonus: 25, reserve_bonus: 40 }],
+    });
+    expect(aboard.stdout).toMatch(/Bonus\s+\|\s+Reserve\s+\|\s+Ticks/);
+    expect(cells(aboard.stdout, 'Passengers', 'Lyra Vale')).toMatchObject({ Fare: '125', Bonus: '25', Reserve: '40' });
+    expect(aboard.stdout).not.toContain('165');
+
+    const loaded = captureStructuredOutput('passenger_load', {
+      message: 'Loaded passengers.',
+      total_fare: 125,
+      reserve_bonus: 7,
+      loaded: [
+        { ...aboardPassenger, name: 'Locked Pax', base_fare: 125, reserve_bonus: 30 },
+        { ...aboardPassenger, citizen_id: 'citizen-b', name: 'Other Pax', base_fare: 80, reserve_bonus: 10 },
+      ],
+    });
+    expect(loaded.stdout).toContain('Total fare: 125');
+    expect(loaded.stdout).toContain('Reserve bonus: 7');
+    expect(loaded.stdout).not.toContain('Total fare: 132');
+    expect(cells(loaded.stdout, 'Loaded Passengers', 'Locked Pax').Reserve).toBe('30');
+    expect(cells(loaded.stdout, 'Loaded Passengers', 'Other Pax').Reserve).toBe('10');
+    expect(loaded.stdout.match(/Reserve bonus:/g)).toHaveLength(1);
+
+    const unloaded = captureStructuredOutput('passenger_unload', {
+      ...unloadPassengerBulkFixture,
+      fare_collected: 150,
+      reserve_bonus: 40,
+    });
+    expect(unloaded.stdout).toContain('Fare collected: 150');
+    expect(unloaded.stdout).toContain('Reserve bonus: 40');
+    expect(unloaded.stdout).not.toContain('Fare collected: 190');
+    expect(cells(unloaded.stdout, 'Delivered Passengers', 'Lyra Vale')).not.toHaveProperty('Reserve');
+
+    const zeroUnload = captureStructuredOutput('passenger_unload', {
+      kind: 'single',
+      message: 'Unloaded passenger.',
+      name: 'Lyra Vale',
+      delivered: true,
+      fare_collected: 0,
+      reserve_bonus: 0,
+      base_fare: 125,
+      speed_bonus: 0,
+    });
+    expect(zeroUnload.stdout).toContain('Fare collected: 0');
+    expect(zeroUnload.stdout).toContain('Reserve bonus: 0');
+
+    const transfer = captureStructuredOutput('passenger_unload', {
+      ...unloadPassengerTransferFixture,
+      reserve_bonus: 40,
+    });
+    expect(transfer.stdout).not.toContain('Reserve bonus');
+  });
+
   test('passenger load and unload match the spaced display name', () => {
     const load = captureStructuredOutput('passenger load', loadPassengerConnectingFixture);
     const unload = captureStructuredOutput('passenger unload', unloadPassengerBulkFixture);

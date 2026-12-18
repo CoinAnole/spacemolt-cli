@@ -16215,6 +16215,30 @@ describe('notification formatting', () => {
         details: [],
       },
       {
+        name: 'reserve bonus sits beside total and is not added',
+        data: { ...fullSell, reserve_bonus: 300 },
+        headline: 'Sell filled: Iron Ore (ore_iron) x12 @ 1,500cr = 18,000cr reserve 300cr at haven_exchange',
+        details: ['order_id=ord_resting_1'],
+      },
+      {
+        name: 'reserve bonus 0 prints beside total',
+        data: { ...fullSell, reserve_bonus: 0 },
+        headline: 'Sell filled: Iron Ore (ore_iron) x12 @ 1,500cr = 18,000cr reserve 0cr at haven_exchange',
+        details: ['order_id=ord_resting_1'],
+      },
+      {
+        name: 'reserve bonus without total',
+        data: { type: 'sell_filled', reserve_bonus: 300 },
+        headline: 'Sell filled: reserve 300cr',
+        details: [],
+      },
+      {
+        name: 'string reserve bonus is omitted',
+        data: { ...fullSell, reserve_bonus: '300' },
+        headline: fullSellHeadline,
+        details: ['order_id=ord_resting_1'],
+      },
+      {
         name: 'place only',
         data: { type: 'sell_filled', base_id: 'haven_exchange' },
         headline: 'Sell filled at haven_exchange',

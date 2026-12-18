@@ -2851,3 +2851,82 @@ test('shipping get json, yaml, and compact output keep route_customs raw', () =>
   expect(JSON.parse(compactText)).toEqual(fixture);
   expect(compactText).not.toContain('Route customs:');
 });
+
+function listingCells(stdout: string, rowId: string): Record<string, string> {
+  const lines = stdout.split('\n');
+  const titleAt = lines.findIndex((line) => line.includes('=== Listings ==='));
+  if (titleAt < 0) throw new Error('missing listings table');
+  const header = lines.slice(titleAt + 1).find((line) => line.includes('|'));
+  const row = lines.slice(titleAt + 1).find((line) => line.includes(rowId) && line.includes('|'));
+  if (!header || !row) throw new Error(`missing listing row ${rowId}`);
+  const labels = header.split('|').map((cell) => cell.trim());
+  const values = row.split('|').map((cell) => cell.trim());
+  return Object.fromEntries(labels.map((label, index) => [label, values[index] ?? '']));
+}
+
+test('freight listing adds a Reserve column when any contract sends reserve_bonus', () => {
+  const shipments = [
+    { contract: { ...contract, id: 'bonus-1', base_reward: 100, reserve_bonus: 25 } },
+    { contract: { ...contract, id: 'zero-1', base_reward: 100, reserve_bonus: 0 } },
+    { contract: { ...contract, id: 'blank-1', base_reward: 100, reserve_bonus: '25' } },
+    { contract: { ...contract, id: 'omit-1', base_reward: 100 } },
+  ];
+  for (const command of ['shipping_list', 'shipping_list_all'] as const) {
+    const stdout = output(command, { action: command === 'shipping_list' ? 'list' : 'list_all', shipments });
+    expect(stdout).toMatch(/Reward\s+\|\s+Reserve\s+\|\s+Liability/);
+    expect(listingCells(stdout, 'bonus-1')).toMatchObject({ Reward: '100 cr', Reserve: '25 cr' });
+    expect(listingCells(stdout, 'zero-1').Reserve).toBe('0 cr');
+    expect(listingCells(stdout, 'blank-1').Reserve).toBe('');
+    expect(listingCells(stdout, 'omit-1').Reserve).toBe('');
+    expect(stdout).not.toContain('125 cr');
+    expect(stdout).not.toContain('=== Response ===');
+  }
+
+  const omitted = output('shipping_list', {
+    action: 'list',
+    shipments: [{ contract: { ...contract, id: 'plain-1', base_reward: 100 } }],
+  });
+  expect(omitted).not.toMatch(/\bReserve\b/);
+  expect(listingCells(omitted, 'plain-1').Reward).toBe('100 cr');
+});
+
+test('full freight contract prints reserve_bonus and does not add it to reward or payout', () => {
+  const bonus = 9007199254740993n;
+  const stdout = output('shipping_get', {
+    action: 'get',
+    contract: { ...contract, base_reward: 1200, reserve_bonus: bonus, carrier_payout: 1500 },
+  });
+  expect(stdout).toContain('=== Freight Contract ===');
+  expect(stdout).toContain('Base reward: 1,200 cr');
+  expect(stdout).toContain(`Reserve bonus: ${bonus.toLocaleString()} cr`);
+  expect(stdout).toContain('Carrier payout: 1,500 cr');
+  expect(stdout.indexOf('Base reward:')).toBeLessThan(stdout.indexOf('Reserve bonus:'));
+  expect(stdout.indexOf('Reserve bonus:')).toBeLessThan(stdout.indexOf('Maximum speed bonus:'));
+  expect(stdout).not.toContain((bonus + 1200n).toLocaleString());
+  expect(stdout).not.toContain((bonus + 1500n).toLocaleString());
+  expect(stdout).not.toContain('=== Response ===');
+
+  const zero = output('shipping_get', {
+    action: 'get',
+    contract: { ...contract, reserve_bonus: 0, carrier_payout: 0 },
+  });
+  expect(zero).toContain('Reserve bonus: 0 cr');
+  expect(zero).toContain('Carrier payout: 0 cr');
+
+  const missing = output('shipping_get', { action: 'get', contract });
+  expect(missing).not.toContain('Reserve bonus');
+
+  const odd = output('shipping_get', {
+    action: 'get',
+    contract: { ...contract, reserve_bonus: '300' },
+  });
+  expect(odd).not.toContain('Reserve bonus');
+
+  const tracked = output('shipping_track', {
+    action: 'track',
+    contract: { ...contract, reserve_bonus: 300 },
+    events: [],
+  });
+  expect(tracked).toContain('=== Freight Tracking ===');
+  expect(tracked).not.toContain('Reserve bonus');
+});

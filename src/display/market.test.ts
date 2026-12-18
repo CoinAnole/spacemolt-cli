@@ -4265,3 +4265,88 @@ test('analyze_market with skill_level 0 prints Trading skill: 0', () => {
   expect(stdout).toContain('Trading skill: 0');
   expect(stdout).not.toContain('=== Response ===');
 });
+
+test('sell prints one Reserve bonus line from sent fill values and leaves earned unchanged', () => {
+  const stdout = renderStructuredResult(
+    'sell',
+    {
+      action: 'sell',
+      item: 'Iron Ore',
+      item_id: 'ore_iron',
+      quantity_sold: 6,
+      total_earned: 90,
+      fills: [
+        { quantity: 5, price_each: 15, subtotal: 75, reserve_bonus: 30 },
+        { quantity: 1, price_each: 15, subtotal: 15, reserve_bonus: 10 },
+        { quantity: 1, price_each: 15, subtotal: 15, reserve_bonus: '4' },
+        { quantity: 1, price_each: 15, subtotal: 15 },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('Instant fills: 6 (earned: 90 cr)');
+  expect(stdout).toContain('Reserve bonus: 40 cr');
+  expect(stdout.match(/Reserve bonus:/g)).toHaveLength(1);
+  expect(stdout).not.toContain('earned: 130 cr');
+  expect(stdout).not.toContain('earned: 44 cr');
+  expect(stdout.indexOf('Instant fills:')).toBeLessThan(stdout.indexOf('Reserve bonus:'));
+});
+
+test('sell prints Reserve bonus 0 when a fill sends 0 and omits the line when none do', () => {
+  const zero = renderStructuredResult(
+    'sell',
+    {
+      action: 'sell',
+      item: 'Iron Ore',
+      item_id: 'ore_iron',
+      quantity_sold: 1,
+      total_earned: 15,
+      fills: [{ quantity: 1, price_each: 15, subtotal: 15, reserve_bonus: 0 }],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(zero).toContain('earned: 15 cr');
+  expect(zero).toContain('Reserve bonus: 0 cr');
+
+  const omitted = renderStructuredResult(
+    'sell',
+    {
+      action: 'sell',
+      item: 'Iron Ore',
+      item_id: 'ore_iron',
+      quantity_sold: 1,
+      total_earned: 15,
+      fills: [{ quantity: 1, price_each: 15, subtotal: 15 }],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).toContain('earned: 15 cr');
+  expect(omitted).not.toContain('Reserve bonus');
+});
+
+test('sell prints an exact bigint Reserve bonus sum', () => {
+  const bonus = 9007199254740993n;
+  const stdout = renderStructuredResult(
+    'sell',
+    {
+      action: 'sell',
+      item: 'Iron Ore',
+      item_id: 'ore_iron',
+      quantity_sold: 2,
+      total_earned: 2,
+      fills: [
+        { quantity: 1, subtotal: 1, reserve_bonus: bonus },
+        { quantity: 1, subtotal: 1, reserve_bonus: 2 },
+      ],
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(stdout).toContain('earned: 2 cr');
+  expect(stdout).toContain(`Reserve bonus: ${(bonus + 2n).toLocaleString()} cr`);
+  expect(stdout).not.toContain('9,007,199,254,740,992');
+});

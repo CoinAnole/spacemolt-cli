@@ -181,6 +181,8 @@ function renderContract(contract: Record<string, unknown>, title: string, compac
   // Finite number, including 0. Omitted prints nothing and is not "no limit".
   emitField('Max recent defaults', contract.max_recent_defaults, formatGroupedInteger);
   emitField('Base reward', contract.base_reward, formatCredits);
+  // Sent reserve_bonus only. Not added to base_reward or carrier_payout.
+  emitField('Reserve bonus', contract.reserve_bonus, formatCredits);
   emitField('Maximum speed bonus', contract.max_speed_bonus, formatCredits);
   emitField('Service fee', contract.service_fee, formatCredits);
   emitField('Reward escrow', contract.reward_escrow, formatCredits);
@@ -258,10 +260,12 @@ function renderShippingList(result: Record<string, unknown>): boolean {
   let warningSent = false;
   let eligibleSent = false;
   let reasonSent = false;
+  let reserveSent = false;
   for (const listing of shipments) {
     if (!isRecord(listing.contract)) continue;
     const shipment = listing.contract;
     if (Object.hasOwn(shipment, 'requires_hazmat')) hazmatSent = true;
+    if (Object.hasOwn(shipment, 'reserve_bonus')) reserveSent = true;
     const warning = presentString(listing.warning);
     if (warning !== undefined) warningSent = true;
     // Listing fields, not contract. Only a boolean opens Eligible; only a non-blank string opens Reason.
@@ -275,6 +279,7 @@ function renderShippingList(result: Record<string, unknown>): boolean {
       route: formatRoute(shipment.origin_base_id, shipment.destination_base_id),
       service: text(shipment.service_level),
       reward: formatCredits(shipment.base_reward),
+      reserve: formatCredits(shipment.reserve_bonus),
       liability: formatCredits(shipment.failure_debt),
       hazmat: formatBoolean(shipment.requires_hazmat),
       warning,
@@ -292,6 +297,10 @@ function renderShippingList(result: Record<string, unknown>): boolean {
     ['Reward', ['reward']],
     ['Liability', ['liability']],
   ];
+  if (reserveSent) {
+    const rewardAt = columns.findIndex(([label]) => label === 'Reward');
+    columns.splice(rewardAt + 1, 0, ['Reserve', ['reserve']]);
+  }
   if (hazmatSent) columns.push(['Hazmat', ['hazmat']]);
   if (warningSent) columns.push(['Warning', ['warning']]);
   if (eligibleSent) columns.push(['Eligible', ['eligible']]);

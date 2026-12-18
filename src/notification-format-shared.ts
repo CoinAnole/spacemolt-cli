@@ -1844,6 +1844,7 @@ function previewExchangeFill(
   const quantity = formatIntegerText(data.quantity);
   const price = formatCreditsAmount(data.price_each);
   const total = formatCreditsAmount(data.total);
+  const reserve = formatCreditsAmount(data.reserve_bonus);
   const baseId = firstLine(nonEmptyString(data.base_id) ?? '');
   const orderId = firstLine(nonEmptyString(data.order_id) ?? '');
   const counterparty = firstLine(nonEmptyString(data.counterparty) ?? '');
@@ -1854,6 +1855,10 @@ function previewExchangeFill(
   else if (quantity !== undefined) economics = `x${quantity}`;
   if (price !== undefined) economics = economics === undefined ? `@ ${price}` : `${economics} @ ${price}`;
   if (total !== undefined) economics = economics === undefined ? `= ${total}` : `${economics} = ${total}`;
+  // Beside total. Not added to it.
+  if (reserve !== undefined) {
+    economics = economics === undefined ? `reserve ${reserve}` : `${economics} reserve ${reserve}`;
+  }
 
   const place = baseId ? `at ${baseId}` : undefined;
   const stem = side ?? 'Exchange order filled';

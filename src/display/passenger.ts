@@ -50,6 +50,38 @@ function rowsHaveField(rows: Array<Record<string, unknown>>, field: string): boo
   return rows.some((row) => hasValue(row[field]));
 }
 
+function sentNumberText(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value === 'number' && Number.isFinite(value)) return Object.is(value, -0) ? '0' : String(value);
+  return undefined;
+}
+
+function emitReserveBonusLine(value: unknown): void {
+  const text = sentNumberText(value);
+  if (text !== undefined) emitLine(`Reserve bonus: ${text}`);
+}
+
+function withSentNumberColumn(
+  columns: Array<[string, string[]]>,
+  rows: Array<Record<string, unknown>>,
+  label: string,
+  field: string,
+  afterLabel?: string,
+): Array<[string, string[]]> {
+  const display = `${field}_display`;
+  let sent = false;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (!row) continue;
+    const text = sentNumberText(row[field]);
+    if (text === undefined) continue;
+    sent = true;
+    rows[i] = { ...row, [display]: text };
+  }
+  if (!sent) return columns;
+  return withOptionalColumn(columns, rows, label, [display], afterLabel);
+}
+
 function withOptionalColumn(
   columns: Array<[string, string[]]>,
   rows: Array<Record<string, unknown>>,
@@ -112,6 +144,7 @@ function passengerTableColumns(
     fareLabel?: string;
     includeBonus?: boolean;
     includeTicks?: boolean;
+    reserveField?: string;
   },
 ): Array<[string, string[]]> {
   let columns: Array<[string, string[]]> = [
@@ -135,6 +168,14 @@ function passengerTableColumns(
     columns.push([options?.fareLabel ?? 'Base Fare', ['base_fare']]);
     if (options?.includeBonus !== false) columns.push(['Bonus', ['speed_bonus']]);
     if (options?.includeTicks !== false) columns.push(['Ticks', ['ticks_remaining']]);
+  }
+  if (options?.reserveField) {
+    const after = options.includeEstimatedFare
+      ? 'Est. Fare'
+      : options.includeBonus === false
+        ? (options.fareLabel ?? 'Base Fare')
+        : 'Bonus';
+    columns = withSentNumberColumn(columns, rows, 'Reserve', options.reserveField, after);
   }
   if (options?.includeBio) columns.push(['Bio', ['bio']]);
   columns.push(['ID', ['citizen_id']]);
@@ -186,9 +227,12 @@ export const passengerFormatters = [
         return true;
       }
 
-      printCompactTable('Passengers', rows, passengerTableColumns(rows, { includeBio: true, fareLabel: 'Fare' }), {
-        maxCellWidth: 72,
-      });
+      printCompactTable(
+        'Passengers',
+        rows,
+        passengerTableColumns(rows, { includeBio: true, fareLabel: 'Fare', reserveField: 'reserve_bonus' }),
+        { maxCellWidth: 72 },
+      );
       return true;
     },
     { commands: ['passenger_list'] },
@@ -202,9 +246,12 @@ export const passengerFormatters = [
       emitLine(`\n${c.bright}=== Passenger Boarding ===${c.reset}`);
       if (hasValue(r.message)) emitLine(String(r.message));
       if (hasValue(r.total_fare)) emitLine(`Total fare: ${r.total_fare}`);
+      emitReserveBonusLine(r.reserve_bonus);
       if (hasValue(r.skipped_unfunded)) emitLine(`Skipped unfunded: ${r.skipped_unfunded}`);
 
-      printCompactTable('Loaded Passengers', rows, passengerTableColumns(rows), { maxCellWidth: 72 });
+      printCompactTable('Loaded Passengers', rows, passengerTableColumns(rows, { reserveField: 'reserve_bonus' }), {
+        maxCellWidth: 72,
+      });
       return true;
     },
     { commands: ['passenger_load'] },
@@ -260,6 +307,7 @@ export const passengerFormatters = [
       }
 
       if (hasValue(r.fare_collected)) emitLine(`Fare collected: ${r.fare_collected}`);
+      emitReserveBonusLine(r.reserve_bonus);
       const reputation = formatReputationChangesSummary(r.reputation_changes);
       if (reputation) emitLine(`Reputation changes: ${reputation}`);
 
@@ -320,6 +368,7 @@ export const passengerFormatters = [
             includeEstimatedFare: true,
             includeBio: true,
             includeDestinationAccessDenied: true,
+            reserveField: 'estimated_reserve_bonus',
           }),
           { maxCellWidth: 72 },
         );

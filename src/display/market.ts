@@ -156,6 +156,22 @@ function finiteOrFillSum(primary: unknown, fills: unknown, field: string): numbe
   return finiteNumber(primary) ?? sumNumericField(fills, field);
 }
 
+// Sent fill reserve_bonus numbers only. Not added to subtotal or total_earned.
+function sumFillReserveBonus(fills: unknown): number | bigint | undefined {
+  if (!Array.isArray(fills)) return undefined;
+  const values: Array<number | bigint> = [];
+  for (const fill of fills) {
+    if (!isRecord(fill)) continue;
+    const value = fill.reserve_bonus;
+    if (typeof value === 'bigint' || (typeof value === 'number' && Number.isFinite(value))) values.push(value);
+  }
+  if (values.length === 0) return undefined;
+  if (values.every((value) => typeof value === 'bigint' || Number.isInteger(value))) {
+    return values.reduce<bigint>((total, value) => total + (typeof value === 'bigint' ? value : BigInt(value)), 0n);
+  }
+  return values.reduce<number>((total, value) => total + Number(value), 0);
+}
+
 function displayCount(value: unknown): string | undefined {
   const text = formatIntegerText(value);
   if (text !== undefined) return text;
@@ -1600,6 +1616,8 @@ export const marketFormatters = [
       } else if (earned !== undefined) {
         emitLine(`Total earned: ${formatCredits(earned)}`);
       }
+      const reserve = sumFillReserveBonus(r.fills);
+      if (reserve !== undefined) emitLine(`Reserve bonus: ${formatCredits(reserve)}`);
       emitSellSources(r);
       if (unsold !== undefined) emitLine(`Unsold: ${unsold}`);
       emitAutoListed(r.auto_listed);
