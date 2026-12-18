@@ -960,6 +960,9 @@ describe('help output branches', () => {
     );
     expect(output).toContain('The server message prints as sent.');
     expect(output).toContain('A station refuel and a same-day repeat target omit piloting_xp');
+    expect(output).toContain(
+      'The all-in quote is one unit before treaty discounts and the subsidy, and market_cost and cost already include any subsidy.',
+    );
     for (const absent of [
       'Flex Polymer',
       'Steel Plate',

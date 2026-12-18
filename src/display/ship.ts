@@ -95,6 +95,33 @@ function optionalNumber(value: unknown): number | undefined {
   return finiteNumber(value);
 }
 
+// Station receipt integers only, including 0. A float, string, or bigint is omitted.
+function finiteIntegerLabel(value: unknown): string | undefined {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  return Object.is(value, -0) ? '0' : value.toLocaleString();
+}
+
+function nonBlankSent(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  return value;
+}
+
+// Sent faction and allied units. Do not derive a paid quantity from fuel.
+function emitStationRefuelSources(result: Record<string, unknown>): void {
+  const factionFuel = finiteIntegerLabel(result.faction_fuel);
+  if (factionFuel !== undefined) emitLine(`Faction fuel: ${factionFuel}`);
+  const allyFuel = finiteIntegerLabel(result.ally_fuel);
+  if (allyFuel === undefined) return;
+  const ally = nonBlankSent(result.ally_faction_tag) ?? nonBlankSent(result.ally_faction_id);
+  emitLine(`Allied fuel: ${allyFuel}${ally === undefined ? '' : ` (${ally})`}`);
+}
+
+// Already deducted from market_cost and cost. Print the sent integer and do not subtract it.
+function emitReserveSubsidy(value: unknown): void {
+  const subsidy = finiteIntegerLabel(value);
+  if (subsidy !== undefined) emitLine(`Reserve subsidy: ${subsidy} cr`);
+}
+
 // Either side of a current/max pair may be omitted; never invent '?' placeholders.
 function formatCurrentMax(current: unknown, max: unknown): string | undefined {
   const now = optionalNumber(current);
@@ -921,6 +948,7 @@ export const shipFormatters = [
       const fuelTaxText = typeof r.tax_amount === 'bigint' ? formatCredits(r.tax_amount) : undefined;
       if (isStationRefuel && fuelAmount !== undefined && fuelAmount > 0)
         emitLine(`Fuel added: ${fuelAmount.toLocaleString()}`);
+      if (isStationRefuel) emitStationRefuelSources(r);
       if (isStationRefuel) {
         if (marketCostText !== undefined) {
           emitLine(`Market cost: ${marketCostText}`);
@@ -951,6 +979,7 @@ export const shipFormatters = [
           fuelAmount !== undefined && fuelAmount > 0 ? ` (${formatPerFuel(totalSpent / fuelAmount)} cr/fuel)` : '';
         emitLine(`Total spent: ${formatCredits(totalSpent)}${unitText}`);
       }
+      if (isStationRefuel) emitReserveSubsidy(r.reserve_subsidy);
 
       emitPilotingXp(r.piloting_xp);
       if (r.message) emitLine(`${c.dim}${r.message}${c.reset}`);

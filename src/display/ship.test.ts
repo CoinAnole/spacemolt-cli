@@ -1861,6 +1861,124 @@ test('station refuel uses numeric cost as Market cost when market cost and tax a
   expect(stdout).toContain('Market cost: 40 cr (4 cr/fuel)');
 });
 
+test('station refuel prints sent free fuel and reserve subsidy without changing the bill', () => {
+  const stdout = renderStructuredResult(
+    'refuel',
+    {
+      action: 'refuel',
+      source: 'station',
+      fuel: 100,
+      fuel_now: 100,
+      fuel_max: 100,
+      faction_fuel: 10,
+      ally_fuel: 5,
+      ally_faction_tag: 'NOIR',
+      ally_faction_id: 'faction-noir',
+      market_cost: 606,
+      tax_amount: 200,
+      cost: 806,
+      reserve_subsidy: 31,
+      fuel_price_all_in: 8,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('Fuel added: 100');
+  expect(stdout).toContain('Faction fuel: 10');
+  expect(stdout).toContain('Allied fuel: 5 (NOIR)');
+  expect(stdout).not.toContain('faction-noir');
+  expect(stdout).toContain('Market cost: 606 cr');
+  expect(stdout).toContain('Fuel tax: 200 cr');
+  expect(stdout).toContain('Total spent: 806 cr');
+  expect(stdout).toContain('Reserve subsidy: 31 cr');
+  expect(stdout.indexOf('Fuel added:')).toBeLessThan(stdout.indexOf('Faction fuel:'));
+  expect(stdout.indexOf('Faction fuel:')).toBeLessThan(stdout.indexOf('Allied fuel:'));
+  expect(stdout.indexOf('Allied fuel:')).toBeLessThan(stdout.indexOf('Market cost:'));
+  expect(stdout.indexOf('Total spent:')).toBeLessThan(stdout.indexOf('Reserve subsidy:'));
+  expect(stdout).not.toContain('575');
+  expect(stdout).not.toContain('Paid fuel');
+  expect(stdout).not.toContain('Station fuel');
+  expect(stdout).not.toContain('All-in');
+  expect(stdout).not.toContain('800 cr');
+});
+
+test('station refuel prints zero free fuel and subsidy when those integers are sent', () => {
+  const stdout = renderStructuredResult(
+    'refuel',
+    {
+      action: 'refuel',
+      source: 'station',
+      fuel: 4,
+      faction_fuel: 0,
+      ally_fuel: 0,
+      ally_faction_tag: '   ',
+      ally_faction_id: 'ally-1',
+      market_cost: 8,
+      tax_amount: 8,
+      cost: 16,
+      reserve_subsidy: 0,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).toContain('Faction fuel: 0');
+  expect(stdout).toContain('Allied fuel: 0 (ally-1)');
+  expect(stdout).toContain('Reserve subsidy: 0 cr');
+  expect(stdout).toContain('Market cost: 8 cr');
+  expect(stdout).toContain('Total spent: 16 cr');
+});
+
+test('station refuel omits free fuel and subsidy that are not finite integers', () => {
+  const stdout = renderStructuredResult(
+    'refuel',
+    {
+      action: 'refuel',
+      source: 'station',
+      fuel: 4,
+      faction_fuel: 1.5,
+      ally_fuel: '2',
+      ally_faction_tag: 'NOIR',
+      market_cost: 8,
+      cost: 8,
+      reserve_subsidy: 9007199254740993n,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).not.toContain('Faction fuel');
+  expect(stdout).not.toContain('Allied fuel');
+  expect(stdout).not.toContain('NOIR');
+  expect(stdout).not.toContain('Reserve subsidy');
+  expect(stdout).toContain('Market cost: 8 cr');
+  expect(stdout).toContain('Total spent: 8 cr');
+});
+
+test('non-station refuel does not print faction, allied, or subsidy fields', () => {
+  const stdout = renderStructuredResult(
+    'refuel',
+    {
+      action: 'refuel',
+      source: 'ship_transfer',
+      fuel: 4,
+      faction_fuel: 0,
+      ally_fuel: 2,
+      ally_faction_tag: 'NOIR',
+      reserve_subsidy: 31,
+      cost: 10,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(stdout).not.toContain('Faction fuel');
+  expect(stdout).not.toContain('Allied fuel');
+  expect(stdout).not.toContain('Reserve subsidy');
+  expect(stdout).toContain('Fuel cost: 10 cr');
+});
+
 test('refuel prints a zero fuel delta as (0) and not (+0)', () => {
   const stdout = renderStructuredResult(
     'refuel',

@@ -901,6 +901,9 @@ describe('command metadata', () => {
     expect(help).toContain('That dock is offline.');
     expect(help).toContain('It is not a hidden service that still works.');
     expect(help).toContain('The server message prints as sent.');
+    expect(help).toContain(
+      'The all-in quote is one unit before treaty discounts and the subsidy, and market_cost and cost already include any subsidy.',
+    );
     for (const absent of [
       'Flex Polymer',
       'Steel Plate',
