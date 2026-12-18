@@ -12361,7 +12361,7 @@ describe('structuredContent formatters', () => {
       Trading restricted until: 2026-07-18T12:34:56Z
 
       Standings:
-        solarian: 12, crimson: 94, pirate_voss: -10 (bounty 500), pirate_kael: 5
+        solarian: 12 (baseline 0), crimson: 94 (baseline 10), pirate_voss: -10 (bounty 500, baseline 0), pirate_kael: 5 (baseline 0)
 
       Location:
         System: Sol
