@@ -4242,6 +4242,171 @@ test('a single catalog facility omits Artillery hit chance when the key is absen
   }
 });
 
+test('catalog facilities print a sent station role and tier and do not copy level', () => {
+  const mixed = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'foundry_line',
+          name: 'Foundry Line',
+          category: 'production',
+          level: 3,
+          required_station_role: ' foundry ',
+          required_station_tier: 0,
+          fuel_input: true,
+          build_materials: [{ name: 'Steel Plate', item_id: 'steel_plate', quantity: 2 }],
+        },
+        {
+          id: 'storage_locker',
+          name: 'Storage Locker',
+          category: 'infrastructure',
+          level: 1,
+        },
+        {
+          id: 'ore_refinery',
+          name: 'Ore Refinery',
+          category: 'production',
+          level: 2,
+          required_station_role: '   ',
+          required_station_tier: '2',
+          fuel_input: false,
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  const stdout = mixed.stdout.join('\n');
+  expect(mixed.success).toBe(true);
+  expect(facilityCatalogCell(stdout, 'Foundry Line', 'Level')).toBe('3');
+  expect(facilityCatalogCell(stdout, 'Foundry Line', 'Station role')).toBe('foundry');
+  expect(facilityCatalogCell(stdout, 'Foundry Line', 'Station tier')).toBe('0');
+  expect(stdout).toContain(' foundry ');
+  expect(facilityCatalogCell(stdout, 'Storage Locker', 'Station role')).toBe('');
+  expect(facilityCatalogCell(stdout, 'Storage Locker', 'Station tier')).toBe('');
+  expect(facilityCatalogCell(stdout, 'Storage Locker', 'Level')).toBe('1');
+  expect(facilityCatalogCell(stdout, 'Ore Refinery', 'Station role')).toBe('');
+  expect(facilityCatalogCell(stdout, 'Ore Refinery', 'Station tier')).toBe('');
+  expect(facilityCatalogCell(stdout, 'Ore Refinery', 'Level')).toBe('2');
+  expect(stdout).not.toContain('Station role:');
+  expect(stdout).not.toContain('Station tier:');
+  expect(stdout).not.toContain('Fuel input');
+  expect(stdout).not.toContain('Build materials');
+  expect(stdout).not.toContain('tank');
+  expect(stdout).not.toContain('bunker');
+
+  const bare = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        { id: 'storage_locker', name: 'Storage Locker', category: 'infrastructure', level: 1, fuel_input: false },
+        {
+          id: 'ore_refinery',
+          name: 'Ore Refinery',
+          category: 'production',
+          level: 2,
+          required_station_tier: Number.POSITIVE_INFINITY,
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  const bareStdout = bare.stdout.join('\n');
+  const bareHeader = bareStdout
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Name') && line.includes('Level'));
+  expect(bareHeader).toBeDefined();
+  expect(bareHeader).not.toContain('Station role');
+  expect(bareHeader).not.toContain('Station tier');
+  expect(bareStdout).not.toContain('Fuel input');
+  expect(bareStdout).not.toContain('Infinity');
+});
+
+test('a single catalog facility prints role, tier, fuel input, and the build bill', () => {
+  const rendered = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'foundry_line',
+          name: 'Foundry Line',
+          category: 'production',
+          level: 4,
+          tier: 9,
+          required_station_role: ' foundry ',
+          required_station_tier: -0,
+          fuel_input: true,
+          build_materials: [
+            { name: 'Steel Plate', item_id: 'steel_plate', quantity: 2 },
+            { item_id: 'control_node', quantity: 0 },
+          ],
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(facilityCatalogCell(stdout, 'Foundry Line', 'Level')).toBe('4');
+  expect(facilityCatalogCell(stdout, 'Foundry Line', 'Station role')).toBe('foundry');
+  expect(facilityCatalogCell(stdout, 'Foundry Line', 'Station tier')).toBe('0');
+  expect(stdout).toContain('Station role:  foundry ');
+  expect(stdout).toContain('Station tier: 0');
+  expect(stdout).toContain('Fuel input: yes');
+  expect(stdout).toContain('Build materials: 2x Steel Plate, 0x control_node');
+  expect(stdout).not.toContain('Station tier: 4');
+  expect(stdout).not.toContain('Station tier: 9');
+  expect(stdout).not.toContain('Tier: 9');
+  expect(stdout).not.toContain('steel_plate');
+  expect(stdout).not.toContain('tank');
+  expect(stdout).not.toContain('bunker');
+  expect(stdout.indexOf('Station role:')).toBeLessThan(stdout.indexOf('Station tier:'));
+  expect(stdout.indexOf('Station tier:')).toBeLessThan(stdout.indexOf('Fuel input:'));
+  expect(stdout.indexOf('Fuel input:')).toBeLessThan(stdout.indexOf('Build materials:'));
+
+  for (const entry of [
+    { required_station_role: '', required_station_tier: '2', fuel_input: false },
+    { required_station_role: '   ', required_station_tier: Number.NaN, fuel_input: 1 },
+    { required_station_role: 1, required_station_tier: true, fuel_input: 'true' },
+    { required_station_tier: Number.POSITIVE_INFINITY },
+    { required_station_tier: 1n },
+    {},
+  ]) {
+    const omitted = renderStructuredResult(
+      'catalog',
+      {
+        type: 'facilities',
+        items: [
+          {
+            id: 'storage_locker',
+            name: 'Storage Locker',
+            category: 'infrastructure',
+            level: 2,
+            ...entry,
+          },
+        ],
+      },
+      options,
+      context,
+    );
+    const omittedStdout = omitted.stdout.join('\n');
+    expect(omitted.success).toBe(true);
+    expect(omittedStdout).not.toContain('Station role');
+    expect(omittedStdout).not.toContain('Station tier');
+    expect(omittedStdout).not.toContain('Fuel input');
+    expect(omittedStdout).not.toContain('yes');
+    expect(omittedStdout).not.toContain('tank');
+    expect(omittedStdout).not.toContain('bunker');
+    expect(facilityCatalogCell(omittedStdout, 'Storage Locker', 'Level')).toBe('2');
+  }
+});
+
 test('a facilities list does not print Artillery hit chance for one battery among other facilities', () => {
   const rendered = renderStructuredResult(
     'catalog',

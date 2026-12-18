@@ -227,7 +227,7 @@ function summarizeCapabilities(value: unknown): string {
     .join(', ');
 }
 
-function summarizeBuildMaterials(value: unknown): string {
+export function summarizeBuildMaterials(value: unknown): string {
   if (!Array.isArray(value)) return '';
   const parts = value.filter(isRecord).map((item) => {
     const quantity = item.quantity ?? '?';
@@ -238,8 +238,19 @@ function summarizeBuildMaterials(value: unknown): string {
   return parts.join(', ');
 }
 
-/** Yes only when player_station_only is true. The build bill uses the ship quantity and name rules and is not priced. */
+function nonBlankSentRole(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  return value;
+}
+
+/** Yes only when player_station_only or fuel_input is true. Station role and tier are the sent requirement, not facility level. Fuel input does not name a tank. The build bill uses the ship quantity and name rules and is not priced. */
 export function emitCatalogFacilityBuild(entry: Record<string, unknown>): void {
+  const role = nonBlankSentRole(entry.required_station_role);
+  if (role !== undefined) emitLine(`Station role: ${role}`);
+  // Finite number as sent, including 0. Do not copy level or tier.
+  const stationTier = formatFiniteNumberAsSent(entry.required_station_tier);
+  if (stationTier !== undefined) emitLine(`Station tier: ${stationTier}`);
+  emitCatalogFlag('Fuel input', entry.fuel_input);
   emitCatalogFlag('Player station only', entry.player_station_only);
   const materials = summarizeBuildMaterials(entry.build_materials);
   if (materials) emitLine(`Build materials: ${materials}`);

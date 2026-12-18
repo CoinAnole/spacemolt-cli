@@ -28,6 +28,7 @@ import {
   finiteNumber,
   firstArray,
   formatFacilityMaintenanceUpkeep,
+  formatFiniteNumberAsSent,
   formatHazardTypeSeverity,
   formatIntegerText,
   formatter,
@@ -1784,11 +1785,15 @@ export const genericFormatters = [
       const facilities = r.items as Array<Record<string, unknown>>;
       const rows: Array<Record<string, unknown>> = facilities.map((facility) => {
         const powerSupply = finiteNumber(facility.power_supply);
+        const role = facility.required_station_role;
         return {
           ...facility,
           maintenance_display: formatFacilityMaintenanceUpkeep(facility),
           power_supply_display: powerSupply === undefined ? undefined : `${powerSupply.toLocaleString()} supply`,
           player_station_only_display: facility.player_station_only === true ? 'yes' : undefined,
+          // Non-blank string as sent. A finite tier includes 0. Do not copy level.
+          station_role_display: typeof role === 'string' && role.trim() !== '' ? role : undefined,
+          station_tier_display: formatFiniteNumberAsSent(facility.required_station_tier),
         };
       });
       const columns: Array<[string, string[]]> = [
@@ -1817,6 +1822,8 @@ export const genericFormatters = [
             : 'Level',
       );
       insertOptionalColumn(columns, rows, 'Player station only', ['player_station_only_display']);
+      insertOptionalColumn(columns, rows, 'Station role', ['station_role_display']);
+      insertOptionalColumn(columns, rows, 'Station tier', ['station_tier_display']);
       printCompactTable('Facilities', rows, columns, { maxCellWidth: 72 });
       const onlyFacility = facilities.length === 1 ? facilities[0] : undefined;
       if (onlyFacility) emitCatalogFacilityBuild(onlyFacility);

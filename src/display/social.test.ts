@@ -5879,6 +5879,249 @@ test('facility types prints bonus type and value on detail and the types list on
   expect(JSON.parse(detailJson).bonus_value).toBe(0);
 });
 
+test('facility types print a sent station role and tier, and detail prints build materials', () => {
+  const detail = structuredClone(facilityTypesDetailFixture) as Record<string, unknown>;
+  detail.required_station_role = ' foundry ';
+  detail.required_station_tier = 0;
+  detail.build_materials = [
+    null,
+    { name: 'Steel Plate', item_id: 'steel_plate', quantity: 2 },
+    { item_id: 'control_node', quantity: 0 },
+  ];
+  const detailStdout = facilityTypeDetailLines(detail).join('\n');
+  expect(detailStdout).toContain('Level: 1');
+  expect(detailStdout).toContain('Station role:  foundry ');
+  expect(detailStdout).toContain('Station tier: 0');
+  expect(detailStdout).toContain('Build materials: 2x Steel Plate, 0x control_node');
+  expect(detailStdout).not.toContain('Station tier: 1');
+  expect(detailStdout).not.toContain('steel_plate');
+  expect(detailStdout).not.toContain('tank');
+  expect(detailStdout).not.toContain('bunker');
+  expect(detailStdout.indexOf('Level: 1')).toBeLessThan(detailStdout.indexOf('Station role:'));
+  expect(detailStdout.indexOf('Station role:')).toBeLessThan(detailStdout.indexOf('Station tier:'));
+  expect(detailStdout.indexOf('Build time: 40')).toBeLessThan(detailStdout.indexOf('Build materials:'));
+
+  const negativeZero = structuredClone(facilityTypesDetailFixture) as Record<string, unknown>;
+  negativeZero.required_station_tier = -0;
+  expect(facilityTypeDetailLines(negativeZero).join('\n')).toContain('Station tier: 0');
+
+  const stock = facilityTypeDetailLines(structuredClone(facilityTypesDetailFixture) as Record<string, unknown>).join(
+    '\n',
+  );
+  expect(stock).not.toContain('Station role');
+  expect(stock).not.toContain('Station tier');
+  expect(stock).not.toContain('Build materials');
+
+  for (const extra of [
+    { required_station_role: '', required_station_tier: '2', build_materials: [] },
+    { required_station_role: '   ', required_station_tier: Number.NaN, build_materials: 'steel_plate' },
+    { required_station_role: 1, required_station_tier: true, build_materials: [null, 'skip'] },
+    { required_station_tier: Number.POSITIVE_INFINITY },
+    { required_station_tier: 1n },
+  ]) {
+    const fixture = structuredClone(facilityTypesDetailFixture) as Record<string, unknown>;
+    Object.assign(fixture, extra);
+    const stdout = facilityTypeDetailLines(fixture).join('\n');
+    expect(stdout).toContain('=== Facility type: Crew Office ===');
+    expect(stdout).toContain('Level: 1');
+    expect(stdout).not.toContain('Station role');
+    expect(stdout).not.toContain('Station tier');
+    expect(stdout).not.toContain('Build materials');
+    expect(stdout).not.toContain('Infinity');
+  }
+
+  const listed = renderFacilityTypes(
+    facilityTypeListFixture([
+      {
+        id: 'foundry_line',
+        name: 'Foundry Line',
+        category: 'production',
+        level: 3,
+        build_cost: 10,
+        required_station_role: ' foundry ',
+        required_station_tier: 0,
+        build_materials: [{ name: 'Steel Plate', item_id: 'steel_plate', quantity: 2 }],
+      },
+      {
+        id: 'workshop',
+        name: 'Workshop',
+        category: 'personal',
+        level: 1,
+        build_cost: 2,
+      },
+      {
+        id: 'plain',
+        name: 'Plain',
+        category: 'personal',
+        level: 2,
+        build_cost: 3,
+        required_station_role: '   ',
+        required_station_tier: '1',
+      },
+    ]),
+  );
+  const listSection = sectionAfter(listed, 'Facility types');
+  expect(tableCell(listSection, 'Foundry Line', 'Level')).toBe('3');
+  expect(tableCell(listSection, 'Foundry Line', 'Station role')).toBe('foundry');
+  expect(tableCell(listSection, 'Foundry Line', 'Station tier')).toBe('0');
+  expect(tableCell(listSection, 'Workshop', 'Station role')).toBe('');
+  expect(tableCell(listSection, 'Workshop', 'Station tier')).toBe('');
+  expect(tableCell(listSection, 'Workshop', 'Level')).toBe('1');
+  expect(tableCell(listSection, 'Plain', 'Station role')).toBe('');
+  expect(tableCell(listSection, 'Plain', 'Station tier')).toBe('');
+  expect(listSection).not.toContain('Build materials');
+  expect(listSection).not.toContain('steel_plate');
+  expect(listSection).not.toContain('Steel Plate');
+
+  const bare = renderFacilityTypes(
+    facilityTypeListFixture([
+      { id: 'ore_refinery', name: 'Ore Refinery', category: 'production', level: 2, build_cost: 10 },
+    ]),
+  );
+  const bareHeader = bonusTableHeader(sectionAfter(bare, 'Facility types'));
+  expect(bareHeader).not.toContain('Station role');
+  expect(bareHeader).not.toContain('Station tier');
+
+  const discovery = structuredClone(facilityTypesFixture) as Record<string, unknown>;
+  const categories = discovery.categories as Record<string, Record<string, unknown>>;
+  categories.personal = {
+    ...categories.personal,
+    required_station_role: 'foundry',
+    required_station_tier: 2,
+    build_materials: [{ item_id: 'steel_plate', quantity: 1 }],
+  };
+  const discovered = renderFacilityTypes(discovery);
+  expect(discovered).toContain('=== Categories ===');
+  expect(discovered).not.toContain('Station role');
+  expect(discovered).not.toContain('Station tier');
+  expect(discovered).not.toContain('foundry');
+  expect(discovered).not.toContain('Build materials');
+
+  const detailJson = renderStructuredResult(
+    'facility_types',
+    structuredClone(detail),
+    { ...options, format: 'json' },
+    context,
+  ).stdout.join('\n');
+  expect(detailJson).not.toContain('Station role:');
+  expect(detailJson).not.toContain('Build materials:');
+  expect(JSON.parse(detailJson).required_station_role).toBe(' foundry ');
+  expect(JSON.parse(detailJson).required_station_tier).toBe(0);
+});
+
+test('facility list rows print unavailable only when specialization_unavailable is true', () => {
+  const fixture = {
+    action: 'list',
+    base_id: 'earth_station',
+    station_facilities: [
+      listedFacility('paused', { name: 'Paused Line', level: 2, specialization_unavailable: true }),
+      listedFacility('open', { name: 'Open Line', level: 4, specialization_unavailable: false }),
+    ],
+    public_facilities: [listedFacility('public-line', { name: 'Public Line', specialization_unavailable: 'true' })],
+    player_facilities: [listedFacility('player-line', { name: 'Player Line', level: 3 })],
+    faction_facilities: [
+      listedFacility('faction-line', { name: 'Faction Line', level: 1, specialization_unavailable: false }),
+    ],
+    tenant_facilities: [
+      {
+        facility_id: 'ten-1',
+        name: 'Tenant Desk',
+        type: 'ore_refinery',
+        operational: true,
+        rent_per_cycle: 10,
+        specialization_unavailable: true,
+      },
+    ],
+  };
+  const stdout = renderFacilityList(fixture);
+  const station = sectionAfter(stdout, 'Station Facilities', 'Public Facilities');
+  const publicSection = sectionAfter(stdout, 'Public Facilities', 'Player Facilities');
+  const player = sectionAfter(stdout, 'Player Facilities', 'Faction Facilities');
+  const faction = sectionAfter(stdout, 'Faction Facilities', 'Tenant Facilities');
+  const tenant = sectionAfter(stdout, 'Tenant Facilities');
+  expect(tableCell(station, 'Paused Line', 'Unavailable')).toBe('unavailable');
+  expect(tableCell(station, 'Paused Line', 'Level')).toBe('2');
+  expect(tableCell(station, 'Open Line', 'Unavailable')).toBe('');
+  expect(tableCell(station, 'Open Line', 'Level')).toBe('4');
+  expect(bonusTableHeader(publicSection)).not.toContain('Unavailable');
+  expect(bonusTableHeader(player)).not.toContain('Unavailable');
+  expect(bonusTableHeader(faction)).not.toContain('Unavailable');
+  expect(bonusTableHeader(tenant)).not.toContain('Unavailable');
+  expect(publicSection).not.toContain('unavailable');
+  expect(player).not.toContain('unavailable');
+  expect(faction).not.toContain('unavailable');
+  expect(tenant).not.toContain('unavailable');
+  expect(station).not.toContain('Station tier');
+  expect(station).not.toContain('tank');
+
+  const stockHeader = bonusTableHeader(
+    sectionAfter(renderFacilityList(clonedFacilityList()), 'Station Facilities', 'Player Facilities'),
+  );
+  expect(stockHeader).not.toContain('Unavailable');
+
+  const owned = structuredClone(facilityOwnedFixture) as Record<string, unknown>;
+  const ownedRows = owned.facilities as Array<Record<string, unknown>>;
+  if (!ownedRows[0] || !ownedRows[1]) throw new Error('Owned facility fixture is incomplete.');
+  ownedRows[0].specialization_unavailable = true;
+  ownedRows[1].specialization_unavailable = false;
+  const ownedStdout = renderStructuredResult('facility_owned', owned, options, context).stdout.join('\n');
+  const ownedSection = sectionAfter(ownedStdout, 'Facilities');
+  expect(tableCell(ownedSection, 'Frontier Smelter', 'Unavailable')).toBe('unavailable');
+  expect(tableCell(ownedSection, 'Shipyard Berth', 'Unavailable')).toBe('');
+
+  const factionList = structuredClone(factionFacilityListFixture) as Record<string, unknown>;
+  const factionRows = factionList.faction_facilities as Array<Record<string, unknown>>;
+  const smelter = factionRows.find((row) => row.facility_id === 'faction-smelter');
+  if (!smelter) throw new Error('Faction facility fixture is incomplete.');
+  smelter.specialization_unavailable = true;
+  smelter.level = 3;
+  const factionStdout = renderStructuredResult('faction_facility_list', factionList, options, context).stdout.join(
+    '\n',
+  );
+  expect(tableCell(factionStdout, 'Alloy One', 'Unavailable')).toBe('unavailable');
+  expect(tableCell(factionStdout, 'Alloy One', 'Level')).toBe('3');
+  expect(tableCell(factionStdout, 'Faction Fuel Bunker', 'Unavailable')).toBe('');
+
+  const factionOwned = structuredClone(factionFacilityOwnedFixture) as Record<string, unknown>;
+  const factionOwnedRows = factionOwned.facilities as Array<Record<string, unknown>>;
+  if (!factionOwnedRows[0]) throw new Error('Faction owned facility fixture is incomplete.');
+  factionOwnedRows[0].specialization_unavailable = true;
+  const factionOwnedStdout = renderStructuredResult(
+    'faction_facility_owned',
+    factionOwned,
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(
+    tableCell(sectionAfter(factionOwnedStdout, 'Faction Facilities'), 'Faction Shipyard Berth', 'Unavailable'),
+  ).toBe('unavailable');
+
+  for (const specialization_unavailable of [false, null, 1, 'true', Number.NaN]) {
+    const quiet = {
+      action: 'list',
+      base_id: 'earth_station',
+      station_facilities: [listedFacility('quiet', { name: 'Quiet Line', specialization_unavailable })],
+      player_facilities: [],
+      faction_facilities: [],
+    };
+    const quietStdout = renderFacilityList(quiet);
+    expect(bonusTableHeader(sectionAfter(quietStdout, 'Station Facilities'))).not.toContain('Unavailable');
+    expect(quietStdout).not.toContain('unavailable');
+  }
+
+  const json = renderStructuredResult(
+    'facility_list',
+    structuredClone(fixture),
+    { ...options, format: 'json' },
+    context,
+  ).stdout.join('\n');
+  expect(json).not.toContain('Unavailable');
+  expect(json).not.toContain('"unavailable"');
+  const parsed = JSON.parse(json) as { station_facilities: Array<Record<string, unknown>> };
+  expect(parsed.station_facilities[0]?.specialization_unavailable).toBe(true);
+  expect(parsed.station_facilities[1]?.specialization_unavailable).toBe(false);
+});
+
 test('facility upgrades keeps the upgrade list and the upgrade receipt stays one scalar dump', () => {
   const listed = renderStructuredResult(
     'facility_upgrades',

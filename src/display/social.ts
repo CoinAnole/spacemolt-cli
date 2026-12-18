@@ -2,6 +2,7 @@ import { battleLabels, battleRulesetFromCategory, battleRulesetFromLogEntries } 
 import { battleLogAttackRows, battleLogCombatantRows, resolveCombatantLabel } from './battle-log.ts';
 import { formatBoardingEvent, formatBoardingReason } from './boarding-event.ts';
 import { normalizeCaptorKind } from './captor-kind.ts';
+import { summarizeBuildMaterials } from './catalog-detail.ts';
 import { isAliasCopiedDumpKey } from './dock-state.ts';
 import {
   c,
@@ -442,10 +443,17 @@ function emitFacilityTypeDetail(r: Record<string, unknown>): boolean {
   emitLine(`ID: ${typeId}`);
   emitDefinedLine('Category', r.category);
   emitDefinedLine('Level', r.level);
+  // Sent station requirement. Do not copy level into the tier. Omitted role or tier prints nothing.
+  emitNonBlankSentLine('Station role', r.required_station_role);
+  const stationTier = formatFiniteNumberAsSent(r.required_station_tier);
+  if (stationTier !== undefined) emitLine(`Station tier: ${stationTier}`);
   const buildable = formatYesNo(r.buildable);
   if (buildable) emitLine(`Buildable: ${buildable}`);
   emitDefinedLine('Build cost', r.build_cost);
   emitDefinedLine('Build time', r.build_time);
+  // Same quantity and name summary as a catalog facility. Empty and non-arrays print nothing.
+  const buildMaterials = summarizeBuildMaterials(r.build_materials);
+  if (buildMaterials) emitLine(`Build materials: ${buildMaterials}`);
   emitFacilityTypeLabor(r);
   if (isDefinedLineValue(r.rent_per_cycle)) {
     emitLine(`Rent/cycle: ${r.rent_per_cycle}`);
@@ -479,14 +487,19 @@ function emitFacilityTypeList(r: Record<string, unknown>): boolean {
     buildable_display: formatYesNo(row.buildable),
     bonus_type_display: nonBlankSent(row.bonus_type),
     bonus_value_display: formatFiniteNumberAsSent(row.bonus_value),
+    // Non-blank string as sent. A finite tier includes 0. Do not copy level.
+    station_role_display: nonBlankSent(row.required_station_role),
+    station_tier_display: formatFiniteNumberAsSent(row.required_station_tier),
   }));
   const columns: Array<[string, string[]]> = [
     ['Name', ['name']],
     ['ID', ['id']],
     ['Category', ['category']],
     ['Level', ['level']],
-    ['Build cost', ['build_cost']],
   ];
+  if (hasAnyField(rows, ['station_role_display'])) columns.push(['Station role', ['station_role_display']]);
+  if (hasAnyField(rows, ['station_tier_display'])) columns.push(['Station tier', ['station_tier_display']]);
+  columns.push(['Build cost', ['build_cost']]);
   if (hasAnyField(rows, ['buildable_display'])) columns.push(['Buildable', ['buildable_display']]);
   if (hasAnyField(rows, ['bonus_type_display'])) columns.push(['Bonus', ['bonus_type_display']]);
   if (hasAnyField(rows, ['bonus_value_display'])) columns.push(['Value', ['bonus_value_display']]);
@@ -1119,6 +1132,8 @@ function facilityRows(rows: Array<Record<string, unknown>>): Array<Record<string
       // Sent token and finite number, including 0. Do not apply the percent or look up a name.
       bonus_type_display: nonBlankSent(row.bonus_type),
       bonus_value_display: formatFiniteNumberAsSent(row.bonus_value),
+      // True prints unavailable. False or omitted stays blank and does not open the column.
+      specialization_unavailable_display: row.specialization_unavailable === true ? 'unavailable' : undefined,
       rent_cycle_display: !hasAnyField([row], ['rent_per_cycle'])
         ? undefined
         : withPausedRentSuffix(String(row.rent_per_cycle), row),
@@ -1190,6 +1205,9 @@ function facilityColumns(
   }
   if (hasAnyField(rows, ['power_throttled'])) {
     columns.push(['Power Throttled', ['power_throttled']]);
+  }
+  if (hasAnyField(rows, ['specialization_unavailable_display'])) {
+    columns.push(['Unavailable', ['specialization_unavailable_display']]);
   }
   if (hasAnyField(rows, ['maintenance_display', 'maintenance_per_cycle', 'maintenance_fuel', 'maintenance_inputs'])) {
     columns.push([
@@ -2469,6 +2487,7 @@ export const socialFormatters = [
           building_display: formatYesNo(facility.under_construction),
           dismantling_display: formatYesNo(facility.dismantling),
           ticks_left_display: noteIntegerText(facility.ticks_until_complete),
+          specialization_unavailable_display: facility.specialization_unavailable === true ? 'unavailable' : undefined,
         };
       });
       const columns: Array<[string, string[]]> = [
@@ -2494,6 +2513,9 @@ export const socialFormatters = [
       }
       if (hasAnyField(rows, ['dismantling', 'dismantling_display'])) {
         columns.push(['Dismantling', ['dismantling_display', 'dismantling']]);
+      }
+      if (hasAnyField(rows, ['specialization_unavailable_display'])) {
+        columns.push(['Unavailable', ['specialization_unavailable_display']]);
       }
       columns.push(
         ['Rent', ['rent_display', 'rent_per_cycle']],
@@ -2537,6 +2559,7 @@ export const socialFormatters = [
           rent_display: formattedRent === undefined ? undefined : withPausedRentSuffix(formattedRent, facility),
           damaged_display: formatYesNo(facility.damaged),
           fee_display: formatCredits(facility.rental_fee_per_run),
+          specialization_unavailable_display: facility.specialization_unavailable === true ? 'unavailable' : undefined,
         };
       });
 
@@ -2547,6 +2570,9 @@ export const socialFormatters = [
         ['Level', ['level']],
         ['Status', ['status']],
       ];
+      if (hasAnyField(rows, ['specialization_unavailable_display'])) {
+        columns.push(['Unavailable', ['specialization_unavailable_display']]);
+      }
       if (hasAnyField(rows, ['damaged', 'damaged_display'])) {
         columns.push(['Damaged', ['damaged_display', 'damaged']]);
       }
