@@ -1,0 +1,10 @@
+
+=== Base Cost ===
+eligible_here: no
+outpost_site_eligible: yes
+Reason: [BETA] controls station construction here. Your faction needs a construction_permit for LHS 1140
+Founding fee: 5,000,000 cr
+Outpost founding fee: 100,000 cr
+Max per faction: 5
+Station core: station_core
+Requirements: Undock at an eligible site with ManageBases, a free faction slot, a Station Core and the founding fee. Check other claimants for construction restrictions.

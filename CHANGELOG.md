@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `get_base_cost` help says `eligible_here` is the station check and `outpost_site_eligible` is the outpost site check. The outpost site check excludes the Outpost Kit and the fee, and it is not permission to found a station. Human output prints both booleans as yes or no, and prints `reason` when it is a non-blank string. Sent `founding_fee`, `outpost_founding_fee`, `max_per_faction`, `station_core_item`, and `requirements` still print. The client does not refuse `build_base` or `build_outpost`.
+
 - `distress_signal` help says a Salvage Authority tow docks at the nearest public station that sells fuel and has a route back to the lanes. A farther station is used when the nearest fuel station has no route. A pocket station whose only gate is offline is not a destination. The ban and embargo fallback is unchanged. The client does not choose the station, and the response still has no fee field.
 
 - Station `refuel` output prints `faction_fuel` and `ally_fuel` when they are finite integers, including 0. Allied fuel adds `ally_faction_tag`, or `ally_faction_id` when the tag is blank. It prints `reserve_subsidy` when that value is a finite integer and does not subtract it from `market_cost` or `cost`. It does not invent a paid fuel quantity. `refuel` help says the all-in quote is one unit before treaty discounts and the subsidy, and that `market_cost` and `cost` already include any subsidy.

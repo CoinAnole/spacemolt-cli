@@ -1189,6 +1189,19 @@ export const factionFireFixture = {
   },
 };
 
+/** BaseCostResponse. OpenAPI example: the station check fails and the outpost site check passes. */
+export const baseCostFixture = {
+  eligible_here: false,
+  founding_fee: 5000000,
+  max_per_faction: 5,
+  outpost_founding_fee: 100000,
+  outpost_site_eligible: true,
+  reason: '[BETA] controls station construction here. Your faction needs a construction_permit for LHS 1140',
+  requirements:
+    'Undock at an eligible site with ManageBases, a free faction slot, a Station Core and the founding fee. Check other claimants for construction restrictions.',
+  station_core_item: 'station_core',
+};
+
 export const attackBrandedFixture = {
   details: {
     action: 'attack',
@@ -1675,6 +1688,12 @@ export const statusHighValueFixtures: Record<string, HighValueFixtureEntry> = {
     fixture: factionFireFixture,
     schemaTarget: 'details',
     apiRoute: 'POST /api/v2/spacemolt_facility/faction_fire',
+  },
+  get_base_cost: {
+    command: 'get_base_cost',
+    fixture: baseCostFixture,
+    schemaTarget: 'structuredContent',
+    apiRoute: 'POST /api/v2/spacemolt_facility/base_cost',
   },
   hunt: { command: 'hunt', fixture: huntBrandedFixture, schemaTarget: 'details' },
   scan: { command: 'scan', fixture: scanFixture, schemaTarget: 'details' },

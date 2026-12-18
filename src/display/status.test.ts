@@ -3030,6 +3030,102 @@ test('facility faction_fire prints sent result fields and skips omitted ones', (
   expect(skipped).not.toContain('[4]');
 });
 
+test('get_base_cost prints station and outpost checks separately', () => {
+  const preview = renderStructuredResult(
+    'get_base_cost',
+    {
+      eligible_here: false,
+      founding_fee: 5000000,
+      max_per_faction: 5,
+      outpost_founding_fee: 100000,
+      outpost_site_eligible: true,
+      reason: '[BETA] controls station construction here. Your faction needs a construction_permit for LHS 1140',
+      requirements:
+        'Undock at an eligible site with ManageBases, a free faction slot, a Station Core and the founding fee. Check other claimants for construction restrictions.',
+      station_core_item: 'station_core',
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(preview).toContain('=== Base Cost ===');
+  expect(preview).toContain('eligible_here: no');
+  expect(preview).toContain('outpost_site_eligible: yes');
+  expect(preview).toContain(
+    'Reason: [BETA] controls station construction here. Your faction needs a construction_permit for LHS 1140',
+  );
+  expect(preview).toContain('Founding fee: 5,000,000 cr');
+  expect(preview).toContain('Outpost founding fee: 100,000 cr');
+  expect(preview).toContain('Max per faction: 5');
+  expect(preview).toContain('Station core: station_core');
+  expect(preview).toContain('Requirements: Undock at an eligible site with ManageBases');
+  expect(preview).not.toContain('eligible_here: yes');
+  expect(preview).not.toContain('outpost_site_eligible: no');
+  expect(preview).not.toContain('construction_permit_required');
+  expect(preview).not.toContain('construction_control_unavailable');
+  expect(preview).not.toContain('=== Response ===');
+
+  const cleared = renderStructuredResult(
+    'get_base_cost',
+    {
+      eligible_here: true,
+      outpost_site_eligible: false,
+      reason: '   ',
+      founding_fee: 0,
+      outpost_founding_fee: -0,
+      max_per_faction: 0,
+      station_core_item: 'station_core',
+      requirements: '',
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(cleared).toContain('eligible_here: yes');
+  expect(cleared).toContain('outpost_site_eligible: no');
+  expect(cleared).toContain('Founding fee: 0 cr');
+  expect(cleared).toContain('Outpost founding fee: 0 cr');
+  expect(cleared).toContain('Max per faction: 0');
+  expect(cleared).toContain('Station core: station_core');
+  expect(cleared).not.toContain('Reason:');
+  expect(cleared).not.toContain('Requirements:');
+  expect(cleared).not.toContain('=== Response ===');
+
+  const omitted = renderStructuredResult(
+    'get_base_cost',
+    {
+      eligible_here: 'false',
+      outpost_site_eligible: 1,
+      reason: '',
+      founding_fee: 1.5,
+      outpost_founding_fee: '100000',
+      max_per_faction: null,
+      station_core_item: '   ',
+      requirements: '   ',
+      construction_permit_required: 'beta',
+      construction_control_unavailable: true,
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).toContain('=== Base Cost ===');
+  expect(omitted).not.toContain('eligible_here:');
+  expect(omitted).not.toContain('outpost_site_eligible:');
+  expect(omitted).not.toContain('Reason:');
+  expect(omitted).not.toContain('Founding fee:');
+  expect(omitted).not.toContain('Outpost founding fee:');
+  expect(omitted).not.toContain('Max per faction:');
+  expect(omitted).not.toContain('Station core:');
+  expect(omitted).not.toContain('Requirements:');
+  expect(omitted).not.toContain('beta');
+  expect(omitted).not.toContain('construction_permit_required');
+  expect(omitted).not.toContain('construction_control_unavailable');
+  expect(omitted).not.toContain('=== Response ===');
+
+  const dumped = renderStructuredResult('get_base_cost', { unexpected: 1 }, options, context).stdout.join('\n');
+  expect(dumped).toContain('=== Response ===');
+  expect(dumped).not.toContain('=== Base Cost ===');
+  expect(dumped).not.toContain('eligible_here:');
+});
+
 test('inspect, get_base, get_system, and get_nearby do not print visible mines', () => {
   const mines = [{ mine_type: 'hidden_mine', tier: 1, count: 2, yours: 1 }];
 

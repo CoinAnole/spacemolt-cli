@@ -5902,7 +5902,17 @@ describe('command metadata', () => {
       expect(config?.description).toContain('dismantle does not refund it');
       expect(config?.description).not.toContain('outpost_kit');
     }
-    expect(preview?.description).toContain('The other fields of this response cover stations only');
+    expect(preview?.description).toContain('eligible_here is the station check');
+    expect(preview?.description).toContain('outpost_site_eligible is the outpost site check');
+    expect(preview?.description).toContain('not permission to found a station');
+    expect(preview?.description).toContain('reason is the eligible_here text');
+    expect(preview?.description).toContain('prints both booleans as yes or no');
+    expect(preview?.description).toContain('prints reason when it is a non-blank string');
+    expect(preview?.description).toContain('does not refuse build_base or build_outpost');
+    expect(preview?.description).not.toContain('The other fields of this response cover stations only');
+    expect(preview?.description).not.toContain('construction_permit_required');
+    expect(preview?.description).not.toContain('construction_control_unavailable');
+    expect(deploy?.description).not.toContain('eligible_here is the station check');
     expect(deploy?.usage).toBe('<name>');
     expect(getArgNames(deploy ?? {})).toEqual(['name']);
     expect(getArgNames(preview ?? {})).toEqual([]);
@@ -5914,7 +5924,12 @@ describe('command metadata', () => {
     expect(previewHelp).toContain('outpost_founding_fee is the outpost fee');
     expect(previewHelp).toContain('It is not founding_fee');
     expect(previewHelp).toContain('dismantle does not refund it');
-    expect(previewHelp).toContain('The other fields of this response cover stations only');
+    expect(previewHelp).toContain('eligible_here is the station check');
+    expect(previewHelp).toContain('outpost_site_eligible is the outpost site check');
+    expect(previewHelp).toContain('not permission to found a station');
+    expect(previewHelp).not.toContain('The other fields of this response cover stations only');
+    expect(previewHelp).not.toContain('construction_permit_required');
+    expect(previewHelp).not.toContain('construction_control_unavailable');
     expect(deployHelp).toContain('outpost_founding_fee is the outpost fee');
     expect(deployHelp).toContain('It is not founding_fee');
     expect(deployHelp).toContain('dismantle does not refund it');

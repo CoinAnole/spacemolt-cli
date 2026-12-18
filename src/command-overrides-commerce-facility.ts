@@ -72,6 +72,9 @@ const FACILITY_TYPE_LABOR_PRINT_HELP =
 const OUTPOST_FOUNDING_FEE_HELP =
   'outpost_founding_fee is the outpost fee. It is not founding_fee. founding_fee remains the station fee. The outpost fee is charged by build_outpost on top of the Outpost Kit, taken from the faction treasury first, then the wallet, and dismantle does not refund it.';
 
+const BASE_COST_ELIGIBILITY_HELP =
+  'eligible_here is the station check, including Manage Bases, the site, construction restrictions and permits, the faction cap, the Station Core, and the fee. outpost_site_eligible is the outpost site check. It is true when you have Manage Bases and the site passes the outpost check. It excludes the Outpost Kit and the fee, and it is not permission to found a station. Both are always present. reason is the eligible_here text. Human output prints both booleans as yes or no, and prints reason when it is a non-blank string. Sent founding_fee, outpost_founding_fee, max_per_faction, station_core_item, and requirements still print. The client does not refuse build_base or build_outpost. Gameserver 0.797.0.';
+
 const SHIPPING_CARRIER_BLOCK_HELP =
   "A shipper can keep carriers off its freight with block_carrier, unblock_carrier, and list_blocked. A blocked carrier cannot see or accept that shipper's listings, invited ones included. Blocking a faction also covers its members hauling as themselves. Blocking a player also stops that player from accepting the shipper's listings for their faction. shipper=faction edits the faction list and needs the leader or Manage Diplomacy. It does not use Manage Treasury. That permission stays on faction posting. blocked_carrier_type is player or faction. blocked_carrier_id is that player or faction id. The client does not resolve a username, does not check diplomacy or treasury permission, does not refuse the call, and does not add an error-registry entry. The server message prints as sent. The client does not expand a faction into member rows.";
 
@@ -721,7 +724,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     description:
       'Preview the cost and eligibility requirements to found a faction station here. ' +
       OUTPOST_FOUNDING_FEE_HELP +
-      ' The other fields of this response cover stations only.',
+      ' ' +
+      BASE_COST_ELIGIBILITY_HELP,
     example: 'spacemolt get_base_cost',
     discoverWith: ['get_poi', 'get_system', 'get_faction_tax_estimate'],
     seeAlso: ['build_base', 'build_outpost', 'buy_ship_license'],

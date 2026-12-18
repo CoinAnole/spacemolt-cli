@@ -1764,10 +1764,56 @@ function formatFactionFire(result: Record<string, unknown>): boolean {
   return true;
 }
 
+function nonBlankText(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() !== '' ? value : undefined;
+}
+
+function emitSentInteger(label: string, value: unknown, suffix = ''): void {
+  const number = finiteInteger(value);
+  if (number === undefined) return;
+  const text = formatIntegerText(Object.is(number, -0) ? 0 : number);
+  if (text === undefined) return;
+  emitLine(`${label}: ${text}${suffix}`);
+}
+
+// BaseCostResponse. eligible_here is the station check. outpost_site_eligible is only the outpost site check.
+function formatBaseCost(result: Record<string, unknown>): boolean {
+  const keys = [
+    'eligible_here',
+    'outpost_site_eligible',
+    'reason',
+    'founding_fee',
+    'outpost_founding_fee',
+    'max_per_faction',
+    'station_core_item',
+    'requirements',
+  ];
+  if (!keys.some((key) => Object.hasOwn(result, key))) return false;
+
+  const station = result.eligible_here === true ? 'yes' : result.eligible_here === false ? 'no' : undefined;
+  const outpost =
+    result.outpost_site_eligible === true ? 'yes' : result.outpost_site_eligible === false ? 'no' : undefined;
+  const reason = nonBlankText(result.reason);
+  const stationCore = nonBlankText(result.station_core_item);
+  const requirements = nonBlankText(result.requirements);
+
+  emitLine(`\n${c.bright}=== Base Cost ===${c.reset}`);
+  if (station !== undefined) emitLine(`eligible_here: ${station}`);
+  if (outpost !== undefined) emitLine(`outpost_site_eligible: ${outpost}`);
+  if (reason !== undefined) emitLine(`Reason: ${reason}`);
+  emitSentInteger('Founding fee', result.founding_fee, ' cr');
+  emitSentInteger('Outpost founding fee', result.outpost_founding_fee, ' cr');
+  emitSentInteger('Max per faction', result.max_per_faction);
+  if (stationCore !== undefined) emitLine(`Station core: ${stationCore}`);
+  if (requirements !== undefined) emitLine(`Requirements: ${requirements}`);
+  return true;
+}
+
 export const statusFormatters = [
   formatter((r) => emitQueue(r.queue), { commands: ['get_queue'] }),
   formatter(formatDeployClaimBeacon, { commands: ['facility_deploy_claim_beacon'] }),
   formatter(formatFactionFire, { commands: ['facility_faction_fire'] }),
+  formatter(formatBaseCost, { commands: ['get_base_cost'] }),
 
   formatter(
     (r) => {
