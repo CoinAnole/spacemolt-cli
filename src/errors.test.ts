@@ -470,7 +470,10 @@ describe('insufficient_credits', () => {
     expect(underscore).toContain('wallet');
     expect(underscore).toContain('not the faction treasury');
     expect(underscore).toContain('The other declaration types are not that fee');
-    expect(underscore).toContain('does not read the payload');
+    expect(underscore).toContain('does not read the payload to hide the 50,000-credit sentence');
+    expect(underscore).toContain('The free, name-optional add applies only when war_id is set');
+    expect(underscore).toContain('that add costs nothing');
+    expect(underscore).toContain('A new declaration_type=war still costs 50,000 credits from your wallet');
     expect(underscore).toContain('does not refuse the call');
     expect(underscore).toContain(
       "A war declaration against a faction already at war with you declares war back in that same war, under your faction's name, for the same 50,000 credits, and does not start a second war.",

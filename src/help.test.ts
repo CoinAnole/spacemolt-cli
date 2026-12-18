@@ -4816,8 +4816,33 @@ describe('help output branches', () => {
     const declare = COMMANDS.faction_treaty_declare;
     expect(declare?.args).toEqual(['declaration_type', 'target_faction_id', 'reason']);
     expect(declare?.usage).toContain('[co_signer_ids=JSON]');
+    expect(declare?.usage).toContain('[war_id=...]');
     expect(declare?.usage?.indexOf('<declaration_type>')).toBeLessThan(declare?.usage?.indexOf('co_signer_ids') ?? -1);
-    expect(declare?.description).toContain('name is required for declaration_type=war');
+    expect(declare?.usage?.indexOf('[name=...]')).toBeLessThan(declare?.usage?.indexOf('[war_id=...]') ?? -1);
+    expect(declare?.description).toContain('name is required for a new declaration_type=war');
+    expect(declare?.description).toContain(
+      'A new war still requires name and still costs 50,000 credits from your wallet',
+    );
+    expect(declare?.description).toContain('The free, name-optional add applies only when war_id is set');
+    expect(declare?.description).toContain(
+      'declaration_type=war with target_faction_id and war_id adds that faction to the same war your faction declared',
+    );
+    expect(declare?.description).toContain('It costs nothing, and name is optional');
+    expect(declare?.description).toContain('The added faction fights on the defending side');
+    expect(declare?.description).toContain('Each defending faction makes peace on its own');
+    expect(declare?.description).toContain(
+      'The war continues when its first target disbands, as long as another target is still in it',
+    );
+    expect(declare?.description).toContain('A new war declaration without a name is refused');
+    expect(declare?.description).not.toContain('A war declaration without a name is refused');
+    expect(declare?.description).not.toContain('A declaration_type=war costs 50,000');
+    expect(declare?.description).toContain('does not read the payload to hide the 50,000-credit sentence');
+    expect(declare?.description).toContain('does not decide which factions leave the war');
+    expect(declare?.schema?.name?.description).toBe(
+      'Treaty name. For a new war, the name your faction gives the war, required, max 250 characters. Optional when war_id is set.',
+    );
+    expect(declare?.schema?.war_id?.description).toContain('name is then optional');
+    expect(declare?.args).not.toContain('war_id');
     expect(declare?.description).toContain('optional for grant, embargo, and proclamation');
     expect(declare?.description).toContain('embargo: your stations and gates refuse their members.');
     expect(declare?.description).toContain(
@@ -5034,8 +5059,9 @@ describe('help output branches', () => {
     expect(accept?.description).toContain('proclamation to co-sign');
     expect(accept?.description).toContain('when the last signature puts the terms in force');
     expect(accept?.description).toContain('signing fails if a treasury cannot pay');
-    expect(accept?.description).toContain('end_war terms end the war');
-    expect(accept?.description).toContain('does not decide which factions leave that war');
+    expect(accept?.description).toContain('An end_war with one defender ends the war only for that faction');
+    expect(accept?.description).toContain('does not decide which factions leave the war');
+    expect(accept?.description).not.toContain('end_war terms end the war');
     expect(accept?.description).toContain('confirm_wars=true');
     expect(accept?.description).not.toContain('move at once');
 
@@ -5395,7 +5421,9 @@ describe('help output branches', () => {
     expect(groupedOutput).toContain('wallet');
     expect(groupedOutput).toContain('not the faction treasury');
     expect(groupedOutput).toContain('The other declaration types are not that fee');
-    expect(groupedOutput).toContain('does not read the payload');
+    expect(groupedOutput).toContain('does not read the payload to hide the 50,000-credit sentence');
+    expect(groupedOutput).toContain('The free, name-optional add applies only when war_id is set');
+    expect(groupedOutput).toContain('that add costs nothing');
     expect(groupedOutput).toContain('does not refuse the call');
     expect(groupedOutput).toContain('declares war back in that same war');
     expect(groupedOutput).toContain("under your faction's name");
