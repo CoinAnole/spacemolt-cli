@@ -445,7 +445,7 @@ function formatStandingValue(value: unknown, includeBaseline = false): string | 
     }
     if (includeBaseline) {
       const baseline = value.baseline;
-      if (typeof baseline === 'number' && Number.isFinite(baseline) && baseline !== 0) {
+      if (typeof baseline === 'number' && Number.isInteger(baseline)) {
         parts.push(`baseline ${formatNumber(baseline)}`);
       }
     }
@@ -1943,7 +1943,7 @@ export const statusFormatters = [
       emitLine(`Faction: ${p.faction_id ? `${p.faction_id} (${p.faction_rank})` : 'None'}`);
       emitTradingRestriction(p);
       emitDetention(p);
-      emitStandings(p);
+      emitStandings(p, { baseline: true });
       if (isRecord(p)) emitSafePassages(p);
 
       emitLine(`\n${c.bright}Location:${c.reset}`);

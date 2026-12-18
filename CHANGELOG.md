@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- Human `get_status` and `get_state` print each standing `baseline` when it is a finite integer, including 0, in the existing standing annotation. An omitted baseline prints nothing and is not shown as 0. `get_player` standings are unchanged. The client does not print `reputation_baseline` and does not compute a decay target.
+
 - `get_base_cost` help says `eligible_here` is the station check and `outpost_site_eligible` is the outpost site check. The outpost site check excludes the Outpost Kit and the fee, and it is not permission to found a station. Human output prints both booleans as yes or no, and prints `reason` when it is a non-blank string. Sent `founding_fee`, `outpost_founding_fee`, `max_per_faction`, `station_core_item`, and `requirements` still print. The client does not refuse `build_base` or `build_outpost`.
 
 - `distress_signal` help says a Salvage Authority tow docks at the nearest public station that sells fuel and has a route back to the lanes. A farther station is used when the nearest fuel station has no route. A pocket station whose only gate is offline is not a destination. The ban and embargo fallback is unchanged. The client does not choose the station, and the response still has no fee field.

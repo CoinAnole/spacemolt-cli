@@ -1359,7 +1359,9 @@ test('get_status prints Standings when player.standings is present including pir
   expect(locationIdx).toBeGreaterThan(standingsIdx);
   expect(stdout).toContain('bounty 500');
   expect(stdout).not.toContain('outstanding_bounty');
-  expect(stdout).not.toContain('baseline');
+  expect(stdout).toContain(
+    'solarian: 12 (baseline 0), crimson: 94 (baseline 10), pirate_voss: -10 (bounty 500, baseline 0), pirate_kael: 5 (baseline 0)',
+  );
 });
 
 test('get_status with V2Missions still prints status and omits Active Missions', () => {
@@ -1454,17 +1456,42 @@ test('get_status and get_player share emitStandings output shape', () => {
   expect(playerSection).toMatch(/pirate_\w+: -?\d+/);
 });
 
-test('get_state prints standings including a non-zero baseline', () => {
+test('get_state prints standings including a zero baseline', () => {
   const rendered = renderStructuredResult('get_state', structuredClone(getStatusFixture), options, context);
   const stdout = rendered.stdout.join('\n');
 
   expect(rendered.success).toBe(true);
   expect(stdout).toContain('=== Player Status ===');
   expect(stdout).toContain('Standings:');
-  expect(stdout).toContain('crimson: 94 (baseline 10)');
-  expect(stdout).toContain('pirate_voss: -10 (bounty 500)');
-  expect(stdout).not.toContain('baseline 0');
+  expect(stdout).toContain(
+    'solarian: 12 (baseline 0), crimson: 94 (baseline 10), pirate_voss: -10 (bounty 500, baseline 0), pirate_kael: 5 (baseline 0)',
+  );
   expect(stdout).not.toContain('=== Response ===');
+});
+
+test.each([
+  'get_status',
+  'get_state',
+] as const)('%s prints a finite integer standing baseline, including 0, and skips an omitted or non-integer baseline', (command) => {
+  const stdout = renderStructuredResult(
+    command,
+    statusWithPlayer({
+      standings: {
+        solarian: { baseline: 0, outstanding_bounty: 0, reputation: 12 },
+        crimson: { outstanding_bounty: 0, reputation: 94 },
+        nebula: { baseline: 10.5, outstanding_bounty: 0, reputation: 20 },
+        voidborn: { baseline: -5, outstanding_bounty: 0, reputation: 3 },
+      },
+    }),
+    options,
+    context,
+  ).stdout.join('\n');
+
+  expect(standingsSection(stdout)).toContain(
+    'solarian: 12 (baseline 0), crimson: 94, nebula: 20, voidborn: 3 (baseline -5)',
+  );
+  expect(stdout).not.toContain('baseline 10.5');
+  expect(stdout).not.toContain('reputation_baseline');
 });
 
 function withoutCitizenships<T extends { player: Record<string, unknown> }>(fixture: T): T {
@@ -1864,7 +1891,7 @@ test('get_status omits zero outstanding bounties from standings', () => {
   );
   const stdout = rendered.stdout.join('\n');
 
-  expect(standingsSection(stdout)).toContain('solarian: 12, crimson: 94');
+  expect(standingsSection(stdout)).toContain('solarian: 12 (baseline 0), crimson: 94 (baseline 10)');
   expect(stdout).not.toContain('bounty');
   expect(stdout).not.toContain('outstanding_bounty');
 });
@@ -1888,7 +1915,7 @@ test('get_status prints a detention line from standing jailed_until', () => {
   const stdout = rendered.stdout.join('\n');
 
   expect(stdout).toContain('Detained by: solarian until 2026-07-18 12:34:56');
-  expect(stdout).toContain('solarian: 12 (jailed until 2026-07-18 12:34:56)');
+  expect(stdout).toContain('solarian: 12 (baseline 0, jailed until 2026-07-18 12:34:56)');
   expect(stdout).not.toContain('(owe');
 });
 
@@ -1897,7 +1924,7 @@ test('get_status prints a fully populated detention line before standings', () =
   const stdout = rendered.stdout.join('\n');
 
   expect(stdout).toContain('Detained by: solarian until 2026-07-18 12:34:56 (owe 2,500 cr)');
-  expect(stdout).toContain('solarian: 12 (bounty 2,500, jailed until 2026-07-18 12:34:56)');
+  expect(stdout).toContain('solarian: 12 (bounty 2,500, baseline 0, jailed until 2026-07-18 12:34:56)');
   expect(stdout).not.toContain('restore');
   const tradingIdx = stdout.indexOf('Trading restricted until:');
   const detainedIdx = stdout.indexOf('Detained by:');
