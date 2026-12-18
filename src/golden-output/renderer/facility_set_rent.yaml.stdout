@@ -1,0 +1,9 @@
+
+details:
+  action: set_rent
+  base_id: aurora_freeport
+  message: "Rent updated."
+  name: "Aurora Freeport"
+  rent_per_day_by_level:
+    - 0
+    - 1200

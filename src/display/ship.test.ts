@@ -8,6 +8,7 @@ import {
   buildingJumpGate,
   cargoFixture,
   cargoOverCapacityFixture,
+  facilitySetRentFixture,
   factionGaragesFixture,
   foundGateSiteFixture,
   listShipsFixture,
@@ -3329,6 +3330,95 @@ test('get_base prints the condition string and satisfaction 0 when condition_tex
   fixture.condition.satisfaction_pct = 0;
   const stdout = renderStructuredResult('get_base', fixture, options, context).stdout.join('\n');
   expect(stdout).toContain('Condition: strained (0% satisfaction)');
+});
+
+test('station info and set_rent print sent rent levels and skip missing entries', () => {
+  const rates = [0, null, 1200, 1.5, '9', 4n];
+  const withRates = {
+    ...stationInfoContrabandFixture,
+    rent_per_day_by_level: rates,
+  };
+  const stdout = renderStructuredResult('station_info', withRates, options, context).stdout.join('\n');
+  const lines = stdout.split('\n');
+  expect(lines.filter((line) => line.startsWith('Level '))).toEqual([
+    `Level 1 rent: ${(0).toLocaleString()} credits/day`,
+    `Level 3 rent: ${(1200).toLocaleString()} credits/day`,
+    `Level 6 rent: ${(4).toLocaleString()} credits/day`,
+  ]);
+
+  const omitted = renderStructuredResult('station_info', stationInfoContrabandFixture, options, context).stdout.join(
+    '\n',
+  );
+  expect(omitted).not.toContain('Level ');
+  expect(omitted).not.toContain('credits/day');
+  for (const value of [[], '1200', { 0: 10 }]) {
+    const skipped = renderStructuredResult(
+      'station_info',
+      { ...stationInfoContrabandFixture, rent_per_day_by_level: value },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(skipped).not.toContain('credits/day');
+  }
+
+  const holes = [10];
+  delete (holes as Array<number | undefined>)[0];
+  holes[2] = 0;
+  const sparse = renderStructuredResult(
+    'station_info',
+    { ...stationInfoContrabandFixture, rent_per_day_by_level: holes },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(sparse).not.toContain('Level 1 rent:');
+  expect(sparse).toContain(`Level 3 rent: ${(0).toLocaleString()} credits/day`);
+
+  const setRent = renderStructuredResult(
+    'facility set_rent',
+    structuredClone(facilitySetRentFixture),
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(setRent).toContain('=== Station Config: Aurora Freeport ===');
+  expect(setRent).toContain(`Level 1 rent: ${(0).toLocaleString()} credits/day`);
+  expect(setRent).toContain(`Level 2 rent: ${(1200).toLocaleString()} credits/day`);
+  expect(setRent).toContain('Rent updated.');
+  expect(setRent).not.toContain('=== Response ===');
+});
+
+test('get_base prints sent facility rent rates and does not invent a total', () => {
+  const quiet = renderStructuredResult('get_base', structuredClone(baseFixture), options, context).stdout.join('\n');
+  expect(quiet).toContain('Fuel:');
+  expect(quiet).not.toContain('Life support rent:');
+  expect(quiet).not.toContain('Power rent:');
+  expect(quiet).not.toContain('Level ');
+
+  const fixture = structuredClone(baseFixture) as {
+    base: Record<string, unknown>;
+    power: { current_draw: number };
+    life_support_rent_per_day?: number;
+    power_rent_per_day?: number;
+    rent_per_day_by_level?: number[];
+  };
+  fixture.base.life_support_rent_per_day = 0;
+  fixture.base.power_rent_per_day = 2;
+  fixture.base.rent_per_day_by_level = [null, 8];
+  fixture.life_support_rent_per_day = 99;
+  fixture.power_rent_per_day = 99;
+  fixture.rent_per_day_by_level = [99];
+  const stdout = renderStructuredResult('get_base', fixture, options, context).stdout.join('\n');
+  const life = `Life support rent: ${(0).toLocaleString()} credits/unit/day`;
+  const power = `Power rent: ${(2).toLocaleString()} credits/unit/day`;
+  const level = `Level 2 rent: ${(8).toLocaleString()} credits/day`;
+  expect(stdout).toContain(life);
+  expect(stdout).toContain(power);
+  expect(stdout).toContain(level);
+  expect(stdout).not.toContain('Level 1 rent:');
+  expect(stdout).not.toContain('99');
+  expect(stdout.indexOf('Fuel:')).toBeLessThan(stdout.indexOf(life));
+  expect(stdout.indexOf(life)).toBeLessThan(stdout.indexOf(power));
+  expect(stdout.indexOf(power)).toBeLessThan(stdout.indexOf(level));
+  expect(stdout).not.toContain(`Power rent: ${(fixture.power.current_draw * 2).toLocaleString()}`);
 });
 
 test('get_base prints Fuel: ?/0 when fuel is omitted and max_fuel is 0', () => {

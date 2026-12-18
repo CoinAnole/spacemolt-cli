@@ -6068,6 +6068,58 @@ describe('command metadata', () => {
     expect(COMMANDS.found_gate_site?.description).not.toContain('allies only');
   });
 
+  test('facility set_rent help replaces the shared station summary and price sentence', () => {
+    const sharedSummary =
+      "Administer one of your faction's stations or outposts: rename, access control, and build policy";
+    const generated = GENERATED_API_ROUTES['POST /api/v2/spacemolt_facility/set_rent'];
+    const config = COMMANDS.facility_set_rent;
+    const action = BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.set_rent;
+    expect(generated?.summary).toBe(sharedSummary);
+    expect(generated?.required).toEqual(['level']);
+    expect(generated?.schema?.price?.description).toContain('set_refuel_price');
+    expect(action?.command).toBe('facility_set_rent');
+    expect(action?.displayName).toBe('facility set_rent');
+    expect(config?.route).toEqual({ tool: 'spacemolt_facility', action: 'set_rent', method: 'POST' });
+    expect(config?.usage).toBe('<level> [price]');
+    expect(config?.required).toEqual(['level']);
+    expect(config?.args).toEqual(['level', 'price']);
+    expect(config?.schema?.level?.type).toBe('integer');
+    expect(config?.schema?.price?.type).toBe('integer');
+    expect(config?.schema?.level?.maximum).toBeUndefined();
+    expect(config?.schema?.price?.maximum).toBeUndefined();
+    expect(config?.schema?.price?.minimum).toBeUndefined();
+    expect(config?.description).not.toContain(sharedSummary);
+    expect(config?.description).toContain('level is 1-4');
+    expect(config?.description).toContain('higher levels use the level-4 rate');
+    expect(config?.description).toContain('max 50000');
+    expect(config?.description).toContain('0 restores the default');
+    expect(config?.description).toContain('A rise reaches tenants over a few days');
+    expect(config?.description).toContain('A cut applies at once');
+    expect(config?.description).toContain('manage_bases');
+    expect(config?.description).toContain('Outposts do not support it');
+    expect(config?.description).toContain('Only level is required');
+    expect(config?.description).toContain('does not check permission, docking, station type, or the 50000 cap');
+    expect(config?.description).toContain('does not refuse the call');
+    expect(config?.schema?.level?.description).toBe('Facility level 1-4. Higher levels use the level-4 rate.');
+    expect(config?.schema?.price?.description).toContain('Credits per tenant facility per day');
+    expect(config?.schema?.price?.description).toContain('Maximum 50000');
+    expect(config?.schema?.price?.description).toContain('0 restores the default');
+    expect(config?.schema?.price?.description).not.toContain('set_refuel_price');
+    expect(config?.schema?.price?.description).not.toContain('set_toll');
+    const help = captureHelp('facility set_rent');
+    expect(help).toContain('<level> [price]');
+    expect(help).toContain('higher levels use the level-4 rate');
+    expect(help).toContain('Credits per tenant facility per day');
+    expect(help).not.toContain(sharedSummary);
+    expect(help).not.toContain('set_refuel_price');
+    expect(COMMANDS.station_info?.description).toContain('rent_per_day_by_level prints one Level rent line');
+    expect(COMMANDS.station_info?.description).toContain('does not fill a default credit amount');
+    expect(COMMANDS.get_base?.description).toContain('life_support_rent_per_day');
+    expect(COMMANDS.get_base?.description).toContain('does not multiply draw by the rate');
+    expect(COMMANDS.get_poi?.description).toContain('same Life support rent, Power rent, and Level rent lines');
+    expect(COMMANDS.inspect?.description).toContain('same Life support rent, Power rent, and Level rent lines');
+  });
+
   test('station set_upkeep_bucket claims the facility route and stays a named field', () => {
     const action = BUNDLED_COMMAND_REGISTRY.commandGroups.station?.actions.set_upkeep_bucket;
     const config = action?.config;
@@ -6853,7 +6905,7 @@ describe('command metadata', () => {
 
   test('inspect help points skills, recipes, and facilities at catalog', () => {
     const description =
-      'Look up a visible package, item, module, ship class, known system, current-system POI, or docked base by ID. A catalog block on this response uses type items for an item or module, and type ships for a ship class. Look up skills, recipes, and facilities with catalog, not inspect: spacemolt catalog type=skills id=refining, spacemolt catalog type=recipes, or spacemolt catalog type=facilities. Package instances use the package:<id> form (for example package:pkg_abc). Packages show contents, custodial owner, creator, and creator faction; systems/POIs include matching faction intel when available. Docked-base inspect prints the same repair queue, pirate replacement list, and sovereign mint report as get_base, including per-input buy order: yes or no and Price limits rows (station public buy and lowest public sell). Status price_limited is printed as sent and can appear while production continues. Those prices are a snapshot and are not a private spending ceiling. Sell only buy order: yes rows through the public market; check market view for depth. An omitted pirate_recovery prints nothing. A shortage on that list is not a promise of payment. Check market view and sell into public station buy orders. An uncharted hidden POI in this system is not found (not_found), the same as an unknown id. Docked-base inspect prints the same Contraband mode and Contraband items lines as get_base. Smuggling skill still bypasses listed items.';
+      'Look up a visible package, item, module, ship class, known system, current-system POI, or docked base by ID. A catalog block on this response uses type items for an item or module, and type ships for a ship class. Look up skills, recipes, and facilities with catalog, not inspect: spacemolt catalog type=skills id=refining, spacemolt catalog type=recipes, or spacemolt catalog type=facilities. Package instances use the package:<id> form (for example package:pkg_abc). Packages show contents, custodial owner, creator, and creator faction; systems/POIs include matching faction intel when available. Docked-base inspect prints the same repair queue, pirate replacement list, and sovereign mint report as get_base, including per-input buy order: yes or no and Price limits rows (station public buy and lowest public sell). Status price_limited is printed as sent and can appear while production continues. Those prices are a snapshot and are not a private spending ceiling. Sell only buy order: yes rows through the public market; check market view for depth. An omitted pirate_recovery prints nothing. A shortage on that list is not a promise of payment. Check market view and sell into public station buy orders. An uncharted hidden POI in this system is not found (not_found), the same as an unknown id. Docked-base inspect prints the same Contraband mode and Contraband items lines as get_base. Smuggling skill still bypasses listed items. Docked-base inspect prints the same Life support rent, Power rent, and Level rent lines as get_base.';
 
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.inspect?.description).toBe(description);
     expect(COMMANDS.inspect?.description).toBe(description);

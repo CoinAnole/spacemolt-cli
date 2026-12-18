@@ -905,6 +905,16 @@ export const stationInfoJumpGateAlliesFixture = {
   },
 };
 
+export const facilitySetRentFixture = {
+  details: {
+    action: 'set_rent',
+    base_id: 'aurora_freeport',
+    message: 'Rent updated.',
+    name: 'Aurora Freeport',
+    rent_per_day_by_level: [0, 1200],
+  },
+};
+
 export const foundGateSiteFixture = {
   base_id: 'gate_long_reach',
   fee_paid: 0,
@@ -1103,6 +1113,7 @@ export const shipHighValueFixtures: Record<string, HighValueFixtureEntry> = {
   station_info_jump_gate: { command: 'station_info', fixture: stationInfoJumpGateFixture },
   station_info_jump_gate_allies: { command: 'station_info', fixture: stationInfoJumpGateAlliesFixture },
   station_info_jump_gate_built: { command: 'station_info', fixture: stationInfoJumpGateBuiltFixture },
+  facility_set_rent: { command: 'facility_set_rent', fixture: facilitySetRentFixture, schemaTarget: 'details' },
   found_gate_site: { command: 'found_gate_site', fixture: foundGateSiteFixture, schemaTarget: 'details' },
   get_base_repairs: { command: 'get_base', fixture: baseRepairsFixture },
   get_base_sovereign_mint_inputs: { command: 'get_base', fixture: baseSovereignMintInputsFixture },

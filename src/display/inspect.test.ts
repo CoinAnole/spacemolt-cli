@@ -6369,6 +6369,50 @@ test('prints a facilities suffix when a station has more than 12 facilities', ()
   expect(stdout).not.toContain('omitted_thirteenth_facility');
 });
 
+test('docked base inspect prints sent rent rates from the trimmed base', () => {
+  const omitted = renderStructuredResult(
+    'inspect',
+    {
+      id: 'earth_station',
+      kind: 'base',
+      base: { base: { id: 'earth_station', name: 'Earth Station', fuel: 1, max_fuel: 2 } },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).toContain('Fuel: 1/2');
+  expect(omitted).not.toContain('Life support rent:');
+  expect(omitted).not.toContain('credits/day');
+
+  const stdout = renderStructuredResult(
+    'inspect',
+    {
+      id: 'earth_station',
+      kind: 'base',
+      base: {
+        life_support_rent_per_day: 50,
+        power_rent_per_day: 50,
+        rent_per_day_by_level: [50],
+        base: {
+          id: 'earth_station',
+          name: 'Earth Station',
+          fuel: 1,
+          max_fuel: 2,
+          life_support_rent_per_day: 3,
+          power_rent_per_day: 0,
+          rent_per_day_by_level: [4],
+        },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(stdout).toContain(`Life support rent: ${(3).toLocaleString()} credits/unit/day`);
+  expect(stdout).toContain(`Power rent: ${(0).toLocaleString()} credits/unit/day`);
+  expect(stdout).toContain(`Level 1 rent: ${(4).toLocaleString()} credits/day`);
+  expect(stdout).not.toContain('50');
+});
+
 test('prints Fuel: 0/? when fuel is 0 and max_fuel is absent', () => {
   const stdout = renderStructuredResult(
     'inspect',

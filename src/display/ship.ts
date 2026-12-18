@@ -22,6 +22,7 @@ import {
   emitStationRepairs,
   emitStationRoleReport,
   emitStationTourism,
+  emitTrimmedBaseRent,
   finiteNumber,
   firstArray,
   formatCreditRate,
@@ -857,6 +858,7 @@ export const shipFormatters = [
       emitStationDefences(base);
       if (base.fuel !== undefined || base.max_fuel !== undefined)
         emitLine(`Fuel: ${base.fuel ?? '?'}/${base.max_fuel ?? '?'}`);
+      emitTrimmedBaseRent(base);
       emitStationFuelPricing(r);
       emitGetBaseFactionFuelBunker(r);
       emitStationPower(r.power);
@@ -897,7 +899,7 @@ export const shipFormatters = [
   ),
 
   namedFormatter('station_config', ['base_id', 'contraband_mode'], (r) => emitStationConfig(r), {
-    commands: ['station_info'],
+    commands: ['station_info', 'facility_set_rent'],
     shapeFallback: false,
   }),
 

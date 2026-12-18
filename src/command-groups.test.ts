@@ -298,8 +298,17 @@ describe('nested command groups', () => {
     expect(facility?.actions.set_gate_access?.command).toBe('facility_set_gate_access');
     expect(facility?.actions.set_gate_access?.displayName).toBe('facility set_gate_access');
     expect(facility?.actions.set_toll?.command).toBe('facility_set_toll');
+    expect(facility?.actions.set_rent?.command).toBe('facility_set_rent');
+    expect(facility?.actions.set_rent?.displayName).toBe('facility set_rent');
     expect(facility?.actions.set_access?.command).toBe('facility_set_access');
-    for (const name of ['set_gate_access', 'set_toll', 'facility_set_gate_access', 'facility_set_toll']) {
+    for (const name of [
+      'set_gate_access',
+      'set_toll',
+      'set_rent',
+      'facility_set_gate_access',
+      'facility_set_toll',
+      'facility_set_rent',
+    ]) {
       expect(BUNDLED_COMMAND_REGISTRY.commands[name]).toBeUndefined();
       expect(BUNDLED_COMMAND_REGISTRY.allCommands[name]).toBeUndefined();
     }

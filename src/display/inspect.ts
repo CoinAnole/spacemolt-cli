@@ -26,6 +26,7 @@ import {
   emitStationRepairs,
   emitStationRoleReport,
   emitStationTourism,
+  emitTrimmedBaseRent,
   formatDeepCoreLine,
   formatIntegerText,
   formatter,
@@ -330,6 +331,7 @@ function emitBase(basePayload: Record<string, unknown>): void {
   if (base.fuel !== undefined || base.max_fuel !== undefined) {
     emitLine(`Fuel: ${base.fuel ?? '?'}/${base.max_fuel ?? '?'}`);
   }
+  emitTrimmedBaseRent(base);
   emitStationFuelPricing(basePayload);
   emitStationPower(basePayload.power);
   emitStationLifeSupport(basePayload.life_support);

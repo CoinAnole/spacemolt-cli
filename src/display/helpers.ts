@@ -526,6 +526,36 @@ export function emitStationContrabandPolicy(source: unknown, indent = ''): boole
   return printed;
 }
 
+/** Index 0 is level 1. A missing or non-integer entry is skipped. An omitted array prints nothing. */
+export function emitRentPerDayByLevel(value: unknown, indent = ''): boolean {
+  if (!Array.isArray(value)) return false;
+  let printed = false;
+  for (let index = 0; index < value.length; index++) {
+    const text = formatExactGroupedInteger(value[index]);
+    if (text === undefined) continue;
+    emitLine(`${indent}Level ${index + 1} rent: ${text} credits/day`);
+    printed = true;
+  }
+  return printed;
+}
+
+/** Sent TrimmedBase rates. An omitted key prints nothing and is not 0. */
+export function emitTrimmedBaseRent(base: Record<string, unknown>, indent = ''): boolean {
+  let printed = false;
+  const lifeSupport = formatExactGroupedInteger(base.life_support_rent_per_day);
+  if (lifeSupport !== undefined) {
+    emitLine(`${indent}Life support rent: ${lifeSupport} credits/unit/day`);
+    printed = true;
+  }
+  const power = formatExactGroupedInteger(base.power_rent_per_day);
+  if (power !== undefined) {
+    emitLine(`${indent}Power rent: ${power} credits/unit/day`);
+    printed = true;
+  }
+  if (emitRentPerDayByLevel(base.rent_per_day_by_level, indent)) printed = true;
+  return printed;
+}
+
 export function emitStationConfig(result: Record<string, unknown>): boolean {
   function emitYesNo(label: string, value: unknown): void {
     if (value === true) emitLine(`${label}: yes`);
@@ -596,6 +626,7 @@ export function emitStationConfig(result: Record<string, unknown>): boolean {
   emitSafeIntegerLine('Market fee', result.market_fee_bps, 'bps');
   emitSafeIntegerLine('Refuel price', result.refuel_price_each, 'credits');
   emitSafeIntegerLine('Repair price', result.repair_price_per_hull, 'credits/hull');
+  emitRentPerDayByLevel(result.rent_per_day_by_level);
   emitStationContrabandPolicy(result);
   emitIdList('Allowed players', result.allowed_players, playerIdWithUsername);
   emitIdList('Banned players', result.banned_players, playerIdWithUsername);

@@ -1464,6 +1464,24 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     ).toEqual({ price: 1000001 });
     expect(validatePayloadAgainstSchema('facility_set_toll', { price: 1000001 }, internalCommandRegistry)).toEqual([]);
     expect(
+      convertInternalPayloadTypes(parseInternalOk(['facility_set_rent', '1']).payload, 'facility_set_rent'),
+    ).toEqual({
+      level: 1,
+    });
+    expect(
+      convertInternalPayloadTypes(parseInternalOk(['facility_set_rent', '4', '0']).payload, 'facility_set_rent'),
+    ).toEqual({ level: 4, price: 0 });
+    expect(
+      convertInternalPayloadTypes(parseInternalOk(['facility_set_rent', '1', '50001']).payload, 'facility_set_rent'),
+    ).toEqual({ level: 1, price: 50001 });
+    expect(validatePayloadAgainstSchema('facility_set_rent', { level: 1 }, internalCommandRegistry)).toEqual([]);
+    expect(
+      validatePayloadAgainstSchema('facility_set_rent', { level: 1, price: 50001 }, internalCommandRegistry),
+    ).toEqual([]);
+    expect(validateInternalRequiredArgs('facility_set_rent', { level: 1 })).toBeNull();
+    expect(validateInternalRequiredArgs('facility_set_rent', { level: 1, price: 0 })).toBeNull();
+    expect(validateInternalRequiredArgs('facility_set_rent', { price: 0 })).toBe('level');
+    expect(
       validatePayloadAgainstSchema('facility_set_gate_access', { access: 'faction' }, internalCommandRegistry),
     ).toEqual([]);
     expect(

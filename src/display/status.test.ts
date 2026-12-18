@@ -2510,6 +2510,35 @@ test('get_poi nested station prints indented ID and POI and skips Station Base I
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('get_poi station block prints sent rent rates and skips an omitted key', () => {
+  const omitted = renderStructuredResult(
+    'get_poi',
+    structuredClone(stationPoiInfoFixture),
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).toContain('  Fuel: 500/1000');
+  expect(omitted).not.toContain('Life support rent:');
+  expect(omitted).not.toContain('Power rent:');
+  expect(omitted).not.toContain('Level ');
+
+  const fixture = structuredClone(stationPoiInfoFixture) as {
+    base: Record<string, unknown>;
+    life_support_rent_per_day?: number;
+  };
+  fixture.base.life_support_rent_per_day = 0;
+  fixture.base.power_rent_per_day = 6;
+  fixture.base.rent_per_day_by_level = [7, 1.2];
+  fixture.life_support_rent_per_day = 0;
+  const stdout = renderStructuredResult('get_poi', fixture, options, context).stdout.join('\n');
+  const life = `  Life support rent: ${(0).toLocaleString()} credits/unit/day`;
+  expect(stdout).toContain(life);
+  expect(stdout).toContain(`  Power rent: ${(6).toLocaleString()} credits/unit/day`);
+  expect(stdout).toContain(`  Level 1 rent: ${(7).toLocaleString()} credits/day`);
+  expect(stdout).not.toContain('Level 2 rent:');
+  expect(stdout.indexOf('  Fuel:')).toBeLessThan(stdout.indexOf(life));
+});
+
 test('get_poi nested station prints Fuel: 0 when fuel is 0', () => {
   const fixture = structuredClone(stationPoiInfoFixture) as {
     base: { fuel?: number };

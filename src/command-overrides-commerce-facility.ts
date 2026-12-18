@@ -1229,7 +1229,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   station_info: {
     description:
-      "Show the current configuration for your faction's station or outpost. Table output prints Base ID, access, fees, dock lists, build_access, and the contraband policy. Allowed factions is not printed. Contraband mode and Contraband items use the same lines as get_base. default uses the general rules. custom replaces them with the item ids. Null items are the default rules. An empty list in custom mode allows all items. Smuggling skill still bypasses listed items. Empire customs still apply in empire territory, including aboard a mobile base. Change the list with station set_contraband. station reset_contraband restores the default rules. After service access and before the jump gate, table output prints Upkeep bucket from upkeep_bucket_id and upkeep_bucket_name. It uses the same printable-id rule as the other station config ids. When both print and differ, it prints name (id). When they are the same, it prints that text once. When only one prints, it prints that one. An omitted key, a blank or whitespace-only string, or a non-string prints nothing and is not the words main storage. An omitted line means faction main storage. It does not read those fields from the gate object. When gate is an object, table output prints a Jump gate block: far system name and id, online, faction only, toll including 0, built, partner built, and partner base id when sent. Faction only prints yes or no when faction_only is a boolean, including false. An omitted faction_only prints nothing and is not treated as no. Allies only is not printed. Allowed factions is not printed. While phase is a number it prints phase, phase name, phases total, cycles done, cycles, labor per cycle including 0, and materials left as item id and quantity including 0. An empty or omitted materials object prints nothing. When built is true, entangler due and upkeep cycles covered print when those keys are numbers, including 0. Upkeep short lists each kept upkeep_short entry as item id and quantity, including 0, in key order. An omitted key, a non-object, or an object with no kept line prints nothing. It does not print when built is not true. An omitted gate prints nothing.",
+      "Show the current configuration for your faction's station or outpost. Table output prints Base ID, access, fees, dock lists, build_access, and the contraband policy. Allowed factions is not printed. Contraband mode and Contraband items use the same lines as get_base. default uses the general rules. custom replaces them with the item ids. Null items are the default rules. An empty list in custom mode allows all items. Smuggling skill still bypasses listed items. Empire customs still apply in empire territory, including aboard a mobile base. Change the list with station set_contraband. station reset_contraband restores the default rules. After service access and before the jump gate, table output prints Upkeep bucket from upkeep_bucket_id and upkeep_bucket_name. It uses the same printable-id rule as the other station config ids. When both print and differ, it prints name (id). When they are the same, it prints that text once. When only one prints, it prints that one. An omitted key, a blank or whitespace-only string, or a non-string prints nothing and is not the words main storage. An omitted line means faction main storage. It does not read those fields from the gate object. When gate is an object, table output prints a Jump gate block: far system name and id, online, faction only, toll including 0, built, partner built, and partner base id when sent. Faction only prints yes or no when faction_only is a boolean, including false. An omitted faction_only prints nothing and is not treated as no. Allies only is not printed. Allowed factions is not printed. While phase is a number it prints phase, phase name, phases total, cycles done, cycles, labor per cycle including 0, and materials left as item id and quantity including 0. An empty or omitted materials object prints nothing. When built is true, entangler due and upkeep cycles covered print when those keys are numbers, including 0. Upkeep short lists each kept upkeep_short entry as item id and quantity, including 0, in key order. An omitted key, a non-object, or an object with no kept line prints nothing. It does not print when built is not true. An omitted gate prints nothing. rent_per_day_by_level prints one Level rent line per sent finite integer, including 0. Index 0 is level 1. A missing entry is skipped. An omitted array prints nothing. It does not fill a default credit amount.",
     example: 'spacemolt station_info',
     discoverWith: ['get_status', 'get_base'],
     seeAlso: [
@@ -1238,6 +1238,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       'found_gate_site',
       'facility_set_gate_access',
       'facility_set_toll',
+      'facility_set_rent',
       'station_set_name',
       'station_set_auto_buy_fuel',
       'station_set_contraband',
@@ -1387,6 +1388,26 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       price: {
         description:
           'Credits per ship for pilots outside the faction. 0 is free and 1000000 is the maximum. Paid into the faction treasury. Applies to both ends of the docked gate.',
+      },
+    },
+  },
+  facility_set_rent: {
+    usage: '<level> [price]',
+    description:
+      "Set the daily rent each tenant facility of one level pays at your faction's station. It flows to the treasury. level is 1-4, and higher levels use the level-4 rate. price is credits per tenant facility per day, max 50000, and 0 restores the default. A rise reaches tenants over a few days. A cut applies at once. It needs manage_bases and docking at that station. Outposts do not support it. Only level is required. The client does not check permission, docking, station type, or the 50000 cap, and does not refuse the call. Table output prints the returned station config. rent_per_day_by_level prints one Level rent line per sent finite integer, including 0. Index 0 is level 1. A missing entry is skipped. An omitted array prints nothing. It does not fill a default credit amount.",
+    example: 'spacemolt facility set_rent 1 500; spacemolt facility set_rent 4 0',
+    discoverWith: ['station_info'],
+    seeAlso: ['station_info', 'get_base'],
+    category: 'Station management',
+    apiRoute: 'POST /api/v2/spacemolt_facility/set_rent',
+    positionals: ['level', 'price'],
+    schemaExtensions: {
+      level: {
+        description: 'Facility level 1-4. Higher levels use the level-4 rate.',
+      },
+      price: {
+        description:
+          'Credits per tenant facility per day. Maximum 50000. 0 restores the default. A rise reaches tenants over a few days. A cut applies at once.',
       },
     },
   },

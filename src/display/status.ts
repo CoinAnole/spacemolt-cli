@@ -25,6 +25,7 @@ import {
   emitStationIds,
   emitSystemClaimsList,
   emitSystemClaimsTable,
+  emitTrimmedBaseRent,
   formatDeepCoreLine,
   formatDeepCoreMark,
   formatFiniteNumberAsSent,
@@ -2234,6 +2235,7 @@ export const statusFormatters = [
         emitStationDefences(base, '  ');
         if (base.fuel !== undefined || base.max_fuel !== undefined)
           emitLine(`  Fuel: ${base.fuel ?? '?'}/${base.max_fuel ?? '?'}`);
+        emitTrimmedBaseRent(base, '  ');
         emitStationFuelPricing(r, '  ');
       }
 
