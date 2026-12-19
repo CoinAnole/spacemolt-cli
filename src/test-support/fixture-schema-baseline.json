@@ -1,5 +1,5 @@
 {
-  "generatedAtGameserver": "v0.805.0",
+  "generatedAtGameserver": "v0.810.1",
   "blockingDivergenceSignatures": [
     "abandon_mission|mission_abandon|required-missing|missions.active[0].accepted_at",
     "abandon_mission|mission_abandon|required-missing|missions.active[0].difficulty",
@@ -48,6 +48,12 @@
     "facility_list_detailed|facility_list|extra-in-fixture|faction_rent.grace_cycles",
     "facility_list_detailed|facility_list|required-missing|life_support.maintenance[0].average_burn_per_cycle",
     "facility_list_detailed|facility_list|required-missing|life_support.maintenance[1].average_burn_per_cycle",
+    "facility_set_rent|facility_set_rent|required-missing|allow_outsider_facilities",
+    "facility_set_rent|facility_set_rent|required-missing|auto_buy_fuel",
+    "facility_set_rent|facility_set_rent|required-missing|build_access",
+    "facility_set_rent|facility_set_rent|required-missing|contraband_items",
+    "facility_set_rent|facility_set_rent|required-missing|contraband_mode",
+    "facility_set_rent|facility_set_rent|required-missing|public_access",
     "facility_upgrades|facility_upgrades|required-missing|action",
     "facility_upgrades|facility_upgrades|required-missing|base_id",
     "facility_upgrades|facility_upgrades|required-missing|upgrades[0].upgrade_to.category",
