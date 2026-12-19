@@ -8,6 +8,23 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+## 2.14.0 — 2026-12-19
+
+Release since **2.13.0** (2026-12-15). Bundled OpenAPI metadata tracks gameserver through **v0.810.1**.
+
+### Highlights
+
+| Area | What changed |
+| --- | --- |
+| **Stations & rent** | `facility set_rent` help covers level 1-4 rates. `station info`, `get_base`, `inspect`, and `get_poi` print rent rates. `facility owned` help says how empire, pirate, and player-station rent is priced |
+| **Carriers & drones** | Catalog ships tables print bay size. `fleet board` names rider seats and the flight deck. Drones racked in a bay stay with that ship. `uninstall_mod` can refuse an overfull drone bay |
+| **Facilities & craft** | Catalog and facility types print station role, station tier, build materials, and fuel input. Recipe tables print station role, tier, and tank fuel output. Job help names `fuel_empty`. `facility faction_fire` names ship, mine, and POI targets |
+| **Combat** | `get_battle_log` prints retaliation, shock damage, and a Regen table. `get_notifications` previews `artillery_hit`. `get_status` and `get_state` print standing baselines |
+| **Economy** | Human output prints Galactic Reserve bonuses when sent. Station `refuel` prints faction fuel, ally fuel, and the Reserve subsidy |
+| **Diplomacy & claims** | Treaty help names `war_id`, `object_claim`, and `construction_permit`. Claims print `construction_restricted`. Claim laws print `respect_declared_wars` |
+| **Help** | `faction promote` says a leader's own role cannot be changed. `get_base_cost` separates station and outpost eligibility. A frontier salvage tow needs a route back to the lanes |
+| **API sync** | Bundled OpenAPI metadata from v0.796.0 through **v0.810.1** |
+
 - `facility owned` help says production facilities at empire and pirate stations pay their share of the station's power and life-support cost plus a margin by level, other facilities pay a flat rate by level, and player stations use the owner's `station set_rent` rate. Empire and pirate stations update existing rents once a day, so a new rate can take up to a day to show on owned facilities. Help points at the `power_rent_per_day`, `life_support_rent_per_day`, and `rent_per_day_by_level` rates `get_base` already prints. The client does not compute rent from draw, build cost, or a default credit amount, and printed `rent_per_cycle` is unchanged.
 
 - Human catalog ships tables add a Bay column when any row sends a `ship_bay_capacity` capability whose `value` is a finite number, including 0. That value prints. A row with no such capability stays blank. An omitted capabilities array does not open the column. The client does not infer a bay size from class, category, or a carrier flavor tag. A single catalog ship still prints the Capabilities line, including `ship_bay_capacity`.
