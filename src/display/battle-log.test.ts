@@ -1371,4 +1371,54 @@ describe('battleLogAttackRows', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.hit).toBe('hit');
   });
+
+  test('prints finite reflected_energy and shock_damage including 0 and leaves Shield/Hull alone', () => {
+    const rows = battleLogAttackRows([
+      {
+        tick: 0,
+        attacks: [
+          {
+            attacker_id: 'player-1',
+            target_id: 'pirate-1',
+            hit_success: true,
+            shield_damage: 7,
+            hull_damage: 3,
+            reflected_energy: 0,
+            shock_damage: 15,
+          },
+        ],
+      },
+    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.shieldHull).toBe('7/3');
+    expect(rows[0]?.reflectedEnergy).toBe('0');
+    expect(rows[0]?.shockDamage).toBe('15');
+  });
+
+  test('omitted reflected_energy and shock_damage stay off the attack row', () => {
+    const rows = battleLogAttackRows([
+      {
+        tick: 0,
+        attacks: [
+          {
+            attacker_id: 'player-1',
+            target_id: 'pirate-1',
+            hit_success: true,
+            shield_damage: 7,
+            hull_damage: 3,
+          },
+        ],
+      },
+    ]);
+    expect(rows[0]).toEqual({
+      tick: 0,
+      from: 'player-1',
+      to: 'pirate-1',
+      hit: 'hit',
+      shieldHull: '7/3',
+      defense: '',
+    });
+    expect(rows[0]).not.toHaveProperty('reflectedEnergy');
+    expect(rows[0]).not.toHaveProperty('shockDamage');
+  });
 });

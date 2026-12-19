@@ -11,6 +11,8 @@ export type BattleLogAttackRow = {
   hit: string;
   shieldHull: string;
   defense: string;
+  reflectedEnergy?: string;
+  shockDamage?: string;
 };
 
 export function formatBattleHitScale(value: unknown): string | undefined {
@@ -217,7 +219,7 @@ function combatantRow(
   shieldHull: string,
   defense: string,
 ): BattleLogAttackRow {
-  return {
+  const row: BattleLogAttackRow = {
     tick,
     from: resolveCombatantLabel(attack.attacker_id, snapshots),
     to: resolveCombatantLabel(attack.target_id, snapshots),
@@ -225,6 +227,18 @@ function combatantRow(
     shieldHull,
     defense,
   };
+  const reflected = formatFiniteAsSent(attack.reflected_energy);
+  if (reflected !== undefined) row.reflectedEnergy = reflected;
+  const shock = formatFiniteAsSent(attack.shock_damage);
+  if (shock !== undefined) row.shockDamage = shock;
+  return row;
+}
+
+/** Finite number or bigint as sent, including 0. Strings are not coerced. */
+export function formatFiniteAsSent(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value === 'number' && Number.isFinite(value)) return Object.is(value, -0) ? '0' : String(value);
+  return undefined;
 }
 
 function hitCell(hitSuccess: unknown): string {

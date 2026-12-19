@@ -12965,6 +12965,194 @@ test('get_battle_log Combatants last-write identity while Attacks stay per-tick'
   expect(attacks).toContain('Boss Dreadnought');
 });
 
+test('get_battle_log prints sent reflected_energy and shock_damage without changing S/H', () => {
+  const stdout = renderBattleLog({
+    battle_id: 'battle-retaliation',
+    status: 'active',
+    total_ticks: 1,
+    has_more: false,
+    entries: [
+      {
+        tick: 0,
+        snapshots: [
+          { player_id: 'player-1', username: 'Ace' },
+          { player_id: 'pirate-1', username: 'Raider' },
+        ],
+        attacks: [
+          {
+            attacker_id: 'player-1',
+            target_id: 'pirate-1',
+            hit_success: true,
+            shield_damage: 7,
+            hull_damage: 3,
+            reflected_energy: 2,
+            shock_damage: 0,
+          },
+          {
+            attacker_id: 'pirate-1',
+            target_id: 'player-1',
+            hit_success: true,
+            shield_damage: 1,
+            hull_damage: 1,
+          },
+        ],
+      },
+    ],
+  });
+  const attacks = sectionAfter(stdout, 'Attacks', 'Combatants');
+  const header = attacks
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('S/H') && line.includes('Defense'));
+
+  expect(header).toContain('Reflected');
+  expect(header).toContain('Shock');
+  expect(battleLogColumnCell(attacks, '7/3', 'From')).toBe('Ace');
+  expect(battleLogColumnCell(attacks, '7/3', 'S/H')).toBe('7/3');
+  expect(battleLogColumnCell(attacks, '7/3', 'Reflected')).toBe('2');
+  expect(battleLogColumnCell(attacks, '7/3', 'Shock')).toBe('0');
+  expect(battleLogColumnCell(attacks, '1/1', 'From')).toBe('Raider');
+  expect(battleLogColumnCell(attacks, '1/1', 'S/H')).toBe('1/1');
+  expect(battleLogColumnCell(attacks, '1/1', 'Reflected')).toBe('');
+  expect(battleLogColumnCell(attacks, '1/1', 'Shock')).toBe('');
+  expect(attacks).not.toContain('%');
+});
+
+test('get_battle_log omits Reflected and Shock when those keys are omitted', () => {
+  const stdout = renderBattleLog(structuredClone(battleLogFixture) as Record<string, unknown>);
+  const attacks = sectionAfter(stdout, 'Attacks');
+  const header = attacks
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('S/H') && line.includes('Defense'));
+
+  expect(header).not.toContain('Reflected');
+  expect(header).not.toContain('Shock');
+  expect(stdout).not.toContain('=== Regen ===');
+});
+
+test('get_battle_log prints a Regen table with sent fields, zero repairs, and source order', () => {
+  const stdout = renderBattleLog({
+    battle_id: 'battle-regen',
+    status: 'active',
+    total_ticks: 2,
+    has_more: false,
+    entries: [
+      {
+        tick: 4,
+        snapshots: [
+          { player_id: 'player-1', username: 'Ace' },
+          { player_id: 'ally-1', username: 'Medic' },
+          { player_id: 'ally-2', username: 'MedicBoss', is_boss: true },
+        ],
+        regen: [
+          {
+            player_id: 'player-1',
+            shield_regen: 0,
+            armor_repair: 0,
+            passive_repair: 0,
+            remote_repair: 11,
+            remote_repair_sources: [
+              { source_id: 'ally-2', amount: 3 },
+              { source_id: 'ally-1', amount: 8 },
+              { source_id: 'missing-ally', amount: 0 },
+            ],
+            shield_before: 10,
+            shield_after: 10,
+            hull_before: 80,
+            hull_after: 91,
+          },
+        ],
+      },
+      {
+        battle_tick: 5,
+        regen: [
+          {
+            player_id: 'ally-1',
+            shield_regen: 4,
+            armor_repair: 1,
+            shield_before: 6,
+            shield_after: 10,
+            hull_before: 90,
+            hull_after: 91,
+          },
+        ],
+      },
+      { tick: 6, regen: [] },
+    ],
+  });
+  const regen = sectionAfter(stdout, 'Regen', 'Combatants');
+  const header = regen
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Shield regen') && line.includes('Hull after'));
+
+  expect(stdout).toContain('=== Regen ===');
+  expect(stdout).not.toContain('=== Attacks ===');
+  expect(stdout.indexOf('=== Ticks ===')).toBeLessThan(stdout.indexOf('=== Regen ==='));
+  expect(header).toContain('Passive repair');
+  expect(header).toContain('Remote repair');
+  expect(header).toContain('Sources');
+  expect(battleLogColumnCell(regen, 'player-1', 'Tick')).toBe('4');
+  expect(battleLogColumnCell(regen, 'player-1', 'Player')).toBe('player-1');
+  expect(battleLogColumnCell(regen, 'player-1', 'Shield regen')).toBe('0');
+  expect(battleLogColumnCell(regen, 'player-1', 'Armor repair')).toBe('0');
+  expect(battleLogColumnCell(regen, 'player-1', 'Passive repair')).toBe('0');
+  expect(battleLogColumnCell(regen, 'player-1', 'Remote repair')).toBe('11');
+  expect(battleLogColumnCell(regen, 'player-1', 'Hull before')).toBe('80');
+  expect(battleLogColumnCell(regen, 'player-1', 'Hull after')).toBe('91');
+  expect(battleLogColumnCell(regen, 'player-1', 'Sources')).toBe('Boss MedicBoss 3, Medic 8, missing-ally 0');
+  expect(battleLogColumnCell(regen, 'ally-1', 'Tick')).toBe('5');
+  expect(battleLogColumnCell(regen, 'ally-1', 'Remote repair')).toBe('');
+  expect(battleLogColumnCell(regen, 'ally-1', 'Sources')).toBe('');
+  expect(regen).not.toContain('Ace');
+});
+
+test('get_battle_log omits Regen optional columns and does not sum remote_repair from sources', () => {
+  const stdout = renderBattleLog({
+    battle_id: 'battle-regen-omitted',
+    entries: [
+      {
+        tick: 1,
+        snapshots: [{ player_id: 'ally-1', username: 'Medic' }],
+        regen: [
+          {
+            player_id: 'player-1',
+            shield_regen: 2,
+            armor_repair: 0,
+            remote_repair_sources: [{ source_id: 'ally-1', amount: 8 }],
+            shield_before: 1,
+            shield_after: 3,
+            hull_before: 50,
+            hull_after: 58,
+          },
+        ],
+      },
+    ],
+  });
+  const regen = sectionAfter(stdout, 'Regen');
+  const header = regen
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Shield regen') && line.includes('Hull after'));
+
+  expect(header).not.toContain('Passive repair');
+  expect(header).not.toContain('Remote repair');
+  expect(header).toContain('Sources');
+  expect(battleLogColumnCell(regen, 'player-1', 'Sources')).toBe('Medic 8');
+  expect(regen).not.toContain('Remote repair');
+});
+
+test('get_battle_log omits Regen when every tick omits regen or sends an empty array', () => {
+  const omitted = renderBattleLog({
+    battle_id: 'battle-no-regen',
+    entries: [{ tick: 0, attacks: [{ attacker_id: 'a', target_id: 'b', hit_success: true }] }],
+  });
+  const empty = renderBattleLog({
+    battle_id: 'battle-empty-regen',
+    entries: [{ tick: 0, regen: [] }],
+  });
+
+  expect(omitted).not.toContain('=== Regen ===');
+  expect(empty).not.toContain('=== Regen ===');
+});
+
 test('faction_facility_list renders status, damaged yes/no, and custom names', () => {
   const rendered = renderStructuredResult(
     'faction_facility_list',

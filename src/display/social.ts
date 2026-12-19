@@ -1,5 +1,10 @@
 import { battleLabels, battleRulesetFromCategory, battleRulesetFromLogEntries } from './arena.ts';
-import { battleLogAttackRows, battleLogCombatantRows, resolveCombatantLabel } from './battle-log.ts';
+import {
+  battleLogAttackRows,
+  battleLogCombatantRows,
+  formatFiniteAsSent,
+  resolveCombatantLabel,
+} from './battle-log.ts';
 import { formatBoardingEvent, formatBoardingReason } from './boarding-event.ts';
 import { normalizeCaptorKind } from './captor-kind.ts';
 import { summarizeBuildMaterials } from './catalog-detail.ts';
@@ -713,6 +718,57 @@ function battleLogKillVictim(kill: Record<string, unknown>): string {
   const username = nonBlankSent(kill.victim_username);
   if (username !== undefined) return username;
   return typeof kill.victim_id === 'string' ? kill.victim_id : '';
+}
+
+const REGEN_REQUIRED_NUMBERS = [
+  'shield_regen',
+  'armor_repair',
+  'shield_before',
+  'shield_after',
+  'hull_before',
+  'hull_after',
+] as const;
+
+function formatRemoteRepairSources(sources: unknown, snapshots: unknown): string | undefined {
+  if (!Array.isArray(sources) || sources.length === 0) return undefined;
+  const parts: string[] = [];
+  for (const source of sources) {
+    if (!isRecord(source)) continue;
+    const bits: string[] = [];
+    if (source.source_id !== undefined && source.source_id !== null) {
+      const label = resolveCombatantLabel(source.source_id, snapshots);
+      if (label) bits.push(label);
+    }
+    const amount = finiteIntegerOrBigint(source.amount);
+    if (amount !== undefined) bits.push(String(amount));
+    if (bits.length) parts.push(bits.join(' '));
+  }
+  return parts.length ? parts.join(', ') : undefined;
+}
+
+function battleLogRegenRows(entries: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
+  const rows: Array<Record<string, unknown>> = [];
+  for (const [index, entry] of entries.entries()) {
+    if (!isRecord(entry) || !Array.isArray(entry.regen) || entry.regen.length === 0) continue;
+    const tick = entry.tick ?? entry.battle_tick ?? index;
+    for (const regen of entry.regen) {
+      if (!isRecord(regen)) continue;
+      const row: Record<string, unknown> = { tick };
+      if (typeof regen.player_id === 'string') row.player = regen.player_id;
+      for (const key of REGEN_REQUIRED_NUMBERS) {
+        const text = formatFiniteAsSent(regen[key]);
+        if (text !== undefined) row[key] = text;
+      }
+      const passive = finiteIntegerOrBigint(regen.passive_repair);
+      if (passive !== undefined) row.passive_repair = passive;
+      const remote = finiteIntegerOrBigint(regen.remote_repair);
+      if (remote !== undefined) row.remote_repair = remote;
+      const sources = formatRemoteRepairSources(regen.remote_repair_sources, entry.snapshots);
+      if (sources !== undefined) row.sources = sources;
+      rows.push(row);
+    }
+  }
+  return rows;
 }
 
 function battleLogKillRows(entries: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
@@ -3051,19 +3107,18 @@ export const socialFormatters = [
           emitLine(
             `${c.dim}Defense: incoming→shield resist→typed resist→flat/adaptive (S# T# F#). S/H = shield/hull. Trailing flags may truncate.${c.reset}`,
           );
-          printCompactTable(
-            'Attacks',
-            battleLogAttackRows(entries),
-            [
-              ['Tick', ['tick']],
-              ['From', ['from']],
-              ['To', ['to']],
-              ['Hit', ['hit']],
-              ['S/H', ['shieldHull']],
-              ['Defense', ['defense']],
-            ],
-            { maxCellWidth: 96 },
-          );
+          const attackRows = battleLogAttackRows(entries);
+          const attackColumns: Array<[string, string[]]> = [
+            ['Tick', ['tick']],
+            ['From', ['from']],
+            ['To', ['to']],
+            ['Hit', ['hit']],
+            ['S/H', ['shieldHull']],
+          ];
+          if (hasAnyField(attackRows, ['reflectedEnergy'])) attackColumns.push(['Reflected', ['reflectedEnergy']]);
+          if (hasAnyField(attackRows, ['shockDamage'])) attackColumns.push(['Shock', ['shockDamage']]);
+          attackColumns.push(['Defense', ['defense']]);
+          printCompactTable('Attacks', attackRows, attackColumns, { maxCellWidth: 96 });
         }
         const mineRows = battleLogMineRows(entries);
         if (mineRows.length > 0) {
@@ -3122,6 +3177,23 @@ export const socialFormatters = [
           ];
           if (hasAnyField(killRows, ['cause'])) killColumns.push(['Cause', ['cause']]);
           printCompactTable('Kills', killRows, killColumns, { maxCellWidth: 96 });
+        }
+        const regenRows = battleLogRegenRows(entries);
+        if (regenRows.length > 0) {
+          const regenColumns: Array<[string, string[]]> = [
+            ['Tick', ['tick']],
+            ['Player', ['player']],
+            ['Shield regen', ['shield_regen']],
+            ['Armor repair', ['armor_repair']],
+            ['Shield before', ['shield_before']],
+            ['Shield after', ['shield_after']],
+            ['Hull before', ['hull_before']],
+            ['Hull after', ['hull_after']],
+          ];
+          if (hasAnyField(regenRows, ['passive_repair'])) regenColumns.push(['Passive repair', ['passive_repair']]);
+          if (hasAnyField(regenRows, ['remote_repair'])) regenColumns.push(['Remote repair', ['remote_repair']]);
+          if (hasAnyField(regenRows, ['sources'])) regenColumns.push(['Sources', ['sources']]);
+          printCompactTable('Regen', regenRows, regenColumns, { maxCellWidth: 96 });
         }
         emitBattleLogDetailTables(entries);
         const combatantRows = battleLogCombatantRows(entries).map(withIdentityDisplays);
