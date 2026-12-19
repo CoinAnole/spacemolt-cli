@@ -3157,6 +3157,155 @@ test('renders catalog ship Availability when hidden or legacy', () => {
   expect(stdout).not.toContain('Details');
 });
 
+function catalogShipsCell(stdout: string, rowNeedle: string, column: string): string | undefined {
+  const lines = stdout.split('\n');
+  const header = catalogShipsHeader(stdout);
+  const row = lines.find((line) => line.includes('|') && line.includes(rowNeedle) && !line.includes('---'));
+  if (!header || !row) return undefined;
+  const headers = header.split('|').map((part) => part.trim());
+  const cells = row.split('|').map((part) => part.trim());
+  const index = headers.indexOf(column);
+  return index >= 0 ? cells[index] : undefined;
+}
+
+test('renders catalog ship Bay from a finite ship_bay_capacity value, including 0', () => {
+  const rendered = renderStructuredResult(
+    'catalog',
+    {
+      items: [
+        {
+          class: 'carrier',
+          empire: 'solarian',
+          id: 'everything_must_go',
+          inherent_capabilities: [{ type: 'ship_bay_capacity', value: 30 }],
+          name: 'Everything Must Go',
+          shipyard_tier: 4,
+          tier: 5,
+        },
+        {
+          class: 'luxury_liner',
+          empire: 'solarian',
+          id: 'concierge_liner',
+          name: 'Concierge Liner',
+          shipyard_tier: 3,
+          tier: 4,
+        },
+        {
+          class: 'carrier',
+          empire: 'outerrim',
+          flavor_tags: ['carrier'],
+          id: 'empty_bay',
+          inherent_capabilities: [{ type: 'ship_bay_capacity', value: 0 }],
+          name: 'Empty Bay',
+          shipyard_tier: 3,
+          tier: 4,
+        },
+      ],
+      type: 'ships',
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(catalogShipsHeader(stdout)).toContain('Bay');
+  expect(catalogShipsCell(stdout, 'Everything Must Go', 'Bay')).toBe('30');
+  expect(catalogShipsCell(stdout, 'Concierge Liner', 'Bay')).toBe('');
+  expect(catalogShipsCell(stdout, 'Empty Bay', 'Bay')).toBe('0');
+  expect(stdout).not.toContain('Details');
+});
+
+test('omits catalog ship Bay when capabilities are omitted or do not send a finite ship_bay_capacity', () => {
+  const omitted = renderStructuredResult(
+    'catalog',
+    {
+      items: [
+        {
+          class: 'carrier',
+          category: 'carrier',
+          empire: 'solarian',
+          flavor_tags: ['carrier'],
+          id: 'everything_must_go',
+          name: 'Everything Must Go',
+          shipyard_tier: 4,
+          tier: 5,
+        },
+        {
+          class: 'luxury_liner',
+          empire: 'solarian',
+          id: 'concierge_liner',
+          name: 'Concierge Liner',
+          shipyard_tier: 3,
+          tier: 4,
+        },
+      ],
+      type: 'ships',
+    },
+    options,
+    context,
+  );
+  const omittedOut = omitted.stdout.join('\n');
+  expect(omitted.success).toBe(true);
+  expect(catalogShipsHeader(omittedOut)).not.toContain('Bay');
+  expect(omittedOut).not.toContain('Details');
+
+  const otherCapability = renderStructuredResult(
+    'catalog',
+    {
+      items: [
+        {
+          class: 'carrier',
+          empire: 'solarian',
+          id: 'everything_must_go',
+          inherent_capabilities: [
+            { type: 'integrated_cloak', value: 2 },
+            { type: 'ship_bay_capacity', value: '30' },
+            { type: 'ship_bay_capacity' },
+          ],
+          name: 'Everything Must Go',
+          shipyard_tier: 4,
+          tier: 5,
+        },
+      ],
+      type: 'ships',
+    },
+    options,
+    context,
+  );
+  const otherOut = otherCapability.stdout.join('\n');
+  expect(otherCapability.success).toBe(true);
+  expect(catalogShipsHeader(otherOut)).not.toContain('Bay');
+  expect(otherOut).toContain('Capabilities: integrated_cloak 2, ship_bay_capacity 30, ship_bay_capacity');
+});
+
+test('keeps the single catalog ship Capabilities line when the Bay column prints', () => {
+  const rendered = renderStructuredResult(
+    'catalog',
+    {
+      items: [
+        {
+          class: 'carrier',
+          empire: 'solarian',
+          id: 'everything_must_go',
+          inherent_capabilities: [{ type: 'ship_bay_capacity', value: 30 }],
+          name: 'Everything Must Go',
+          shipyard_tier: 4,
+          tier: 5,
+        },
+      ],
+      type: 'ships',
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(catalogShipsHeader(stdout)).toContain('Bay');
+  expect(catalogShipsCell(stdout, 'Everything Must Go', 'Bay')).toBe('30');
+  expect(stdout).toContain('Details');
+  expect(stdout).toContain('Capabilities: ship_bay_capacity 30');
+});
+
 test('renders catalog ship Empire from faction when empire is absent', () => {
   const rendered = renderStructuredResult(
     'catalog',

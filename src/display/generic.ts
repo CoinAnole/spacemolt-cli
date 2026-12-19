@@ -876,6 +876,17 @@ function presentCount(value: unknown): string | undefined {
   return formatCount(value) ?? String(value);
 }
 
+// Bay size is the sent ship_bay_capacity value. Do not infer it from class, category, or flavor tags.
+function catalogShipBayDisplay(ship: Record<string, unknown>): string | undefined {
+  if (!Array.isArray(ship.inherent_capabilities)) return undefined;
+  for (const capability of ship.inherent_capabilities) {
+    if (!isRecord(capability) || capability.type !== 'ship_bay_capacity') continue;
+    const display = formatFiniteNumberAsSent(capability.value);
+    if (display !== undefined) return display;
+  }
+  return undefined;
+}
+
 function isEmptyNoExpiryDeadline(record: Record<string, unknown>, key: string, value: unknown): boolean {
   if (record.no_expiry !== true || key !== 'expires_at') return false;
   if (value === undefined || value === null) return true;
@@ -1755,6 +1766,7 @@ export const genericFormatters = [
         required_items_summary: summarizeShipRequiredItems(ship.required_items),
         availability_summary: formatShipAvailability(ship),
         passive_recipes_summary: summarizePassiveRecipes(ship.passive_recipes),
+        bay_display: catalogShipBayDisplay(ship),
       }));
       const columns: Array<[string, string[]]> = [
         ['Name', ['name', 'class_name']],
@@ -1767,13 +1779,24 @@ export const genericFormatters = [
         ['Rep', ['required_reputation']],
         ['Passive Recipes', ['passive_recipes_summary']],
       ];
-      insertOptionalColumn(columns, rows, 'Loadout', ['loadout_summary'], 'Rep');
+      insertOptionalColumn(columns, rows, 'Bay', ['bay_display'], 'Rep');
+      insertOptionalColumn(
+        columns,
+        rows,
+        'Loadout',
+        ['loadout_summary'],
+        rows.some((row) => row.bay_display !== undefined) ? 'Bay' : 'Rep',
+      );
       insertOptionalColumn(
         columns,
         rows,
         'Req. items',
         ['required_items_summary'],
-        rows.some((row) => row.loadout_summary) ? 'Loadout' : 'Rep',
+        rows.some((row) => row.loadout_summary)
+          ? 'Loadout'
+          : rows.some((row) => row.bay_display !== undefined)
+            ? 'Bay'
+            : 'Rep',
       );
       insertOptionalColumn(columns, rows, 'Lock', ['prestige_lock'], 'Passive Recipes');
       insertOptionalColumn(
