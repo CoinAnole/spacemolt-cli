@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `faction promote` help says a leader's own role cannot be changed (`cannot_change_leader`). Hand leadership over by promoting another member to leader. The client does not refuse the call. The server message prints as sent.
+
 - Human `get_battle_log` prints a finite `reflected_energy` and a finite `shock_damage` on each attack row when the server sends them, including 0. An omitted key prints nothing and is not 0. Those amounts stay out of the Shield/Hull cell, and the client does not invent a retaliation percent. When any tick sends a non-empty `regen` array, human output prints a Regen table. Required regen fields print as sent: `player_id`, `shield_regen`, `armor_repair`, `shield_before`, `shield_after`, `hull_before`, and `hull_after`. `passive_repair` and `remote_repair` print when each is a finite integer, including 0. Each sent `remote_repair_sources` entry prints in array order: `source_id` resolves through the tick snapshots the same way other combatant labels do, and `amount` prints when it is a finite integer. An omitted `remote_repair_sources` prints no source list. The client does not replace `remote_repair` with a sum of the sources and does not invent a repairer name the snapshots do not contain.
 
 - `uninstall_mod` help says removing a drone bay module is refused while the drones in that bay would not fit the remaining bay capacity. Move them to cargo with `drone unload` first. The client does not count the bay and does not refuse the call. The server message prints as sent. That refusal does not name an error code.

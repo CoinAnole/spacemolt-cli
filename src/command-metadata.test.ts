@@ -6880,6 +6880,30 @@ describe('command metadata', () => {
     expect(help).not.toContain('`');
   });
 
+  test('faction promote help says a leader cannot change their own role', () => {
+    const description = CURATED_COMMAND_DESCRIPTIONS.faction_promote;
+    expect(COMMANDS.faction_promote?.description).toBe(description);
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions.promote?.config.description).toBe(description);
+    expect(description).toContain('Promote or demote a faction member');
+    expect(description).toContain("A leader's own role cannot be changed");
+    expect(description).toContain('cannot_change_leader');
+    expect(description).toContain('Hand leadership over by promoting another member to leader');
+    expect(description).toContain('does not refuse the call');
+    expect(description).toContain('The server message prints as sent');
+    expect(description).not.toContain('`');
+    expect(GENERATED_API_ROUTES['POST /api/v2/spacemolt_faction_admin/promote']?.summary).toBe(
+      'Promote or demote a faction member',
+    );
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_promote?.description).toBeUndefined();
+    const help = captureHelp('faction promote');
+    expect(help).toContain('Promote or demote a faction member');
+    expect(help).toContain('cannot_change_leader');
+    expect(help).toContain('Hand leadership over by promoting another member to leader');
+    expect(help).toContain('does not refuse the call');
+    expect(help).toContain('The server message prints as sent');
+    expect(help).not.toContain('`');
+  });
+
   test('get_empire_info help documents the mine bounty and mine reputation loss', () => {
     const sentence =
       'The mine bounty is credits for a mine_policed_space crime. The mine reputation figure is reputation lost.';
