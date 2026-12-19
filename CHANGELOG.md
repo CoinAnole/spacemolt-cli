@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `facility owned` help says production facilities at empire and pirate stations pay their share of the station's power and life-support cost plus a margin by level, other facilities pay a flat rate by level, and player stations use the owner's `station set_rent` rate. Empire and pirate stations update existing rents once a day, so a new rate can take up to a day to show on owned facilities. Help points at the `power_rent_per_day`, `life_support_rent_per_day`, and `rent_per_day_by_level` rates `get_base` already prints. The client does not compute rent from draw, build cost, or a default credit amount, and printed `rent_per_cycle` is unchanged.
+
 - Human catalog ships tables add a Bay column when any row sends a `ship_bay_capacity` capability whose `value` is a finite number, including 0. That value prints. A row with no such capability stays blank. An omitted capabilities array does not open the column. The client does not infer a bay size from class, category, or a carrier flavor tag. A single catalog ship still prints the Capabilities line, including `ship_bay_capacity`.
 
 - `faction promote` help says a leader's own role cannot be changed (`cannot_change_leader`). Hand leadership over by promoting another member to leader. The client does not refuse the call. The server message prints as sent.

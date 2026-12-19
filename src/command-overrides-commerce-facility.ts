@@ -825,7 +825,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_owned: {
     category: 'Facilities',
     description:
-      "List every facility you own across all stations. Rent/cycle on each row is the server's stored rent_per_cycle. An explicit 0 prints 0 and is not replaced with a sentence. Personal rent bill is the server rent summary, and an explicit 0 prints 0cr/cycle. " +
+      "List every facility you own across all stations. Rent/cycle on each row is the server's stored rent_per_cycle. An explicit 0 prints 0 and is not replaced with a sentence. Personal rent bill is the server rent summary, and an explicit 0 prints 0cr/cycle. Production facilities at empire and pirate stations pay their share of the station's power and life-support cost plus a margin by level. Other facilities pay a flat rate by level. Player stations use the owner's station set_rent rate. Empire and pirate stations update existing rents once a day, so a new rate can take up to a day to show on owned facilities. get_base prints the sent power_rent_per_day, life_support_rent_per_day, and rent_per_day_by_level. The client does not compute rent from draw, build cost, or a default credit amount. Gameserver 0.807.1. " +
       OUTSIDER_STATION_RENT_HELP +
       ' Table output prints Ticks left when any row sends ticks_until_complete as a finite number or bigint, including 0. The integer is present only while under_construction is true. An omitted key on a row stays blank. When no row sends the key, the Ticks left column is omitted. An omitted key is not 0. Gameserver 0.703.0.',
     example: 'spacemolt facility_owned',

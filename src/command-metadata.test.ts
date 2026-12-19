@@ -5249,6 +5249,17 @@ describe('command metadata', () => {
     const help = captureHelp('facility owned');
     for (const text of [description, help]) {
       expect(text).toContain('every facility you own');
+      expect(text).toContain('stored rent_per_cycle');
+      expect(text).toContain("share of the station's power and life-support cost plus a margin by level");
+      expect(text).toContain('Other facilities pay a flat rate by level');
+      expect(text).toContain("Player stations use the owner's station set_rent rate");
+      expect(text).toContain('update existing rents once a day');
+      expect(text).toContain('take up to a day to show on owned facilities');
+      expect(text).toContain(
+        'get_base prints the sent power_rent_per_day, life_support_rent_per_day, and rent_per_day_by_level',
+      );
+      expect(text).toContain('does not compute rent from draw, build cost, or a default credit amount');
+      expect(text).toContain('Gameserver 0.807.1');
       expect(text).toContain('rent-free at once');
       expect(text).toContain('tenancies');
       expect(text).toContain('missed_rent_cycles above 0');
