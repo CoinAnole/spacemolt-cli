@@ -976,3 +976,98 @@ test('treaty clauses print a sent non-blank claimant and claimant_label', () => 
   expect(diff).not.toContain('claimant:  ');
   expect(diff.match(/claimant_label:/g)?.length).toBe(1);
 });
+
+test('treaty commands print a sent missed tribute count and timestamp and skip omitted or unusable values', () => {
+  const listed = render('faction_treaty_list', {
+    action: 'list',
+    treaties: [
+      {
+        id: 'treaty_paid',
+        kind: 'treaty',
+        name: 'Paid',
+        next_tribute_at: '2026-12-21T00:00:00Z',
+        missed_tributes: 0,
+        last_missed_tribute_at: '2026-12-20T00:00:00Z',
+      },
+      {
+        id: 'treaty_missed',
+        kind: 'treaty',
+        name: 'Missed',
+        missed_tributes: -0,
+        last_missed_tribute_at: ' not-a-date ',
+      },
+    ],
+  });
+  const paid = listed.slice(listed.indexOf('id: treaty_paid'), listed.indexOf('id: treaty_missed'));
+  expect(paid.indexOf('next_tribute_at: 2026-12-21T00:00:00Z')).toBeLessThan(paid.indexOf('missed_tributes: 0'));
+  expect(paid.indexOf('missed_tributes: 0')).toBeLessThan(paid.indexOf('last_missed_tribute_at: 2026-12-20T00:00:00Z'));
+  expect(paid.match(/missed_tributes:/g)?.length).toBe(1);
+  const missed = listed.slice(listed.indexOf('id: treaty_missed'));
+  expect(missed).toContain('missed_tributes: 0');
+  expect(missed).toContain('last_missed_tribute_at:  not-a-date ');
+  expect(missed).not.toContain('next_tribute_at');
+  expect(missed).not.toContain('Invalid Date');
+
+  const omitted = render('faction_treaty_view', {
+    action: 'view',
+    treaty: {
+      id: 'treaty_clear',
+      kind: 'treaty',
+      name: 'Clear',
+      next_tribute_at: '2026-12-21T00:00:00Z',
+    },
+  });
+  expect(omitted).toContain('next_tribute_at: 2026-12-21T00:00:00Z');
+  expect(omitted).not.toContain('missed_tributes');
+  expect(omitted).not.toContain('last_missed_tribute_at');
+
+  const skipped = render('faction_treaty_public', {
+    action: 'public',
+    treaties: [
+      {
+        id: 'treaty_skip',
+        missed_tributes: 1.5,
+        last_missed_tribute_at: '   ',
+        next_tribute_at: '',
+      },
+      {
+        id: 'treaty_types',
+        missed_tributes: '0',
+        last_missed_tribute_at: 1,
+      },
+    ],
+  });
+  expect(skipped).toContain('id: treaty_skip');
+  expect(skipped).toContain('id: treaty_types');
+  expect(skipped).not.toContain('missed_tributes');
+  expect(skipped).not.toContain('last_missed_tribute_at');
+  expect(skipped).not.toContain('next_tribute_at');
+  expect(skipped).not.toContain('1.5');
+
+  const other = render('faction_treaty_cancel', {
+    action: 'cancel',
+    treaty: {
+      id: 'treaty_cancel',
+      missed_tributes: 2,
+      last_missed_tribute_at: '2026-12-19T00:00:00Z',
+    },
+  });
+  expect(other.indexOf('missed_tributes: 2')).toBeLessThan(
+    other.indexOf('last_missed_tribute_at: 2026-12-19T00:00:00Z'),
+  );
+
+  const payload = {
+    treaty: {
+      id: 'treaty_paid',
+      missed_tributes: 0,
+      last_missed_tribute_at: '2026-12-20T00:00:00Z',
+    },
+  };
+  const json = renderStructuredResult(
+    'faction_treaty_view',
+    payload,
+    { ...options, format: 'json' },
+    context,
+  ).stdout.join('\n');
+  expect(json).toBe(JSON.stringify(payload, null, 2));
+});

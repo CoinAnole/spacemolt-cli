@@ -1,7 +1,7 @@
 import { emitLine, formatter, isRecord, type ResultFormatter } from './helpers.ts';
 import { claimLawListLines } from './local-laws.ts';
 
-type FieldKind = 'string' | 'number' | 'boolean' | 'strings' | 'claim_laws';
+type FieldKind = 'string' | 'number' | 'integer' | 'boolean' | 'strings' | 'claim_laws';
 
 const TREATY_COMMANDS = [
   'faction_treaty_accept',
@@ -37,6 +37,8 @@ const TREATY_FIELDS: ReadonlyArray<readonly [string, FieldKind]> = [
   ['ended_by', 'string'],
   ['end_reason', 'string'],
   ['next_tribute_at', 'string'],
+  ['missed_tributes', 'integer'],
+  ['last_missed_tribute_at', 'string'],
   ['war_id', 'string'],
   ['signed_by', 'strings'],
 ];
@@ -103,6 +105,11 @@ function sentNumber(value: unknown): string | undefined {
   return undefined;
 }
 
+function finiteIntegerText(value: unknown): string | undefined {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  return Object.is(value, -0) ? '0' : String(value);
+}
+
 function fieldLines(record: Record<string, unknown>, fields: ReadonlyArray<readonly [string, FieldKind]>): string[] {
   const lines: string[] = [];
   for (const [key, kind] of fields) {
@@ -112,8 +119,8 @@ function fieldLines(record: Record<string, unknown>, fields: ReadonlyArray<reado
       if (typeof value === 'boolean') lines.push(`${key}: ${value ? 'yes' : 'no'}`);
       continue;
     }
-    if (kind === 'number') {
-      const text = sentNumber(value);
+    if (kind === 'number' || kind === 'integer') {
+      const text = kind === 'integer' ? finiteIntegerText(value) : sentNumber(value);
       if (text !== undefined) lines.push(`${key}: ${text}`);
       continue;
     }
@@ -270,11 +277,6 @@ const DIFF_KEYS = [
   'added_parties',
   'removed_parties',
 ] as const;
-
-function finiteIntegerText(value: unknown): string | undefined {
-  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
-  return Object.is(value, -0) ? '0' : String(value);
-}
 
 function sentStringLines(key: string, value: string): string[] {
   const parts = value.split(/\r?\n/);
