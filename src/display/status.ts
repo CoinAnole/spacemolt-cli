@@ -1777,7 +1777,7 @@ function emitSentInteger(label: string, value: unknown, suffix = ''): void {
   emitLine(`${label}: ${text}${suffix}`);
 }
 
-// BaseCostResponse. eligible_here is the station check. outpost_site_eligible is only the outpost site check.
+// BaseCostResponse. eligible_here is the station check. outpost_site_eligible includes the site and the construction-permit check.
 function formatBaseCost(result: Record<string, unknown>): boolean {
   const keys = [
     'eligible_here',

@@ -9,6 +9,7 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 ## Unreleased
 
 - `faction create` help says a website account can found one faction every 7 days, across all its characters. Disbanding a faction does not reset that. A sooner call returns `faction_creation_cooldown` with the time the account can found the next one. The client does not add a cooldown and does not refuse the call. The server message prints as sent.
+- Claim help says Restricted yes requires a `construction_permit` to found a fixed station, an outpost, or a gate end there. Claim beacons need no permit. The client does not compute a control threshold. `get_base_cost` says `outpost_site_eligible` also includes the construction-permit check. Treaty help says a `construction_permit` waives only that grantor's restriction on founding fixed stations, outposts, and gate ends, and still does not grant entry. `build_outpost` and `found_gate_site` say that if another claimant shows `construction_restricted`, your faction needs its `construction_permit` for this system. The client does not check the claim and does not refuse the call.
 
 ## 2.14.0 — 2026-12-19
 

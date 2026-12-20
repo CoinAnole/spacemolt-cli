@@ -4914,7 +4914,9 @@ describe('help output branches', () => {
     expect(declare?.description).toContain(
       'construction_permit is a treaty clause with grantor, recipients, and systems',
     );
-    expect(declare?.description).toContain("waives only that grantor's construction restriction");
+    expect(declare?.description).toContain(
+      "waives only that grantor's restriction on founding fixed stations, outposts, and gate ends",
+    );
     expect(declare?.description).toContain('It does not grant entry');
     expect(declare?.description).not.toContain('suspend');
     expect(declare?.description).toContain(
@@ -4971,7 +4973,9 @@ describe('help output branches', () => {
     expect(propose?.description).toContain(
       'construction_permit is a treaty clause with grantor, recipients, and systems',
     );
-    expect(propose?.description).toContain("waives only that grantor's construction restriction");
+    expect(propose?.description).toContain(
+      "waives only that grantor's restriction on founding fixed stations, outposts, and gate ends",
+    );
     expect(propose?.description).toContain('It does not grant entry');
     expect(propose?.description).not.toContain('suspend');
     expect(propose?.description).toContain('territorial_access needs grantor, one or more recipients, and one right');
@@ -5041,7 +5045,9 @@ describe('help output branches', () => {
     expect(amend?.description).toContain(
       'construction_permit is a treaty clause with grantor, recipients, and systems',
     );
-    expect(amend?.description).toContain("waives only that grantor's construction restriction");
+    expect(amend?.description).toContain(
+      "waives only that grantor's restriction on founding fixed stations, outposts, and gate ends",
+    );
     expect(amend?.description).toContain('It does not grant entry');
     expect(amend?.description).not.toContain('suspend');
     expect(amend?.description).toContain('does not resolve claimant with a cache');

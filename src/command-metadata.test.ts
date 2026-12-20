@@ -2949,6 +2949,15 @@ describe('command metadata', () => {
     expect(description).toContain('treaty_id is the oldest public proclamation that makes the claim.');
     expect(description).toContain('faction treaty_view reads the terms.');
     expect(description).toContain('The client does not check that the treaty exists.');
+    expect(description).toContain(
+      'Restricted yes means that claimant requires a construction_permit to found a fixed station, an outpost, or a gate end there.',
+    );
+    expect(description).toContain('Claim beacons need no permit.');
+    expect(description).toContain('prints Restricted from construction_restricted');
+    expect(description).toContain('does not compute a control threshold');
+    expect(description).not.toContain('75');
+    expect(description).not.toContain('65');
+    expect(description).not.toContain('existing gate');
     expect(description).toContain('The Battles list excludes attacks on lone, undefended claim beacons.');
     expect(description).toContain('The client prints active_battle as sent.');
     expect(description).toContain('It does not drop a battle the server sent, and it does not invent a battle id.');
@@ -2986,6 +2995,14 @@ describe('command metadata', () => {
     expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
     expect(help).toContain('faction treaty_view reads the terms.');
     expect(help).toContain('The client does not check that the treaty exists.');
+    expect(help).toContain(
+      'Restricted yes means that claimant requires a construction_permit to found a fixed station, an outpost, or a gate end there.',
+    );
+    expect(help).toContain('Claim beacons need no permit.');
+    expect(help).toContain('does not compute a control threshold');
+    expect(help).not.toContain('75');
+    expect(help).not.toContain('65');
+    expect(help).not.toContain('existing gate');
     expect(help).not.toContain('score is filtered');
     expect(help).toContain("local_laws shows each claimant's rules and your own rights.");
     expect(help).toContain('An unclaimed system omits the key.');
@@ -5942,6 +5959,8 @@ describe('command metadata', () => {
     }
     expect(preview?.description).toContain('eligible_here is the station check');
     expect(preview?.description).toContain('outpost_site_eligible is the outpost site check');
+    expect(preview?.description).toContain('the construction-permit check passes');
+    expect(preview?.description).toContain('It excludes the Outpost Kit and the fee');
     expect(preview?.description).toContain('not permission to found a station');
     expect(preview?.description).toContain('reason is the eligible_here text');
     expect(preview?.description).toContain('prints both booleans as yes or no');
@@ -5964,6 +5983,8 @@ describe('command metadata', () => {
     expect(previewHelp).toContain('dismantle does not refund it');
     expect(previewHelp).toContain('eligible_here is the station check');
     expect(previewHelp).toContain('outpost_site_eligible is the outpost site check');
+    expect(previewHelp).toContain('the construction-permit check passes');
+    expect(previewHelp).toContain('It excludes the Outpost Kit and the fee');
     expect(previewHelp).toContain('not permission to found a station');
     expect(previewHelp).not.toContain('The other fields of this response cover stations only');
     expect(previewHelp).not.toContain('construction_permit_required');
@@ -5971,6 +5992,14 @@ describe('command metadata', () => {
     expect(deployHelp).toContain('outpost_founding_fee is the outpost fee');
     expect(deployHelp).toContain('It is not founding_fee');
     expect(deployHelp).toContain('dismantle does not refund it');
+    expect(deploy?.description).toContain(
+      'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
+    );
+    expect(deploy?.description).toContain('does not check the claim and does not refuse the call');
+    expect(deployHelp).toContain(
+      'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
+    );
+    expect(deployHelp).toContain('does not check the claim and does not refuse the call');
     expect(deployHelp).not.toContain('outpost_founding_fee=');
     expect(deployHelp).not.toContain('founding_fee=');
   });
@@ -6002,6 +6031,11 @@ describe('command metadata', () => {
     expect(found?.description).toContain('dismantle_outpost at either end');
     expect(found?.description).toContain('both ends come down');
     expect(found?.description).toContain('lane_anchor');
+    expect(found?.description).toContain(
+      'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
+    );
+    expect(found?.description).toContain('does not check the claim and does not refuse the call');
+    expect(found?.description).not.toContain('existing gate');
     expect(found?.description).not.toContain('members-only faction outpost');
     expect(found?.description).not.toContain('cannot be dismantled');
     expect(found?.description).not.toContain('five-station');
@@ -6013,6 +6047,11 @@ describe('command metadata', () => {
     expect(foundHelp).toContain('eight-outpost cap');
     expect(foundHelp).toContain('dismantle_outpost at either end');
     expect(foundHelp).toContain('lane_anchor');
+    expect(foundHelp).toContain(
+      'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
+    );
+    expect(foundHelp).toContain('does not check the claim and does not refuse the call');
+    expect(foundHelp).not.toContain('existing gate');
     expect(foundHelp).toContain('facility set_gate_access');
     expect(foundHelp).toContain('facility set_toll');
     expect(foundHelp).not.toContain('cannot be dismantled');
@@ -8760,6 +8799,14 @@ describe('command metadata', () => {
     expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
     expect(help).toContain('faction treaty_view reads the terms.');
     expect(help).toContain('The client does not check that the treaty exists.');
+    expect(help).toContain(
+      'Restricted yes means that claimant requires a construction_permit to found a fixed station, an outpost, or a gate end there.',
+    );
+    expect(help).toContain('Claim beacons need no permit.');
+    expect(help).toContain('does not compute a control threshold');
+    expect(help).not.toContain('75');
+    expect(help).not.toContain('65');
+    expect(help).not.toContain('existing gate');
   });
 
   test('search_systems help states claim control and does not filter claims', () => {
@@ -8780,6 +8827,14 @@ describe('command metadata', () => {
     expect(help).toContain('treaty_id is the oldest public proclamation that makes the claim.');
     expect(help).toContain('faction treaty_view reads the terms.');
     expect(help).toContain('The client does not check that the treaty exists.');
+    expect(help).toContain(
+      'Restricted yes means that claimant requires a construction_permit to found a fixed station, an outpost, or a gate end there.',
+    );
+    expect(help).toContain('Claim beacons need no permit.');
+    expect(help).toContain('does not compute a control threshold');
+    expect(help).not.toContain('75');
+    expect(help).not.toContain('65');
+    expect(help).not.toContain('existing gate');
     expect(help).not.toContain('`');
     expect(help).not.toContain('police_level');
     expect(help).not.toContain('operation description');
