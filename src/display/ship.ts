@@ -12,6 +12,7 @@ import {
   emitLines,
   emitPirateRecovery,
   emitSovereignMint,
+  emitStationAnchor,
   emitStationConfig,
   emitStationConstruction,
   emitStationContrabandPolicy,
@@ -851,6 +852,7 @@ export const shipFormatters = [
       emitLine(`ID: ${base.id || base.base_id || 'unknown'}`);
       if (nonEmptyString(base.type)) emitLine(`Type: ${base.type}`);
       if (base.poi_id) emitLine(`POI: ${base.poi_id}`);
+      emitStationAnchor(base);
       emitLine(`Empire: ${base.empire || 'None'}`);
       if (base.faction_id) emitLine(`Faction: ${base.faction_id}`);
       emitGetBaseJumpGate(base);

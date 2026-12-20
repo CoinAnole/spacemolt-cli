@@ -6365,6 +6365,104 @@ test('renders facility job_list with the queue table and keeps jobs that omit cr
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('prints target_poi_id as Target POI and does not copy target', () => {
+  const jobs = [
+    {
+      job_id: 'move-job',
+      recipe: 'Orbital Burn',
+      mode: 'craft',
+      status: 'active',
+      runs_total: 2,
+      runs_done: 0,
+      runs_remaining: 2,
+      position: 0,
+      pause_reason: 'in_battle',
+      target: 'storage',
+      target_poi_id: ' poi-belt ',
+    },
+    {
+      job_id: 'plain-job',
+      recipe: 'Refine Steel',
+      mode: 'craft',
+      status: 'queued',
+      runs_total: 1,
+      runs_done: 0,
+      runs_remaining: 1,
+      position: 1,
+      target: 'not-a-poi',
+    },
+  ];
+  const rendered = renderStructuredResult('craft', { action: 'queue', jobs }, options, context);
+  const stdout = rendered.stdout.join('\n');
+  const header = queueHeader(stdout);
+  expect(rendered.success).toBe(true);
+  expect(header.indexOf('Status')).toBeLessThan(header.indexOf('Pause'));
+  expect(header.indexOf('Pause')).toBeLessThan(header.indexOf('Target POI'));
+  expect(header.indexOf('Target POI')).toBeLessThan(header.indexOf('Pos'));
+  expect(stdout).toContain(' poi-belt ');
+  expect(stdout).toContain('in_battle');
+  const headers = header.split('|').map((cell) => cell.trim());
+  const move = stdout
+    .split('\n')
+    .find((line) => line.includes('move-job'))
+    ?.split('|')
+    .map((cell) => cell.trim());
+  const plain = stdout
+    .split('\n')
+    .find((line) => line.includes('plain-job'))
+    ?.split('|')
+    .map((cell) => cell.trim());
+  expect(move?.[headers.indexOf('Target POI')]).toBe('poi-belt');
+  expect(move?.[headers.indexOf('Target POI')]).not.toBe('storage');
+  expect(plain?.[headers.indexOf('Target POI')]).toBe('');
+  expect(stdout).not.toContain('not-a-poi');
+
+  for (const command of ['recycle', 'facility job_list'] as const) {
+    const listed = renderStructuredResult(
+      command,
+      {
+        jobs: [
+          {
+            job_id: `${command}-poi`,
+            recipe: 'Orbital Burn',
+            status: 'queued',
+            target_poi_id: 'poi-gate',
+          },
+        ],
+      },
+      options,
+      context,
+    );
+    const listedOut = listed.stdout.join('\n');
+    expect(listed.success).toBe(true);
+    expect(queueHeader(listedOut)).toContain('Target POI');
+    expect(listedOut).toContain('poi-gate');
+  }
+});
+
+test('does not open Target POI when every job omits a non-blank target_poi_id', () => {
+  const rendered = renderStructuredResult(
+    'craft',
+    {
+      action: 'queue',
+      jobs: [
+        { job_id: 'omitted-job', recipe: 'Refine Steel', status: 'queued', target: 'poi:copied' },
+        { job_id: 'blank-job', recipe: 'Refine Steel', status: 'queued', target_poi_id: '' },
+        { job_id: 'space-job', recipe: 'Refine Steel', status: 'queued', target_poi_id: '   ' },
+        { job_id: 'number-job', recipe: 'Refine Steel', status: 'active', target_poi_id: 0 },
+      ],
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(queueHeader(stdout)).not.toContain('Target POI');
+  expect(stdout).not.toContain('poi:copied');
+  expect(stdout).toContain('omitted-job');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
 test('renders queued craft destinations when present', () => {
   const rendered = renderStructuredResult(
     'craft',

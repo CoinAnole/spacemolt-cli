@@ -456,6 +456,13 @@ export function emitStationIds(base: unknown, indent = ''): boolean {
   return true;
 }
 
+/** True prints yes. False or omitted prints nothing. A non-blank anchor_poi_id prints as sent. */
+export function emitStationAnchor(base: Record<string, unknown>, indent = ''): void {
+  if (base.adrift === true) emitLine(`${indent}Adrift: yes`);
+  const anchor = base.anchor_poi_id;
+  if (typeof anchor === 'string' && anchor.trim() !== '') emitLine(`${indent}Anchor POI: ${anchor}`);
+}
+
 export function emitStationDefences(base: unknown, indent = ''): boolean {
   if (!isRecord(base)) return false;
   const hasHull = base.hull !== undefined || base.max_hull !== undefined;

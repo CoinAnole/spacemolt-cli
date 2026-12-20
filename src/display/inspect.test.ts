@@ -6119,6 +6119,38 @@ test('renders base inspect results with station defences', () => {
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('inspect prints adrift yes and a sent anchor from the station, and omits false or blank drift', () => {
+  const adrift = structuredClone(inspectBaseFixture);
+  (adrift.base.base as Record<string, unknown>).adrift = true;
+  const adriftOut = renderStructuredResult('inspect', adrift, options, context).stdout.join('\n');
+  expect(adriftOut).toContain('Station: Earth Station');
+  expect(adriftOut).toContain('Adrift: yes');
+  expect(adriftOut).not.toContain('Anchor POI:');
+  expect(adriftOut).not.toContain('Adrift: no');
+
+  const anchored = structuredClone(inspectBaseFixture);
+  const anchoredBase = anchored.base.base as Record<string, unknown>;
+  anchoredBase.adrift = false;
+  anchoredBase.anchor_poi_id = ' poi-orbit ';
+  const anchoredOut = renderStructuredResult('inspect', anchored, options, context).stdout.join('\n');
+  expect(anchoredOut).not.toContain('Adrift:');
+  expect(anchoredOut).toContain('Anchor POI:  poi-orbit ');
+
+  const omitted = renderStructuredResult('inspect', structuredClone(inspectBaseFixture), options, context).stdout.join(
+    '\n',
+  );
+  expect(omitted).not.toContain('Adrift:');
+  expect(omitted).not.toContain('Anchor POI:');
+
+  const blank = structuredClone(inspectBaseFixture);
+  const blankBase = blank.base.base as Record<string, unknown>;
+  blankBase.adrift = false;
+  blankBase.anchor_poi_id = '   ';
+  const blankOut = renderStructuredResult('inspect', blank, options, context).stdout.join('\n');
+  expect(blankOut).not.toContain('Anchor POI:');
+  expect(blankOut).not.toContain('Adrift:');
+});
+
 test('omits a station description that is only spaces', () => {
   const rendered = renderStructuredResult(
     'inspect',

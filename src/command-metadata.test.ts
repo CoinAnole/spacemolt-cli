@@ -3854,6 +3854,7 @@ describe('command metadata', () => {
     expect(help).toContain('pause_reason');
     expect(help).toContain('fuel_empty is not enough fuel in the tank the job draws from');
     expect(help).toContain('not_active also covers a specialist line without its supplied station role');
+    expect(help).toContain('in_battle also pauses an Orbital Transfer Engine while its station is in a battle');
     expect(help).toContain('storage_full is the storage-cap wait');
     expect(help).toContain('nothing is lost, output stays unproduced, and the job resumes when there is room');
     expect(help).toContain('Items already over the cap stay.');
@@ -7602,6 +7603,7 @@ describe('command metadata', () => {
     expect(jobListHelp).toContain('pause_reason');
     expect(jobListHelp).toContain('fuel_empty is not enough fuel in the tank the job draws from');
     expect(jobListHelp).toContain('not_active also covers a specialist line without its supplied station role');
+    expect(jobListHelp).toContain('in_battle also pauses an Orbital Transfer Engine while its station is in a battle');
     expect(jobListHelp).toContain('storage_full is the storage-cap wait');
     expect(jobListHelp).toContain('nothing is lost, output stays unproduced, and the job resumes when there is room');
     expect(jobListHelp).toContain('Items already over the cap stay.');
@@ -7616,6 +7618,20 @@ describe('command metadata', () => {
     expect(facilityActions?.job_add?.config.usage).toContain('package_id');
     expect(facilityActions?.job_add?.config.usage).toContain('label');
     expect(facilityActions?.job_add?.config.usage).toContain('target=');
+    expect(facilityActions?.job_add?.config.usage).toContain(
+      'target=storage|cargo|faction|faction:<bucket>|poi:<POI ID>',
+    );
+    expect(facilityActions?.job_add?.config.required ?? []).not.toContain('target');
+    expect(facilityActions?.job_add?.config.schema?.target?.description).toContain(
+      'Package job_add output destination',
+    );
+    expect(facilityActions?.job_add?.config.schema?.target?.description).toContain(
+      'For a job at an Orbital Transfer Engine, target=poi:<POI ID> is the POI in this system each run moves the station toward.',
+    );
+    expect(facilityActions?.job_add?.config.schema?.target?.description).toContain(
+      'poi:<POI ID> is not required for other jobs',
+    );
+    expect(facilityActions?.job_add?.config.schema?.target?.description).not.toContain('orbital_transfer_burn');
     expect(facilityActions?.job_add?.config.description).toContain('pack_package');
     expect(facilityActions?.job_add?.config.schema?.deliver_to?.description).toContain('faction:<bucket');
     expect(facilityActions?.job_add?.config.schema?.source?.description).toContain('deliver_to');
@@ -7633,6 +7649,10 @@ describe('command metadata', () => {
     expect(jobAddHelp).toContain('package_id');
     expect(jobAddHelp).toContain('items');
     expect(jobAddHelp).toContain('target');
+    expect(jobAddHelp).toContain('poi:<POI ID>');
+    expect(jobAddHelp).toContain('Orbital Transfer Engine');
+    expect(jobAddHelp).not.toContain('orbital_transfer_burn');
+    expect(jobAddHelp).not.toContain('military fuel');
     expect(facilityActions?.job_add?.config.description).toContain("someone else's fuel facility");
     expect(facilityActions?.job_add?.config.description).toContain('public rental or ally access');
     expect(facilityActions?.job_add?.config.description).toContain('no_fuel_bunker');

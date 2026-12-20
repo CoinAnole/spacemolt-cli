@@ -3321,6 +3321,44 @@ test('get_base empty facilities array prints Facilities: 0', () => {
   expect(stdout).toContain('Facilities: 0');
 });
 
+test('get_base prints adrift yes and a sent anchor, and omits false or blank drift', () => {
+  const adrift = structuredClone(baseFixture);
+  (adrift.base as Record<string, unknown>).adrift = true;
+  const adriftOut = renderStructuredResult('get_base', adrift, options, context).stdout.join('\n');
+  expect(adriftOut).toContain('Adrift: yes');
+  expect(adriftOut).not.toContain('Anchor POI:');
+  expect(adriftOut).not.toContain('Adrift: no');
+  expect(adriftOut).not.toContain('location bonus');
+
+  const anchored = structuredClone(baseFixture);
+  const anchoredBase = anchored.base as Record<string, unknown>;
+  anchoredBase.adrift = false;
+  anchoredBase.anchor_poi_id = ' poi-belt ';
+  const anchoredOut = renderStructuredResult('get_base', anchored, options, context).stdout.join('\n');
+  expect(anchoredOut).not.toContain('Adrift:');
+  expect(anchoredOut).toContain('Anchor POI:  poi-belt ');
+
+  const omitted = renderStructuredResult('get_base', structuredClone(baseFixture), options, context).stdout.join('\n');
+  expect(omitted).not.toContain('Adrift:');
+  expect(omitted).not.toContain('Anchor POI:');
+
+  const blank = structuredClone(baseFixture);
+  const blankBase = blank.base as Record<string, unknown>;
+  blankBase.anchor_poi_id = '   ';
+  blankBase.adrift = false;
+  const blankOut = renderStructuredResult('get_base', blank, options, context).stdout.join('\n');
+  expect(blankOut).not.toContain('Adrift:');
+  expect(blankOut).not.toContain('Anchor POI:');
+
+  const numeric = structuredClone(baseFixture);
+  const numericBase = numeric.base as Record<string, unknown>;
+  numericBase.anchor_poi_id = 0;
+  numericBase.adrift = 1;
+  const numericOut = renderStructuredResult('get_base', numeric, options, context).stdout.join('\n');
+  expect(numericOut).not.toContain('Adrift:');
+  expect(numericOut).not.toContain('Anchor POI:');
+});
+
 test('get_base prints the condition string and satisfaction 0 when condition_text is absent', () => {
   const fixture = structuredClone(baseFixture) as Record<string, unknown> & {
     condition: Record<string, unknown>;

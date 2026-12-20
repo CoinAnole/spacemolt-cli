@@ -939,7 +939,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   facility_job_add: {
     usage:
-      '<facility_id> <recipe_id> <quantity> [direction=forward|reverse] [deliver_to=storage|faction|faction:<bucket>] [source=storage|faction|faction:<bucket>|cargo] [items=JSON] [label=...] [package_id=...] [target=storage|cargo|faction|faction:<bucket>]',
+      '<facility_id> <recipe_id> <quantity> [direction=forward|reverse] [deliver_to=storage|faction|faction:<bucket>] [source=storage|faction|faction:<bucket>|cargo] [items=JSON] [label=...] [package_id=...] [target=storage|cargo|faction|faction:<bucket>|poi:<POI ID>]',
     description:
       'Queue production work on a facility you own (or a rental/logistics bay you can use). Ordinary jobs use source and deliver_to to pull inputs from one store and deposit outputs to another; faction:<bucket> targets a Storage Extension bucket. Package recipes pack_package and unpack_package also accept items/label or package_id with source/target (cargo allowed; target defaults to source). Empire stations offer a station-owned T1 Package Logistics Bay for 1 credit per package operation. ' +
       RENTED_FUEL_BUNKER_RULE +
@@ -991,7 +991,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       target: {
         type: 'string',
         description:
-          'Package job_add output destination (storage, cargo, faction, or faction:<bucket>); defaults to source.',
+          'Package job_add output destination (storage, cargo, faction, or faction:<bucket>); defaults to source. For a job at an Orbital Transfer Engine, target=poi:<POI ID> is the POI in this system each run moves the station toward. poi:<POI ID> is not required for other jobs.',
       },
     },
   },

@@ -1406,6 +1406,7 @@ export const genericFormatters = [
           rental_display: craftRentalDisplay(job),
           escrow_display: formatCreditsAmount(craftEscrowCredits(job)),
           pause_reason: sentNonBlankString(isRecord(job) ? job.pause_reason : undefined),
+          target_poi_id: sentNonBlankString(isRecord(job) ? job.target_poi_id : undefined),
         }));
         const columns: Array<[string, string[]]> = [
           ['Job', ['job_id']],
@@ -1433,6 +1434,8 @@ export const genericFormatters = [
         const afterRentalContext = rows.some((row) => row.rental_display !== undefined) ? 'Rented' : afterVenueContext;
         insertOptionalColumn(columns, rows, 'Escrow', ['escrow_display'], afterRentalContext);
         insertOptionalColumn(columns, rows, 'Pause', ['pause_reason'], 'Status');
+        const afterPause = columns.some(([columnLabel]) => columnLabel === 'Pause') ? 'Pause' : 'Status';
+        insertOptionalColumn(columns, rows, 'Target POI', ['target_poi_id'], afterPause);
         printCompactTable(craftTitleWithStation(command, r), rows, columns, { maxCellWidth: 64 });
         if (presentCount(r.total_jobs)) {
           const shown = jobs.length;

@@ -16,6 +16,7 @@ import {
   emitLine,
   emitPirateRecovery,
   emitSovereignMint,
+  emitStationAnchor,
   emitStationConstruction,
   emitStationContrabandPolicy,
   emitStationDefences,
@@ -324,6 +325,7 @@ function emitBase(basePayload: Record<string, unknown>): void {
 
   emitLine(`\n${c.bright}Station: ${base.name || base.id}${c.reset}`);
   emitStationIds(base, '');
+  emitStationAnchor(base);
   emitLine(`Empire: ${base.empire || 'None'}`);
   if (base.faction_id) emitLine(`Faction: ${base.faction_id}`);
   emitStationContrabandPolicy(base);
