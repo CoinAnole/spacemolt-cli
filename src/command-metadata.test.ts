@@ -6999,11 +6999,24 @@ describe('command metadata', () => {
     expect(description).toContain('beacon_in_battle');
     expect(description).toContain('wreck_busy');
     expect(description).toContain('Retry next tick');
-    expect(description).toContain('does not check the battle, does not retry, and does not refuse the call');
+    expect(description).toContain('Disbanding still works when the faction owns a station');
+    expect(description).toContain('facilities at other stations, with no refund');
+    expect(description).toContain('Recover anything to keep before disbanding');
+    expect(description).toContain("The leader's action log lists each facility");
+    expect(description).toContain(
+      'does not check the battle, does not retry, does not move the facilities, and does not refuse the call',
+    );
+    expect(description).not.toContain('event_type');
     expect(description).not.toContain('`');
     const help = captureHelp('faction leave');
+    expect(help).toContain('Disbanding still works when the faction owns a station');
+    expect(help).toContain('facilities at other stations, with no refund');
+    expect(help).toContain('Recover anything to keep before disbanding');
+    expect(help).toContain("The leader's action log lists each facility");
+    expect(help).toContain('does not move the facilities');
     expect(help).toContain('beacon_in_battle');
     expect(help).toContain('wreck_busy');
+    expect(help).not.toContain('event_type');
     expect(help).not.toContain('`');
   });
 

@@ -134,7 +134,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     RECRUITMENT_SUSPENDED_CLIENT_HELP,
   faction_kick: 'Kick a player from your faction',
   faction_leave:
-    "Leave your faction. When you are the last member and leader, leaving disbands the faction. If a claim beacon at any of your faction's bases is in battle, disbanding returns beacon_in_battle. Wait for the battle to end. During a wreck update at the base, the command returns wreck_busy. Retry next tick. The client does not check the battle, does not retry, and does not refuse the call. The server message prints as sent.",
+    "Leave your faction. When you are the last member and leader, leaving disbands the faction. Disbanding still works when the faction owns a station. Stations take back its facilities at other stations, with no refund. Recover anything to keep before disbanding. The leader's action log lists each facility. If a claim beacon at any of your faction's bases is in battle, disbanding returns beacon_in_battle. Wait for the battle to end. During a wreck update at the base, the command returns wreck_busy. Retry next tick. The client does not check the battle, does not retry, does not move the facilities, and does not refuse the call. The server message prints as sent.",
   faction_list: 'List all factions',
   faction_list_missions: 'List your faction posted contracts at this station, including bounty targets.',
   faction_pay_fine:
