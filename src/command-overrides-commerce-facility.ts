@@ -4,7 +4,11 @@ import {
   LOST_DOCKING_HOME_RESET_HELP,
   READ_REPEAT_LIMITED_HELP,
 } from './command-descriptions.ts';
-import { RENTED_FUEL_BUNKER_FULL_HELP, RENTED_FUEL_BUNKER_RULE } from './command-overrides-core';
+import {
+  GATE_END_WRECK_UNTIL_REPAIR_HELP,
+  RENTED_FUEL_BUNKER_FULL_HELP,
+  RENTED_FUEL_BUNKER_RULE,
+} from './command-overrides-core';
 import type { CommandOverride } from './commands';
 
 const STORAGE_TRANSFER_SOURCE_DESCRIPTION =
@@ -796,6 +800,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '<name> <far_system>',
     description:
       'Found one end of a jump gate at the current point of interest in lawless space. The site is a members-only faction base. Gate ends do not count toward the eight-outpost cap. It requires the gate method, membership with ManageBases, and an undocked ship at a point of interest that can host a station and has no base. Both ends must be lawless, far_system must be charted, no lane may already join the two systems, and they must be at most 1235 GU apart. The founding fee is 2,500,000 credits per end, taken from the faction treasury first, then the wallet. The faction may have one unfinished pair. Removal is dismantle_outpost at either end: both ends come down, and each fully built end returns its lane_anchor. ' +
+      GATE_END_WRECK_UNTIL_REPAIR_HELP +
+      ' ' +
       CONSTRUCTION_RESTRICTED_FOUNDING_HELP +
       ' ' +
       GATE_END_NO_REFUEL_HELP,
@@ -811,7 +817,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     // help.ts returns config.usage whenever defined; '' suppresses generated usage
     // and prints a blank usage line. Empty schema + positionals: [] matches facility_owned.
     description:
-      "Dismantle the faction outpost you are docked at, packing it into an Outpost Kit in your ship's cargo. Requires ManageBases. Empty faction storage (items, fuel) and remove garaged ships first; leave free cargo room for the kit. The server refuses while the outpost has a ranch, or while any of its facilities is still dismantling. Dismantle the ranch with faction dismantle, wait until its packages finish, then run dismantle_outpost. Those packages are put in faction storage, which this command still requires to be empty. Founding fee is not refunded. You are undocked afterward. The ship stays at the point of interest the base was deployed beside. The same is true when an outpost or station is torn down. The client does not write the location and does not send a follow-up travel. The server message prints as sent. A station founded with found_station also comes down while you are docked there. Its Station Core returns to cargo, and the founding fee is not refunded. Visitors' stored items and the goods in their sell orders do not block that removal: they move to those visitors' storage at the nearest empire station, and buy-order credits return to their wallets. A personnel reserve does not block removal; its crew and marines are lost. station_not_empty names whatever else is left. Dismantling frees the station slot. The client does not check ManageBases, does not move visitor goods, and does not write the undock location. Built-in outpost fuel bunkers cannot be dismantled alone — use this command for the whole outpost. At a jump gate end, both ends come down and the lane closes: no Outpost Kit comes back, each fully built end returns its lane_anchor, founding fees and construction materials are not refunded, and both ends' faction storage must be empty.",
+      "Dismantle the faction outpost you are docked at, packing it into an Outpost Kit in your ship's cargo. Requires ManageBases. Empty faction storage (items, fuel) and remove garaged ships first; leave free cargo room for the kit. The server refuses while the outpost has a ranch, or while any of its facilities is still dismantling. Dismantle the ranch with faction dismantle, wait until its packages finish, then run dismantle_outpost. Those packages are put in faction storage, which this command still requires to be empty. Founding fee is not refunded. You are undocked afterward. The ship stays at the point of interest the base was deployed beside. The same is true when an outpost or station is torn down. The client does not write the location and does not send a follow-up travel. The server message prints as sent. A station founded with found_station also comes down while you are docked there. Its Station Core returns to cargo, and the founding fee is not refunded. Visitors' stored items and the goods in their sell orders do not block that removal: they move to those visitors' storage at the nearest empire station, and buy-order credits return to their wallets. When an outpost or gate end is dismantled, destroyed, or removed, players' stored goods and open orders move to the nearest empire station. The client does not move the goods. A personnel reserve does not block removal; its crew and marines are lost. station_not_empty names whatever else is left. Dismantling frees the station slot. The client does not check ManageBases, does not move visitor goods, and does not write the undock location. Built-in outpost fuel bunkers cannot be dismantled alone — use this command for the whole outpost. At a jump gate end, both ends come down and the lane closes: no Outpost Kit comes back, each fully built end returns its lane_anchor, founding fees and construction materials are not refunded, and both ends' faction storage must be empty.",
     example: 'spacemolt dismantle_outpost',
     discoverWith: ['build_outpost', 'storage_view', 'storage_withdraw'],
     seeAlso: ['build_outpost', 'facility_dismantle', 'faction_dismantle', 'storage_view'],

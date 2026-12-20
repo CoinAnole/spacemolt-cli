@@ -22,6 +22,8 @@ import { BATTLE_SHIPYARD_COMMAND_OVERRIDES } from './command-overrides-battle-sh
 import { COMMERCE_FACILITY_COMMAND_OVERRIDES } from './command-overrides-commerce-facility';
 import {
   CORE_COMMAND_OVERRIDES,
+  GATE_END_WRECK_UNTIL_REPAIR_HELP,
+  OUTPOST_GATE_ATTACK_HELP,
   PIRATE_SALVAGER_WRECK_APPROACH_HELP,
   PIRATE_SUPPORT_SHIP_HELP,
   TIERED_MODULE_RECIPE_HELP,
@@ -2082,6 +2084,18 @@ describe('command metadata', () => {
       expect(text.indexOf('until the crew has a new ship')).toBeLessThan(text.indexOf(PIRATE_SUPPORT_SHIP_HELP));
       expect(text).toContain(PIRATE_SALVAGER_WRECK_APPROACH_HELP);
       expect(text.indexOf(PIRATE_SUPPORT_SHIP_HELP)).toBeLessThan(text.indexOf(PIRATE_SALVAGER_WRECK_APPROACH_HELP));
+      expect(text).toContain(OUTPOST_GATE_ATTACK_HELP);
+      expect(text.indexOf(PIRATE_SALVAGER_WRECK_APPROACH_HELP)).toBeLessThan(text.indexOf(OUTPOST_GATE_ATTACK_HELP));
+      expect(text).toContain('A player who brings down an outpost destroys it into a lootable wreck.');
+      expect(text).toContain('One attack finishes an outpost that is already wrecked.');
+      expect(text).toContain('Other wrecked stations return target_wrecked.');
+      expect(text).toContain(GATE_END_WRECK_UNTIL_REPAIR_HELP);
+      expect(text).toContain("move to the owning faction's home garage");
+      expect(text).toContain('That does not apply to a wrecked gate.');
+      expect(text).toContain('does not invent a garage id or a fuel amount');
+      expect(text).toContain('does not invent hull points, a defense list, or a wreck id the response does not send');
+      expect(text).not.toMatch(/outpost or gate end/);
+      expect(text).not.toMatch(/gate end destroys/);
       expect(text).toContain('about an hour');
       expect(text).not.toMatch(/about an hour[^.]*ticks/);
       expect(text).not.toContain('grantor_id');
@@ -5926,6 +5940,12 @@ describe('command metadata', () => {
     expect(config?.description).toContain('do not block that removal');
     expect(config?.description).toContain('nearest empire station');
     expect(config?.description).toContain('buy-order credits return to their wallets');
+    expect(config?.description).toContain(
+      "When an outpost or gate end is dismantled, destroyed, or removed, players' stored goods and open orders move to the nearest empire station.",
+    );
+    expect(config?.description).toContain('The client does not move the goods.');
+    expect(config?.description).not.toContain('bunker fuel is lost');
+    expect(config?.description).not.toContain('home garage');
     expect(config?.description).toContain('personnel reserve does not block removal');
     expect(config?.description).toContain('crew and marines are lost');
     expect(config?.description).toContain('station_not_empty names whatever else is left');
@@ -5944,6 +5964,11 @@ describe('command metadata', () => {
     expect(help).toContain('does not check ManageBases');
     expect(help).toContain('does not move visitor goods');
     expect(help).toContain('does not write the undock location');
+    expect(help).toContain(
+      "When an outpost or gate end is dismantled, destroyed, or removed, players' stored goods and open orders move to the nearest empire station.",
+    );
+    expect(help).toContain('The client does not move the goods.');
+    expect(help).not.toContain('home garage');
     expect(help).not.toContain('invalid_location');
     const gatePath = (config?.description ?? '').split('At a jump gate end')[1] ?? '';
     expect(gatePath).toContain('both ends come down and the lane closes');
@@ -6066,6 +6091,13 @@ describe('command metadata', () => {
     expect(found?.description).toContain('does not check the claim and does not refuse the call');
     expect(found?.description).toContain('A jump gate end has no fuel bunker and does not refuel');
     expect(found?.description).toContain('does not special-case a gate and does not invent a fuel capacity');
+    expect(found?.description).toContain(GATE_END_WRECK_UNTIL_REPAIR_HELP);
+    expect(found?.description?.indexOf('dismantle_outpost at either end')).toBeLessThan(
+      found?.description?.indexOf(GATE_END_WRECK_UNTIL_REPAIR_HELP) ?? -1,
+    );
+    expect(found?.description).not.toContain('bunker fuel is lost');
+    expect(found?.description).not.toContain('home garage');
+    expect(found?.description).not.toMatch(/outpost or gate end/);
     expect(found?.description).not.toContain('existing gate');
     expect(found?.description).not.toContain('members-only faction outpost');
     expect(found?.description).not.toContain('cannot be dismantled');
@@ -6084,6 +6116,9 @@ describe('command metadata', () => {
     expect(foundHelp).toContain('does not check the claim and does not refuse the call');
     expect(foundHelp).toContain('A jump gate end has no fuel bunker and does not refuel');
     expect(foundHelp).toContain('does not special-case a gate and does not invent a fuel capacity');
+    expect(foundHelp).toContain(GATE_END_WRECK_UNTIL_REPAIR_HELP);
+    expect(foundHelp).not.toContain('bunker fuel is lost');
+    expect(foundHelp).not.toContain('home garage');
     expect(foundHelp).not.toContain('existing gate');
     expect(foundHelp).toContain('facility set_gate_access');
     expect(foundHelp).toContain('facility set_toll');
