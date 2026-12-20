@@ -637,6 +637,7 @@ describe('shell completion generation', () => {
     );
 
     expect(values).toContain('set_gate_access');
+    expect(values).toContain('set_gate_power');
     expect(values).toContain('set_toll');
     expect(values).toContain('set_access');
   });

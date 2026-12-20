@@ -668,6 +668,11 @@ function gateYesNo(value: unknown): 'yes' | 'no' | undefined {
   return undefined;
 }
 
+function gatePowerSetting(value: unknown): 'on' | 'off' | 'auto' | undefined {
+  if (value === 'on' || value === 'off' || value === 'auto') return value;
+  return undefined;
+}
+
 function gateMaterialLines(value: unknown): string[] | undefined {
   if (!isRecord(value)) return undefined;
   const lines: string[] = [];
@@ -680,7 +685,7 @@ function gateMaterialLines(value: unknown): string[] | undefined {
   return lines.length ? lines : undefined;
 }
 
-/** Station info. An omitted or empty gate prints nothing. Upkeep short prints only when built is true. faction_only prints yes or no only when it is a boolean, including false. Omission is not no. allies_only is not printed. */
+/** Station info. An omitted or empty gate prints nothing. Upkeep short prints only when built is true. faction_only prints yes or no only when it is a boolean, including false. Omission is not no. allies_only is not printed. power prints on, off, or auto only and is not inferred from online. */
 export function emitStationJumpGate(gate: unknown): boolean {
   if (!isRecord(gate)) return false;
   const lines: string[] = [];
@@ -691,6 +696,8 @@ export function emitStationJumpGate(gate: unknown): boolean {
 
   const online = gateYesNo(gate.online);
   if (online) lines.push(`  Online: ${online}`);
+  const power = gatePowerSetting(gate.power);
+  if (power) lines.push(`  Power: ${power}`);
   const factionOnly = gateYesNo(gate.faction_only);
   if (factionOnly) lines.push(`  Faction only: ${factionOnly}`);
   const toll = formatGateInteger(gate.toll);
@@ -740,7 +747,7 @@ export function emitStationJumpGate(gate: unknown): boolean {
   return true;
 }
 
-/** get_base only. Name or id, online, and toll. Construction stays on station info. */
+/** get_base only. Name or id, online, power, and toll. Construction stays on station info. power prints on, off, or auto only and is not inferred from online. */
 export function emitGetBaseJumpGate(base: unknown): boolean {
   if (!isRecord(base) || !isRecord(base.gate)) return false;
   const gate = base.gate;
@@ -749,6 +756,8 @@ export function emitGetBaseJumpGate(base: unknown): boolean {
   if (far) parts.push(far);
   const online = gateYesNo(gate.online);
   if (online) parts.push(`online ${online}`);
+  const power = gatePowerSetting(gate.power);
+  if (power) parts.push(`power ${power}`);
   const toll = formatGateInteger(gate.toll);
   if (toll !== undefined) parts.push(`toll ${toll}`);
   if (parts.length === 0) return false;

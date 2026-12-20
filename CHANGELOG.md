@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `facility set_gate_power <on|off|auto>` switches the docked jump gate. on opens it on the next facility cycle both ends can pay upkeep. off closes it at once and stops its upkeep. auto is on, but the lane closes while either end is in a battle. It applies to both ends and needs manage_bases while docked at a gate end. The client does not check permission or docking and does not refuse the call. The server message prints as sent. `station info` prints Power when gate power is on, off, or auto. `get_base` prints that value on the jump-gate line. Any other type prints nothing. An omitted key prints nothing and is not inferred from online.
+
 - `faction leave` help says disbanding still works when the faction owns a station. Stations take back its facilities at other stations, with no refund. Recover anything to keep before disbanding. The leader's action log lists each facility. The client does not move the facilities. `beacon_in_battle` and `wreck_busy` stay. The server message prints as sent.
 - `attack` says a destroyed beacon wreck sends `ship_class` `claim_beacon` and can be towed, scrapped, or sold. The client does not detect the class and does not refuse the call. `wreck scrap` and `wreck sell` receipts print as sent.
 - `faction create` help says a website account can found one faction every 7 days, across all its characters. Disbanding a faction does not reset that. A sooner call returns `faction_creation_cooldown` with the time the account can found the next one. The client does not add a cooldown and does not refuse the call. The server message prints as sent.

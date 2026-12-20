@@ -3811,6 +3811,116 @@ test('get_base prints one jump gate line and does not treat every outpost as a g
   expect(unnamed).not.toContain('Jump gate');
 });
 
+test('station info and get_base print jump gate power only for on, off, or auto', () => {
+  for (const power of ['on', 'off', 'auto'] as const) {
+    const station = renderStructuredResult(
+      'station_info',
+      { ...stationInfoContrabandFixture, gate: { ...buildingJumpGate, online: true, power } },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(station).toContain('Online: yes');
+    expect(station).toContain(`  Power: ${power}`);
+    expect(station.indexOf('  Power:')).toBeGreaterThan(station.indexOf('Online:'));
+
+    const base = renderStructuredResult(
+      'get_base',
+      {
+        ...baseFixture,
+        base: {
+          ...baseFixture.base,
+          gate: { far_system_name: 'Far Haven', online: false, power, toll: 0 },
+        },
+      },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(base).toContain(`Jump gate: Far Haven, online no, power ${power}, toll 0`);
+  }
+
+  const closedWhileOnline = renderStructuredResult(
+    'get_base',
+    {
+      ...baseFixture,
+      base: {
+        ...baseFixture.base,
+        gate: { far_system_name: 'Far Haven', online: true, power: 'off' },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(closedWhileOnline).toContain('Jump gate: Far Haven, online yes, power off');
+  expect(closedWhileOnline).not.toContain('online no');
+
+  const powerOnly = renderStructuredResult(
+    'station_info',
+    { ...stationInfoContrabandFixture, gate: { power: 'auto' } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(powerOnly).toContain('Jump gate:');
+  expect(powerOnly).toContain('  Power: auto');
+  expect(powerOnly).not.toContain('Online:');
+
+  const basePowerOnly = renderStructuredResult(
+    'get_base',
+    { ...baseFixture, base: { ...baseFixture.base, gate: { power: 'on' } } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(basePowerOnly).toContain('Jump gate: power on');
+
+  for (const power of ['ON', 'on ', 'enabled', true, false, 0, 1, null, ''] as const) {
+    const station = renderStructuredResult(
+      'station_info',
+      { ...stationInfoContrabandFixture, gate: { ...buildingJumpGate, online: false, power } },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(station).toContain('Online: no');
+    expect(station).not.toContain('Power:');
+
+    const base = renderStructuredResult(
+      'get_base',
+      {
+        ...baseFixture,
+        base: {
+          ...baseFixture.base,
+          gate: { far_system_name: 'Far Haven', online: true, power, toll: 0 },
+        },
+      },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(base).toContain('Jump gate: Far Haven, online yes, toll 0');
+    const jumpLine = base.split('\n').find((line) => line.startsWith('Jump gate:')) ?? '';
+    expect(jumpLine).not.toContain('power');
+  }
+
+  const omitted = renderStructuredResult(
+    'station_info',
+    { ...stationInfoContrabandFixture, gate: { ...buildingJumpGate, online: true } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).toContain('Online: yes');
+  expect(omitted).not.toContain('Power:');
+
+  const omittedBase = renderStructuredResult(
+    'get_base',
+    {
+      ...baseFixture,
+      base: { ...baseFixture.base, gate: { far_system_name: 'Far Haven', online: false, toll: 0 } },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omittedBase).toContain('Jump gate: Far Haven, online no, toll 0');
+  const omittedLine = omittedBase.split('\n').find((line) => line.startsWith('Jump gate:')) ?? '';
+  expect(omittedLine).not.toContain('power');
+});
+
 test('station info prints the upkeep bucket after service access and before the jump gate', () => {
   const both = renderStructuredResult(
     'station_info',

@@ -1231,6 +1231,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     facility job_reorder <facility> <job> <pos>  Reorder queued production
     facility set_access <facility> <public|private>  Open or close rental access
     facility set_gate_access <public|faction>  Set who may cross the docked jump gate
+    facility set_gate_power <on|off|auto>  Set jump gate power on the docked gate
     facility set_toll <price>  Set the outside-pilot toll on the docked jump gate
     facility set_rent <level> [price]  Set daily tenant-facility rent at the docked station
     facility set_output_price <facility> <price>  Set renter output pricing (0=free)

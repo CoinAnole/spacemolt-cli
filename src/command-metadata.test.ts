@@ -6130,6 +6130,7 @@ describe('command metadata', () => {
     expect(foundHelp).not.toContain('home garage');
     expect(foundHelp).not.toContain('existing gate');
     expect(foundHelp).toContain('facility set_gate_access');
+    expect(foundHelp).toContain('facility set_gate_power');
     expect(foundHelp).toContain('facility set_toll');
     expect(foundHelp).not.toContain('cannot be dismantled');
     expect(foundHelp).not.toContain('five-station');
@@ -6187,6 +6188,10 @@ describe('command metadata', () => {
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.facility_set_toll).toBeUndefined();
 
     expect(COMMANDS.station_info?.description).toContain('Jump gate block');
+    expect(COMMANDS.station_info?.description).toContain('Power prints when gate.power is on, off, or auto');
+    expect(COMMANDS.station_info?.description).toContain(
+      'An omitted power prints nothing and is not inferred from online',
+    );
     expect(COMMANDS.station_info?.description).toContain('faction only');
     expect(COMMANDS.station_info?.description).not.toContain('allies only');
     expect(COMMANDS.station_info?.description).toContain('Allies only is not printed');
@@ -6200,6 +6205,8 @@ describe('command metadata', () => {
     expect(COMMANDS.get_base?.description).not.toContain('Upkeep short');
     expect(COMMANDS.get_base?.description).not.toContain('Upkeep bucket');
     expect(COMMANDS.get_base?.description).toContain('one Jump gate line');
+    expect(COMMANDS.get_base?.description).toContain('power as on, off, or auto');
+    expect(COMMANDS.get_base?.description).toContain('An omitted power prints nothing and is not inferred from online');
     expect(COMMANDS.get_base?.description).toContain('An outpost without gate is not a gate');
     expect(COMMANDS.get_base?.description).not.toContain('allies only');
     expect(COMMANDS.found_gate_site?.description).not.toContain('allies only');
@@ -6255,6 +6262,54 @@ describe('command metadata', () => {
     expect(COMMANDS.get_base?.description).toContain('does not multiply draw by the rate');
     expect(COMMANDS.get_poi?.description).toContain('same Life support rent, Power rent, and Level rent lines');
     expect(COMMANDS.inspect?.description).toContain('same Life support rent, Power rent, and Level rent lines');
+  });
+
+  test('facility set_gate_power help replaces the shared station summary', () => {
+    const sharedSummary =
+      "Administer one of your faction's stations or outposts: rename, access control, and build policy";
+    const generated = GENERATED_API_ROUTES['POST /api/v2/spacemolt_facility/set_gate_power'];
+    const config = COMMANDS.facility_set_gate_power;
+    const action = BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.set_gate_power;
+    expect(generated?.summary).toBe(sharedSummary);
+    expect(generated?.required).toEqual(['power']);
+    expect(generated?.schema?.power?.enum).toEqual(['on', 'off', 'auto']);
+    expect(action?.command).toBe('facility_set_gate_power');
+    expect(action?.displayName).toBe('facility set_gate_power');
+    expect(action?.config.category).toBe('Station management');
+    expect(config?.route).toEqual({ tool: 'spacemolt_facility', action: 'set_gate_power', method: 'POST' });
+    expect(config?.usage).toBe('<on|off|auto>');
+    expect(config?.required).toEqual(['power']);
+    expect(config?.args).toEqual(['power']);
+    expect(config?.schema?.power?.enum).toEqual(['on', 'off', 'auto']);
+    expect(config?.schema?.station_id).toBeUndefined();
+    expect(config?.description).not.toContain(sharedSummary);
+    expect(config?.description).toContain('power is required and is on, off, or auto');
+    expect(config?.description).toContain('on opens the gate on the next facility cycle both ends can pay upkeep');
+    expect(config?.description).toContain('off closes it at once and stops its upkeep');
+    expect(config?.description).toContain('auto is on, but the lane closes while either end is in a battle');
+    expect(config?.description).toContain('It applies to both ends');
+    expect(config?.description).toContain('manage_bases');
+    expect(config?.description).toContain('docking at a gate end');
+    expect(config?.description).toContain('does not check permission or docking');
+    expect(config?.description).toContain('does not refuse the call');
+    expect(config?.description).toContain('The server message prints as sent');
+    expect(config?.description).toContain('no station id argument');
+    expect(config?.description).not.toContain('`');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.facility_set_gate_power).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.allCommands.facility_set_gate_power).toBeUndefined();
+    const help = captureHelp('facility set_gate_power');
+    expect(help).toContain('<on|off|auto>');
+    expect(help).toContain('power (on|off|auto)');
+    expect(help).toContain('does not check permission or docking');
+    expect(help).toContain('The server message prints as sent');
+    expect(help).not.toContain(sharedSummary);
+    expect(help).not.toContain('station_id');
+    expect(help).not.toContain('`');
+    const full = captureFullHelp();
+    expect(full).toContain('facility set_gate_power <on|off|auto>');
+    const generatedIndex = full.indexOf('Generated API Commands');
+    const generatedSection = generatedIndex === -1 ? '' : full.slice(generatedIndex);
+    expect(generatedSection).not.toContain('facility set_gate_power');
   });
 
   test('station set_upkeep_bucket claims the facility route and stays a named field', () => {

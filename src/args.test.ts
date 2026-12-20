@@ -1456,6 +1456,9 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       far_system: 'vega',
     });
     expect(parseInternalOk(['facility_set_gate_access', 'faction']).payload).toEqual({ access: 'faction' });
+    expect(parseInternalOk(['facility_set_gate_power', 'auto']).payload).toEqual({ power: 'auto' });
+    expect(validateInternalRequiredArgs('facility_set_gate_power', {})).toBe('power');
+    expect(validateInternalRequiredArgs('facility_set_gate_power', { power: 'off' })).toBeNull();
     expect(
       convertInternalPayloadTypes(parseInternalOk(['facility_set_toll', '0']).payload, 'facility_set_toll'),
     ).toEqual({ price: 0 });
@@ -1486,6 +1489,14 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     ).toEqual([]);
     expect(
       validatePayloadAgainstSchema('facility_set_gate_access', { access: 'allies' }, internalCommandRegistry).map(
+        (error) => error.code,
+      ),
+    ).toEqual(['invalid_enum']);
+    expect(validatePayloadAgainstSchema('facility_set_gate_power', { power: 'on' }, internalCommandRegistry)).toEqual(
+      [],
+    );
+    expect(
+      validatePayloadAgainstSchema('facility_set_gate_power', { power: 'closed' }, internalCommandRegistry).map(
         (error) => error.code,
       ),
     ).toEqual(['invalid_enum']);
