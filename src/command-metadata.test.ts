@@ -4313,7 +4313,7 @@ describe('command metadata', () => {
 
   test('self_destruct usage and set_home_base help name a refused home base', () => {
     const selfDestructUsage = `(destroy ship, create wreck, respawn at your home base (or empire home). ${REFUSED_HOME_BASE_RESPAWN_HELP})`;
-    const setHomeDescription = `Sets your current docked base as your home base. You respawn there if destroyed. ${LOST_DOCKING_HOME_RESET_HELP}`;
+    const setHomeDescription = `Sets your current docked base as your home base. You respawn there if destroyed. ${LOST_DOCKING_HOME_RESET_HELP} An outpost cannot be the home, and a home already set there moves to the empire capital. The client does not check the base type, does not pick the capital, and does not refuse the call. Gameserver 0.812.0.`;
 
     expect(CORE_COMMAND_OVERRIDES.self_destruct?.usage).toBe(selfDestructUsage);
     expect(COMMANDS.self_destruct?.usage).toBe(selfDestructUsage);
@@ -4347,6 +4347,13 @@ describe('command metadata', () => {
     expect(homeHelp).toContain('Unpaid fines and temporary outages never change the saved home');
     expect(homeHelp).toContain('Neither command chooses the new home');
     expect(homeHelp).toContain('The client does not refuse the call');
+    expect(homeHelp).toContain(
+      'An outpost cannot be the home, and a home already set there moves to the empire capital',
+    );
+    expect(homeHelp).toContain('does not check the base type');
+    expect(homeHelp).toContain('does not pick the capital');
+    expect(homeHelp).not.toContain('confederacy');
+    expect(selfHelp).not.toContain('An outpost cannot be the home');
     expect(homeHelp).not.toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
     expect(homeHelp).not.toContain('Emergency Warp Stabilizer');
     expect(homeHelp).not.toContain("your empire's home station");
@@ -4365,6 +4372,7 @@ describe('command metadata', () => {
     expect(help).toContain('Control whether any pilot may dock at your faction station.');
     expect(help).toContain('Public access and the allow list do not override deny_docking_unpaid_fines.');
     expect(help).toContain(LOST_DOCKING_HOME_RESET_HELP);
+    expect(help).not.toContain('An outpost cannot be the home');
     expect(help).not.toContain('Emergency Warp Stabilizer');
     expect(help).not.toContain("your empire's home station");
     expect(description).not.toContain('chooses the new home station');
@@ -5099,8 +5107,14 @@ describe('command metadata', () => {
       'A faction can build one role facility here and upgrade it through tiers 1 to 3 with faction_upgrade, using the facility_id from get_base.',
     );
     expect(config?.description).toContain(
+      'At an outpost, only ranches and upgrades of its vault and fuel bunker can be built (outpost_ranch_only).',
+    );
+    expect(config?.description).toContain('does not check the base type and does not refuse the call');
+    expect(config?.description).toContain(
       'The client does not check the one-facility limit, the tier, the role, or the dock, and does not refuse the call.',
     );
+    expect(help).toContain('outpost_ranch_only');
+    expect(help).toContain('only ranches and upgrades of its vault and fuel bunker');
     expect(help).toContain('one role facility');
     expect(help).toContain('tiers 1 to 3');
     expect(help).toContain('faction_upgrade');
@@ -6000,6 +6014,21 @@ describe('command metadata', () => {
       'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
     );
     expect(deployHelp).toContain('does not check the claim and does not refuse the call');
+    expect(deploy?.description).toContain('An outpost ships with faction storage and a faction fuel bunker');
+    expect(deploy?.description).toContain('outpost_ranch_only');
+    expect(deploy?.description).toContain('takes no freight, sells no insurance');
+    expect(deploy?.description).toContain('has no hangar for switch_ship');
+    expect(deploy?.description).toContain('cannot be a home base');
+    expect(deploy?.description).toContain('moves to the empire capital');
+    expect(deploy?.description).toContain(
+      'does not check the base type, does not pick the capital, and does not refuse the call',
+    );
+    expect(preview?.description).not.toContain('outpost_ranch_only');
+    expect(preview?.description).not.toContain('has no hangar for switch_ship');
+    expect(deployHelp).toContain('outpost_ranch_only');
+    expect(deployHelp).toContain('has no hangar for switch_ship');
+    expect(deployHelp).toContain('moves to the empire capital');
+    expect(deployHelp).not.toContain('`');
     expect(deployHelp).not.toContain('outpost_founding_fee=');
     expect(deployHelp).not.toContain('founding_fee=');
   });
@@ -6035,6 +6064,8 @@ describe('command metadata', () => {
       'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
     );
     expect(found?.description).toContain('does not check the claim and does not refuse the call');
+    expect(found?.description).toContain('A jump gate end has no fuel bunker and does not refuel');
+    expect(found?.description).toContain('does not special-case a gate and does not invent a fuel capacity');
     expect(found?.description).not.toContain('existing gate');
     expect(found?.description).not.toContain('members-only faction outpost');
     expect(found?.description).not.toContain('cannot be dismantled');
@@ -6051,6 +6082,8 @@ describe('command metadata', () => {
       'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
     );
     expect(foundHelp).toContain('does not check the claim and does not refuse the call');
+    expect(foundHelp).toContain('A jump gate end has no fuel bunker and does not refuel');
+    expect(foundHelp).toContain('does not special-case a gate and does not invent a fuel capacity');
     expect(foundHelp).not.toContain('existing gate');
     expect(foundHelp).toContain('facility set_gate_access');
     expect(foundHelp).toContain('facility set_toll');
@@ -8621,7 +8654,7 @@ describe('command metadata', () => {
 
   test('switch_ship, buy_listed_ship, and complete_mission help are curated descriptions', () => {
     const switchShip =
-      "Switch to a different ship stored at this station. Fitted CPU and power must fit your Engineering skill before boarding. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. At a station, cargo from your current ship moves to station storage, or stays aboard the parked ship when the station has no storage. A stored-ship swap does not require shipyard service. Drones racked in a ship's drone bay stay with that ship. switch_ship leaves them aboard (gameserver 0.803.1). Switching hulls releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. Undocked at a faction-mate's carrier POI, switch_ship of your ship in the bay swaps hulls in one action: your current ship goes into the bay and the bay ship undocks. Each ship keeps its cargo, modules, and crew. No shipyard is required for that swap. The swap is refused in battle, in transit, with an aggression timer, while towing, when your current ship has passengers, or when the bay has no room for your current ship. On a flight deck (Iron Fleet, Iron Tide), switch_ship launches even during a battle: the fighter joins the carrier's side and stays in its fleet. Claiming a ship from the faction garage uses this command while docked at that station. A garage claim needs no shipyard. A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction (gameserver 0.713.1). An unqualified claim is refused with not_qualified, printed as the server sent it. The client does not parse not_qualified, does not refuse the claim, and does not keep a list of hull ids or achievement ids. A garaged ship stays in the garage if the owner leaves the faction. cannot_garage no longer occurs (gameserver 0.690.0). The client does not keep a hull allowlist and does not refuse the call for battle, aggression, fleet size, or hull (gameserver 0.805.0).";
+      "Switch to a different ship stored at this station. Fitted CPU and power must fit your Engineering skill before boarding. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. At a station, cargo from your current ship moves to station storage, or stays aboard the parked ship when the station has no storage. A stored-ship swap does not require shipyard service. Drones racked in a ship's drone bay stay with that ship. switch_ship leaves them aboard (gameserver 0.803.1). Switching hulls releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. Undocked at a faction-mate's carrier POI, switch_ship of your ship in the bay swaps hulls in one action: your current ship goes into the bay and the bay ship undocks. Each ship keeps its cargo, modules, and crew. No shipyard is required for that swap. The swap is refused in battle, in transit, with an aggression timer, while towing, when your current ship has passengers, or when the bay has no room for your current ship. On a flight deck (Iron Fleet, Iron Tide), switch_ship launches even during a battle: the fighter joins the carrier's side and stays in its fleet. Claiming a ship from the faction garage uses this command while docked at that station. A garage claim needs no shipyard. A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction (gameserver 0.713.1). An unqualified claim is refused with not_qualified, printed as the server sent it. The client does not parse not_qualified, does not refuse the claim, and does not keep a list of hull ids or achievement ids. A garaged ship stays in the garage if the owner leaves the faction. cannot_garage no longer occurs (gameserver 0.690.0). The client does not keep a hull allowlist and does not refuse the call for battle, aggression, fleet size, or hull (gameserver 0.805.0). An outpost has no hangar for a stored-ship swap. The client does not check the base type and does not refuse the call. Gameserver 0.812.0.";
     const buyListed =
       "Purchase a ship from the exchange. Fitted CPU and power must fit your Engineering skill before payment or boarding. The seller must refit an incompatible listing. A stored ship that does not fit is unloaded with uninstall_mod and optional ship_id while docked at that ship's station. Buying a listed ship releases a towed wreck where it lies. Returns already_towing while you tow a ship. Unload that ship first with storage withdraw <ship_id>. The ship must be at the same station, and that withdraw can auto-dock first. A listed ship in a bay or under tow cannot be bought. Drones racked in the bought ship's drone bay stay with that ship and go to the buyer (gameserver 0.803.1).";
     const completeMission =
@@ -8691,6 +8724,9 @@ describe('command metadata', () => {
     expect(flightDeck).not.toContain('aggression');
     expect(switchShip).toContain('does not keep a hull allowlist');
     expect(switchShip).toContain('does not refuse the call for battle, aggression, fleet size, or hull');
+    expect(switchShip).toContain('An outpost has no hangar for a stored-ship swap');
+    expect(switchShip).toContain('does not check the base type and does not refuse the call');
+    expect(switchShip).not.toContain('fuel capacity');
     expect(buyListed).toContain('A listed ship in a bay or under tow cannot be bought.');
     expect(switchShip).toContain(
       "Drones racked in a ship's drone bay stay with that ship. switch_ship leaves them aboard (gameserver 0.803.1).",

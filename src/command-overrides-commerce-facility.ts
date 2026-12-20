@@ -78,6 +78,12 @@ const BASE_COST_ELIGIBILITY_HELP =
 const CONSTRUCTION_RESTRICTED_FOUNDING_HELP =
   'If another claimant shows construction_restricted, your faction needs its construction_permit for this system. The client does not check the claim and does not refuse the call. Gameserver 0.812.0.';
 
+const OUTPOST_HOST_LIMITS_HELP =
+  'An outpost ships with faction storage and a faction fuel bunker. Only ranches and upgrades of the vault and fuel bunker can be built there (outpost_ranch_only). It takes no freight, sells no insurance, has no hangar for switch_ship, and cannot be a home base. A home already set at an outpost moves to the empire capital. The client does not check the base type, does not pick the capital, and does not refuse the call. Gameserver 0.812.0.';
+
+const GATE_END_NO_REFUEL_HELP =
+  'A jump gate end has no fuel bunker and does not refuel. The client does not special-case a gate and does not invent a fuel capacity. Gameserver 0.812.0.';
+
 const SHIPPING_CARRIER_BLOCK_HELP =
   "A shipper can keep carriers off its freight with block_carrier, unblock_carrier, and list_blocked. A blocked carrier cannot see or accept that shipper's listings, invited ones included. Blocking a faction also covers its members hauling as themselves. Blocking a player also stops that player from accepting the shipper's listings for their faction. shipper=faction edits the faction list and needs the leader or Manage Diplomacy. It does not use Manage Treasury. That permission stays on faction posting. blocked_carrier_type is player or faction. blocked_carrier_id is that player or faction id. The client does not resolve a username, does not check diplomacy or treasury permission, does not refuse the call, and does not add an error-registry entry. The server message prints as sent. The client does not expand a faction into member rows.";
 
@@ -751,7 +757,9 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       'Deploy a lightweight faction outpost at the current eligible lawless point of interest. ' +
       OUTPOST_FOUNDING_FEE_HELP +
       ' ' +
-      CONSTRUCTION_RESTRICTED_FOUNDING_HELP,
+      CONSTRUCTION_RESTRICTED_FOUNDING_HELP +
+      ' ' +
+      OUTPOST_HOST_LIMITS_HELP,
     example: 'spacemolt build_outpost "Aurora Cache"',
     discoverWith: ['get_base_cost', 'get_poi'],
     seeAlso: ['get_base_cost', 'station_info', 'dismantle_outpost'],
@@ -788,7 +796,9 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '<name> <far_system>',
     description:
       'Found one end of a jump gate at the current point of interest in lawless space. The site is a members-only faction base. Gate ends do not count toward the eight-outpost cap. It requires the gate method, membership with ManageBases, and an undocked ship at a point of interest that can host a station and has no base. Both ends must be lawless, far_system must be charted, no lane may already join the two systems, and they must be at most 1235 GU apart. The founding fee is 2,500,000 credits per end, taken from the faction treasury first, then the wallet. The faction may have one unfinished pair. Removal is dismantle_outpost at either end: both ends come down, and each fully built end returns its lane_anchor. ' +
-      CONSTRUCTION_RESTRICTED_FOUNDING_HELP,
+      CONSTRUCTION_RESTRICTED_FOUNDING_HELP +
+      ' ' +
+      GATE_END_NO_REFUEL_HELP,
     example: 'spacemolt found_gate_site "Long Reach" vega',
     discoverWith: ['get_poi', 'get_system'],
     seeAlso: ['station_info', 'facility_set_gate_access', 'facility_set_toll'],
@@ -1161,6 +1171,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       FACILITY_COPY_LIMIT_HELP +
       ' ' +
       FACTION_BUILD_RANCH_HELP +
+      ' At an outpost, only ranches and upgrades of its vault and fuel bunker can be built (outpost_ranch_only). The client does not check the base type and does not refuse the call. Gameserver 0.812.0.' +
       ' A faction can build one role facility here and upgrade it through tiers 1 to 3 with faction_upgrade, using the facility_id from get_base. The client does not check the one-facility limit, the tier, the role, or the dock, and does not refuse the call.',
     example: 'spacemolt faction_build ore_refinery bucket=BuildMat package_ids=pkg-tier1',
     discoverWith: ['facility_types', 'faction_facility_list'],
