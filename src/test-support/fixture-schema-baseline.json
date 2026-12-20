@@ -1,5 +1,5 @@
 {
-  "generatedAtGameserver": "v0.810.1",
+  "generatedAtGameserver": "v0.816.0",
   "blockingDivergenceSignatures": [
     "abandon_mission|mission_abandon|required-missing|missions.active[0].accepted_at",
     "abandon_mission|mission_abandon|required-missing|missions.active[0].difficulty",
@@ -960,10 +960,13 @@
     "station_info_contraband|station_info|required-missing|build_access",
     "station_info_jump_gate_allies|station_info|extra-in-fixture|gate.allies_only",
     "station_info_jump_gate_allies|station_info|required-missing|build_access",
+    "station_info_jump_gate_allies|station_info|required-missing|gate.power",
     "station_info_jump_gate_built|station_info|extra-in-fixture|gate.allies_only",
     "station_info_jump_gate_built|station_info|required-missing|build_access",
+    "station_info_jump_gate_built|station_info|required-missing|gate.power",
     "station_info_jump_gate|station_info|extra-in-fixture|allowed_factions",
     "station_info_jump_gate|station_info|required-missing|build_access",
+    "station_info_jump_gate|station_info|required-missing|gate.power",
     "storage_view|storage_view|extra-in-fixture|messages",
     "subscribe_observation_arena|subscribe_observation|extra-in-fixture|system_agents",
     "subscribe_observation|subscribe_observation|extra-in-fixture|system_agents",
