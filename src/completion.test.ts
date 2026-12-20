@@ -563,7 +563,7 @@ describe('shell completion generation', () => {
 
   test('runtime completion suggests grouped actions after a group', () => {
     expect(completeWords({ shell: 'fish', words: ['spacemolt', 'faction', 'cr'], current: 'cr' })).toEqual([
-      { value: 'create', description: 'Create a new faction' },
+      { value: 'create', description: expect.stringContaining('faction_creation_cooldown') },
       { value: 'create_buy_order', description: expect.stringContaining('buy order') },
       { value: 'create_role', description: expect.any(String) },
       { value: 'create_sell_order', description: expect.stringContaining('sell order') },
@@ -644,7 +644,7 @@ describe('shell completion generation', () => {
   test('runtime completion handles global options before nested grouped commands', async () => {
     const sessionPath = await tempSessionWithCachedIds();
     const expectedFactionCreateActions = [
-      { value: 'create', description: 'Create a new faction' },
+      { value: 'create', description: expect.stringContaining('faction_creation_cooldown') },
       { value: 'create_buy_order', description: expect.stringContaining('buy order') },
       { value: 'create_role', description: expect.any(String) },
       { value: 'create_sell_order', description: expect.stringContaining('sell order') },

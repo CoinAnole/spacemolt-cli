@@ -6915,6 +6915,31 @@ describe('command metadata', () => {
     expect(help).not.toContain('`');
   });
 
+  test('faction create help says one founding per 7 days', () => {
+    const description = CURATED_COMMAND_DESCRIPTIONS.faction_create;
+    expect(COMMANDS.faction_create?.description).toBe(description);
+    expect(BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions.create?.config.description).toBe(description);
+    expect(description).toContain('Create a new faction');
+    expect(description).toContain('A website account can found one faction every 7 days, across all its characters');
+    expect(description).toContain('Disbanding a faction does not reset that');
+    expect(description).toContain('faction_creation_cooldown');
+    expect(description).toContain('with the time the account can found the next one');
+    expect(description).toContain('does not add a cooldown and does not refuse the call');
+    expect(description).toContain('The server message prints as sent');
+    expect(description).not.toContain('`');
+    expect(GENERATED_API_ROUTES['POST /api/v2/spacemolt_faction/create']?.summary).toBe('Create a new faction');
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_create?.description).toBeUndefined();
+    expect(COMMANDS.faction_create?.schema?.id?.description).toBe('Faction tag (2-4 characters)');
+    const help = captureHelp('faction create');
+    expect(help).toContain('every 7 days, across all its characters');
+    expect(help).toContain('Disbanding a faction does not reset that');
+    expect(help).toContain('faction_creation_cooldown');
+    expect(help).toContain('does not add a cooldown and does not refuse the call');
+    expect(help).toContain('The server message prints as sent');
+    expect(help).toContain('Faction tag (2-4 characters)');
+    expect(help).not.toContain('`');
+  });
+
   test('get_empire_info help documents the mine bounty and mine reputation loss', () => {
     const sentence =
       'The mine bounty is credits for a mine_policed_space crime. The mine reputation figure is reputation lost.';

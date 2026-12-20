@@ -98,7 +98,8 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'Accept a faction invitation. faction accept_invite is an alias for faction join. During a recruitment-office shortage after the grace period, it returns recruitment_suspended and the invitation stays pending. ' +
     RECRUITMENT_SUSPENDED_CLIENT_HELP,
   faction_cancel_mission: 'Cancel a posted faction mission and refund escrowed rewards',
-  faction_create: 'Create a new faction',
+  faction_create:
+    'Create a new faction. A website account can found one faction every 7 days, across all its characters. Disbanding a faction does not reset that. A sooner faction create returns faction_creation_cooldown with the time the account can found the next one. The client does not add a cooldown and does not refuse the call. The server message prints as sent (gameserver 0.811.0).',
   faction_create_buy_order: 'Create a buy order on behalf of your faction. There is no listing fee.',
   faction_create_role: 'Create a custom faction role',
   faction_create_sell_order: 'Create a sell order on behalf of your faction. There is no listing fee.',

@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `faction create` help says a website account can found one faction every 7 days, across all its characters. Disbanding a faction does not reset that. A sooner call returns `faction_creation_cooldown` with the time the account can found the next one. The client does not add a cooldown and does not refuse the call. The server message prints as sent.
+
 ## 2.14.0 — 2026-12-19
 
 Release since **2.13.0** (2026-12-15). Bundled OpenAPI metadata tracks gameserver through **v0.810.1**.
