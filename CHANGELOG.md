@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- Catalog facilities print `Gate only: yes` when `gate_only` is true. The facilities table adds a Gate only column only when a row has that flag true, and prints yes. A false or omitted flag stays blank and does not open the column. The client does not name upgrade lines or levels, and it does not refuse `facility build` or `faction build`. Gameserver 0.816.0.
+
 - `facility set_gate_power <on|off|auto>` switches the docked jump gate. on opens it on the next facility cycle both ends can pay upkeep. off closes it at once and stops its upkeep. auto is on, but the lane closes while either end is in a battle. It applies to both ends and needs manage_bases while docked at a gate end. The client does not check permission or docking and does not refuse the call. The server message prints as sent. `station info` prints Power when gate power is on, off, or auto. `get_base` prints that value on the jump-gate line. Any other type prints nothing. An omitted key prints nothing and is not inferred from online.
 
 - `faction leave` help says disbanding still works when the faction owns a station. Stations take back its facilities at other stations, with no refund. Recover anything to keep before disbanding. The leader's action log lists each facility. The client does not move the facilities. `beacon_in_battle` and `wreck_busy` stay. The server message prints as sent.

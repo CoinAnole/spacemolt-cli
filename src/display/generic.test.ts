@@ -4301,6 +4301,116 @@ test('a single catalog facility prints the player-station flag and the build bil
   expect(stdout.indexOf('Player station only: yes')).toBeLessThan(stdout.indexOf('Build materials:'));
 });
 
+test('catalog facilities list prints yes only for gate_only true and omits the column otherwise', () => {
+  const mixed = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'ring_battery',
+          name: 'Ring Battery',
+          category: 'defense',
+          level: 1,
+          gate_only: true,
+        },
+        {
+          id: 'storage_locker',
+          name: 'Storage Locker',
+          category: 'infrastructure',
+          level: 1,
+        },
+        {
+          id: 'ore_refinery',
+          name: 'Ore Refinery',
+          category: 'production',
+          level: 2,
+          gate_only: false,
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  const mixedStdout = mixed.stdout.join('\n');
+  expect(mixed.success).toBe(true);
+  expect(facilityCatalogCell(mixedStdout, 'Ring Battery', 'Gate only')).toBe('yes');
+  expect(facilityCatalogCell(mixedStdout, 'Storage Locker', 'Gate only')).toBe('');
+  expect(facilityCatalogCell(mixedStdout, 'Ore Refinery', 'Gate only')).toBe('');
+  expect(mixedStdout).not.toContain('Gate only: no');
+  expect(mixedStdout).not.toContain('Gate only: yes');
+  expect(mixedStdout).not.toContain('Fold');
+  expect(mixedStdout).not.toContain('upgrade line');
+
+  const none = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        { id: 'storage_locker', name: 'Storage Locker', category: 'infrastructure', level: 1 },
+        { id: 'ore_refinery', name: 'Ore Refinery', category: 'production', level: 2, gate_only: false },
+        { id: 'life_support', name: 'Life Support', category: 'infrastructure', level: 1, gate_only: 1 },
+      ],
+    },
+    options,
+    context,
+  );
+  const noneStdout = none.stdout.join('\n');
+  expect(none.success).toBe(true);
+  expect(noneStdout).not.toContain('Gate only');
+  expect(noneStdout).not.toContain('yes');
+  expect(noneStdout).not.toContain('no');
+});
+
+test('a single catalog facility prints Gate only: yes only when the flag is true', () => {
+  const rendered = renderStructuredResult(
+    'catalog',
+    {
+      type: 'facilities',
+      items: [
+        {
+          id: 'ring_battery',
+          name: 'Ring Battery',
+          category: 'defense',
+          level: 2,
+          player_station_only: true,
+          gate_only: true,
+          fuel_input: true,
+          build_materials: [{ name: 'Steel Plate', item_id: 'steel_plate', quantity: 2 }],
+        },
+      ],
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(facilityCatalogCell(stdout, 'Ring Battery', 'Gate only')).toBe('yes');
+  expect(stdout).toContain('Gate only: yes');
+  expect(stdout).not.toContain('Gate only: no');
+  expect(stdout).not.toContain('Fold');
+  expect(stdout).not.toContain('upgrade line');
+  expect(stdout.indexOf('Fuel input: yes')).toBeLessThan(stdout.indexOf('Player station only: yes'));
+  expect(stdout.indexOf('Player station only: yes')).toBeLessThan(stdout.indexOf('Gate only: yes'));
+  expect(stdout.indexOf('Gate only: yes')).toBeLessThan(stdout.indexOf('Build materials:'));
+
+  for (const flag of [false, undefined, 1, 'true'] as const) {
+    const item: Record<string, unknown> = {
+      id: 'storage_locker',
+      name: 'Storage Locker',
+      category: 'infrastructure',
+      level: 1,
+    };
+    if (flag !== undefined) item.gate_only = flag;
+    const omitted = renderStructuredResult('catalog', { type: 'facilities', items: [item] }, options, context);
+    const omittedStdout = omitted.stdout.join('\n');
+    expect(omitted.success).toBe(true);
+    expect(omittedStdout).not.toContain('Gate only');
+    expect(omittedStdout).not.toContain('yes');
+    expect(omittedStdout).not.toContain('no');
+  }
+});
+
 test('a single catalog facility omits the flag and the bill when those keys are absent', () => {
   const rendered = renderStructuredResult(
     'catalog',

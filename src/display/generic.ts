@@ -1835,6 +1835,8 @@ export const genericFormatters = [
           maintenance_display: formatFacilityMaintenanceUpkeep(facility),
           power_supply_display: powerSupply === undefined ? undefined : `${powerSupply.toLocaleString()} supply`,
           player_station_only_display: facility.player_station_only === true ? 'yes' : undefined,
+          // Yes only when gate_only is true. Do not name a line or a level.
+          gate_only_display: facility.gate_only === true ? 'yes' : undefined,
           // Non-blank string as sent. A finite tier includes 0. Do not copy level.
           station_role_display: typeof role === 'string' && role.trim() !== '' ? role : undefined,
           station_tier_display: formatFiniteNumberAsSent(facility.required_station_tier),
@@ -1866,6 +1868,7 @@ export const genericFormatters = [
             : 'Level',
       );
       insertOptionalColumn(columns, rows, 'Player station only', ['player_station_only_display']);
+      insertOptionalColumn(columns, rows, 'Gate only', ['gate_only_display']);
       insertOptionalColumn(columns, rows, 'Station role', ['station_role_display']);
       insertOptionalColumn(columns, rows, 'Station tier', ['station_tier_display']);
       printCompactTable('Facilities', rows, columns, { maxCellWidth: 72 });

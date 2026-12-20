@@ -1364,6 +1364,25 @@ test('facility detail omits Player station only when the flag is false, omitted,
   }
 });
 
+test('facility detail prints Gate only: yes only when the flag is true', () => {
+  const buffer = { stdout: [] as string[], stderr: [] as string[] };
+  withDisplayRenderBuffer(buffer, () => emitCatalogItemDetail({ gate_only: true }, {}), { plain: true });
+  expect(buffer.stdout).toContain('Gate only: yes');
+  expect(buffer.stdout.join('\n')).not.toContain('no');
+  expect(buffer.stdout.join('\n')).not.toContain('Fold');
+  expect(buffer.stdout.join('\n')).not.toContain('Ring');
+});
+
+test('facility detail omits Gate only when the flag is false, omitted, or not boolean true', () => {
+  for (const entry of [{ gate_only: false }, {}, { gate_only: 1 }, { gate_only: 'true' }]) {
+    const buffer = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(buffer, () => emitCatalogItemDetail(entry, {}), { plain: true });
+    const stdout = buffer.stdout.join('\n');
+    expect(stdout).not.toContain('Gate only');
+    expect(stdout).not.toContain('no');
+  }
+});
+
 test('facility detail prints Build materials with the ship quantity and name rules', () => {
   const named = { stdout: [] as string[], stderr: [] as string[] };
   withDisplayRenderBuffer(

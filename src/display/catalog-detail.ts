@@ -243,7 +243,7 @@ function nonBlankSentRole(value: unknown): string | undefined {
   return value;
 }
 
-/** Yes only when player_station_only or fuel_input is true. Station role and tier are the sent requirement, not facility level. Fuel input does not name a tank. The build bill uses the ship quantity and name rules and is not priced. */
+/** Yes only when player_station_only, gate_only, or fuel_input is true. Station role and tier are the sent requirement, not facility level. Fuel input does not name a tank. Gate only does not name a line or a level. The build bill uses the ship quantity and name rules and is not priced. */
 export function emitCatalogFacilityBuild(entry: Record<string, unknown>): void {
   const role = nonBlankSentRole(entry.required_station_role);
   if (role !== undefined) emitLine(`Station role: ${role}`);
@@ -252,6 +252,7 @@ export function emitCatalogFacilityBuild(entry: Record<string, unknown>): void {
   if (stationTier !== undefined) emitLine(`Station tier: ${stationTier}`);
   emitCatalogFlag('Fuel input', entry.fuel_input);
   emitCatalogFlag('Player station only', entry.player_station_only);
+  emitCatalogFlag('Gate only', entry.gate_only);
   const materials = summarizeBuildMaterials(entry.build_materials);
   if (materials) emitLine(`Build materials: ${materials}`);
   // The key is present only on an artillery battery. A finite number includes 0. No shell damage is invented.
