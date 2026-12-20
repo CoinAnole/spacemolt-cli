@@ -2058,6 +2058,14 @@ describe('command metadata', () => {
       expect(text).toContain('kind stays station');
       expect(text).toContain('player_id is the beacon id');
       expect(text).toContain('Loot recovers some of the crafting materials after destruction');
+      expect(text).toContain(
+        'A destroyed beacon wreck sends ship_class claim_beacon and can be towed, scrapped, or sold.',
+      );
+      expect(text).toContain('The client does not detect the class and does not refuse the call.');
+      expect(text).toContain('wreck scrap and wreck sell receipts print as sent.');
+      expect(text).toContain('Gameserver 0.815.0.');
+      expect(text).not.toContain('one-third');
+      expect(text).not.toContain('crafting input');
       expect(text).toContain('does not match ids and does not refuse the call');
       expect(text).toContain('The server message prints as sent.');
       expect(text).toContain(
