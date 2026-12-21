@@ -1831,6 +1831,39 @@ describe('cached ID payload resolver', () => {
     });
   });
 
+  test('sends a pirate crew id that is not a cached faction unchanged', () => {
+    const sessionPath = useTempSession();
+    fs.writeFileSync(
+      getIdCachePath(sessionPath),
+      `${JSON.stringify({
+        version: 1,
+        hints: [
+          {
+            kind: 'faction',
+            id: 'faction-smc',
+            name: 'SMC',
+            sourceCommand: 'faction_list',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+        ],
+      })}\n`,
+    );
+
+    for (const fuzzyIds of [false, true]) {
+      expect(
+        prepareInternalPayload(
+          'faction_treaty_propose',
+          { target_faction_id: 'pirate_kael', clauses: [] },
+          options({ fuzzyIds }),
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { target_faction_id: 'pirate_kael', clauses: [] },
+      });
+    }
+  });
+
   test('resolves drone soft-prefix and wreck exact-name IDs from cache', () => {
     const sessionPath = useTempSession();
     fs.writeFileSync(

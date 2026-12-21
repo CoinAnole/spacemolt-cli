@@ -1290,7 +1290,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction invite <player>           Invite player (requires invite permission)
     faction kick <player>             Kick member (requires kick permission)
     faction promote <player> <role>   Promote/demote (recruit/member/officer/leader)
-    faction treaty_accept <treaty_id> [confirm_wars=true/false]  Sign a proposal, amendment, invitation, or proclamation to co-sign
+    faction treaty_accept <treaty_id> [confirm_wars=true/false] [to_version=N]  Sign a proposal, amendment, invitation, or proclamation to co-sign
     faction treaty_amend <treaty_id> [clauses=JSON]  Change an active treaty or your declaration
     faction treaty_cancel <treaty_id>  Leave a treaty; two parties end it, a larger one goes on
     faction treaty_counter <treaty_id> clauses=JSON  Counter a proposal or amendment

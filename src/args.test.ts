@@ -2301,6 +2301,27 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     ]);
   });
 
+  test('faction treaty_accept keeps to_version optional and does not invent it', () => {
+    const omitted = parseInternalOk(['faction_treaty_accept', 'treaty-1']);
+    expect(omitted.payload).toEqual({ treaty_id: 'treaty-1' });
+    expect(omitted.payload).not.toHaveProperty('to_version');
+    expect(validateInternalRequiredArgs('faction_treaty_accept', omitted.payload)).toBeNull();
+
+    const named = parseInternalOk(['faction_treaty_accept', 'treaty-1', 'to_version=4']);
+    expect(convertInternalPayloadTypes(named.payload, 'faction_treaty_accept')).toEqual({
+      treaty_id: 'treaty-1',
+      to_version: 4,
+    });
+    expect(validateInternalRequiredArgs('faction_treaty_accept', { treaty_id: 'treaty-1' })).toBeNull();
+
+    const positional = parseInternalOk(['faction_treaty_accept', 'treaty-1', 'false', '4']);
+    expect(convertInternalPayloadTypes(positional.payload, 'faction_treaty_accept')).toEqual({
+      treaty_id: 'treaty-1',
+      confirm_wars: false,
+      to_version: 4,
+    });
+  });
+
   test('faction_create_role with permissions', () => {
     const { payload } = parseInternalOk(['faction_create_role', 'Officer', '2', 'recruit,kick']);
     expect(payload.name).toBe('Officer');

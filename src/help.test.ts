@@ -4815,7 +4815,7 @@ describe('help output branches', () => {
     expect(factionSection).toContain('faction treaty_declare <declaration_type>');
     expect(factionSection).toContain('faction treaty_amend <treaty_id>');
     expect(factionSection).toContain(
-      'faction treaty_accept <treaty_id> [confirm_wars=true/false]  Sign a proposal, amendment, invitation, or proclamation to co-sign',
+      'faction treaty_accept <treaty_id> [confirm_wars=true/false] [to_version=N]  Sign a proposal, amendment, invitation, or proclamation to co-sign',
     );
     expect(factionSection).toContain(
       'faction treaty_cancel <treaty_id>  Leave a treaty; two parties end it, a larger one goes on',
@@ -5012,7 +5012,25 @@ describe('help output branches', () => {
       'does not check that a signing payment or tribute has exactly one recipient',
     );
     expect(propose?.description).toContain('faction treaty_help lists clause types and fields');
-    expect(propose?.description).not.toContain('non_aggression');
+    expect(propose?.description).toContain('Pirate agreements default to indefinite');
+    expect(propose?.description).toContain('Fixed terms run 3 to 90 days');
+    expect(propose?.description).toContain("that crew's ID only, not a crew: address");
+    expect(propose?.description).toContain('accept or counter without another ask');
+    expect(propose?.description).toContain('does not refund it');
+    expect(propose?.description).toContain('Only signed terms bind');
+    expect(propose?.description).toContain('letters add no conditions');
+    expect(propose?.description).toContain('non_aggression protects members and faction sites');
+    expect(propose?.description).toContain(
+      'Laws bind the crew only in active claims it recognizes through acknowledge_claim',
+    );
+    expect(propose?.description).toContain('An effective mine_placement ban stops new mines and leaves existing mines');
+    expect(propose?.description).toContain(
+      'A matching territorial_access permit exempts the crew across current and future claims',
+    );
+    expect(propose?.description).toContain('does not add a crew: prefix to target_faction_id');
+    expect(propose?.description).toContain('does not invent a crew list');
+    expect(propose?.description).toContain('sends a crew ID that is not a cached faction unchanged');
+    expect(propose?.description).toContain('does not check standing');
     expect(propose?.description).not.toContain('defense_pact');
     expect(propose?.description).toContain('optional free_text');
     expect(propose?.description).not.toContain('clauses are free_text');
@@ -5059,6 +5077,8 @@ describe('help output branches', () => {
     expect(amend?.description).toContain('Blank name, preamble and closing keep the current ones');
     expect(amend?.description).toContain('public=true publishes a private treaty, and a public one stays public');
     expect(amend?.description).toContain('Omit duration_days to keep the current end date');
+    expect(amend?.description).toContain('Pirate agreements default to indefinite');
+    expect(amend?.description).toContain('Fixed terms run 3 to 90 days');
     expect(amend?.description).not.toContain('cannot add or change a signing payment');
     expect(amend?.description).not.toContain('except for an embargo');
 
@@ -5071,6 +5091,8 @@ describe('help output branches', () => {
     expect(counter?.description).toContain('to remove parties from a proposal');
     expect(counter?.description).toContain('cannot add a party');
     expect(counter?.description).toContain('omitting duration_days keeps the end date');
+    expect(counter?.description).toContain('Pirate agreements default to indefinite');
+    expect(counter?.description).toContain('Fixed terms run 3 to 90 days');
     expect(counter?.description).not.toContain('turn passes');
 
     const cancel = COMMANDS.faction_treaty_cancel;
@@ -5093,7 +5115,17 @@ describe('help output branches', () => {
     expect(accept?.description).toContain('An end_war with one defender ends the war only for that faction');
     expect(accept?.description).toContain('does not decide which factions leave the war');
     expect(accept?.description).not.toContain('end_war terms end the war');
+    expect(accept?.usage).toBe('<treaty_id> [confirm_wars=true/false] [to_version=N]');
+    expect(accept?.args).toEqual(['treaty_id', 'confirm_wars', 'to_version']);
+    expect(accept?.required).toEqual(['treaty_id']);
+    expect(accept?.required).not.toContain('to_version');
     expect(accept?.description).toContain('confirm_wars=true');
+    expect(accept?.description).toContain(
+      'to_version is the exact counter version from faction treaty_view, the offer or the amendment',
+    );
+    expect(accept?.description).toContain('Omit to_version for any other accept');
+    expect(accept?.description).toContain('treaty_id stays the only required field');
+    expect(accept?.description).toContain('does not invent the version');
     expect(accept?.description).not.toContain('move at once');
 
     const decline = COMMANDS.faction_treaty_decline;
