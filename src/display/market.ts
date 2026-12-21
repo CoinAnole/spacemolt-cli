@@ -1161,6 +1161,8 @@ function emitIntelMineLine(entry: Record<string, unknown>): void {
   if (count !== undefined) parts.push(`count: ${count}`);
   const ours = finiteIntegerText(entry.ours);
   if (ours !== undefined) parts.push(`ours: ${ours}`);
+  const readAt = finiteIntegerOrBigintText(entry.read_at_tick);
+  if (readAt !== undefined) parts.push(`read_at_tick: ${readAt}`);
   emitLine(parts.length > 0 ? `      - ${parts.join(', ')}` : '      -');
 }
 
@@ -1173,11 +1175,11 @@ function emitIntelMines(poi: Record<string, unknown>): void {
   const tick = finiteIntegerOrBigintText(poi.mines_read_at_tick);
   if (tick !== undefined) {
     emitLine(`    Mines read at tick: ${tick}`);
-    return;
-  }
-  if (entries && !Object.hasOwn(poi, 'mines_read_at_tick')) {
+  } else if (entries && !Object.hasOwn(poi, 'mines_read_at_tick')) {
     emitLine('    The mine list is unverified.');
   }
+  const power = finiteIntegerOrBigintText(poi.mines_scan_power);
+  if (power !== undefined) emitLine(`    Mines scan power: ${power}`);
 }
 
 function nonEmptyStationString(value: unknown): string | undefined {
