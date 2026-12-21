@@ -342,6 +342,8 @@ function resolvedStationBaseId(
 }
 
 function reservedIdValue(command: string, field: string, value: string, kind: string | undefined): string | undefined {
+  // crew: is a private-message address, not a cached player. Send the typed text.
+  if (isCrewPrivateAddress(command, field, value, kind)) return value.trim();
   if (isReservedStorageTarget(command, field, value, kind)) {
     if (value.trim().toLowerCase() === 'fixer:tab') return 'fixer:tab';
     return value.trim();
@@ -363,6 +365,12 @@ function reservedIdValue(command: string, field: string, value: string, kind: st
     }
   }
   return undefined;
+}
+
+function isCrewPrivateAddress(command: string, field: string, value: string, kind: string | undefined): boolean {
+  if (kind !== 'player' || field !== 'target_id') return false;
+  if (command !== 'chat' && command !== 'get_chat_history') return false;
+  return value.trim().toLowerCase().startsWith('crew:');
 }
 
 function isReservedStorageTarget(command: string, field: string, value: string, kind: string | undefined): boolean {

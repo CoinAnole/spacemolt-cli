@@ -945,6 +945,115 @@ describe('cached ID payload resolver', () => {
     expect(prepared).toEqual({ type: 'payload', payload: { target: 'system', content: 'hello' } });
   });
 
+  test('does not resolve a crew: private address as a player and still sends an unknown crew', () => {
+    const sessionPath = useTempSession();
+
+    function writePlayerHints(hints: Array<{ id: string; name: string }>) {
+      fs.writeFileSync(
+        getIdCachePath(sessionPath),
+        `${JSON.stringify({
+          version: 1,
+          hints: hints.map((hint) => ({
+            kind: 'player',
+            id: hint.id,
+            name: hint.name,
+            sourceCommand: 'get_nearby',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          })),
+        })}\n`,
+      );
+    }
+
+    writePlayerHints([
+      { id: 'player-crew-voss', name: 'crew:pirate_voss' },
+      { id: 'player-voss', name: 'voss' },
+    ]);
+    for (const fuzzyIds of [false, true]) {
+      const chatOptions = options({ quiet: true, fuzzyIds });
+      expect(
+        prepareInternalPayload(
+          'chat',
+          { channel: 'private', target_id: 'crew:pirate_voss', content: 'terms' },
+          chatOptions,
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { target: 'private', target_id: 'crew:pirate_voss', content: 'terms' },
+      });
+      expect(
+        prepareInternalPayload(
+          'chat',
+          { channel: 'private', target_id: 'Crew:Pirate_Voss', content: 'terms' },
+          chatOptions,
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { target: 'private', target_id: 'Crew:Pirate_Voss', content: 'terms' },
+      });
+      expect(
+        prepareInternalPayload(
+          'get_chat_history',
+          { channel: 'private', target_id: ' crew:not_in_the_books ' },
+          chatOptions,
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { target: 'private', target_id: 'crew:not_in_the_books' },
+      });
+      expect(
+        prepareInternalPayload(
+          'chat',
+          { channel: 'private', target_id: 'voss', content: 'hello' },
+          chatOptions,
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { target: 'private', target_id: 'player-voss', content: 'hello' },
+      });
+    }
+
+    writePlayerHints([{ id: 'player-crew-vossren', name: 'crew:pirate_vossren' }]);
+    expect(
+      prepareInternalPayload(
+        'chat',
+        { channel: 'private', target_id: 'crew:pirate_voss', content: 'terms' },
+        options({ quiet: true, fuzzyIds: true }),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: { target: 'private', target_id: 'crew:pirate_voss', content: 'terms' },
+    });
+    expect(
+      prepareInternalPayload(
+        'get_chat_history',
+        { channel: 'private', target_id: 'crew:pirate_voss' },
+        options({ quiet: true, fuzzyIds: true }),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: { target: 'private', target_id: 'crew:pirate_voss' },
+    });
+
+    writePlayerHints([{ id: 'player-pirate-voss', name: 'pirate:voss' }]);
+    expect(
+      prepareInternalPayload(
+        'storage_deposit',
+        { target: 'pirate:voss', credits: '200' },
+        options({ quiet: true, fuzzyIds: true }),
+        sessionPath,
+      ),
+    ).toEqual({
+      type: 'payload',
+      payload: { target: 'pirate:voss', credits: 200 },
+    });
+  });
+
   test('does not resolve social target ids as players for note and forum commands', () => {
     const sessionPath = useTempSession();
     fs.writeFileSync(

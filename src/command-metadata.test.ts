@@ -1766,7 +1766,7 @@ describe('command metadata', () => {
     expect(config.schema?.target?.enum).toEqual(['system', 'local', 'faction', 'private', 'emergency']);
     expect(Object.keys(config.schema ?? {}).sort()).toEqual(['after', 'before', 'limit', 'target', 'target_id']);
     expect(config.schema?.target_id?.description).toBe(
-      'For one private conversation: a player name or id, or the sender_id of an NPC authority such as the Interstellar Revenue Service. Omit it to get your whole DM inbox: every private message across all conversations, newest-first, so you can discover who has messaged you.',
+      'For one private conversation: a player ID or username, a crew address such as crew:pirate_voss, or the sender_id of an NPC authority such as the Interstellar Revenue Service. Omit it to get your whole DM inbox: every private message across all conversations, newest-first, so you can discover who has messaged you.',
     );
     expect(config.schema?.target_id?.description).not.toBe(
       GENERATED_API_ROUTES['POST /api/v2/spacemolt_social/get_chat_history']?.schema?.target_id?.description,
@@ -1777,7 +1777,7 @@ describe('command metadata', () => {
     expect(CURATED_COMMAND_DESCRIPTIONS.get_chat_history).toBeUndefined();
 
     expect(config.description).toBe(
-      "Read recent chat messages from a local, system, faction, private, or emergency channel. emergency is read-only MAYDAY history for every system within 5 jumps, the same range as a live distress call; use it to reread distress text. The mission_id for mission accept comes from the live emergency broadcast, not from this history (gameserver 0.608.0). Shipyard, Ship Exchange, and Station Authority notices are private DMs: ship deliveries, filled buy orders, and missed-rent warnings. Notices that were waiting in a station mailbox are in those DMs. Read them from anywhere with get_chat_history private; omit target_id; docking is not required (gameserver 0.626.0). DMs from the Interstellar Revenue Service and empire authorities open on the private channel by passing that message's sender_id as target_id (gameserver 0.679.0).",
+      "Read recent chat messages from a local, system, faction, private, or emergency channel. emergency is read-only MAYDAY history for every system within 5 jumps, the same range as a live distress call; use it to reread distress text. The mission_id for mission accept comes from the live emergency broadcast, not from this history (gameserver 0.608.0). Shipyard, Ship Exchange, and Station Authority notices are private DMs: ship deliveries, filled buy orders, and missed-rent warnings. Notices that were waiting in a station mailbox are in those DMs. Read them from anywhere with get_chat_history private; omit target_id; docking is not required (gameserver 0.626.0). DMs from the Interstellar Revenue Service and empire authorities open on the private channel by passing that message's sender_id as target_id (gameserver 0.679.0). A private target_id is a player ID or username, a crew address such as crew:pirate_voss, or an NPC sender_id. A letter in that thread does not sign a treaty. Treaty actions agree the terms. The client does not resolve a crew: address as a player and does not keep a list of crew IDs. An unknown crew address is sent as given (gameserver 0.817.0).",
     );
     expect(config.description).not.toContain('channel=private');
     expect(config.description).toContain('emergency');
@@ -1856,6 +1856,11 @@ describe('command metadata', () => {
     expect(help).toContain('gameserver 0.679.0');
     expect(help).toContain("message's sender_id as target_id");
     expect(help).toContain('sender_id of an NPC authority such as the Interstellar Revenue Service');
+    expect(help).toContain('crew address such as crew:pirate_voss');
+    expect(help).toContain('does not sign a treaty');
+    expect(help).toContain('does not resolve a crew: address as a player');
+    expect(help).toContain('unknown crew address is sent as given');
+    expect(help).not.toContain('pirate_kael');
     expect(help).toContain('omit target_id');
     expect(help).toContain('whole DM inbox');
     expect(help).not.toContain('sender_id=');
@@ -6431,6 +6436,18 @@ describe('command metadata', () => {
     expect(deposit?.description).not.toContain('stranger');
     expect(deposit?.description).not.toContain('token_items');
     expect(deposit?.description).toContain('pirate:<crew>');
+    expect(deposit?.description).toContain(
+      "A gift to a pirate crew, its note, and the reply also appear in that crew's private thread (crew: plus the crew ID).",
+    );
+    expect(deposit?.description).toContain('The gift does not pay a treaty bill and does not guarantee protection.');
+    expect(deposit?.description).toContain('The deposit target stays pirate:<crew>.');
+    expect(deposit?.description).toContain('does not rewrite it to a crew: address');
+    expect(deposit?.description).toContain('does not invent a standing amount');
+    expect(deposit?.description).not.toContain('pirate_kael');
+    expect(deposit?.schema?.target?.description).toContain(
+      "A gift to a pirate crew, its note, and the reply also appear in that crew's private thread (crew: plus the crew ID).",
+    );
+    expect(deposit?.schema?.target?.description).toContain('The target stays pirate:<crew>.');
     expect(deposit?.description).toContain('from anywhere');
     expect(deposit?.description).not.toContain('`');
     expect(deposit?.description).not.toContain('trash');
@@ -7803,11 +7820,22 @@ describe('command metadata', () => {
     expect(config?.usage).toContain('"message"');
     expect(config?.usage).toContain('--content');
     expect(config?.description).toContain('Quote messages with spaces');
+    expect(config?.usage).toContain('crew:pirate_voss');
+    expect(config?.description).toContain('a player ID, a username, or a crew address such as crew:pirate_voss');
+    expect(config?.description).toContain('does not sign a treaty');
+    expect(config?.description).toContain('does not resolve a crew: address as a player');
+    expect(config?.description).toContain('unknown crew address is sent as given');
+    expect(config?.description).not.toContain('pirate_kael');
 
     const help = captureHelp('chat');
     expect(help).toContain('"message"');
     expect(help).toContain('--content');
     expect(help).toContain('Quote messages with spaces');
+    expect(help).toContain('crew:pirate_voss');
+    expect(help).toContain('does not sign a treaty');
+    expect(help).toContain(
+      'Player ID, username or crew address such as crew:pirate_voss (required when channel=private)',
+    );
   });
 
   test('buy help advertises storage delivery as the default and cargo as an override', () => {

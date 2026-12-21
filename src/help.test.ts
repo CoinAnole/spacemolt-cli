@@ -1470,6 +1470,12 @@ describe('help output branches', () => {
     expect(output).toContain('never on nested results');
     expect(output).toContain('does not add a goodwill column');
     expect(output).toContain('prints situation as sent');
+    expect(output).toContain(
+      "A gift to a pirate crew, its note, and the reply also appear in that crew's private thread (crew: plus the crew ID).",
+    );
+    expect(output).toContain('The gift does not pay a treaty bill and does not guarantee protection.');
+    expect(output).toContain('The deposit target stays pirate:<crew>.');
+    expect(output).not.toContain('pirate_kael');
     expect(output).toContain('was a boss flagship');
     expect(output).toContain('empire ship: storage deposit <ship_id> target=solarian');
     expect(output).toContain('Not valid for fixer:tab.');
