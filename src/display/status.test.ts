@@ -2510,6 +2510,73 @@ test('get_poi nested station prints indented ID and POI and skips Station Base I
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('get_poi station block prints indented adrift and anchor and leaves location effects alone', () => {
+  const adrift = structuredClone(stationPoiInfoFixture) as { base: Record<string, unknown> };
+  adrift.base.adrift = true;
+  const adriftOut = renderStructuredResult('get_poi', adrift, options, context).stdout.join('\n');
+  expect(adriftOut).toContain('  Adrift: yes');
+  expect(adriftOut).not.toMatch(/^Adrift:/m);
+  expect(adriftOut).not.toContain('Anchor POI:');
+  expect(adriftOut).not.toContain('Adrift: no');
+  expect(adriftOut).not.toContain('location bonus');
+  expect(adriftOut.indexOf('  Type: station')).toBeLessThan(adriftOut.indexOf('  Adrift: yes'));
+  expect(adriftOut.indexOf('  Adrift: yes')).toBeLessThan(adriftOut.indexOf('  Empire: Terran'));
+
+  const anchored = structuredClone(stationPoiInfoFixture) as {
+    base: Record<string, unknown>;
+    location_effects?: Array<Record<string, unknown>>;
+  };
+  anchored.base.adrift = false;
+  anchored.base.anchor_poi_id = ' poi-orbit ';
+  anchored.location_effects = [
+    { category: 'Hydroponic Farming', extra_output_pct: 4, labor_pct: 0, speed_pct: 50, sources: ['anchor'] },
+  ];
+  const anchoredOut = renderStructuredResult('get_poi', anchored, options, context).stdout.join('\n');
+  expect(anchoredOut).not.toContain('Adrift:');
+  expect(anchoredOut).toContain('  Anchor POI:  poi-orbit ');
+  expect(anchoredOut).not.toMatch(/^Anchor POI:/m);
+  expect(anchoredOut).not.toContain('location bonus');
+  const effectsAt = anchoredOut.indexOf('=== Location effects ===');
+  const stationAt = anchoredOut.indexOf('Station: Earth Station');
+  expect(effectsAt).toBeGreaterThanOrEqual(0);
+  expect(stationAt).toBeGreaterThan(effectsAt);
+  const effectsBlock = anchoredOut.slice(effectsAt, stationAt);
+  expect(effectsBlock).toContain('Hydroponic Farming');
+  expect(effectsBlock).not.toContain('poi-orbit');
+  expect(effectsBlock).not.toContain('Anchor POI');
+  expect(effectsBlock).not.toContain('Sources');
+  expect(anchoredOut.indexOf('  Anchor POI:')).toBeGreaterThan(stationAt);
+
+  const missingAnchor = structuredClone(stationPoiInfoFixture) as { base: Record<string, unknown> };
+  missingAnchor.base.adrift = false;
+  const missingOut = renderStructuredResult('get_poi', missingAnchor, options, context).stdout.join('\n');
+  expect(missingOut).not.toContain('Adrift:');
+  expect(missingOut).not.toContain('Anchor POI:');
+
+  const omitted = renderStructuredResult(
+    'get_poi',
+    structuredClone(stationPoiInfoFixture),
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).not.toContain('Adrift:');
+  expect(omitted).not.toContain('Anchor POI:');
+
+  const blank = structuredClone(stationPoiInfoFixture) as { base: Record<string, unknown> };
+  blank.base.adrift = false;
+  blank.base.anchor_poi_id = '   ';
+  const blankOut = renderStructuredResult('get_poi', blank, options, context).stdout.join('\n');
+  expect(blankOut).not.toContain('Adrift:');
+  expect(blankOut).not.toContain('Anchor POI:');
+
+  const numeric = structuredClone(stationPoiInfoFixture) as { base: Record<string, unknown> };
+  numeric.base.adrift = 1;
+  numeric.base.anchor_poi_id = 0;
+  const numericOut = renderStructuredResult('get_poi', numeric, options, context).stdout.join('\n');
+  expect(numericOut).not.toContain('Adrift:');
+  expect(numericOut).not.toContain('Anchor POI:');
+});
+
 test('get_poi station block prints sent rent rates and skips an omitted key', () => {
   const omitted = renderStructuredResult(
     'get_poi',

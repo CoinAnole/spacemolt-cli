@@ -19,6 +19,7 @@ import {
   emitPoiLocationEffects,
   emitPoiVisibleMines,
   emitResourceInfoLines,
+  emitStationAnchor,
   emitStationContrabandPolicy,
   emitStationDefences,
   emitStationFuelPricing,
@@ -2228,6 +2229,7 @@ export const statusFormatters = [
         emitLine(`\n${c.bright}Station: ${base.name}${c.reset}`);
         emitStationIds(base, '  ');
         if (usableLabel(base.type)) emitLine(`  Type: ${base.type}`);
+        emitStationAnchor(base, '  ');
         if (base.description) emitLine(`  ${base.description}`);
         emitLine(`  Empire: ${base.empire || 'None'}`);
         if (base.faction_id) emitLine(`  Faction: ${base.faction_id}`);
