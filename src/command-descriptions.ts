@@ -34,7 +34,7 @@ const RECRUITMENT_SUSPENDED_CLIENT_HELP =
   'Check faction info recruitment_upkeep. The server message prints as sent. Do not parse a board count or a grace time out of it. The client does not check the stock and does not refuse the call.';
 
 const FACTION_FINE_CLIENT_HELP =
-  'The client does not check the permission, the cooldown, the hour, the battle, or the allegation, and it does not refuse the call. The server message prints as sent (gameserver 0.790.0 and 0.791.0).';
+  'When treaty is an object, table output prints a treaty block for that fine_id. It prints non-blank treaty_id, debtor, promise, evidence, remedy, and deadline, prints version when it is a finite integer, including 0, and prints non-blank defaulted_at when it is sent. An omitted key prints nothing. A missing or non-object treaty prints no treaty block. The client does not parse the deadline, does not decide default, and does not invent a pilot for an empty player_id or officer_id. The client does not check the permission, the cooldown, the hour, the battle, or the allegation, does not choose the wallet, does not add a crew: prefix, does not decide that a claim is verified, and does not refuse the call. The server message prints as sent (gameserver 0.790.0, 0.791.0, and 0.817.0).';
 
 export const REPEATER_WRECK_SCRAP_TOW_HELP =
   'You cannot scrap a Repeater wreck, and you cannot tow one. Use wreck loot for their cargo. The client does not detect a Repeater wreck, does not read type, and does not refuse the call. The server message prints as sent.';
@@ -115,7 +115,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'List faction facilities at the current station, including status (active, damaged, repairing, under construction, dismantling). Table output prints Missed when any row sends missed_rent_cycles, including an explicit 0. An omitted key on a row stays blank. When no row sends the key, the Missed column is omitted. An omitted key is not 0. Grace remaining prints when the faction rent bill sends grace_cycles as a finite number or bigint, including 0. An omitted grace_cycles prints nothing and is not 0. Current bills omit grace_cycles. This help states no cycle count.',
   faction_facility_owned: 'List faction facilities across all stations.',
   faction_get_fines:
-    "Shows incoming notices by default. issued=true lists your faction's outgoing notices and needs issue_fines. Page numbers start at 1, with 50 notices per page, newest first. Open notices stay until settled. Closed notices stay for seven days. A fine never proves a violation. " +
+    "Shows personal fines and, for diplomats and treasury officers, incoming treaty demands. issued=true still lists your faction's outgoing notices and still needs issue_fines. A notice with a treaty object is a faction treasury demand. Player and officer IDs can be empty on a crew notice. Page numbers start at 1, with 50 notices per page, newest first. Open notices stay until settled. Closed notices stay for seven days. A fine never proves a violation. " +
     FACTION_FINE_CLIENT_HELP,
   faction_get_invites: 'View pending faction invitations',
   faction_info:
@@ -126,7 +126,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     'Invite a player to your faction. If recruitment is suspended, faction invite returns recruitment_suspended. ' +
     RECRUITMENT_SUSPENDED_CLIENT_HELP,
   faction_issue_fine:
-    'Requires issue_fines. Requires player_id, system_id, and law. player_id is a pilot ID or username. system_id is a charted system ID or name. law is murder, aggression, piracy, mine_placement, entry, extraction, fleet_passage, contraband, hunting, or livestock. alleged_at is an optional RFC3339 time in the past 24 hours and defaults to now. The notice requests the published amount. Payment is voluntary. Each player, system, and law gets one notice per issuing faction per UTC hour of alleged conduct. New notices to the same pilot have a one-minute cooldown. The server does not say whether the allegation is true. ' +
+    'Requires issue_fines. Requires player_id, system_id, and law. player_id is a pilot ID, a username, or a crew-prefixed treaty party ID such as crew:pirate_voss. system_id is a charted system ID or name. law is murder, aggression, piracy, mine_placement, entry, extraction, fleet_passage, contraband, hunting, or livestock. alleged_at is an RFC3339 time in the past 24 hours. It is required for a crew and stays optional for a pilot, where omitting it means now. The notice requests the published amount. Payment is voluntary. Each player, system, and law gets one notice per issuing faction per UTC hour of alleged conduct. New notices to the same pilot have a one-minute cooldown. The server does not say whether the allegation is true. ' +
     FACTION_FINE_CLIENT_HELP,
   faction_join:
     "Join a faction via invitation. You must have a pending invite. While you fight in a battle against one of that faction's stations, faction join returns own_faction_station. Leave the battle first, then retry. " +
@@ -138,7 +138,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   faction_list: 'List all factions',
   faction_list_missions: 'List your faction posted contracts at this station, including bounty targets.',
   faction_pay_fine:
-    'Requires fine_id from get_fines. Payment is the full amount from your wallet, needs no docking, and waits until battle or transit ends. Once no open fines remain with that issuer, its fine restriction ends. Other docking rules still apply. Payment grants no permit or safe passage. Ignoring a fine never debits the wallet. If the issuer destroys your ship, it writes off all of its open fines against you. ' +
+    'Requires fine_id from get_fines. A personal fine debits the caller. A treaty demand debits the faction treasury and needs manage_treasury. Payment is the full amount, needs no docking, and waits until battle or transit ends. Once no open fines remain with that issuer, its fine restriction ends. Other docking rules still apply. Payment grants no permit or safe passage. Ignoring a fine never debits the wallet. Ship loss to the issuer closes only personal fines. Missing the deadline can end protection. Late payment leaves the treaty closed. ' +
     FACTION_FINE_CLIENT_HELP,
   faction_personnel: "View, recruit, or transfer personnel held in your faction's local reserve",
   faction_post_mission: 'Post a mission on your faction mission board.',
@@ -153,7 +153,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   faction_trade_intel_status: 'View faction trade intelligence coverage statistics',
   faction_visit_room: 'Visit a room in your faction common space and read its description.',
   faction_waive_fine:
-    'Requires issue_fines and fine_id from get_fines with issued=true. Waiving closes the notice without moving credits or earning control. ' +
+    'Requires issue_fines and fine_id from get_fines with issued=true to waive an outgoing fine. Waiving closes the notice without moving credits or earning control. For an incoming treaty demand, manage_diplomacy requests review, and a valid demand keeps its deadline. ' +
     FACTION_FINE_CLIENT_HELP,
   faction_withdraw_credits:
     'Transfer credits from the faction treasury to your wallet. Faction treasury credits (item_id=credits) never auto-dock and work anywhere, including in space. Withdrawals still need manage treasury.',

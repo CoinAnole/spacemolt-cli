@@ -99,6 +99,7 @@ describe('faction fines', () => {
     ]);
     expect(stdout).not.toContain('5,000');
     expect(stdout).not.toContain('proves');
+    expect(stdout).not.toContain('Treaty');
     expect(stdout).not.toContain('=== Response ===');
   });
 
@@ -219,5 +220,139 @@ describe('faction fines', () => {
     const paid = stdoutOf('faction pay_fine', payFineFixture, { format: 'json' });
     expect(paid).toContain('"status": "paid"');
     expect(paid).not.toContain('=== Fine ===');
+
+    const withTreaty = {
+      fines: [
+        {
+          fine_id: 'fine-treaty',
+          player_id: '',
+          officer_id: '',
+          treaty: { treaty_id: 'treaty-1', version: 0, debtor: 'crew:pirate_voss' },
+        },
+      ],
+    };
+    const treatyJson = stdoutOf('faction get_fines', withTreaty, { format: 'json' });
+    expect(treatyJson).toContain('"treaty_id": "treaty-1"');
+    expect(treatyJson).toContain('"version": 0');
+    expect(treatyJson).not.toContain('Treaty fine-treaty:');
+    const treatyYaml = stdoutOf('faction get_fines', withTreaty, { format: 'yaml' });
+    expect(treatyYaml).toContain('treaty_id:');
+    expect(treatyYaml).not.toContain('Treaty fine-treaty:');
+    const treatyCompact = stdoutOf('faction get_fines', withTreaty, { compact: true });
+    expect(treatyCompact).toContain('"treaty_id":"treaty-1"');
+    expect(treatyCompact).not.toContain('Treaty fine-treaty:');
+  });
+
+  test('prints a treaty block for an object and skips a missing or non-object treaty', () => {
+    const full = {
+      treaty_id: ' treaty-1 ',
+      debtor: 'crew:pirate_voss',
+      promise: 'non_aggression',
+      evidence: 'witnessed boarding',
+      remedy: 'pay the installment',
+      deadline: 'not-a-date',
+      version: 0,
+      defaulted_at: '2026-12-01T00:00:00Z',
+      hidden: 'do not print',
+    };
+    const stdout = stdoutOf('faction get_fines', {
+      issued: false,
+      fines: [
+        {
+          ...openFactionFine,
+          fine_id: 'fine-crew',
+          player_id: '',
+          officer_id: '   ',
+          treaty: full,
+        },
+        { ...openFactionFine, fine_id: 'fine-personal' },
+        { fine_id: 'fine-string', treaty: 'treaty-text' },
+        { fine_id: 'fine-array', treaty: [{ treaty_id: 'nope' }] },
+        { fine_id: 'fine-null', treaty: null },
+        { fine_id: 'fine-blank', treaty: { treaty_id: '   ', debtor: '', version: 1.5, defaulted_at: ' ' } },
+        { treaty: { version: -0, promise: 'only-promise' } },
+      ],
+    });
+    const crew = tableRow(stdout, 'fine-crew');
+    expect(crew[2]).toBe('');
+    expect(crew[3]).toBe('');
+    expect(stdout).not.toContain('unknown pilot');
+    expect(stdout).not.toContain('pilot-');
+    const blockStart = stdout.indexOf('Treaty fine-crew:');
+    expect(blockStart).toBeGreaterThan(stdout.indexOf('fine-crew'));
+    const block = stdout.slice(blockStart, stdout.indexOf('Treaty fine-blank:'));
+    expect(block).toBe(
+      [
+        'Treaty fine-crew:',
+        '  treaty_id:  treaty-1 ',
+        '  debtor: crew:pirate_voss',
+        '  promise: non_aggression',
+        '  evidence: witnessed boarding',
+        '  remedy: pay the installment',
+        '  deadline: not-a-date',
+        '  version: 0',
+        '  defaulted_at: 2026-12-01T00:00:00Z',
+        '',
+        '',
+      ].join('\n'),
+    );
+    expect(block).not.toContain('hidden');
+    expect(block).not.toContain('do not print');
+    expect(block).not.toContain('defaulted:');
+    expect(stdout).not.toContain('Default');
+    expect(stdout).not.toContain('Treaty fine-personal:');
+    expect(stdout).not.toContain('treaty-text');
+    expect(stdout).not.toContain('Treaty fine-string:');
+    expect(stdout).not.toContain('Treaty fine-array:');
+    expect(stdout).not.toContain('Treaty fine-null:');
+    const blank = stdout.slice(stdout.indexOf('Treaty fine-blank:'));
+    expect(blank.startsWith('Treaty fine-blank:\n\nTreaty:')).toBe(true);
+    expect(blank).not.toContain('treaty_id:');
+    expect(blank).not.toContain('debtor:');
+    expect(blank).not.toContain('version: 1.5');
+    expect(blank).not.toContain('defaulted_at:');
+    expect(blank).toContain('Treaty:\n  promise: only-promise\n  version: 0');
+    expect(stdout).not.toContain('version: -0');
+
+    for (const [command, fixture] of [
+      [
+        'faction issue_fine',
+        { fine: { fine_id: 'issued-fine', status: 'open', treaty: { version: 2, deadline: 'later' } } },
+      ],
+      [
+        'faction pay_fine',
+        { fine: { fine_id: 'paid-fine', status: 'paid', treaty: { version: '2', treaty_id: 'paid-treaty' } } },
+      ],
+      ['faction waive_fine', { fine: { fine_id: 'waived-fine', status: 'waived', treaty: {} } }],
+    ] as const) {
+      const action = stdoutOf(command, fixture);
+      expect(action, command).toContain('=== Fine ===');
+      expect(action, command).not.toContain('=== Fines ===');
+    }
+    const issued = stdoutOf('faction issue_fine', {
+      fine: { fine_id: 'issued-fine', status: 'open', treaty: { version: 2, deadline: 'later' } },
+    });
+    expect(issued).toContain('Treaty issued-fine:\n  deadline: later\n  version: 2');
+    expect(issued).not.toContain('treaty_id:');
+    const paid = stdoutOf('faction_pay_fine', {
+      fine: {
+        fine_id: 'paid-fine',
+        status: 'paid',
+        treaty: { version: '2', treaty_id: 'paid-treaty', defaulted_at: 0 },
+      },
+    });
+    expect(paid).toContain('Treaty paid-fine:\n  treaty_id: paid-treaty');
+    expect(paid).not.toContain('version:');
+    expect(paid).not.toContain('defaulted_at:');
+    const waived = stdoutOf('faction waive_fine', { fine: { fine_id: 'waived-fine', status: 'waived', treaty: {} } });
+    expect(waived.trimEnd().endsWith('Treaty waived-fine:')).toBe(true);
+    expect(waived).not.toContain('treaty_id:');
+
+    const omittedVersion = stdoutOf('faction get_fines', {
+      fines: [{ fine_id: 'no-version', treaty: { debtor: 'faction-a', version: 1n, deadline: '' } }],
+    });
+    expect(omittedVersion).toContain('Treaty no-version:\n  debtor: faction-a');
+    expect(omittedVersion).not.toContain('\n  version:');
+    expect(omittedVersion).not.toContain('deadline:');
   });
 });

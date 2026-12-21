@@ -1307,10 +1307,10 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction create_role <name> <priority> [permissions=..]  Custom role
     faction edit_role <role_id> [name=.. permissions=..]  Edit role
     faction delete_role <role_id>      Delete custom role
-    faction get_fines [issued=true/false] [page=...]  Incoming notices, or outgoing with issued=true
-    faction issue_fine <player_id> <system_id> <law> [alleged_at=...]  Send a voluntary notice
-    faction pay_fine <fine_id>     Pay a notice from your wallet
-    faction waive_fine <fine_id>   Close an outgoing notice without moving credits
+    faction get_fines [issued=true/false] [page=...]  Personal fines, plus treaty demands for diplomats and treasury officers
+    faction issue_fine <player_id> <system_id> <law> [alleged_at=...]  Notice a pilot, or a crew-prefixed treaty party
+    faction pay_fine <fine_id>     Pay a personal fine, or a treaty demand from the treasury
+    faction waive_fine <fine_id>   Waive an outgoing notice, or request review of a treaty demand
     faction rooms                      List common space rooms
     faction visit_room <room_id>      Visit a room
     faction write_room <room_id>       Create/edit room

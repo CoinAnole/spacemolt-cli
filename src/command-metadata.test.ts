@@ -7451,9 +7451,11 @@ describe('command metadata', () => {
         usage: '[issued=true/false] [page=...]',
         synopsis: 'faction get_fines [issued=true/false] [page=...]',
         phrases: [
-          'incoming notices by default',
-          "issued=true lists your faction's outgoing notices",
-          'issue_fines',
+          'personal fines and, for diplomats and treasury officers, incoming treaty demands',
+          "issued=true still lists your faction's outgoing notices",
+          'still needs issue_fines',
+          'treaty object is a faction treasury demand',
+          'Player and officer IDs can be empty on a crew notice',
           'Page numbers start at 1',
           '50 notices per page',
           'newest first',
@@ -7473,11 +7475,13 @@ describe('command metadata', () => {
         synopsis: 'faction issue_fine <player_id> <system_id> <law> [alleged_at=...]',
         phrases: [
           'Requires issue_fines',
-          'player_id is a pilot ID or username',
+          'player_id is a pilot ID, a username, or a crew-prefixed treaty party ID such as crew:pirate_voss',
           'system_id is a charted system ID or name',
           'murder, aggression, piracy, mine_placement, entry, extraction, fleet_passage, contraband, hunting, or livestock',
           'RFC3339 time in the past 24 hours',
-          'defaults to now',
+          'required for a crew',
+          'stays optional for a pilot',
+          'omitting it means now',
           'published amount',
           'Payment is voluntary',
           'one notice per issuing faction per UTC hour',
@@ -7496,14 +7500,17 @@ describe('command metadata', () => {
         synopsis: 'faction pay_fine <fine_id>',
         phrases: [
           'fine_id from get_fines',
-          'full amount from your wallet',
+          'A personal fine debits the caller',
+          'debits the faction treasury and needs manage_treasury',
           'needs no docking',
           'waits until battle or transit ends',
           'its fine restriction ends',
           'Other docking rules still apply',
           'no permit or safe passage',
           'never debits the wallet',
-          'writes off all of its open fines against you',
+          'closes only personal fines',
+          'Missing the deadline can end protection',
+          'Late payment leaves the treaty closed',
         ],
       },
       {
@@ -7515,7 +7522,14 @@ describe('command metadata', () => {
         required: ['fine_id'],
         usage: '<fine_id>',
         synopsis: 'faction waive_fine <fine_id>',
-        phrases: ['Requires issue_fines', 'issued=true', 'without moving credits or earning control'],
+        phrases: [
+          'Requires issue_fines',
+          'issued=true',
+          'waive an outgoing fine',
+          'without moving credits or earning control',
+          'manage_diplomacy requests review',
+          'a valid demand keeps its deadline',
+        ],
       },
     ] as const;
 
@@ -7545,6 +7559,14 @@ describe('command metadata', () => {
       expect(description, entry.command).toContain('does not refuse the call');
       expect(description, entry.command).toContain('The server message prints as sent');
       expect(description, entry.command).not.toContain('proves an offense');
+      expect(description, entry.command).not.toContain('from your wallet');
+      expect(description, entry.command).not.toContain('writes off all');
+      expect(description, entry.command).not.toContain('pilot ID or username');
+      expect(description, entry.command).not.toContain('alleged_at is an optional');
+      expect(description, entry.command).toContain('does not choose the wallet');
+      expect(description, entry.command).toContain('does not add a crew: prefix');
+      expect(description, entry.command).toContain('does not decide that a claim is verified');
+      expect(description, entry.command).toContain('treaty block for that fine_id');
       for (const phrase of entry.phrases) expect(description, `${entry.command} ${phrase}`).toContain(phrase);
 
       const help = captureHelp(entry.helpName);
@@ -7554,6 +7576,19 @@ describe('command metadata', () => {
       expect(full, entry.command).toContain(entry.synopsis);
       expect(generated, entry.command).not.toContain(entry.helpName);
     }
+
+    expect(full).toContain(
+      'faction get_fines [issued=true/false] [page=...]  Personal fines, plus treaty demands for diplomats and treasury officers',
+    );
+    expect(full).toContain(
+      'faction issue_fine <player_id> <system_id> <law> [alleged_at=...]  Notice a pilot, or a crew-prefixed treaty party',
+    );
+    expect(full).toContain('faction pay_fine <fine_id>     Pay a personal fine, or a treaty demand from the treasury');
+    expect(full).toContain(
+      'faction waive_fine <fine_id>   Waive an outgoing notice, or request review of a treaty demand',
+    );
+    expect(full).not.toContain('Pay a notice from your wallet');
+    expect(full).not.toContain('Close an outgoing notice without moving credits');
 
     expect(GENERATED_API_ROUTES['POST /api/v2/spacemolt_faction/issue_fine']?.schema?.law?.enum).toEqual([
       'entry',

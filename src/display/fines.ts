@@ -64,6 +64,27 @@ function emitFineTable(title: string, fines: readonly Record<string, unknown>[])
   );
 }
 
+const TREATY_TEXT_KEYS = ['treaty_id', 'debtor', 'promise', 'evidence', 'remedy', 'deadline'] as const;
+
+/** Treaty object only. Blank strings, omitted keys, and non-integers print nothing. */
+function emitTreatyBlocks(fines: readonly Record<string, unknown>[]): void {
+  for (const fine of fines) {
+    if (!isRecord(fine.treaty)) continue;
+    const treaty = fine.treaty;
+    const fineId = nonBlank(fine.fine_id);
+    emitLine('');
+    emitLine(fineId !== undefined ? `Treaty ${fineId}:` : 'Treaty:');
+    for (const key of TREATY_TEXT_KEYS) {
+      const text = nonBlank(treaty[key]);
+      if (text !== undefined) emitLine(`  ${key}: ${text}`);
+    }
+    const version = finiteIntegerText(treaty.version);
+    if (version !== undefined) emitLine(`  version: ${version}`);
+    const defaultedAt = nonBlank(treaty.defaulted_at);
+    if (defaultedAt !== undefined) emitLine(`  defaulted_at: ${defaultedAt}`);
+  }
+}
+
 function emitGetFinesHeader(result: Record<string, unknown>): void {
   if (typeof result.issued === 'boolean') emitLine(`Issued: ${result.issued ? 'yes' : 'no'}`);
   const page = finiteIntegerText(result.page);
@@ -75,13 +96,18 @@ function emitGetFinesHeader(result: Record<string, unknown>): void {
 /** Always claims the command so an empty notice list does not fall through to the raw payload. */
 function formatGetFines(result: Record<string, unknown>): boolean {
   emitGetFinesHeader(result);
-  emitFineTable('Fines', recordItems(result.fines) ?? []);
+  const fines = recordItems(result.fines) ?? [];
+  emitFineTable('Fines', fines);
+  emitTreatyBlocks(fines);
   return true;
 }
 
 /** Always claims the command. An omitted fine prints nothing, including no server result prose. */
 function formatFineAction(result: Record<string, unknown>): boolean {
-  if (isRecord(result.fine)) emitFineTable('Fine', [result.fine]);
+  if (isRecord(result.fine)) {
+    emitFineTable('Fine', [result.fine]);
+    emitTreatyBlocks([result.fine]);
+  }
   return true;
 }
 
