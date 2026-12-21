@@ -7958,7 +7958,7 @@ describe('command metadata', () => {
 
   test('drone unload help returns one bay drone or every in-bay drone', () => {
     const description =
-      "Return a drone from your bay back to cargo. unload reaches only the current ship's bay. all=true returns every in-bay drone in one tick and skips drones that do not fit in cargo. A drone id returns that one drone. The client does not check the bay or cargo and does not skip locally. The client does not refuse the call. The server message prints as sent (gameserver 0.803.1).";
+      "Return a drone from your bay back to cargo. unload reaches only the current ship's bay. One drone, or all=true, returns each drone's hold with the drone, and both must fit. all=true returns every in-bay drone in one tick. A drone that does not fit with its hold is skipped when all=true. A drone id returns that one drone. The client does not measure cargo, does not list the hold, and does not refuse the call. The client does not check the bay and does not skip locally. The server message prints as sent (gameserver 0.803.1 and 0.816.1).";
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.drone?.actions.unload?.config;
     expect(BUNDLED_COMMAND_REGISTRY.commands.unload_drone).toBeUndefined();
     expect(BUNDLED_COMMAND_REGISTRY.commands.drone_unload).toBeUndefined();
@@ -7969,27 +7969,31 @@ describe('command metadata', () => {
     expect(config?.args).toEqual(['drone_id']);
     expect(config?.schema?.all?.type).toBe('boolean');
     expect(config?.schema?.all?.description).toBe(
-      'Set to true to return every in-bay drone to cargo in a single tick. Drones that do not fit in cargo are skipped.',
+      'Set to true to return every in-bay drone, with its hold, to cargo in a single tick. Drones that do not fit in cargo with their hold are skipped.',
     );
-    expect(config?.description).not.toContain('both');
+    expect(config?.description).toContain('both must fit');
     expect(config?.description).not.toContain('drone_id and all');
 
     const help = captureHelp('drone unload');
     expect(help).toContain(description);
     expect(help).toContain('spacemolt drone unload [drone_id] [all=true]');
     expect(help).toContain('all=true returns every in-bay drone in one tick');
-    expect(help).toContain('skips drones that do not fit in cargo');
+    expect(help).toContain("returns each drone's hold with the drone");
+    expect(help).toContain('both must fit');
+    expect(help).toContain('A drone that does not fit with its hold is skipped when all=true.');
     expect(help).toContain('A drone id returns that one drone.');
-    expect(help).toContain('does not check the bay or cargo');
+    expect(help).toContain('does not measure cargo');
+    expect(help).toContain('does not list the hold');
     expect(help).toContain('does not skip locally');
     expect(help).toContain("unload reaches only the current ship's bay");
     expect(help).toContain('does not refuse the call');
     expect(help).toContain('The server message prints as sent');
+    expect(help).toContain('with its hold');
     expect(help).not.toContain('drone_in_other_ship');
     expect(description).not.toContain('bay_full');
     expect(help).not.toContain('<drone_id>');
     expect(help).not.toContain('unload_drone');
-    expect(help).not.toContain('both');
+    expect(help).not.toContain('drone_id and all');
 
     expect(parseArgs(['drone_unload'], { registry: internalCommandRegistry })).toEqual({
       ok: true,

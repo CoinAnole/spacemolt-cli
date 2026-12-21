@@ -91,7 +91,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   drone_recall:
     "Recall a deployed drone back to your bay. recall needs room in the current ship's bay. The client does not check the bay and does not refuse the call. The server message prints as sent (gameserver 0.803.1).",
   drone_unload:
-    "Return a drone from your bay back to cargo. unload reaches only the current ship's bay. all=true returns every in-bay drone in one tick and skips drones that do not fit in cargo. A drone id returns that one drone. The client does not check the bay or cargo and does not skip locally. The client does not refuse the call. The server message prints as sent (gameserver 0.803.1).",
+    "Return a drone from your bay back to cargo. unload reaches only the current ship's bay. One drone, or all=true, returns each drone's hold with the drone, and both must fit. all=true returns every in-bay drone in one tick. A drone that does not fit with its hold is skipped when all=true. A drone id returns that one drone. The client does not measure cargo, does not list the hold, and does not refuse the call. The client does not check the bay and does not skip locally. The server message prints as sent (gameserver 0.803.1 and 0.816.1).",
   market_estimate_purchase:
     'Preview what buying would cost without executing. The response returns sales_tax and sales_tax_rate_bps. At a pirate stronghold or a player station those values are the station market fee. The client does not rename the label and does not add a market-fee line.',
   faction_accept_invite:
