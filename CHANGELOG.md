@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `faction treaty_propose` and `faction treaty_counter` say your faction owes daily tribute only if the signed terms include a tribute clause, and that only the crew can offer to pay your faction at signing. With more than two parties, `signing_payment` and `tribute` still need exactly one recipient, the party that is paid. The client does not invent an amount, a due time, or a new field, does not rewrite `grantor` or `recipients`, and does not refuse the call. The server message prints as sent. Gameserver 0.819.0.
+
 - `drone unload` help says one drone, or `all=true`, returns each drone's hold with the drone, and that both must fit. `all=true` still returns every in-bay drone in one tick. A drone that does not fit with its hold is skipped when `all=true`. The client does not measure cargo, does not list the hold, and does not refuse the call. The server message prints as sent. Gameserver 0.816.1.
 
 - Catalog facilities print `Gate only: yes` when `gate_only` is true. The facilities table adds a Gate only column only when a row has that flag true, and prints yes. A false or omitted flag stays blank and does not open the column. The client does not name upgrade lines or levels, and it does not refuse `facility build` or `faction build`. Gameserver 0.816.0.

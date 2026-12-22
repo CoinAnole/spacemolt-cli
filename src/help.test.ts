@@ -5025,6 +5025,17 @@ describe('help output branches', () => {
     expect(propose?.description).toContain('does not refund it');
     expect(propose?.description).toContain('Only signed terms bind');
     expect(propose?.description).toContain('letters add no conditions');
+    expect(propose?.description).toContain(
+      'Your faction owes daily tribute only if the signed terms include a tribute clause',
+    );
+    expect(propose?.description).toContain('Only the crew can offer to pay your faction at signing');
+    const proposePirate = propose?.description ?? '';
+    expect(proposePirate.indexOf('letters add no conditions')).toBeLessThan(
+      proposePirate.indexOf('Your faction owes daily tribute only if the signed terms include a tribute clause'),
+    );
+    expect(proposePirate.indexOf('Only the crew can offer to pay your faction at signing')).toBeLessThan(
+      proposePirate.indexOf('non_aggression protects members and faction sites'),
+    );
     expect(propose?.description).toContain('non_aggression protects members and faction sites');
     expect(propose?.description).toContain(
       'Laws bind the crew only in active claims it recognizes through acknowledge_claim',
@@ -5085,6 +5096,10 @@ describe('help output branches', () => {
     expect(amend?.description).toContain('Omit duration_days to keep the current end date');
     expect(amend?.description).toContain('Pirate agreements default to indefinite');
     expect(amend?.description).toContain('Fixed terms run 3 to 90 days');
+    expect(amend?.description).not.toContain(
+      'Your faction owes daily tribute only if the signed terms include a tribute clause',
+    );
+    expect(amend?.description).not.toContain('Only the crew can offer to pay your faction at signing');
     expect(amend?.description).not.toContain('cannot add or change a signing payment');
     expect(amend?.description).not.toContain('except for an embargo');
 
@@ -5099,6 +5114,17 @@ describe('help output branches', () => {
     expect(counter?.description).toContain('omitting duration_days keeps the end date');
     expect(counter?.description).toContain('Pirate agreements default to indefinite');
     expect(counter?.description).toContain('Fixed terms run 3 to 90 days');
+    expect(counter?.description).toContain(
+      'Your faction owes daily tribute only if the signed terms include a tribute clause',
+    );
+    expect(counter?.description).toContain('Only the crew can offer to pay your faction at signing');
+    const counterPirate = counter?.description ?? '';
+    expect(counterPirate.indexOf('Fixed terms run 3 to 90 days')).toBeLessThan(
+      counterPirate.indexOf('Your faction owes daily tribute only if the signed terms include a tribute clause'),
+    );
+    expect(counterPirate.indexOf('Only the crew can offer to pay your faction at signing')).toBeLessThan(
+      counterPirate.indexOf('does not read the payload'),
+    );
     expect(counter?.description).not.toContain('turn passes');
 
     const cancel = COMMANDS.faction_treaty_cancel;
@@ -5132,6 +5158,10 @@ describe('help output branches', () => {
     expect(accept?.description).toContain('Omit to_version for any other accept');
     expect(accept?.description).toContain('treaty_id stays the only required field');
     expect(accept?.description).toContain('does not invent the version');
+    expect(accept?.description).not.toContain(
+      'Your faction owes daily tribute only if the signed terms include a tribute clause',
+    );
+    expect(accept?.description).not.toContain('Only the crew can offer to pay your faction at signing');
     expect(accept?.description).not.toContain('move at once');
 
     const decline = COMMANDS.faction_treaty_decline;
