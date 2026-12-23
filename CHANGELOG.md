@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `market view` prints a non-blank `message` as sent, including on an empty book. An omitted or blank message stays omitted. `(empty)` prints only when the list is empty and the message is omitted or blank. The client does not invent a no-match sentence and does not filter fuel, sold-out rows, or contraband. Help says a full view hides contraband you cannot trade at that station. A `category` filter, for example ore, refined, or module, no longer returns fuel or sold-out items from other categories. Incremental diffs still exclude fuel and items restricted by the station contraband policy. `market analyze` and `faction query_trade_intel` say the same full-view and incremental-diff limits. Gameserver 0.821.2.
+
 - `faction treaty_propose` and `faction treaty_counter` say your faction owes daily tribute only if the signed terms include a tribute clause, and that only the crew can offer to pay your faction at signing. With more than two parties, `signing_payment` and `tribute` still need exactly one recipient, the party that is paid. The client does not invent an amount, a due time, or a new field, does not rewrite `grantor` or `recipients`, and does not refuse the call. The server message prints as sent. Gameserver 0.819.0.
 
 - `drone unload` help says one drone, or `all=true`, returns each drone's hold with the drone, and that both must fit. `all=true` still returns every in-bay drone in one tick. A drone that does not fit with its hold is skipped when `all=true`. The client does not measure cargo, does not list the hold, and does not refuse the call. The server message prints as sent. Gameserver 0.816.1.

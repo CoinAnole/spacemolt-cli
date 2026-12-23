@@ -4773,7 +4773,7 @@ describe('command metadata', () => {
 
   test('view_market help teaches Company Store narrowing', () => {
     const description =
-      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. since=<tick> asks for an incremental diff. Fuel is excluded from incremental diffs, and so is contraband except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Summary rows and the one-item book print each item's category. The category argument remains a server-side summary filter. base_id is a station base ID or station POI ID for another charted station while docked anywhere. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their market access rules. The client does not check that the caller is docked, does not decide which stations are charted, does not hide a frontier station, and does not apply faction access.";
+      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. Contraband you cannot trade at that station is hidden. since=<tick> asks for an incremental diff. Incremental diffs still exclude fuel and items restricted by the station contraband policy. Summary rows and the one-item book print each item's category. The category argument remains a server-side summary filter. A category filter, for example ore, refined, or module, no longer returns fuel or sold-out items from other categories. The client does not filter fuel, sold-out rows, or contraband. A non-blank message prints as sent, including on an empty book. An omitted or blank message stays omitted. (empty) prints only when the list is empty and the message is omitted or blank. base_id is a station base ID or station POI ID for another charted station while docked anywhere. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their market access rules. The client does not check that the caller is docked, does not decide which stations are charted, does not hide a frontier station, and does not apply faction access.";
     const viewMarket = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view?.config;
     expect(viewMarket?.description).toBe(description);
     expect(viewMarket?.description).toContain('public plus your faction');
@@ -4916,7 +4916,7 @@ describe('command metadata', () => {
 
   test('analyze_market help teaches 0.618.0 insight limits and drops item_id and page', () => {
     const description =
-      "Get actionable trading insights at your current station. Insights only reference stations in systems you have visited. They show no other faction's private orders, no fuel sell orders, and no contraband you cannot trade at that station. Your own faction's Company Store can still appear, the same as on market view. Contraband you can trade at that station is included, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed. Price data refreshes every 5 minutes (gameserver 0.651.1), so an insight can lag the newest trades by up to 5 minutes. Outlier trades are filtered against galaxy-wide prices.";
+      "Get actionable trading insights at your current station. Insights only reference stations in systems you have visited. They show no other faction's private orders, no fuel sell orders, and no contraband you cannot trade at that station. Your own faction's Company Store can still appear, the same as on market view. Contraband you can trade at that station is included, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (the full view hides contraband you cannot trade; incremental diffs still exclude fuel and items restricted by the station contraband policy) and not the market subscribe feed. Price data refreshes every 5 minutes (gameserver 0.651.1), so an insight can lag the newest trades by up to 5 minutes. Outlier trades are filtered against galaxy-wide prices.";
     const rejected = [
       'the way view_market shows',
       'what view_market showed',
@@ -4925,7 +4925,6 @@ describe('command metadata', () => {
       'Contraband is excluded except',
       'Private Company Store orders are excluded',
       'fuel, contraband, and Company Store excluded',
-      'incremental diff',
       'Offline members',
       '`',
     ];
@@ -4988,7 +4987,8 @@ describe('command metadata', () => {
       'Treasure Cache',
       'systems you have visited',
       'not a full market view snapshot',
-      'since rule',
+      'the full view hides contraband you cannot trade',
+      'incremental diffs still exclude fuel and items restricted by the station contraband policy',
       'not the market subscribe feed',
       'Price data refreshes every 5 minutes',
       'gameserver 0.651.1',
@@ -5007,7 +5007,7 @@ describe('command metadata', () => {
 
   test('faction query_trade_intel help teaches 0.618.0 auto-synced limits', () => {
     const description =
-      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (fuel and contraband there stay the since rule) and not the market subscribe feed. Trade intel sharing ends at the treaty deadline, including for a faction that joined late. The client does not decide that the clause has expired and does not refuse the call.";
+      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (the full view hides contraband you cannot trade; incremental diffs still exclude fuel and items restricted by the station contraband policy) and not the market subscribe feed. Trade intel sharing ends at the treaty deadline, including for a faction that joined late. The client does not decide that the clause has expired and does not refuse the call.";
     const usage = '[base_id] [item_id] [station_name]  (base_id: station base ID or station POI ID)';
     const positionals = ['base_id', 'item_id', 'station_name'];
     const rejected = [
@@ -5018,7 +5018,6 @@ describe('command metadata', () => {
       'Contraband is excluded except',
       'Private Company Store orders are excluded',
       'fuel, contraband, and Company Store excluded',
-      'incremental diff',
       '`',
     ];
     const override = FACTION_SOCIAL_COMMAND_OVERRIDES.faction_query_trade_intel;
@@ -5044,7 +5043,8 @@ describe('command metadata', () => {
       'no contraband that member could not trade',
       'Contraband that member could trade is kept',
       'not a full market view snapshot',
-      'since rule',
+      'the full view hides contraband you cannot trade',
+      'incremental diffs still exclude fuel and items restricted by the station contraband policy',
       'not the market subscribe feed',
       'Trade intel sharing ends at the treaty deadline, including for a faction that joined late',
       'does not decide that the clause has expired',

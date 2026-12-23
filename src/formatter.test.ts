@@ -3021,6 +3021,7 @@ describe('structuredContent formatters', () => {
     expect(stdout).toMatchInlineSnapshot(`
       "
       === Market at earth_station ===
+      Market at Earth Station
 
 
       === Items ===
@@ -13223,6 +13224,7 @@ describe('structuredContent formatters', () => {
         "view_market": 
       "
       === Market at earth_station ===
+      Market at Earth Station
 
 
       === Items ===

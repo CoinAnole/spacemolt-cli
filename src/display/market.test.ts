@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test';
 import type { GlobalOptions } from '../types.ts';
 import { renderStructuredResult } from './index.ts';
-import { factionCreateSellOrderFixture, factionQueryIntelFixture, supplyCommissionFixture } from './market.fixtures.ts';
+import {
+  factionCreateSellOrderFixture,
+  factionQueryIntelFixture,
+  subscribeMarketFixture,
+  supplyCommissionFixture,
+  viewMarketFixture,
+} from './market.fixtures.ts';
 
 const options: GlobalOptions = {
   args: [],
@@ -2211,6 +2217,74 @@ test('view_market with action, base_id, and items [] prints (empty)', () => {
   expect(stdout).toContain('(empty)');
   expect(stdout).not.toContain('=== Items ===');
   expect(stdout).not.toContain('=== Response ===');
+});
+
+function renderViewMarket(result: Record<string, unknown>): string {
+  return renderStructuredResult('market_view', result, options, context).stdout.join('\n');
+}
+
+test('view_market prints a non-blank message as sent and skips (empty)', () => {
+  const message = '  No orders in this category. ';
+  const stdout = renderViewMarket({
+    action: 'view_market',
+    base_id: 'earth_station',
+    items: [],
+    message,
+  });
+
+  expect(stdout).toContain(message);
+  expect(stdout).not.toContain('(empty)');
+  expect(stdout).not.toContain('nothing matches');
+  expect(stdout).not.toContain('=== Items ===');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('view_market keeps (empty) when message is omitted, blank, or not a string', () => {
+  const omitted = renderViewMarket({
+    action: 'view_market',
+    base_id: 'earth_station',
+    items: [],
+  });
+  expect(omitted).toContain('(empty)');
+
+  for (const message of ['', '   ', '\n\t', 4]) {
+    const stdout = renderViewMarket({
+      action: 'view_market',
+      base_id: 'earth_station',
+      items: [],
+      message,
+    });
+    expect(stdout).toBe(omitted);
+  }
+});
+
+test('view_market prints message on a populated book and keeps fuel and sold-out rows', () => {
+  const message = 'Category ore.';
+  const stdout = renderViewMarket({ ...viewMarketFixture, message });
+
+  expect(stdout).toContain(message);
+  expect(stdout).toContain('Fuel Cell');
+  expect(stdout).toContain('fuel_cell');
+  expect(stdout).toContain('Iron Ore');
+  expect(stdout).not.toContain('(empty)');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
+test('view_market omits a blank message on a populated book', () => {
+  const { message: _message, ...withoutMessage } = viewMarketFixture;
+  const omitted = renderViewMarket(withoutMessage);
+  const blank = renderViewMarket({ ...viewMarketFixture, message: '  \n ' });
+
+  expect(blank).toBe(omitted);
+  expect(blank).not.toContain('Market at Earth Station');
+  expect(blank).toContain('Fuel Cell');
+});
+
+test('subscribe_market does not print its message as a market view line', () => {
+  const stdout = renderStructuredResult('market_subscribe', subscribeMarketFixture, options, context).stdout.join('\n');
+
+  expect(stdout).toContain('Iron Ore');
+  expect(stdout).not.toContain('Subscribed to market updates.');
 });
 
 test('one-item view_market tags a non-player buy source', () => {

@@ -1123,6 +1123,21 @@ function trimmedIntelText(value: unknown): string | undefined {
   return text === '' ? undefined : text;
 }
 
+/** Non-blank ViewMarketResponse.message, unchanged. A blank or non-string stays omitted. */
+function viewMarketServerMessage(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  return value;
+}
+
+function emitViewMarketHeader(station: string, message: string | undefined, empty: boolean): void {
+  const header = `\n${c.bright}=== Market at ${station} ===${c.reset}`;
+  if (empty) {
+    emitLine(message !== undefined ? `${header}\n${message}` : `${header}\n  (empty)`);
+    return;
+  }
+  emitLine(message !== undefined ? `${header}\n${message}\n` : `${header}\n`);
+}
+
 function emitIntelDescription(value: unknown, indent: string, printedMessage: string | undefined): void {
   const text = trimmedIntelText(value);
   if (text === undefined || text === printedMessage) return;
@@ -1381,11 +1396,12 @@ export const marketFormatters = [
       const items = r.items as Array<Record<string, unknown>>;
       const station =
         String(r.action) === 'subscribe_market' ? subscribeMarketStation(r.base_name, r.base_id) : String(r.base_id);
+      const message = String(r.action) === 'view_market' ? viewMarketServerMessage(r.message) : undefined;
       if (!items || items.length === 0) {
-        emitLine(`\n${c.bright}=== Market at ${station} ===${c.reset}\n  (empty)`);
+        emitViewMarketHeader(station, message, true);
         return true;
       }
-      emitLine(`\n${c.bright}=== Market at ${station} ===${c.reset}\n`);
+      emitViewMarketHeader(station, message, false);
       if (items.length > 1) {
         const rows = marketSummaryRows(items);
         printCompactTable('Items', rows, marketSummaryColumns(rows));
