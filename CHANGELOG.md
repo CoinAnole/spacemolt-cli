@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `dock`, `storage deposit`, and `storage withdraw` say that at an empire station the empire checks reputation and collects bounty, unpaid income tax included. If the pilot cannot pay, they go to jail. `pay_bounty` clears that bounty from anywhere. Automatic and fleet docking at empire stations follow the same rules. The client does not check reputation, bounty, or tax, does not decide jail, and does not refuse the call. The server message prints as sent. Gameserver 0.820.5.
+
 - `market modify_order` says a faction order's escrow change is charged or refunded to the faction treasury and needs `manage_treasury`. Personal orders are unchanged. The client does not check the permission, does not choose the wallet, and does not refuse the call. The server message prints as sent. Gameserver 0.820.4.
 
 - `facility job_reorder` says the new position is the slot `job_list` shows, and 0 runs first. The integer you pass is sent as-is, including 0. The client does not renumber it. Gameserver 0.821.1.

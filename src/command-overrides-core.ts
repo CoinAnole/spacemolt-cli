@@ -27,6 +27,9 @@ export const RENTED_FUEL_BUNKER_RULE =
 export const RENTED_FUEL_BUNKER_FULL_HELP =
   "If your fuel bunker is full, only your own rented job pauses, and other renters' jobs on the same facility keep running.";
 
+export const EMPIRE_STATION_DOCK_BOUNTY_HELP =
+  'At an empire station, the empire checks reputation and collects bounty, unpaid income tax included. If the pilot cannot pay, they go to jail. pay_bounty clears that bounty from anywhere. Automatic and fleet docking at empire stations follow the same rules. The client does not check reputation, bounty, or tax, does not decide jail, and does not refuse the call. The server message prints as sent (gameserver 0.820.5).';
+
 export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   register: {
     usage: '<username> <empire> <registration_code>  (get code from spacemolt.com/dashboard)',
@@ -109,7 +112,9 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   dock: {
     usage: '',
     description:
-      'Dock at the current station. A station in a battle shuts its blast doors and refuses with station_under_attack. An armed faction station joins only the battle at its own POI where one of its members is fighting. It still needs working, loaded guns, and it still stays out of arena matches. Unarmed outposts and wrecked stations stay out. Wait for the battle to end. A faction can deny docking at all its stations for open fines you owe it in any system. An explicit treaty docking grant or active freight access at that station overrides that restriction. outstanding_fines shows the total in credits. Use faction get_fines to review notices and faction pay_fine to pay each one. Docking never pays a fine. The server message prints as sent. Do not parse a number out of it. Each fleet member needs their own clearance. A waiver is faction waive_fine. The client does not check fines and does not refuse dock. When an objective advances, table output prints the Active Missions table from the response. When the server includes cargo, the hold is printed so mission cargo handed on arrival is visible immediately. Absent missions or cargo means unchanged. The response no longer includes a station mailbox (messages, messages_count). Shipyard, Ship Exchange, and Station Authority notices are private DMs; read them from anywhere with get_chat_history private (gameserver 0.626.0). Unread chat (unread_chat, unread_chat_note) is unchanged.',
+      'Dock at the current station. A station in a battle shuts its blast doors and refuses with station_under_attack. An armed faction station joins only the battle at its own POI where one of its members is fighting. It still needs working, loaded guns, and it still stays out of arena matches. Unarmed outposts and wrecked stations stay out. Wait for the battle to end. A faction can deny docking at all its stations for open fines you owe it in any system. An explicit treaty docking grant or active freight access at that station overrides that restriction. outstanding_fines shows the total in credits. Use faction get_fines to review notices and faction pay_fine to pay each one. Docking never pays a fine. The server message prints as sent. Do not parse a number out of it. Each fleet member needs their own clearance. A waiver is faction waive_fine. The client does not check fines and does not refuse dock. ' +
+      EMPIRE_STATION_DOCK_BOUNTY_HELP +
+      ' When an objective advances, table output prints the Active Missions table from the response. When the server includes cargo, the hold is printed so mission cargo handed on arrival is visible immediately. Absent missions or cargo means unchanged. The response no longer includes a station mailbox (messages, messages_count). Shipyard, Ship Exchange, and Station Authority notices are private DMs; read them from anywhere with get_chat_history private (gameserver 0.626.0). Unread chat (unread_chat, unread_chat_note) is unchanged.',
     example: 'spacemolt dock',
     discoverWith: ['get_status', 'get_system'],
     seeAlso: [

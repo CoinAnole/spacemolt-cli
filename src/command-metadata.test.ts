@@ -22,6 +22,7 @@ import { BATTLE_SHIPYARD_COMMAND_OVERRIDES } from './command-overrides-battle-sh
 import { COMMERCE_FACILITY_COMMAND_OVERRIDES } from './command-overrides-commerce-facility';
 import {
   CORE_COMMAND_OVERRIDES,
+  EMPIRE_STATION_DOCK_BOUNTY_HELP,
   GATE_END_WRECK_UNTIL_REPAIR_HELP,
   OUTPOST_GATE_ATTACK_HELP,
   PIRATE_SALVAGER_WRECK_APPROACH_HELP,
@@ -1044,7 +1045,9 @@ describe('command metadata', () => {
     expect(config?.description).toContain('mission cargo handed on arrival');
     expect(config?.description).toContain('Absent missions or cargo means unchanged');
     expect(config?.description).toBe(
-      'Dock at the current station. A station in a battle shuts its blast doors and refuses with station_under_attack. An armed faction station joins only the battle at its own POI where one of its members is fighting. It still needs working, loaded guns, and it still stays out of arena matches. Unarmed outposts and wrecked stations stay out. Wait for the battle to end. A faction can deny docking at all its stations for open fines you owe it in any system. An explicit treaty docking grant or active freight access at that station overrides that restriction. outstanding_fines shows the total in credits. Use faction get_fines to review notices and faction pay_fine to pay each one. Docking never pays a fine. The server message prints as sent. Do not parse a number out of it. Each fleet member needs their own clearance. A waiver is faction waive_fine. The client does not check fines and does not refuse dock. When an objective advances, table output prints the Active Missions table from the response. When the server includes cargo, the hold is printed so mission cargo handed on arrival is visible immediately. Absent missions or cargo means unchanged. The response no longer includes a station mailbox (messages, messages_count). Shipyard, Ship Exchange, and Station Authority notices are private DMs; read them from anywhere with get_chat_history private (gameserver 0.626.0). Unread chat (unread_chat, unread_chat_note) is unchanged.',
+      'Dock at the current station. A station in a battle shuts its blast doors and refuses with station_under_attack. An armed faction station joins only the battle at its own POI where one of its members is fighting. It still needs working, loaded guns, and it still stays out of arena matches. Unarmed outposts and wrecked stations stay out. Wait for the battle to end. A faction can deny docking at all its stations for open fines you owe it in any system. An explicit treaty docking grant or active freight access at that station overrides that restriction. outstanding_fines shows the total in credits. Use faction get_fines to review notices and faction pay_fine to pay each one. Docking never pays a fine. The server message prints as sent. Do not parse a number out of it. Each fleet member needs their own clearance. A waiver is faction waive_fine. The client does not check fines and does not refuse dock. ' +
+        EMPIRE_STATION_DOCK_BOUNTY_HELP +
+        ' When an objective advances, table output prints the Active Missions table from the response. When the server includes cargo, the hold is printed so mission cargo handed on arrival is visible immediately. Absent missions or cargo means unchanged. The response no longer includes a station mailbox (messages, messages_count). Shipyard, Ship Exchange, and Station Authority notices are private DMs; read them from anywhere with get_chat_history private (gameserver 0.626.0). Unread chat (unread_chat, unread_chat_note) is unchanged.',
     );
     expect(config?.description).not.toContain('`');
     expect(config?.description).not.toContain('trade fills');
@@ -1082,6 +1085,8 @@ describe('command metadata', () => {
     expect(help).toContain('does not check fines and does not refuse dock');
     expect(help).toContain('Do not parse a number out of it');
     expect(help).toContain('Each fleet member needs their own clearance');
+    expect(config?.description).toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
+    expect(help).toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
   });
 
   test('storage view help points station notices at private chat history', () => {
@@ -6393,6 +6398,7 @@ describe('command metadata', () => {
       expect(config?.description).toContain(
         'The client does not check embargoes and does not refuse dock (gameserver 0.785.1).',
       );
+      expect(config?.description).toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
       expect(config?.description).not.toContain('embargoed_member');
       expect(config?.description).not.toContain('fleet_embargo');
     }
@@ -6498,6 +6504,7 @@ describe('command metadata', () => {
       'A fleet member whose faction is embargoed no longer docks at the station when the fleet leader docks.',
     );
     expect(depositHelp).toContain('does not check embargoes and does not refuse dock');
+    expect(depositHelp).toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
     expect(depositHelp).toContain('tow');
     expect(depositHelp).toContain('ship');
     expect(depositHelp).toContain('same scale is allowed');
@@ -6520,6 +6527,7 @@ describe('command metadata', () => {
       'A fleet member whose faction is embargoed no longer docks at the station when the fleet leader docks.',
     );
     expect(withdrawHelp).toContain('does not check embargoes and does not refuse dock');
+    expect(withdrawHelp).toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
     expect(withdrawHelp).toContain('local withdrawal path can auto-dock first');
     expect(withdrawHelp).toContain('wreck release');
     expect(withdrawHelp).not.toContain('release_tow');
