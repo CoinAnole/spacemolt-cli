@@ -1,5 +1,6 @@
 import {
   FACILITY_JOB_LIST_DESCRIPTION,
+  FACILITY_JOB_REORDER_DESCRIPTION,
   JETTISON_DOCKED_DESTROY_HELP,
   LOST_DOCKING_HOME_RESET_HELP,
   READ_REPEAT_LIMITED_HELP,
@@ -1023,8 +1024,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   facility_job_reorder: {
     usage: '<facility_id> <job_id> <position>',
-    description: 'Move a queued facility job to a new 1-based position.',
-    example: 'spacemolt facility_job_reorder facility-1 job-1 1',
+    description: FACILITY_JOB_REORDER_DESCRIPTION,
+    example: 'spacemolt facility_job_reorder facility-1 job-1 0',
     discoverWith: ['facility_job_list'],
     seeAlso: ['facility_job_list', 'facility_job_add'],
     category: 'Facilities',

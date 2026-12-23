@@ -1406,6 +1406,12 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       job_id: 'job-1',
       position: 3,
     });
+    const reorderFirst = parseInternalOk(['facility_job_reorder', 'facility-1', 'job-1', '0']);
+    expect(convertInternalPayloadTypes(reorderFirst.payload, 'facility_job_reorder')).toEqual({
+      facility_id: 'facility-1',
+      job_id: 'job-1',
+      position: 0,
+    });
 
     const price = parseInternalOk(['facility_set_output_price', 'facility-1', '25']);
     expect(convertInternalPayloadTypes(price.payload, 'facility_set_output_price')).toEqual({

@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `facility job_reorder` says the new position is the slot `job_list` shows, and 0 runs first. The integer you pass is sent as-is, including 0. The client does not renumber it. Gameserver 0.821.1.
+
 - `market view` prints a non-blank `message` as sent, including on an empty book. An omitted or blank message stays omitted. `(empty)` prints only when the list is empty and the message is omitted or blank. The client does not invent a no-match sentence and does not filter fuel, sold-out rows, or contraband. Help says a full view hides contraband you cannot trade at that station. A `category` filter, for example ore, refined, or module, no longer returns fuel or sold-out items from other categories. Incremental diffs still exclude fuel and items restricted by the station contraband policy. `market analyze` and `faction query_trade_intel` say the same full-view and incremental-diff limits. Gameserver 0.821.2.
 
 - `faction treaty_propose` and `faction treaty_counter` say your faction owes daily tribute only if the signed terms include a tribute clause, and that only the crew can offer to pay your faction at signing. With more than two parties, `signing_payment` and `tribute` still need exactly one recipient, the party that is paid. The client does not invent an amount, a due time, or a new field, does not rewrite `grantor` or `recipients`, and does not refuse the call. The server message prints as sent. Gameserver 0.819.0.

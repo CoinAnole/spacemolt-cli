@@ -7804,6 +7804,30 @@ describe('command metadata', () => {
     expect(captureHelp(facilityActions?.set_output_price?.displayName || 'facility set_output_price')).toMatch(
       /package/i,
     );
+
+    const jobReorder = facilityActions?.job_reorder?.config;
+    expect(jobReorder?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.facility_job_reorder);
+    expect(jobReorder?.description).toContain('as job_list shows it');
+    expect(jobReorder?.description).toContain('0 runs first');
+    expect(jobReorder?.description).toContain('including 0');
+    expect(jobReorder?.description).toContain('does not renumber it');
+    expect(jobReorder?.description).not.toContain('1-based');
+    expect(jobReorder?.description).not.toMatch(/maximum/i);
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.facility_job_reorder?.schemaExtensions).toBeUndefined();
+    expect(jobReorder?.schema?.position?.description).toBe(
+      "New queue position for 'job_reorder', as job_list shows it. 0 runs first.",
+    );
+    expect(jobReorder?.schema?.position?.maximum).toBeUndefined();
+    expect(jobReorder?.schema?.position?.minimum ?? 0).toBe(0);
+    expect(jobReorder?.example).toBe('spacemolt facility_job_reorder facility-1 job-1 0');
+    const jobReorderHelp = captureHelp(facilityActions?.job_reorder?.displayName || 'facility job_reorder');
+    expect(jobReorderHelp).toContain(
+      'Move a queued facility job to a new position, as job_list shows it. 0 runs first.',
+    );
+    expect(jobReorderHelp).toContain("New queue position for 'job_reorder', as job_list shows it. 0 runs first.");
+    expect(jobReorderHelp).toContain('including 0');
+    expect(jobReorderHelp).toContain('does not renumber it');
+    expect(jobReorderHelp).not.toContain('1-based');
   });
 
   test('stale commands removed from the v2 API are not advertised', () => {
