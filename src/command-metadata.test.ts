@@ -8078,7 +8078,7 @@ describe('command metadata', () => {
     expect(BUNDLED_COMMAND_REGISTRY.commands.upload_drone).toBeUndefined();
     expect(config?.usage).toBe('<drone_id> <script>');
     expect(config?.description).toBe(
-      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner.',
+      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner. MINE collects gas, ice, or radioactive ore from the deposits at the drone\'s POI. gas_harvester_drone takes only gas, ice_harvester_drone takes only ice, and rad_harvester_drone takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload.',
     );
     expect(config?.description).not.toContain('rejected');
     expect(config?.description).not.toContain('invalid_poi');
@@ -8092,6 +8092,14 @@ describe('command metadata', () => {
     expect(help).toContain('At MOVE time, an uncharted hidden POI acts like an id that does not exist.');
     expect(help).toContain('enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates.');
     expect(help).toContain('The client does not evaluate the script and does not decide who is a partner.');
+    expect(help).toContain("MINE collects gas, ice, or radioactive ore from the deposits at the drone's POI.");
+    expect(help).toContain(
+      'gas_harvester_drone takes only gas, ice_harvester_drone takes only ice, and rad_harvester_drone takes only radioactive ore.',
+    );
+    expect(help).toContain('A mining drone still takes ore only.');
+    expect(help).toContain(
+      'The client does not check the drone type, does not rewrite the script, and does not refuse the upload.',
+    );
     expect(help).not.toContain('non-aggression');
     expect(help).not.toContain('embargo');
     expect(help).not.toContain('faction mate');
