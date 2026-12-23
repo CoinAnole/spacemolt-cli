@@ -2646,6 +2646,12 @@ describe('help output branches', () => {
     const buyHelp = buy.stdout.join('\n');
     expect(buyHelp).toContain('spacemolt insurance buy');
     expect(buyHelp).toContain('Use insurance quote first.');
+    expect(buyHelp).toContain('The policy stays with the pilot who bought it.');
+    expect(buyHelp).toContain('A ship that is bought or received does not bring that policy along.');
+    expect(buyHelp).toContain(
+      'The client does not look up the buyer, does not cancel a policy, and does not refuse the call.',
+    );
+    expect(buyHelp).toContain('The server message prints as sent (gameserver 0.820.5).');
     expect(buyHelp).toContain('See also: insurance quote, insurance view');
     expect(buyHelp).not.toContain('get_insurance_quote');
     expect(buyHelp).not.toContain('insurance_buy');

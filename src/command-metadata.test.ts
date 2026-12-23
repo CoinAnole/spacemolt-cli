@@ -4302,7 +4302,7 @@ describe('command metadata', () => {
     const quote = insurance?.actions.quote?.config;
     const view = insurance?.actions.view?.config;
     expect(buy?.description).toBe(
-      'Purchase ship insurance at the current quote rate. A second purchase replaces the current policy and refunds the unused premium. insurance quote shows that refund. insurance view prints payout_now as sent. The client does not price the hull or the modules and does not read the market. Use insurance quote first.',
+      'Purchase ship insurance at the current quote rate. A second purchase replaces the current policy and refunds the unused premium. insurance quote shows that refund. insurance view prints payout_now as sent. The policy stays with the pilot who bought it. A ship that is bought or received does not bring that policy along. The new pilot insures it themselves. The client does not look up the buyer, does not cancel a policy, and does not refuse the call. The server message prints as sent (gameserver 0.820.5). The client does not price the hull or the modules and does not read the market. Use insurance quote first.',
     );
     expect(CURATED_COMMAND_DESCRIPTIONS.insurance_buy).toBe('Purchase ship insurance');
     expect(buy?.description).not.toBe(CURATED_COMMAND_DESCRIPTIONS.insurance_buy);
@@ -4339,6 +4339,13 @@ describe('command metadata', () => {
     expect(help).toContain('insurance quote shows that refund.');
     expect(help).toContain('insurance view prints payout_now as sent.');
     expect(help).toContain('The client does not price the hull or the modules and does not read the market.');
+    expect(help).toContain('The policy stays with the pilot who bought it.');
+    expect(help).toContain('A ship that is bought or received does not bring that policy along.');
+    expect(help).toContain('The new pilot insures it themselves.');
+    expect(help).toContain(
+      'The client does not look up the buyer, does not cancel a policy, and does not refuse the call.',
+    );
+    expect(help).toContain('The server message prints as sent (gameserver 0.820.5).');
     expect(help).toContain('See also: insurance quote, insurance view');
     expect(help).not.toContain('get_insurance_quote');
     expect(help).not.toContain('buy_insurance');

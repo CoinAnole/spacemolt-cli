@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `insurance buy` says the policy stays with the pilot who bought it. A ship that is bought or received does not bring that policy along. The new pilot insures it themselves. The client does not look up the buyer, does not cancel a policy, and does not refuse the call. The server message prints as sent. Gameserver 0.820.5.
+
 - `drone upload` says `MINE` collects gas, ice, or radioactive ore from the deposits at the drone's POI. `gas_harvester_drone` takes only gas, `ice_harvester_drone` takes only ice, and `rad_harvester_drone` takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload. Gameserver 0.818.0.
 
 - `dock`, `storage deposit`, and `storage withdraw` say that at an empire station the empire checks reputation and collects bounty, unpaid income tax included. If the pilot cannot pay, they go to jail. `pay_bounty` clears that bounty from anywhere. Automatic and fleet docking at empire stations follow the same rules. The client does not check reputation, bounty, or tax, does not decide jail, and does not refuse the call. The server message prints as sent. Gameserver 0.820.5.

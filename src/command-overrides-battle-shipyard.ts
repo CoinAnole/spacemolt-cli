@@ -454,7 +454,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   insurance_buy: {
     usage: '(purchase insurance at your current risk-based rate)',
     description:
-      'Purchase ship insurance at the current quote rate. A second purchase replaces the current policy and refunds the unused premium. insurance quote shows that refund. insurance view prints payout_now as sent. The client does not price the hull or the modules and does not read the market. Use insurance quote first.',
+      'Purchase ship insurance at the current quote rate. A second purchase replaces the current policy and refunds the unused premium. insurance quote shows that refund. insurance view prints payout_now as sent. The policy stays with the pilot who bought it. A ship that is bought or received does not bring that policy along. The new pilot insures it themselves. The client does not look up the buyer, does not cancel a policy, and does not refuse the call. The server message prints as sent (gameserver 0.820.5). The client does not price the hull or the modules and does not read the market. Use insurance quote first.',
     example: 'spacemolt insurance buy',
     seeAlso: ['insurance_quote', 'insurance_view'],
     category: 'Insurance',
