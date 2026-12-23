@@ -1287,6 +1287,15 @@ describe('help output branches', () => {
     expect(output).toContain('trading.escrow_refunded');
     expect(output).toContain('not a field on this response');
     expect(output).toContain('On a buy, the reprice still escrows sales tax or the station market fee');
+    expect(output).toContain(
+      "A faction order's escrow change is charged or refunded to the faction treasury and needs manage_treasury permission",
+    );
+    expect(output).toContain('Personal orders are unchanged');
+    expect(output).toContain('does not check the permission');
+    expect(output).toContain('does not choose the wallet');
+    expect(output).toContain('does not refuse the call');
+    expect(output).toContain('The server message prints as sent');
+    expect(output).not.toContain('no_permission');
     expect(COMMANDS.market_modify_order?.description).not.toContain('`');
   });
 

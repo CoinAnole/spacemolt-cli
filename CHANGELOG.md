@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `market modify_order` says a faction order's escrow change is charged or refunded to the faction treasury and needs `manage_treasury`. Personal orders are unchanged. The client does not check the permission, does not choose the wallet, and does not refuse the call. The server message prints as sent. Gameserver 0.820.4.
+
 - `facility job_reorder` says the new position is the slot `job_list` shows, and 0 runs first. The integer you pass is sent as-is, including 0. The client does not renumber it. Gameserver 0.821.1.
 
 - `market view` prints a non-blank `message` as sent, including on an empty book. An omitted or blank message stays omitted. `(empty)` prints only when the list is empty and the message is omitted or blank. The client does not invent a no-match sentence and does not filter fuel, sold-out rows, or contraband. Help says a full view hides contraband you cannot trade at that station. A `category` filter, for example ore, refined, or module, no longer returns fuel or sold-out items from other categories. Incremental diffs still exclude fuel and items restricted by the station contraband policy. `market analyze` and `faction query_trade_intel` say the same full-view and incremental-diff limits. Gameserver 0.821.2.
