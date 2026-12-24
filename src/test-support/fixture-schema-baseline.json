@@ -1,5 +1,5 @@
 {
-  "generatedAtGameserver": "v0.821.5",
+  "generatedAtGameserver": "v0.830.0",
   "blockingDivergenceSignatures": [
     "abandon_mission|mission_abandon|required-missing|missions.active[0].accepted_at",
     "abandon_mission|mission_abandon|required-missing|missions.active[0].difficulty",
@@ -944,6 +944,8 @@
     "sell_wreck|wreck_sell|required-missing|player.stats",
     "sell_wreck|wreck_sell|required-missing|player.status_message",
     "sell_wreck|wreck_sell|required-missing|player.username",
+    "set_status|set_status|required-missing|idle_tow_off",
+    "set_status|set_status|required-missing|message",
     "shipping_list|shipping_list|required-missing|shipments[0].deadline_ticks",
     "shipping_list|shipping_list|required-missing|shipments[0].eligible",
     "shipping_list|shipping_list|required-missing|shipments[0].recovery_ticks",
