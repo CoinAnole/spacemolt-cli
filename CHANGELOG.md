@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `facility upgrade` and `faction facility_upgrade` say a damaged facility needs a repair before an upgrade. The client does not check `damaged` and does not refuse the call. The server message prints as sent. Gameserver 0.823.3.
+
 - `drone get` prints `Last result:` when `last_result` is a non-blank string, as sent, including surrounding spaces. An omitted, blank, or non-string value prints nothing. The client does not map `storage_full` to a sentence and does not invent other result tokens. Gameserver 0.823.3.
 
 - `get_chat_history` says reading the newest page marks a channel read. An older page does not. Reading one private conversation leaves unread messages from other senders unread. `before` and `after` stay the page fields. The client does not clear unread state. Gameserver 0.823.3.

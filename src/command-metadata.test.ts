@@ -5979,6 +5979,26 @@ describe('command metadata', () => {
     expect(faction?.usage).toContain('package_ids');
   });
 
+  test('facility upgrade and faction facility_upgrade say a damaged facility needs repair first', () => {
+    const personal = BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.upgrade?.config;
+    const faction = BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions.facility_upgrade?.config;
+    const personalHelp = captureHelp('facility upgrade');
+    const factionHelp = captureHelp('faction facility_upgrade');
+    for (const text of [personal?.description, faction?.description, personalHelp, factionHelp]) {
+      expect(text).toContain('A damaged facility needs a repair before an upgrade.');
+      expect(text).toContain('The client does not check damaged and does not refuse the call.');
+      expect(text).toContain('The server message prints as sent.');
+      expect(text).toContain('Gameserver 0.823.3.');
+      expect(text).not.toContain('`');
+      expect(text).not.toMatch(/error code/i);
+      expect(text).not.toContain('facility_damaged');
+      expect(text).not.toContain('must_repair');
+    }
+    expect(personal?.description).toContain('Upgrade a facility you own.');
+    expect(faction?.description).toContain('Upgrade a faction facility.');
+    expect(faction?.description).toContain('Storage Extension bucket');
+  });
+
   test('facility dismantle help documents per-tier packages and cargo_container cost', () => {
     for (const [group, action] of [
       ['facility', 'dismantle'],

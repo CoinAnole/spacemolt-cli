@@ -37,6 +37,9 @@ const FACTION_MEMBERSHIP_FACILITY_RENT_HELP =
 const JETTISON_POI_CONVERSION_HELP =
   'At a POI, purified_water, liquid_nitrogen, liquid_ammonia, and liquid_methane convert at 4 input to 3 output (water_ice, nitrogen_ice, ammonia_ice, and methane_ice); liquid_oxygen converts to oxygen_ice at 4 to 2; coolant_fluid converts to water_ice at 3 to 1. All input is removed, and a partial batch is lost. Table output prints conversion.output_item_id and conversion.output_quantity, including 0.';
 
+const DAMAGED_FACILITY_UPGRADE_HELP =
+  'A damaged facility needs a repair before an upgrade. The client does not check damaged and does not refuse the call. The server message prints as sent. Gameserver 0.823.3.';
+
 const OUTSIDER_STATION_RENT_HELP =
   "Anyone outside a faction who owns a facility at that faction's player station pays rent each cycle to the faction's treasury. The faction and its members pay nothing there, so quotes and rent totals for them are 0, not an omitted field. " +
   FACTION_MEMBERSHIP_FACILITY_RENT_HELP +
@@ -936,7 +939,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_upgrade: {
     usage: '<facility_type> [facility_id] [package_ids=id[,id...]]',
     description:
-      'Upgrade a facility you own. Optionally source materials from sealed packages with package_ids (each package must contain exactly what is still needed of an item; storage/cargo still backfill any shortfall).',
+      'Upgrade a facility you own. Optionally source materials from sealed packages with package_ids (each package must contain exactly what is still needed of an item; storage/cargo still backfill any shortfall). ' +
+      DAMAGED_FACILITY_UPGRADE_HELP,
     example: 'spacemolt facility_upgrade ore_refinery facility-1 package_ids=pkg-tier2',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/upgrade',
@@ -1213,7 +1217,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   faction_facility_upgrade: {
     usage: '<facility_type> <facility_id> [bucket=name-or-id] [package_ids=id[,id...]]',
     description:
-      'Upgrade a faction facility. Pass bucket to source materials from a Storage Extension bucket. Optionally source materials from sealed packages with package_ids (each package must contain exactly what is still needed of an item; storage/cargo still backfill any shortfall).',
+      'Upgrade a faction facility. Pass bucket to source materials from a Storage Extension bucket. Optionally source materials from sealed packages with package_ids (each package must contain exactly what is still needed of an item; storage/cargo still backfill any shortfall). ' +
+      DAMAGED_FACILITY_UPGRADE_HELP,
     example: 'spacemolt faction_facility_upgrade ore_refinery facility-1 package_ids=pkg-tier2',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/faction_upgrade',
