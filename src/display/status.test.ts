@@ -2510,6 +2510,32 @@ test('get_poi nested station prints indented ID and POI and skips Station Base I
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('get_poi station block prints indented anti_missile_pct as the sent integer', () => {
+  const sent = structuredClone(stationPoiInfoFixture) as { base: Record<string, unknown> };
+  sent.base.anti_missile_pct = 25;
+  const sentOut = renderStructuredResult('get_poi', sent, options, context).stdout.join('\n');
+  expect(sentOut).toContain('  Guns: 40 DPS (reach 2)');
+  expect(sentOut).toContain('  Anti-missile: 25%');
+  expect(sentOut).not.toContain('0.25');
+  expect(sentOut).not.toContain('Point Defense');
+  expect(sentOut).not.toMatch(/^Anti-missile:/m);
+  expect(sentOut.indexOf('  Guns: 40 DPS (reach 2)')).toBeLessThan(sentOut.indexOf('  Anti-missile: 25%'));
+
+  const zero = structuredClone(stationPoiInfoFixture) as { base: Record<string, unknown> };
+  zero.base.anti_missile_pct = 0;
+  const zeroOut = renderStructuredResult('get_poi', zero, options, context).stdout.join('\n');
+  expect(zeroOut).toContain('  Anti-missile: 0%');
+
+  const omitted = renderStructuredResult(
+    'get_poi',
+    structuredClone(stationPoiInfoFixture),
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).toContain('  Guns: 40 DPS (reach 2)');
+  expect(omitted).not.toContain('Anti-missile');
+});
+
 test('get_poi station block prints indented adrift and anchor and leaves location effects alone', () => {
   const adrift = structuredClone(stationPoiInfoFixture) as { base: Record<string, unknown> };
   adrift.base.adrift = true;

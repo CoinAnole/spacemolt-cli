@@ -6119,6 +6119,28 @@ test('renders base inspect results with station defences', () => {
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('inspect prints station flak anti_missile_pct as the sent integer', () => {
+  const sentBody = structuredClone(inspectBaseFixture);
+  (sentBody.base.base as Record<string, unknown>).anti_missile_pct = 25;
+  const sent = renderStructuredResult('inspect', sentBody, options, context).stdout.join('\n');
+  expect(sent).toContain('Guns: 40 DPS');
+  expect(sent).toContain('Anti-missile: 25%');
+  expect(sent).not.toContain('0.25');
+  expect(sent).not.toContain('Point Defense');
+  expect(sent.indexOf('Guns: 40 DPS')).toBeLessThan(sent.indexOf('Anti-missile: 25%'));
+
+  const zeroBody = structuredClone(inspectBaseFixture);
+  (zeroBody.base.base as Record<string, unknown>).anti_missile_pct = 0;
+  const zero = renderStructuredResult('inspect', zeroBody, options, context).stdout.join('\n');
+  expect(zero).toContain('Anti-missile: 0%');
+
+  const omitted = renderStructuredResult('inspect', structuredClone(inspectBaseFixture), options, context).stdout.join(
+    '\n',
+  );
+  expect(omitted).toContain('Guns: 40 DPS');
+  expect(omitted).not.toContain('Anti-missile');
+});
+
 test('inspect prints adrift yes and a sent anchor from the station, and omits false or blank drift', () => {
   const adrift = structuredClone(inspectBaseFixture);
   (adrift.base.base as Record<string, unknown>).adrift = true;

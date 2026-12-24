@@ -10377,6 +10377,42 @@ describe('structuredContent formatters', () => {
     expect(stdout).not.toContain('=== Response ===');
   });
 
+  test('get_base prints anti_missile_pct as the sent integer and omits an absent key', () => {
+    const sent = captureStructuredOutput('get_base', {
+      base: {
+        id: 'earth_station',
+        name: 'Earth Station',
+        armor: 10,
+        hull: 9,
+        max_hull: 10,
+        weapon_dps: 40,
+        weapon_reach: 2,
+        anti_missile_pct: 25,
+      },
+      services: ['market'],
+    });
+    expect(sent.stderr).toBe('');
+    expect(sent.stdout).toContain('Guns: 40 DPS (reach 2)');
+    expect(sent.stdout).toContain('Anti-missile: 25%');
+    expect(sent.stdout).not.toContain('0.25');
+    expect(sent.stdout).not.toContain('Point Defense');
+    expect(sent.stdout.indexOf('Guns: 40 DPS (reach 2)')).toBeLessThan(sent.stdout.indexOf('Anti-missile: 25%'));
+
+    const zero = captureStructuredOutput('get_base', {
+      base: { id: 'earth_station', name: 'Earth Station', anti_missile_pct: 0 },
+      services: ['market'],
+    });
+    expect(zero.stdout).toContain('Anti-missile: 0%');
+    expect(zero.stdout).not.toContain('0.25');
+
+    const omitted = captureStructuredOutput('get_base', {
+      base: { id: 'earth_station', name: 'Earth Station', armor: 10 },
+      services: ['market'],
+    });
+    expect(omitted.stdout).toContain('Armor: 10');
+    expect(omitted.stdout).not.toContain('Anti-missile');
+  });
+
   test('get_base prints repairs and skips wrecked when base is wrecked', () => {
     const { stdout, stderr } = captureStructuredOutput('get_base', baseRepairsFixture);
 

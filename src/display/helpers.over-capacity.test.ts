@@ -183,6 +183,54 @@ describe('emitStationDefences', () => {
     withDisplayRenderBuffer(buffer, () => emitStationDefences({ armor: null }), { plain: true });
     expect(buffer.stdout.join('\n')).toContain('Armor: 0');
   });
+
+  test('emitStationDefences prints anti_missile_pct as the sent integer percent, including 0', () => {
+    const sent = { stdout: [] as string[], stderr: [] as string[] };
+    const printed = withDisplayRenderBuffer(
+      sent,
+      () => emitStationDefences({ hull: 9, max_hull: 10, anti_missile_pct: 25 }),
+      { plain: true },
+    );
+    const stdout = sent.stdout.join('\n');
+    expect(printed).toBe(true);
+    expect(stdout).toContain('Anti-missile: 25%');
+    expect(stdout).not.toContain('0.25');
+    expect(stdout).not.toContain('Point Defense');
+    expect(stdout.indexOf('Hull: 9/10')).toBeLessThan(stdout.indexOf('Anti-missile: 25%'));
+
+    const zero = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(zero, () => emitStationDefences({ anti_missile_pct: 0 }), { plain: true });
+    expect(zero.stdout.join('\n')).toBe('Anti-missile: 0%');
+
+    const one = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(one, () => emitStationDefences({ anti_missile_pct: 1 }), { plain: true });
+    expect(one.stdout.join('\n')).toBe('Anti-missile: 1%');
+
+    const negativeZero = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(negativeZero, () => emitStationDefences({ anti_missile_pct: -0 }), { plain: true });
+    expect(negativeZero.stdout.join('\n')).toBe('Anti-missile: 0%');
+  });
+
+  test('emitStationDefences omits anti_missile_pct when the key is absent or not an integer', () => {
+    const omitted = { stdout: [] as string[], stderr: [] as string[] };
+    withDisplayRenderBuffer(omitted, () => emitStationDefences({ armor: 10 }), { plain: true });
+    expect(omitted.stdout.join('\n')).toBe('Armor: 10');
+    expect(omitted.stdout.join('\n')).not.toContain('Anti-missile');
+
+    const alone = { stdout: [] as string[], stderr: [] as string[] };
+    const printed = withDisplayRenderBuffer(alone, () => emitStationDefences({}), { plain: true });
+    expect(printed).toBe(false);
+    expect(alone.stdout.join('\n')).not.toContain('Anti-missile');
+
+    for (const anti_missile_pct of [null, '25', 0.25, 25.5, true, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const buffer = { stdout: [] as string[], stderr: [] as string[] };
+      withDisplayRenderBuffer(buffer, () => emitStationDefences({ armor: 4, anti_missile_pct }), { plain: true });
+      const stdout = buffer.stdout.join('\n');
+      expect(stdout).toBe('Armor: 4');
+      expect(stdout).not.toContain('Anti-missile');
+      expect(stdout).not.toContain('0.25');
+    }
+  });
 });
 
 describe('emitStationIds', () => {

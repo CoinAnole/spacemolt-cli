@@ -463,6 +463,12 @@ export function emitStationAnchor(base: Record<string, unknown>, indent = ''): v
   if (typeof anchor === 'string' && anchor.trim() !== '') emitLine(`${indent}Anchor POI: ${anchor}`);
 }
 
+/** Sent integer percent, including 0. An omitted key is not 0. Not scaled. */
+function sentStationFlakPercent(value: unknown): string | undefined {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  return Object.is(value, -0) ? '0' : String(value);
+}
+
 export function emitStationDefences(base: unknown, indent = ''): boolean {
   if (!isRecord(base)) return false;
   const hasHull = base.hull !== undefined || base.max_hull !== undefined;
@@ -470,7 +476,10 @@ export function emitStationDefences(base: unknown, indent = ''): boolean {
   const hasArmor = base.armor !== undefined;
   const hasGuns = base.weapon_dps !== undefined || base.weapon_reach !== undefined;
   const wrecked = base.wrecked === true;
-  if (!hasHull && !hasShield && !hasArmor && !hasGuns && !wrecked) return false;
+  const antiMissile = Object.hasOwn(base, 'anti_missile_pct')
+    ? sentStationFlakPercent(base.anti_missile_pct)
+    : undefined;
+  if (!hasHull && !hasShield && !hasArmor && !hasGuns && !wrecked && antiMissile === undefined) return false;
 
   if (wrecked) emitLine(`${indent}${c.bright}Wrecked${c.reset}: facilities offline until repaired`);
   if (hasHull) emitLine(`${indent}Hull: ${base.hull ?? '?'}/${base.max_hull ?? '?'}`);
@@ -482,6 +491,7 @@ export function emitStationDefences(base: unknown, indent = ''): boolean {
     const reachText = reach === undefined ? '' : ` (reach ${reach})`;
     emitLine(`${indent}Guns: ${dps} DPS${reachText}`);
   }
+  if (antiMissile !== undefined) emitLine(`${indent}Anti-missile: ${antiMissile}%`);
   return true;
 }
 
