@@ -1787,8 +1787,17 @@ describe('command metadata', () => {
     expect(CURATED_COMMAND_DESCRIPTIONS.get_chat_history).toBeUndefined();
 
     expect(config.description).toBe(
-      "Read recent chat messages from a local, system, faction, private, or emergency channel. emergency is read-only MAYDAY history for every system within 5 jumps, the same range as a live distress call; use it to reread distress text. The mission_id for mission accept comes from the live emergency broadcast, not from this history (gameserver 0.608.0). Shipyard, Ship Exchange, and Station Authority notices are private DMs: ship deliveries, filled buy orders, and missed-rent warnings. Notices that were waiting in a station mailbox are in those DMs. Read them from anywhere with get_chat_history private; omit target_id; docking is not required (gameserver 0.626.0). DMs from the Interstellar Revenue Service and empire authorities open on the private channel by passing that message's sender_id as target_id (gameserver 0.679.0). A private target_id is a player ID or username, a crew address such as crew:pirate_voss, or an NPC sender_id. A letter in that thread does not sign a treaty. Treaty actions agree the terms. The client does not resolve a crew: address as a player and does not keep a list of crew IDs. An unknown crew address is sent as given (gameserver 0.817.0).",
+      "Read recent chat messages from a local, system, faction, private, or emergency channel. emergency is read-only MAYDAY history for every system within 5 jumps, the same range as a live distress call; use it to reread distress text. The mission_id for mission accept comes from the live emergency broadcast, not from this history (gameserver 0.608.0). Shipyard, Ship Exchange, and Station Authority notices are private DMs: ship deliveries, filled buy orders, and missed-rent warnings. Notices that were waiting in a station mailbox are in those DMs. Read them from anywhere with get_chat_history private; omit target_id; docking is not required (gameserver 0.626.0). DMs from the Interstellar Revenue Service and empire authorities open on the private channel by passing that message's sender_id as target_id (gameserver 0.679.0). A private target_id is a player ID or username, a crew address such as crew:pirate_voss, or an NPC sender_id. A letter in that thread does not sign a treaty. Treaty actions agree the terms. The client does not resolve a crew: address as a player and does not keep a list of crew IDs. An unknown crew address is sent as given (gameserver 0.817.0). Reading the newest page marks a channel read. An older page does not. Reading one private conversation leaves unread messages from other senders unread. The client does not clear unread state (gameserver 0.823.3).",
     );
+    expect(config.description).toContain('Reading the newest page marks a channel read.');
+    expect(config.description).toContain('An older page does not.');
+    expect(config.description).toContain(
+      'Reading one private conversation leaves unread messages from other senders unread',
+    );
+    expect(config.description).toContain('gameserver 0.823.3');
+    expect(config.description).toContain('The client does not clear unread state');
+    expect(config.description).not.toContain('mark_read');
+    expect(config.description).not.toContain('mark-read');
     expect(config.description).not.toContain('channel=private');
     expect(config.description).toContain('emergency');
     expect(config.description).toContain('read-only');
@@ -1870,6 +1879,13 @@ describe('command metadata', () => {
     expect(help).toContain('does not sign a treaty');
     expect(help).toContain('does not resolve a crew: address as a player');
     expect(help).toContain('unknown crew address is sent as given');
+    expect(help).toContain('Reading the newest page marks a channel read.');
+    expect(help).toContain('An older page does not.');
+    expect(help).toContain('Reading one private conversation leaves unread messages from other senders unread');
+    expect(help).toContain('gameserver 0.823.3');
+    expect(help).toContain('The client does not clear unread state');
+    expect(help).not.toContain('mark_read');
+    expect(help).not.toContain('mark-read');
     expect(help).not.toContain('pirate_kael');
     expect(help).toContain('omit target_id');
     expect(help).toContain('whole DM inbox');

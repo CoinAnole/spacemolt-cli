@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `get_chat_history` says reading the newest page marks a channel read. An older page does not. Reading one private conversation leaves unread messages from other senders unread. `before` and `after` stay the page fields. The client does not clear unread state. Gameserver 0.823.3.
+
 - `get_base`, `inspect`, and `get_poi` print `Anti-missile:` in the station defence block when `anti_missile_pct` is an integer, including 0. The percent sign is not a rescaling: 25 prints as 25%, and 1 prints as 1%. An omitted key prints nothing and is not 0. A non-integer prints nothing. The client does not add a Point Defense line and does not look up a flak facility. Gameserver 0.824.0.
 
 - `list_battles` accepts optional `system`. A system id or a system name in any letter case limits the list to battles in that system. It combines with the filters this command already sends. The value is sent as given, including letter case, and stays on the human next-page line. The client does not look up a system id, does not change case, and does not filter rows. An unknown system returns the error "invalid system". The server message prints as sent. `search` stays a participant name, not a system. Gameserver 0.825.0.
