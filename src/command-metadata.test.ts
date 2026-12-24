@@ -9,6 +9,7 @@ import {
   validateRequiredArgs,
 } from './args';
 import {
+  CLOAKED_SCAN_ATTACK_WINDOW_HELP,
   CURATED_COMMAND_DESCRIPTIONS,
   FACTION_CLAIM_CONTROL_HELP,
   FACTION_RECRUITMENT_UPKEEP_HELP,
@@ -1003,6 +1004,8 @@ describe('command metadata', () => {
       'On a cargo scan, table output prints Scan power when scan_power is sent, including 0.',
     );
     expect(config?.description).toContain('It does not print 0 for an omitted key.');
+    expect(config?.description).toContain(CLOAKED_SCAN_ATTACK_WINDOW_HELP);
+    expect(help).toContain(CLOAKED_SCAN_ATTACK_WINDOW_HELP);
     expect(config?.description).not.toMatch(/cargo_shielding_\d+/);
     expect(config?.description).not.toMatch(/mode=cargo[^.]{0,80}repeater|repeater[^.]{0,80}mode=cargo/i);
     expect(help).toContain('The cargo-scan contest also subtracts cargo shielding.');
@@ -1325,6 +1328,8 @@ describe('command metadata', () => {
     expect(COMMANDS.cloak?.description).toContain('does not refuse a docked call');
     expect(COMMANDS.cloak?.description).toContain('does not treat 0 as omitted');
     expect(COMMANDS.cloak?.description).toContain('The server reports the strength');
+    expect(COMMANDS.cloak?.description).toContain('Turning the cloak off and on again ends an identification early.');
+    expect(COMMANDS.cloak?.description).toContain('0.826.0');
     expect(COMMANDS.cloak?.description).not.toContain('scan defense');
     expect(COMMANDS.cloak?.description).not.toContain('scan-resistant');
     expect(COMMANDS.cloak?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.cloak);
@@ -2094,6 +2099,11 @@ describe('command metadata', () => {
       expect(text).toContain('lost its ship');
       expect(text).toContain('returns to its stronghold when its battle ends');
       expect(text).toContain('place it died');
+      expect(text).toContain(CLOAKED_SCAN_ATTACK_WINDOW_HELP);
+      expect(text).toContain(
+        'A cloak the scan did not name, another POI, transit, or an unknown id returns invalid_target (Target not found), the same as a missing id.',
+      );
+      expect(text).not.toContain('or cloaked returns invalid_target');
       expect(text).toContain('returns the same invalid_target');
       expect(text).toContain('target_unavailable');
       expect(text).toContain('until the crew has a new ship');
@@ -2577,6 +2587,14 @@ describe('command metadata', () => {
     expect(COMMANDS.subscribe_observation?.description).toContain('not a field of this snapshot');
     expect(COMMANDS.subscribe_observation?.description).toContain('owner and ranch');
     expect(COMMANDS.subscribe_observation?.description).toContain('at most three');
+    expect(COMMANDS.subscribe_observation?.description).toContain(CLOAKED_SCAN_ATTACK_WINDOW_HELP);
+    expect(COMMANDS.subscribe_observation?.description).toContain(
+      'The active sweep also sends scan_detected to every cloaked pilot it resolves, including one already in range when the sweep starts.',
+    );
+    expect(observationHelp).toContain(CLOAKED_SCAN_ATTACK_WINDOW_HELP);
+    expect(observationHelp).toContain(
+      'The active sweep also sends scan_detected to every cloaked pilot it resolves, including one already in range when the sweep starts.',
+    );
     expect(COMMANDS.subscribe_observation?.description).not.toContain('`');
 
     expect(captureHelp('get_battle_summary')).toContain('captor_kind');
@@ -11512,7 +11530,9 @@ describe('command metadata', () => {
       'When signature_detected is true, table output prints "Cloaked signature sensed, not identified (10 power below detection)." That is a cloaked ship or creature the scan sensed and did not identify. false and an omitted field print nothing.';
     const scan =
       "Run a long-range sensor scan from your faction's sensor facility coverage. For a station, pass its station base ID or station POI ID. Also lists leviathans at that POI when any are there. aggressive means that stage attacks ships at the POI and does not join a fight already in progress. The id is the creature_id for hunt while you are at its POI. The repeaters array is repeaters at the POI and is omitted when none are here. repeater_id is the attack target id. The same hull keeps that id when it moves. The client prints the sent id and forgets it when the row leaves the list. A hidden POI your faction has not charted returns poi_not_found, the same as an unknown id. Chart it with survey_system, by arriving, or through faction intel. " +
-      factionSensed;
+      factionSensed +
+      ' ' +
+      CLOAKED_SCAN_ATTACK_WINDOW_HELP;
     const status =
       'Inspect player, ship, current system, current POI, dock state, cargo/fuel, and nearby players. ' +
       locationRule +
