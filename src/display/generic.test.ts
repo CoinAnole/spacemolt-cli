@@ -1772,6 +1772,28 @@ test('set_status scalar dump prints username and next_rename_at as sent', () => 
   ).stdout.join('\n');
   expect(nameOnly).toContain('Username: Nova');
   expect(nameOnly).not.toContain('Next Rename At:');
+
+  const towsOn = renderStructuredResult(
+    'set_status',
+    { action: 'set_status', idle_tow_off: false, message: 'Tows are on.' },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(towsOn).toContain('Idle Tow Off: false');
+  expect(towsOn).toContain('Message: Tows are on.');
+  expect(towsOn).not.toContain('Idle Tow Off: no');
+  expect(towsOn).not.toContain('Idle Tow Off: yes');
+
+  const towsOff = renderStructuredResult(
+    'set_status',
+    { action: 'set_status', idle_tow_off: true, message: 'Tows are off.' },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(towsOff).toContain('Idle Tow Off: true');
+  expect(towsOff).toContain('Message: Tows are off.');
+  expect(towsOff).not.toContain('Idle Tow Off: yes');
+  expect(towsOff).not.toContain('Idle Tow Off: no');
 });
 
 test('use_item mine_place scalar dump prints sent quantities including 0', () => {

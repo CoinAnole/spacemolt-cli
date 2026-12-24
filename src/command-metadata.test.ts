@@ -9764,7 +9764,7 @@ describe('command metadata', () => {
     const usage =
       '[status=..] [clan_tag=..] [username=...]  (status max 64 characters, tag max 4 characters; the server counts characters, not bytes)';
     const description =
-      'Set your status message and clan tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. When username is set, an omitted status message and clan tag are kept. The client does not check the 7 days, does not compute next_rename_at, and does not refuse the call.';
+      'Set your status message, clan tag, username, or idle-ship tow setting. idle_tow_off true stops the Galactic Salvage Authority from towing your ship when you leave it undocked and offline in known space. false is the default and turns tows back on. A ship left offline at a hazard, or in a frontier system (one with a frontier_tier), is still towed. A distress_signal with tow still comes. With tows off, the ship stays in space, where others can attack it. Send set_status with no fields to read the setting. That call sends an empty body. The response always includes idle_tow_off and message. message is the idle-ship tow setting in words when the request sent idle_tow_off. Every omitted field is kept. An empty string clears content or clan_tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. A refused change returns rename_cooldown with the next allowed time. The client does not check the 7 days, does not compute next_rename_at, and does not refuse the call. Gameserver 0.830.0 and 0.823.3.';
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.set_status?.usage).toBe(usage);
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.set_status?.positionals).toEqual(['status_message', 'clan_tag']);
     expect(CURATED_COMMAND_DESCRIPTIONS.set_status).toBe(description);
@@ -9773,11 +9773,19 @@ describe('command metadata', () => {
     expect(COMMANDS.set_status?.args).toEqual(['status_message', 'clan_tag']);
     expect(COMMANDS.set_status?.args).not.toContain('username');
     expect(COMMANDS.set_status?.aliases).toEqual({ status_message: 'content' });
-    expect(COMMANDS.set_status?.schema?.content?.description).toBe('Status message (max 64 chars)');
-    expect(COMMANDS.set_status?.schema?.clan_tag?.description).toBe('Clan tag (max 4 chars)');
+    expect(COMMANDS.set_status?.schema?.content?.description).toBe(
+      'Status message (max 64 chars). Omit to keep it. Empty clears it.',
+    );
+    expect(COMMANDS.set_status?.schema?.clan_tag?.description).toBe(
+      'Clan tag (max 4 chars). Omit to keep it. Empty clears it.',
+    );
     expect(COMMANDS.set_status?.schema?.username?.positionalIndex).toBeUndefined();
     expect(COMMANDS.set_status?.schema?.username?.description).toBe(
-      'New pilot name; once every 7 days. Omit to keep your name. When set, an omitted status_message or clan_tag is kept.',
+      'New pilot name; once every 7 days. Omit to keep your name.',
+    );
+    expect(COMMANDS.set_status?.schema?.idle_tow_off?.type).toBe('boolean');
+    expect(COMMANDS.set_status?.schema?.idle_tow_off?.description).toBe(
+      'True stops the automatic Salvage Authority tow of your ship when you leave it undocked and offline in known space. Ships at a hazard or in a frontier system (one with a frontier_tier) are still towed. False turns tows back on. Omit to keep it.',
     );
     expect(COMMANDS.rename).toBeUndefined();
     expect(COMMANDS.name_ship?.route).toMatchObject({
@@ -9796,21 +9804,39 @@ describe('command metadata', () => {
     expect(help).toContain('username=...');
     expect(help).toContain('once every 7 days');
     expect(help).toContain('Omit username to keep the name.');
-    expect(help).toContain('an omitted status message and clan tag are kept');
+    expect(help).toContain('Every omitted field is kept.');
+    expect(help).toContain('An empty string clears content or clan_tag.');
+    expect(help).toContain('idle_tow_off true stops the Galactic Salvage Authority');
+    expect(help).toContain('false is the default and turns tows back on.');
+    expect(help).toContain('frontier_tier');
+    expect(help).toContain('A distress_signal with tow still comes.');
+    expect(help).toContain('others can attack it.');
+    expect(help).toContain('Send set_status with no fields to read the setting.');
+    expect(help).toContain('That call sends an empty body.');
+    expect(help).toContain('rename_cooldown');
     expect(help).toContain('does not check the 7 days');
     expect(help).toContain('does not compute next_rename_at');
     expect(help).toContain('does not refuse the call');
     expect(help).toContain('status_message -> content');
+    expect(help).toContain('idle_tow_off');
+    expect(help).not.toContain('When username is set');
+    expect(help).not.toContain('empty username');
+    expect(help).not.toContain('clears the name');
     expect(help).not.toContain('100');
     expect(help).not.toContain('`');
     expect(help).not.toContain('name_ship');
     expect(help).not.toContain('station set_name');
+    expect(help).not.toContain('reputation');
 
     expect(parseArgs(['set_status'], { registry: internalCommandRegistry })).toEqual({
       ok: true,
       command: 'set_status',
       payload: {},
     });
+    const emptyBody = parseArgs(['set_status'], { registry: internalCommandRegistry });
+    if (!emptyBody.ok) throw new Error('no-field set_status should parse');
+    expect(normalizeParsedPayload('set_status', emptyBody.payload, internalCommandRegistry)).toEqual({});
+    expect(applyPayloadTransforms('set_status', emptyBody.payload, internalCommandRegistry)).toEqual({});
     expect(parseArgs(['set_status', 'Hiring miners'], { registry: internalCommandRegistry })).toEqual({
       ok: true,
       command: 'set_status',
@@ -9857,6 +9883,95 @@ describe('command metadata', () => {
       command: 'set_status',
       payload: { username: 'A' },
     });
+    const clearStatus = parseArgs(['set_status', 'content=', 'clan_tag='], { registry: internalCommandRegistry });
+    expect(clearStatus).toEqual({
+      ok: true,
+      command: 'set_status',
+      payload: { content: '', clan_tag: '' },
+    });
+    if (!clearStatus.ok) throw new Error('empty content and clan_tag should parse');
+    const clearWire = applyPayloadTransforms(
+      'set_status',
+      normalizeParsedPayload('set_status', clearStatus.payload, internalCommandRegistry),
+      internalCommandRegistry,
+    );
+    expect(clearWire).toEqual({ content: '', clan_tag: '' });
+    expect(clearWire).not.toHaveProperty('username');
+    const towOff = parseArgs(['set_status', 'idle_tow_off=true'], { registry: internalCommandRegistry });
+    const towOn = parseArgs(['set_status', 'idle_tow_off=false'], { registry: internalCommandRegistry });
+    expect(towOff.ok).toBe(true);
+    expect(towOn.ok).toBe(true);
+    if (!towOff.ok || !towOn.ok) throw new Error('idle_tow_off should parse');
+    expect(convertPayloadTypes(towOff.payload, 'set_status', internalCommandRegistry)).toEqual({ idle_tow_off: true });
+    expect(convertPayloadTypes(towOn.payload, 'set_status', internalCommandRegistry)).toEqual({ idle_tow_off: false });
+    expect(
+      applyPayloadTransforms(
+        'set_status',
+        convertPayloadTypes(towOn.payload, 'set_status', internalCommandRegistry),
+        internalCommandRegistry,
+      ),
+    ).toEqual({
+      idle_tow_off: false,
+    });
+  });
+
+  test('set_colors help keeps an omitted color and sends an empty string', () => {
+    const description =
+      'Set your ship colors. An omitted color is kept. An empty string clears that color. Send the empty string, for example primary_color= or secondary_color=. The client does not drop it before the request. Gameserver 0.823.3.';
+    expect(CURATED_COMMAND_DESCRIPTIONS.set_colors).toBe(description);
+    expect(COMMANDS.set_colors?.description).toBe(description);
+    expect(COMMANDS.set_colors?.args).toEqual(['primary_color', 'secondary_color']);
+    expect(COMMANDS.set_colors?.schema?.primary_color?.description).toBe('Primary color (hex code, e.g., #FF0000)');
+    expect(COMMANDS.set_colors?.schema?.secondary_color?.description).toBe('Secondary color (hex code, e.g., #00FF00)');
+    expect(Object.keys(COMMANDS.set_colors?.schema ?? {}).sort()).toEqual([
+      'content',
+      'primary_color',
+      'secondary_color',
+    ]);
+
+    const help = captureHelp('set_colors');
+    expect(help).toContain('An omitted color is kept.');
+    expect(help).toContain('An empty string clears that color.');
+    expect(help).toContain('primary_color=');
+    expect(help).toContain('secondary_color=');
+    expect(help).toContain('does not drop it before the request');
+    expect(help).not.toContain('none');
+    expect(help).not.toContain('`');
+
+    expect(parseArgs(['set_colors'], { registry: internalCommandRegistry })).toEqual({
+      ok: true,
+      command: 'set_colors',
+      payload: {},
+    });
+    const cleared = parseArgs(['set_colors', 'primary_color=', 'secondary_color='], {
+      registry: internalCommandRegistry,
+    });
+    expect(cleared).toEqual({
+      ok: true,
+      command: 'set_colors',
+      payload: { primary_color: '', secondary_color: '' },
+    });
+    if (!cleared.ok) throw new Error('empty colors should parse');
+    const wire = applyPayloadTransforms(
+      'set_colors',
+      convertPayloadTypes(
+        normalizeParsedPayload('set_colors', cleared.payload, internalCommandRegistry),
+        'set_colors',
+        internalCommandRegistry,
+      ),
+      internalCommandRegistry,
+    );
+    expect(wire).toEqual({ primary_color: '', secondary_color: '' });
+    const oneColor = parseArgs(['set_colors', 'primary_color=#112233'], { registry: internalCommandRegistry });
+    expect(oneColor).toEqual({
+      ok: true,
+      command: 'set_colors',
+      payload: { primary_color: '#112233' },
+    });
+    if (!oneColor.ok) throw new Error('one color should parse');
+    expect(normalizeParsedPayload('set_colors', oneColor.payload, internalCommandRegistry)).not.toHaveProperty(
+      'secondary_color',
+    );
   });
 
   test('get_action_log advertises explicit event arrays and polling cursors', () => {

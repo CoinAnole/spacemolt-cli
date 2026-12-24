@@ -8,6 +8,10 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `set_status` says `idle_tow_off` true stops the Galactic Salvage Authority from towing your ship when you leave it undocked and offline in known space. false is the default and turns tows back on. A ship left offline at a hazard, or in a frontier system (one with a `frontier_tier`), is still towed. `distress_signal` with `tow` still comes. With tows off, the ship stays in space, where others can attack it. A call with no fields reads the setting and sends an empty body. The response always includes `idle_tow_off` and `message`. `message` is the idle-ship tow setting in words when the request sent `idle_tow_off`. Every omitted field is kept. An empty string clears `content` or `clan_tag`. Omit `username` to keep the name. A refused change returns `rename_cooldown`. The client does not check the 7 days, does not compute `next_rename_at`, and does not refuse the call. Human output still prints sent scalars, including `Idle Tow Off: false` and `message`. Gameserver 0.830.0 and 0.823.3.
+
+- `set_colors` says an omitted color is kept and an empty string clears that color. Send the empty string, for example `primary_color=` or `secondary_color=`. The client does not drop it before the request. Gameserver 0.823.3.
+
 - `insurance buy` says the policy stays with the pilot who bought it. A ship that is bought or received does not bring that policy along. The new pilot insures it themselves. The client does not look up the buyer, does not cancel a policy, and does not refuse the call. The server message prints as sent. Gameserver 0.820.5.
 
 - `drone upload` says `MINE` collects gas, ice, or radioactive ore from the deposits at the drone's POI. `gas_harvester_drone` takes only gas, `ice_harvester_drone` takes only ice, and `rad_harvester_drone` takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload. Gameserver 0.818.0.
