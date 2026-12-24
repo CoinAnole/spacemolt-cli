@@ -12,6 +12,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 - `set_colors` says an omitted color is kept and an empty string clears that color. Send the empty string, for example `primary_color=` or `secondary_color=`. The client does not drop it before the request. Gameserver 0.823.3.
 
+- `dismantle_outpost` says you must be docked at one of your faction's outposts, gate ends, or founded stations, or undocked at your faction's claim beacon. It requires ManageBases. A claim beacon returns to cargo as one intact claim_beacon, even if the deployed beacon is damaged. It needs free cargo space (no_cargo_space) and cannot come down during its battle (beacon_in_battle). While you are undocked at your beacon, the command takes the beacon and never docks you. If a beacon and a station or outpost share the point of interest, undocked takes the beacon. Dock first to dismantle the station or outpost. The client does not check permission, cargo, or battle, and it does not refuse the call. The server message prints as sent. Gameserver 0.828.0.
+
 - `insurance buy` says the policy stays with the pilot who bought it. A ship that is bought or received does not bring that policy along. The new pilot insures it themselves. The client does not look up the buyer, does not cancel a policy, and does not refuse the call. The server message prints as sent. Gameserver 0.820.5.
 
 - `drone upload` says `MINE` collects gas, ice, or radioactive ore from the deposits at the drone's POI. `gas_harvester_drone` takes only gas, `ice_harvester_drone` takes only ice, and `rad_harvester_drone` takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload. Gameserver 0.818.0.

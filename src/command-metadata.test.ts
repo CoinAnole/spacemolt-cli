@@ -5927,6 +5927,31 @@ describe('command metadata', () => {
     });
     expect(config?.args).toEqual([]);
     expect(config?.description).toContain('ManageBases');
+    expect(
+      config?.description?.startsWith(
+        "You must be docked at one of your faction's outposts, gate ends, or founded stations, or undocked at your faction's claim beacon.",
+      ),
+    ).toBe(true);
+    expect(config?.description).toContain(
+      'A claim beacon returns to cargo as one intact claim_beacon, even if the deployed beacon is damaged.',
+    );
+    expect(config?.description).toContain('no_cargo_space');
+    expect(config?.description).toContain('beacon_in_battle');
+    expect(config?.description).toContain(
+      'While you are undocked at your beacon, the command takes the beacon and never docks you.',
+    );
+    expect(config?.description).toContain(
+      'If a beacon and a station or outpost share the point of interest, undocked takes the beacon. Dock first to dismantle the station or outpost.',
+    );
+    expect(config?.description).toContain(
+      'The client does not check permission, cargo, or battle, and it does not refuse the call.',
+    );
+    expect(config?.description?.indexOf("undocked at your faction's claim beacon")).toBeLessThan(
+      config?.description?.indexOf('Dismantle the faction outpost you are docked at') ?? -1,
+    );
+    expect(config?.description).not.toContain('150');
+    expect(config?.description).not.toContain('wreck_id');
+    expect(config?.description).not.toContain('hull');
     expect(config?.description).toContain('Outpost Kit');
     expect(config?.description).toContain('fuel bunkers cannot be dismantled alone');
     expect(config?.description).toContain('The server refuses while the outpost has a ranch');
@@ -5952,6 +5977,16 @@ describe('command metadata', () => {
 
     const help = captureHelp('dismantle_outpost');
     expect(help).toContain('ManageBases');
+    expect(help).toContain("undocked at your faction's claim beacon");
+    expect(help).toContain('one intact claim_beacon');
+    expect(help).toContain('no_cargo_space');
+    expect(help).toContain('beacon_in_battle');
+    expect(help).toContain('never docks you');
+    expect(help).toContain('Dock first to dismantle the station or outpost');
+    expect(help).toContain('does not check permission, cargo, or battle');
+    expect(help).toContain('does not refuse the call');
+    expect(help).not.toContain('150');
+    expect(help).not.toContain('wreck_id');
     expect(help).toContain('Outpost Kit');
     expect(help).toContain('fuel bunkers');
     expect(help).toContain('The server refuses while the outpost has a ranch');
