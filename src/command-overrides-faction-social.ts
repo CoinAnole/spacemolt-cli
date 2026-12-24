@@ -485,6 +485,12 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     category: 'Faction rooms',
     apiRoute: 'POST /api/v2/spacemolt_faction_admin/write_room',
     positionals: ['room_id'],
+    schemaExtensions: {
+      access: {
+        description:
+          'Access level for the room: public (anyone docked can list and read it), members (faction only), or officers (leadership only).',
+      },
+    },
   },
   faction_delete_room: {
     category: 'Faction rooms',

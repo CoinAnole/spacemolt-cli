@@ -1311,9 +1311,9 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     faction issue_fine <player_id> <system_id> <law> [alleged_at=...]  Notice a pilot, or a crew-prefixed treaty party
     faction pay_fine <fine_id>     Pay a personal fine, or a treaty demand from the treasury
     faction waive_fine <fine_id>   Waive an outgoing notice, or request review of a treaty demand
-    faction rooms                      List common space rooms
-    faction visit_room <room_id>      Visit a room
-    faction write_room <room_id>       Create/edit room
+    faction rooms                      List your rooms and other public rooms
+    faction visit_room <room_id>      Read your room or a public room
+    faction write_room <room_id>       Create/edit room (public, members, officers)
     faction delete_room <room_id>      Delete room
     faction get_invites                Pending invites
     faction decline_invite <faction_id>  Decline invite

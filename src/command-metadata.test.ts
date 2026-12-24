@@ -2283,6 +2283,68 @@ describe('command metadata', () => {
     expect(invite).not.toContain('invitation stays pending');
   });
 
+  test('faction room help names public rooms and the three access values', () => {
+    const rooms = CURATED_COMMAND_DESCRIPTIONS.faction_rooms ?? '';
+    const visit = CURATED_COMMAND_DESCRIPTIONS.faction_visit_room ?? '';
+    const write = CURATED_COMMAND_DESCRIPTIONS.faction_write_room ?? '';
+    expect(COMMANDS.faction_rooms?.description).toBe(rooms);
+    expect(COMMANDS.faction_visit_room?.description).toBe(visit);
+    expect(COMMANDS.faction_write_room?.description).toBe(write);
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_rooms?.description).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_visit_room?.description).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_write_room?.description).toBeUndefined();
+    expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_write_room?.schemaExtensions?.access?.description).toBe(
+      'Access level for the room: public (anyone docked can list and read it), members (faction only), or officers (leadership only).',
+    );
+
+    const access = COMMANDS.faction_write_room?.schema?.access;
+    expect(access?.enum).toEqual(['public', 'members', 'officers']);
+    expect(access?.description).toBe(
+      'Access level for the room: public (anyone docked can list and read it), members (faction only), or officers (leadership only).',
+    );
+    expect(Object.keys(COMMANDS.faction_write_room?.schema ?? {}).sort()).toEqual([
+      'access',
+      'description',
+      'name',
+      'room_id',
+    ]);
+
+    for (const text of [
+      rooms,
+      visit,
+      write,
+      captureHelp('faction rooms'),
+      captureHelp('faction visit_room'),
+      captureHelp('faction write_room'),
+    ]) {
+      expect(text).toContain('does not check faction membership and does not refuse the call');
+      expect(text).toContain('Gameserver 0.823.3');
+      expect(text).not.toContain('`');
+      expect(text).not.toContain('allies');
+      expect(text).not.toContain('officer_room_access');
+    }
+
+    expect(rooms).toContain("other factions' public rooms");
+    expect(rooms).toContain('You do not need a faction to list public rooms');
+    expect(visit).toContain("another faction's public room");
+    expect(visit).toContain('Any docked pilot can read a public room');
+    expect(visit).toContain('Members and officers rooms stay limited to your faction');
+    expect(write).toContain('public (anyone docked)');
+    expect(write).toContain('members (faction only)');
+    expect(write).toContain('officers (leadership only)');
+
+    const writeHelp = captureHelp('faction write_room');
+    expect(writeHelp).toContain('access (public|members|officers)');
+    expect(writeHelp).toContain('anyone docked can list and read it');
+    expect(writeHelp).not.toMatch(/public\|members\|officers\|[a-z]/);
+
+    const full = captureFullHelp();
+    expect(full).toContain('faction rooms                      List your rooms and other public rooms');
+    expect(full).toContain('faction visit_room <room_id>      Read your room or a public room');
+    expect(full).toContain('faction write_room <room_id>       Create/edit room (public, members, officers)');
+    expect(full).not.toContain('List common space rooms');
+  });
+
   test('tactical battle commands document that only reload costs a tick', () => {
     for (const command of ['battle_advance', 'battle_retreat', 'battle_stance', 'battle_target', 'battle_engage']) {
       const config = COMMANDS[command];
