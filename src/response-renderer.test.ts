@@ -2239,6 +2239,12 @@ describe('response renderer', () => {
     expect(cased).not.toContain('category=pvp');
     expect(cased).not.toContain('captured=true');
 
+    const systemPage = await renderListBattlesHuman({ system: ' SoL ', category: 'PVP' }, listBattleEcho);
+    expect(systemPage).toContain('Public battles (category=PVP, system=SoL): 1 of 2 (more)');
+    expect(systemPage).toContain('Next: spacemolt list_battles category=PVP system=SoL offset=1');
+    expect(systemPage).not.toContain('system=sol');
+    expect(systemPage).not.toContain('system= SoL');
+
     const live = await renderListBattlesHuman({}, listBattleEcho);
     expect(live).toContain('Public battles: 1 of 2 (more)');
     expect(live).not.toContain('Public battles (');

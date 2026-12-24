@@ -261,6 +261,7 @@ function listBattlesHumanQuery(payload: Record<string, unknown>): Record<string,
   if (sanitized.captured === true) query.captured = true;
   if (typeof sanitized.category === 'string') query.category = sanitized.category;
   if (typeof sanitized.search === 'string') query.search = sanitized.search;
+  if (typeof sanitized.system === 'string') query.system = sanitized.system;
   if (typeof sanitized.limit === 'number' && Number.isFinite(sanitized.limit)) query.limit = sanitized.limit;
   if (typeof sanitized.offset === 'number' && Number.isFinite(sanitized.offset)) query.offset = sanitized.offset;
   return query;

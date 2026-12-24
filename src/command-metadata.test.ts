@@ -2610,6 +2610,12 @@ describe('command metadata', () => {
     );
     expect(captureHelp('list_battles')).toContain('The client does not filter rows.');
     expect(COMMANDS.list_battles?.description).toContain('The client does not filter rows.');
+    expect(COMMANDS.list_battles?.description).toContain('does not look up a system id');
+    expect(COMMANDS.list_battles?.description).toContain('invalid system');
+    expect(COMMANDS.list_battles?.schema?.system).toMatchObject({ type: 'string' });
+    expect(COMMANDS.list_battles?.schema?.system?.enum).toBeUndefined();
+    expect(COMMANDS.list_battles?.schema?.status).toBeUndefined();
+    expect(COMMANDS.list_battles?.schema?.station).toBeUndefined();
     expect(captureHelp('get_battle_log')).toContain('plundered (cargo taken, hull left)');
     expect(captureHelp('get_battle_log')).toContain('Attacks on lone, undefended claim beacons have no replay.');
     expect(captureHelp('get_battle_log')).toContain('The client does not drop ticks the server sent.');
@@ -10462,6 +10468,10 @@ describe('command metadata', () => {
     expect(config?.schema?.category?.enum).toBeUndefined();
     expect(config?.schema?.category?.type).toBe('string');
     expect(config?.schema?.captured?.type).toBe('boolean');
+    expect(config?.schema?.system).toMatchObject({ type: 'string' });
+    expect(config?.schema?.system?.enum).toBeUndefined();
+    expect(config?.schema?.status).toBeUndefined();
+    expect(config?.schema?.station).toBeUndefined();
 
     const maxima: string[] = [];
     for (const [command, entry] of Object.entries(BUNDLED_COMMAND_REGISTRY.commands)) {

@@ -1268,6 +1268,9 @@ describe('id cache', () => {
     expect(idKindForCommandField('shipping_unblock_carrier', 'blocked_carrier_id')).toBeUndefined();
     expect(idKindForCommandField('shipping_block_carrier', 'shipper')).toBeUndefined();
     expect(idKindForCommandField('shipping_list_blocked', 'shipper')).toBeUndefined();
+    expect(commandResolverFields('list_battles')).toEqual({});
+    expect(idKindForCommandField('list_battles', 'system')).toBeUndefined();
+    expect(idKindForCommandField('list_battles', 'search')).toBeUndefined();
     expect(commandResolverFields('note_write')).toEqual({});
     expect(commandResolverFields('note_read')).toEqual({});
     expect(commandResolverFields('note_delete')).toEqual({});

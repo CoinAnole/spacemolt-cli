@@ -3375,6 +3375,14 @@ describe('help output branches', () => {
     expect(description).toContain('battle history temporarily unavailable');
     expect(description).toContain('existing 503 policy');
     expect(description).toContain('participant names only');
+    expect(description).toContain('any letter case');
+    expect(description).toContain('does not look up a system id');
+    expect(description).toContain('does not change case');
+    expect(description).toContain('invalid system');
+    expect(description).toContain('The server message prints as sent');
+    expect(description).toContain('search stays a participant name, not a system');
+    expect(description).not.toContain('status');
+    expect(description).not.toContain('station');
     expect(description).not.toContain('pirate, pvp, and police');
     expect(description).not.toContain('not wildlife or arena');
     expect(description).not.toContain('Do not use that pair as the example');
@@ -3383,7 +3391,11 @@ describe('help output branches', () => {
     expect(config?.example).toContain('category=arena captured=true');
     expect(config?.example).toContain('search=Probe offset=20 limit=20');
     expect(config?.example).toContain('category=wildlife limit=20');
+    expect(config?.example).toContain('system=Sol');
     expect(config?.example).not.toContain('category=wildlife captured=true');
+    expect(config?.usage).toContain('[system=id-or-name]');
+    expect(config?.usage).not.toContain('status');
+    expect(config?.usage).not.toContain('station');
     expect(config?.seeAlso).toEqual(['get_battle_summary', 'get_battle_log', 'claim_prize']);
     expect(config?.usage).toContain('[category=pirate|pvp|police|wildlife|arena]');
 
@@ -3400,6 +3412,10 @@ describe('help output branches', () => {
     expect(output).toContain('existing 503 policy');
     expect(output).toContain('participant names only');
     expect(output).toContain('spacemolt list_battles [search=name] [category=pirate|pvp|police|wildlife|arena]');
+    expect(output).toContain('[system=id-or-name]');
+    expect(output).toContain('System id or system name, any letter case.');
+    expect(output).not.toContain('status');
+    expect(output).not.toContain('station');
     expect(output).toContain('See also: get_battle_summary, get_battle_log, claim_prize');
     expect(output).not.toContain('pirate, pvp, and police');
     expect(output).not.toContain('not wildlife or arena');

@@ -185,11 +185,12 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     },
   },
   list_battles: {
-    usage: '[search=name] [category=pirate|pvp|police|wildlife|arena] [limit=1-100] [offset=0] [captured=true]',
+    usage:
+      '[search=name] [category=pirate|pvp|police|wildlife|arena] [limit=1-100] [offset=0] [captured=true] [system=id-or-name]',
     description:
-      "List public battles. No login. GET /api/battles. This is public history. A capture row is not the caller's prize. Call claim_prize only with a prize_id from a capture you took. Arena rows omit prize fields. Omitting category uses the server's default feed. captured=true lists only battles in which a ship was captured by boarding; paging and totals reflect that filter. captured=false is not a negative filter and is not sent. Wildlife are not boarding captures, so do not combine category=wildlife with captured=true. If you do, the server returns battle history temporarily unavailable. The CLI retries only through the existing 503 policy and then stops. Page with limit (1-100; omit for the server default of 20) and offset. search matches participant names only. It is a case-insensitive substring of a participant name, not a system, faction tag, or ship class. An interrupted hunt is left off this list; read one battle with get_battle_summary. Do not poll. This uses the public web/data API budget, 60 requests per minute per IP (public_api). See limits.md. catalog_dump is a separate 1 request per minute endpoint and is not this budget. Attacks on lone, undefended claim beacons are not in this public battle list. The client does not filter rows.",
+      'List public battles. No login. GET /api/battles. This is public history. A capture row is not the caller\'s prize. Call claim_prize only with a prize_id from a capture you took. Arena rows omit prize fields. Omitting category uses the server\'s default feed. captured=true lists only battles in which a ship was captured by boarding; paging and totals reflect that filter. captured=false is not a negative filter and is not sent. Wildlife are not boarding captures, so do not combine category=wildlife with captured=true. If you do, the server returns battle history temporarily unavailable. The CLI retries only through the existing 503 policy and then stops. Page with limit (1-100; omit for the server default of 20) and offset. search matches participant names only. It is a case-insensitive substring of a participant name, not a system, faction tag, or ship class. An interrupted hunt is left off this list; read one battle with get_battle_summary. Do not poll. This uses the public web/data API budget, 60 requests per minute per IP (public_api). See limits.md. catalog_dump is a separate 1 request per minute endpoint and is not this budget. Attacks on lone, undefended claim beacons are not in this public battle list. The client does not filter rows. Optional system is a system id or a system name in any letter case. It limits the list to battles in that system and combines with the filters this command already sends. The value is sent as given, including letter case. The client does not look up a system id and does not change case. An unknown system returns the error "invalid system". The server message prints as sent. search stays a participant name, not a system.',
     example:
-      'spacemolt list_battles; spacemolt list_battles captured=true; spacemolt list_battles category=arena captured=true; spacemolt list_battles search=Probe offset=20 limit=20; spacemolt list_battles category=wildlife limit=20; spacemolt list_battles --captured --limit 20',
+      'spacemolt list_battles; spacemolt list_battles captured=true; spacemolt list_battles category=arena captured=true; spacemolt list_battles search=Probe offset=20 limit=20; spacemolt list_battles category=wildlife limit=20; spacemolt list_battles --captured --limit 20; spacemolt list_battles system=Sol',
     seeAlso: ['get_battle_summary', 'get_battle_log', 'claim_prize'],
     category: 'Battle',
     route: {
@@ -204,6 +205,11 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       search: {
         type: 'string',
         description: 'Case-insensitive substring of a participant name. Not a system, faction tag, or ship class.',
+      },
+      system: {
+        type: 'string',
+        description:
+          'System id or system name, any letter case. Sent as given. The client does not look up a system id and does not change case. An unknown system returns the error "invalid system".',
       },
       category: {
         type: 'string',

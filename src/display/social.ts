@@ -886,6 +886,7 @@ function listBattlesFilterText(query: Record<string, unknown>): string | undefin
   if (typeof query.category === 'string' && hasAnyField([query], ['category']))
     parts.push(`category=${query.category}`);
   if (typeof query.search === 'string' && hasAnyField([query], ['search'])) parts.push(`search=${query.search}`);
+  if (typeof query.system === 'string' && hasAnyField([query], ['system'])) parts.push(`system=${query.system}`);
   return parts.length ? parts.join(', ') : undefined;
 }
 
@@ -905,6 +906,7 @@ function listBattlesNextLine(result: Record<string, unknown>, rowCount: number):
   const args: string[] = [];
   if (typeof query.search === 'string' && hasAnyField([query], ['search'])) args.push(`search=${query.search}`);
   if (typeof query.category === 'string' && hasAnyField([query], ['category'])) args.push(`category=${query.category}`);
+  if (typeof query.system === 'string' && hasAnyField([query], ['system'])) args.push(`system=${query.system}`);
   if (typeof query.limit === 'number' && Number.isFinite(query.limit)) args.push(`limit=${query.limit}`);
   const offset = query.offset;
   // Count returned rows, not the requested limit, so a short page does not skip.

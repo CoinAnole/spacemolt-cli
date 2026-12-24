@@ -2477,4 +2477,34 @@ describe('cached ID payload resolver', () => {
       payload: { target_system_id: 'haven', ship_id: 'ship-1' },
     });
   });
+
+  test('list_battles system is not looked up or lowercased', () => {
+    const sessionPath = useTempSession();
+    fs.writeFileSync(
+      getIdCachePath(sessionPath),
+      `${JSON.stringify({
+        version: 1,
+        hints: [
+          {
+            kind: 'system',
+            id: 'sol',
+            name: 'Sol',
+            sourceCommand: 'get_system',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+        ],
+      })}\n`,
+    );
+
+    expect(prepareInternalPayload('list_battles', { system: 'Sol' }, options(), sessionPath)).toEqual({
+      type: 'payload',
+      payload: { system: 'Sol' },
+    });
+    expect(prepareInternalPayload('list_battles', { system: 'Sol' }, options({ fuzzyIds: true }), sessionPath)).toEqual(
+      {
+        type: 'payload',
+        payload: { system: 'Sol' },
+      },
+    );
+  });
 });

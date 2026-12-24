@@ -14441,6 +14441,24 @@ test('list_battles echoes filters in parenthesis order and computes the next off
   );
   expect(filtered).not.toContain('list_battles_query');
 
+  const systemFiltered = renderListBattles(
+    listBattlePage(2, {
+      search: 'Probe',
+      category: 'arena',
+      system: 'SoL',
+      captured: true,
+      limit: 20,
+      offset: 20,
+    }),
+  );
+  expect(systemFiltered).toContain(
+    'Public battles (captured, category=arena, search=Probe, system=SoL): 2 of 928 (more)',
+  );
+  expect(systemFiltered).toContain(
+    'Next: spacemolt list_battles search=Probe category=arena system=SoL limit=20 offset=22 captured=true',
+  );
+  expect(systemFiltered).not.toContain('system=sol');
+
   const shortPage = renderListBattles(listBattlePage(1, { limit: 20, offset: 0 }));
   expect(shortPage).toContain('Next: spacemolt list_battles limit=20 offset=1');
   expect(shortPage).not.toContain('offset=20');

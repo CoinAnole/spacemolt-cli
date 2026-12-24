@@ -524,6 +524,17 @@ describe('SpaceMoltClient', () => {
     expect(commandCalls[1]?.url).toBe('https://game.test/api/battles?category=PVP&search=Probe');
     expect(commandCalls[1]?.options?.sessionId).toBeUndefined();
     expect(commandCalls[1]?.options?.method).toBe('GET');
+
+    const casedSystem = { system: ' SoL ', category: 'pvp', search: 'Probe', captured: true };
+    await client.execute('list_battles', casedSystem);
+    expect(casedSystem).toEqual({ system: ' SoL ', category: 'pvp', search: 'Probe', captured: true });
+    expect(commandCalls[2]?.url).toBe(
+      'https://game.test/api/battles?system=SoL&category=pvp&search=Probe&captured=true',
+    );
+    expect(commandCalls[2]?.url).not.toContain('system=sol');
+    expect(commandCalls[2]?.url).not.toContain('system=+');
+    expect(commandCalls[2]?.options?.sessionId).toBeUndefined();
+    expect(commandCalls[2]?.options?.method).toBe('GET');
   });
 
   test('player_profile normalizes bare public error bodies', async () => {

@@ -786,6 +786,11 @@ describe('dry-run previews', () => {
     const cased = createDryRunResponse('list_battles', { category: 'PVP', captured: 'true' });
     expect(cased.structuredContent?.url).toBe('https://game.spacemolt.com/api/battles');
     expect(cased.structuredContent?.payload).toEqual({ category: 'PVP' });
+
+    const systemFilter = createDryRunResponse('list_battles', { system: ' SoL ', captured: false, search: '  ' });
+    expect(systemFilter.structuredContent?.payload).toEqual({ system: 'SoL' });
+    expect(systemFilter.structuredContent?.payload).not.toHaveProperty('search');
+    expect(systemFilter.structuredContent?.payload).not.toHaveProperty('captured');
   });
 
   test('player_profile dry-run without name returns missing path parameter error', () => {
@@ -2617,6 +2622,13 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       captured: 'false',
     });
     expect(parseOk(['list_battles', 'offset=100000']).payload).toEqual({ offset: '100000' });
+    expect(parseOk(['list_battles', 'system=SoL']).payload).toEqual({ system: 'SoL' });
+    const status = parseArgs(['list_battles', 'status=active']);
+    expect(status.ok).toBe(false);
+    if (!status.ok) expect(status.errors[0]?.field).toBe('status');
+    const station = parseArgs(['list_battles', 'station=earth']);
+    expect(station.ok).toBe(false);
+    if (!station.ok) expect(station.errors[0]?.field).toBe('station');
   });
 
   test('battle summary and log normalize battle_id to id and convert integers', () => {
