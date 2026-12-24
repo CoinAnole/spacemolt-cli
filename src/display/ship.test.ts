@@ -3499,6 +3499,69 @@ test('drone_get parent script branch prints scan belt', () => {
   ).stdout.join('\n');
   expect(stdout).toContain('scan belt');
   expect(stdout).not.toContain('=== Response ===');
+  expect(stdout).not.toContain('Last result');
+});
+
+test('drone get prints last_result as sent and skips a blank or omitted key', () => {
+  for (const command of ['drone_get', 'drone get']) {
+    const sent = renderStructuredResult(
+      command,
+      {
+        id: 'drone-1',
+        item_id: 'survey_drone',
+        script: 'scan()',
+        last_result: 'storage_full',
+      },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(sent, command).toContain('Last result: storage_full');
+    expect(sent, command).not.toContain('storage cap');
+    expect(sent, command).not.toContain('left cargo');
+    expect(sent.split('storage_full').length - 1, command).toBe(1);
+    expect(sent.indexOf('survey_drone'), command).toBeLessThan(sent.indexOf('Last result:'));
+    expect(sent.indexOf('Last result:'), command).toBeLessThan(sent.indexOf('Script:'));
+    const header = sent.split('\n').find((line) => line.includes('Name') && line.includes('Status'));
+    expect(header, command).toBeDefined();
+    expect(header, command).not.toContain('Last');
+    expect(header, command).not.toContain('Result');
+
+    const spaced = renderStructuredResult(
+      command,
+      { id: 'drone-1', last_result: ' storage_full ' },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(spaced, command).toContain('Last result:  storage_full ');
+    expect(spaced, command).not.toContain('Script:');
+
+    const other = renderStructuredResult(
+      command,
+      { drone: { id: 'drone-1', last_result: 'example' }, script: 'scan belt' },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(other, command).toContain('Last result: example');
+    expect(other, command).toContain('scan belt');
+    expect(other.indexOf('Last result:'), command).toBeLessThan(other.indexOf('scan belt'));
+    expect(other, command).not.toContain('storage_full');
+  }
+
+  const omitted = renderStructuredResult(
+    'drone_get',
+    { id: 'drone-1', script: 'scan()' },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).toContain('Script:');
+  expect(omitted).not.toContain('Last result');
+
+  for (const last_result of ['', '   ', '\n', null, 1, true] as const) {
+    const stdout = renderStructuredResult('drone get', { id: 'drone-1', last_result }, options, context).stdout.join(
+      '\n',
+    );
+    expect(stdout, String(last_result)).not.toContain('Last result');
+  }
 });
 
 test('refuel prints Piloting XP for a finite number or bigint, including 0', () => {

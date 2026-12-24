@@ -1216,6 +1216,8 @@ export const shipFormatters = [
         return false;
       }
       printCompactTable('Drone', [drone], droneTableColumns([drone]));
+      const lastResult = nonBlankSent(drone.last_result);
+      if (lastResult !== undefined) emitLine(`\n${c.bright}Last result:${c.reset} ${lastResult}`);
       if (drone.script || r.script) emitLine(`\n${c.bright}Script:${c.reset}\n${drone.script || r.script}`);
       return true;
     },
