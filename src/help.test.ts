@@ -1168,6 +1168,22 @@ describe('help output branches', () => {
     expect(output).toContain('A missing poi_id is not treated as an empire sweeper or as a pirate');
     expect(output).toContain('a missing poi_id is not treated as an empire sweeper or as a pirate');
     expect(output).toContain('gameserver 0.755.0 and 0.785.0');
+    expect(output).toContain(
+      'the summary is not parsed); event_type=combat.battle_ended when you left a battle before it ended',
+    );
+    expect(output).not.toContain('the summary is not parsed; combat.battle_ended');
+    expect(output).toContain('combat.battle_ended');
+    expect(output).toContain(
+      'when you left a battle before it ended (emergency warp, flee, emergency cloak, or destroyed)',
+    );
+    expect(output).toContain('with its outcome, your damage totals, and any piloting XP');
+    expect(output).toContain('gameserver 0.823.2');
+    expect(output).toContain('the summary still prints');
+    expect(output).toContain('this is not the battle_ended notification frame');
+    expect(output).not.toContain('piloting_xp');
+    expect(output).not.toContain('damage_dealt');
+    expect(description).toContain('event_type=combat.battle_ended');
+    expect(description).toContain('this is not the battle_ended notification frame');
     expect(output).toContain('placer_id and module_instance_id are not looked up');
     expect(output).toContain('gameserver 0.755.0');
     expect(output).toContain('Bounty, Officer, Empire, and System are omitted when no inspection row sends them');

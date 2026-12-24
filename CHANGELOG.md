@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `get_action_log` names `event_type=combat.battle_ended` for a battle you left before it ended (emergency warp, flee, emergency cloak, or destroyed). The entry includes its outcome, your damage totals, and any piloting XP. No extra table columns. The summary prints as sent and is not parsed. This is not the `battle_ended` notification frame. Gameserver 0.823.2.
+
 - `facility upgrade` and `faction facility_upgrade` say a damaged facility needs a repair before an upgrade. The client does not check `damaged` and does not refuse the call. The server message prints as sent. Gameserver 0.823.3.
 
 - `drone get` prints `Last result:` when `last_result` is a non-blank string, as sent, including surrounding spaces. An omitted, blank, or non-string value prints nothing. The client does not map `storage_full` to a sentence and does not invent other result tokens. Gameserver 0.823.3.
