@@ -3370,6 +3370,80 @@ test('get_base prints the condition string and satisfaction 0 when condition_tex
   expect(stdout).toContain('Condition: strained (0% satisfaction)');
 });
 
+const repairCondition =
+  "When it's working. Three bays dark, sensor packages depleted. The remaining crews improvise with hand tools while the waiting lounge runs out of everything except excuses.";
+
+test('get_base prints degraded services in key order and leaves the condition text as sent', () => {
+  const fixture = structuredClone(baseFixture) as Record<string, unknown>;
+  fixture.services = ['market', 'storage'];
+  fixture.degraded_services = {
+    '': 'kept blank name',
+    missions: ' still taking freight. ',
+    refuel: '   ',
+    market: 1,
+    repair: repairCondition,
+    storage: '',
+    crafting: { status: 'offline' },
+    power: false,
+    medical: null,
+  };
+  fixture.specialization = { role: 'promenade', facility_name: 'Gallery', facility_id: 'fac-1', tier: 1 };
+  const stdout = renderStructuredResult('get_base', fixture, options, context).stdout.join('\n');
+  const block = [
+    'Degraded services:',
+    '  : kept blank name',
+    '  missions:  still taking freight. ',
+    `  repair: ${repairCondition}`,
+  ].join('\n');
+  expect(stdout).toContain(block);
+  expect(stdout.indexOf('Services: market, storage')).toBeLessThan(stdout.indexOf('Degraded services:'));
+  expect(stdout.indexOf('Degraded services:')).toBeLessThan(stdout.indexOf('Specialization:'));
+  expect(stdout).not.toContain('offline');
+  expect(stdout).not.toContain('healthy');
+  expect(stdout).not.toContain('Healthy');
+  expect(stdout).not.toContain('Offline');
+  const degraded = stdout.slice(stdout.indexOf('Degraded services:'), stdout.indexOf('Specialization:'));
+  expect(degraded).not.toContain('fuel_grid');
+  expect(degraded).not.toContain('trade_nexus');
+  expect(degraded).not.toContain('fleet_yards');
+
+  const multiline = structuredClone(baseFixture) as Record<string, unknown>;
+  multiline.degraded_services = { repair: 'line one.\nline two stays.' };
+  const multilineOut = renderStructuredResult('get_base', multiline, options, context).stdout.join('\n');
+  expect(multilineOut).toContain('  repair: line one.\nline two stays.');
+  expect(multilineOut).not.toContain('line one. line two');
+});
+
+test('get_base prints nothing for an omitted, empty, or unusable degraded_services value', () => {
+  const quiet = renderStructuredResult('get_base', structuredClone(baseFixture), options, context).stdout.join('\n');
+  expect(quiet).toContain('Services:');
+  expect(quiet).not.toContain('Degraded services');
+  expect(quiet).not.toContain('healthy');
+
+  for (const degraded_services of [null, [], 'repair is down', 0, {}, { repair: '  ', missions: '' }, { repair: 2 }]) {
+    const fixture = structuredClone(baseFixture) as Record<string, unknown>;
+    fixture.degraded_services = degraded_services;
+    const stdout = renderStructuredResult('get_base', fixture, options, context).stdout.join('\n');
+    expect(stdout).not.toContain('Degraded services');
+    expect(stdout).not.toContain('healthy');
+    expect(stdout).not.toContain('repair is down');
+  }
+
+  const nested = structuredClone(baseFixture) as { base: Record<string, unknown> };
+  nested.base.degraded_services = { repair: 'nested only' };
+  const nestedOut = renderStructuredResult('get_base', nested, options, context).stdout.join('\n');
+  expect(nestedOut).not.toContain('Degraded services');
+  expect(nestedOut).not.toContain('nested only');
+
+  const emptyServices = structuredClone(baseFixture) as Record<string, unknown>;
+  emptyServices.services = [];
+  emptyServices.degraded_services = { missions: 'freight stopped.' };
+  const emptyOut = renderStructuredResult('get_base', emptyServices, options, context).stdout.join('\n');
+  expect(emptyOut).not.toContain('Services:');
+  expect(emptyOut).toContain('Degraded services:\n  missions: freight stopped.');
+  expect(emptyOut).not.toContain('offline');
+});
+
 test('station info and set_rent print sent rent levels and skip missing entries', () => {
   const rates = [0, null, 1200, 1.5, '9', 4n];
   const withRates = {

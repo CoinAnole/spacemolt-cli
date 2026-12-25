@@ -2062,6 +2062,18 @@ test('get_poi services prints Services for a non-empty list', () => {
   expect(stdout).toContain('Services: refuel');
 });
 
+test('get_poi leaves Services as the sent array and does not print degraded services', () => {
+  const fixture = {
+    ...poiInfoFixture,
+    services: ['refuel'],
+    degraded_services: { refuel: 'should not print' },
+  };
+  const stdout = renderStructuredResult('get_poi', fixture, options, context).stdout.join('\n');
+  expect(stdout).toContain('Services: refuel');
+  expect(stdout).not.toContain('Degraded services');
+  expect(stdout).not.toContain('should not print');
+});
+
 test('get_poi prints Attached to from poi.parent_id and skips a blank key', () => {
   const fixture = structuredClone(poiInfoFixture);
   (fixture.poi as Record<string, unknown>).parent_id = 'sol_earth';

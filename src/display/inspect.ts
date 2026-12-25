@@ -13,6 +13,7 @@ import {
 } from './catalog-detail.ts';
 import {
   c,
+  emitDegradedServices,
   emitLine,
   emitPirateRecovery,
   emitSovereignMint,
@@ -347,6 +348,7 @@ function emitBase(basePayload: Record<string, unknown>): void {
 
   const services = basePayload.services;
   if (Array.isArray(services) && services.length) emitLine(`Services: ${services.join(', ')}`);
+  emitDegradedServices(basePayload.degraded_services);
 
   emitStationRoleReport(basePayload);
   emitStationTourism(basePayload);

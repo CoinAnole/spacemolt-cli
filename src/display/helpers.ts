@@ -1065,6 +1065,20 @@ function emitStationRoleEffects(result: Record<string, unknown>): boolean {
   return true;
 }
 
+// GetBaseResponse.degraded_services. Key order. Condition text prints as sent, not trimmed or rewritten. A skipped entry is not a healthy station.
+export function emitDegradedServices(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  const lines: string[] = [];
+  for (const [name, condition] of Object.entries(value)) {
+    if (typeof condition !== 'string' || condition.trim() === '') continue;
+    lines.push(`  ${name}: ${condition}`);
+  }
+  if (!lines.length) return false;
+  emitLine('Degraded services:');
+  for (const line of lines) emitLine(line);
+  return true;
+}
+
 // GetBaseResponse only. Omitted objects print nothing. Do not read the nested station.
 export function emitStationRoleReport(result: Record<string, unknown>): boolean {
   const specialization = emitStationSpecialization(result);

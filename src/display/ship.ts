@@ -6,6 +6,7 @@ import {
   c,
   commandNameEquals,
   emitCreditBalance,
+  emitDegradedServices,
   emitFoundGateSite,
   emitGetBaseJumpGate,
   emitLine,
@@ -875,6 +876,7 @@ export const shipFormatters = [
 
       const services = r.services as unknown;
       if (Array.isArray(services) && services.length) emitLine(`Services: ${services.join(', ')}`);
+      emitDegradedServices(r.degraded_services);
 
       emitStationRoleReport(r);
       emitStationTourism(r);

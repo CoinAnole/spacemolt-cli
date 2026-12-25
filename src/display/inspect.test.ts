@@ -7034,6 +7034,86 @@ test('renders nested base role, category modifiers, and role effects from GetBas
   expect(poi).not.toContain('Hydroponic Farming');
 });
 
+test('docked-base inspect prints degraded services from the base object and ignores a nested copy', () => {
+  const repairCondition =
+    "When it's working. Three bays dark, sensor packages depleted. The remaining crews improvise with hand tools while the waiting lounge runs out of everything except excuses.";
+  const rendered = renderStructuredResult(
+    'inspect',
+    {
+      id: 'earth_station',
+      kind: 'base',
+      base: {
+        base: {
+          id: 'earth_station',
+          name: 'Earth Station',
+          empire: 'solarian',
+          facilities: ['refueling_dock', 'mission_board'],
+          degraded_services: { repair: 'nested only' },
+        },
+        services: ['market'],
+        degraded_services: {
+          missions: ' still taking freight. ',
+          refuel: '   ',
+          repair: repairCondition,
+          storage: 4,
+        },
+      },
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  const block = ['Degraded services:', '  missions:  still taking freight. ', `  repair: ${repairCondition}`].join(
+    '\n',
+  );
+  expect(stdout).toContain(block);
+  expect(stdout.indexOf('Services: market')).toBeLessThan(stdout.indexOf('Degraded services:'));
+  expect(stdout).not.toContain('nested only');
+  expect(stdout).not.toContain('offline');
+  expect(stdout).not.toContain('healthy');
+  const degraded = stdout.slice(stdout.indexOf('Degraded services:'), stdout.indexOf('Facilities:'));
+  expect(degraded).not.toContain('refueling_dock');
+  expect(degraded).not.toContain('mission_board');
+
+  const omitted = renderStructuredResult(
+    'inspect',
+    {
+      id: 'earth_station',
+      kind: 'base',
+      base: {
+        base: { id: 'earth_station', name: 'Earth Station', empire: 'solarian' },
+        services: ['market'],
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(omitted).toContain('Services: market');
+  expect(omitted).not.toContain('Degraded services');
+
+  const poi = renderStructuredResult(
+    'inspect',
+    {
+      id: 'main_belt',
+      kind: 'poi',
+      poi: {
+        summary: { id: 'main_belt', name: 'Main Belt', class: 'asteroid_belt' },
+        detail: {
+          poi: { id: 'main_belt', name: 'Main Belt', class: 'asteroid_belt' },
+          services: ['mining', 'scan'],
+          degraded_services: { mining: 'should not print' },
+        },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(poi).toContain('Services: mining, scan');
+  expect(poi).not.toContain('Degraded services');
+  expect(poi).not.toContain('should not print');
+});
+
 test('omits Services when a station services array is empty', () => {
   const rendered = renderStructuredResult(
     'inspect',
