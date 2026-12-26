@@ -1077,6 +1077,50 @@ describe('help output branches', () => {
     expect(description).toContain('If next_since_id is absent, keep the current cursor.');
     expect(description).toContain('If archive reads fail, the request returns an error; retry the same since_id.');
     expect(description).toContain('since_id requests newer entries oldest-first');
+    expect(description).toContain('A page that is too far back returns page_too_deep.');
+    expect(description).toContain('The client does not reject a deep page.');
+    expect(description).toContain('The server message prints as sent.');
+    expect(description).toContain(
+      'A category or event_type filter also brings older entries within reach of page numbers.',
+    );
+    expect(description).toContain('since_id=0 or an omitted since_id stays newest-first paging.');
+    expect(description).toContain('page stays ignored when since_id is set.');
+    expect(description).toContain(
+      'Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call.',
+    );
+    expect(description).toContain('The client does not rewrite since_id (gameserver 0.832.3).');
+    expect(output).toContain('page stays ignored when since_id is set.');
+    expect(output).toContain('returns page_too_deep');
+    expect(output).toContain('starting at since_id=1 (oldest first)');
+    expect(output).toContain('The client does not rewrite since_id.');
+    expect(output).not.toContain('maximum page');
+    const pageHelp = COMMANDS.get_action_log?.schema?.page?.description ?? '';
+    const sinceHelp = COMMANDS.get_action_log?.schema?.since_id?.description ?? '';
+    expect(pageHelp).toContain(
+      'Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call.',
+    );
+    expect(pageHelp).toContain('A page that is too far back returns page_too_deep.');
+    expect(pageHelp).toContain(
+      'A category or event_type filter also brings older entries within reach of page numbers.',
+    );
+    expect(pageHelp).toContain('since_id=0 or an omitted since_id stays newest-first paging.');
+    expect(pageHelp).toContain('page stays ignored when since_id is set.');
+    expect(pageHelp).toContain('The client does not reject a deep page and does not rewrite since_id.');
+    expect(pageHelp).toContain('The server message prints as sent.');
+    expect(sinceHelp).toContain('A page that is too far back returns page_too_deep.');
+    expect(sinceHelp).toContain(
+      'A category or event_type filter also brings older entries within reach of page numbers.',
+    );
+    expect(sinceHelp).toContain(
+      'Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call.',
+    );
+    expect(sinceHelp).toContain('since_id=0 or an omitted since_id stays newest-first paging.');
+    expect(sinceHelp).toContain('page stays ignored when since_id is set.');
+    expect(sinceHelp).toContain('The client does not reject a deep page.');
+    expect(sinceHelp).toContain('The client does not rewrite since_id.');
+    expect(sinceHelp).toContain('The server message prints as sent.');
+    expect(pageHelp).not.toContain('maximum page');
+    expect(sinceHelp).not.toContain('maximum page');
     expect(output).toContain('session.daily_balance');
     expect(output).toContain('other.jettison_dispersed');
     expect(output).toContain('faction.refuel');
