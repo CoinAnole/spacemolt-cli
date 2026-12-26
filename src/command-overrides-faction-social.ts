@@ -1,4 +1,8 @@
-import { CLOAKED_SCAN_ATTACK_WINDOW_HELP, FACTION_RECRUITMENT_UPKEEP_HELP } from './command-descriptions.ts';
+import {
+  CLOAKED_SCAN_ATTACK_WINDOW_HELP,
+  FACTION_RECRUITMENT_UPKEEP_HELP,
+  PILOT_NAME_LOOKALIKE_HELP,
+} from './command-descriptions.ts';
 import type { CommandOverride } from './commands';
 
 export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
@@ -597,6 +601,11 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     category: 'Player settings',
     apiRoute: 'POST /api/v2/spacemolt_social/set_status',
     positionals: ['status_message', 'clan_tag'],
+    schemaExtensions: {
+      username: {
+        description: `New pilot name; once every 7 days. Omit to keep your name. ${PILOT_NAME_LOOKALIKE_HELP}`,
+      },
+    },
   },
   set_colors: {
     usage: '<#hex> <#hex>  (set ship colors)',

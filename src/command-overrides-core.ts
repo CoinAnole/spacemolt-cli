@@ -1,6 +1,7 @@
 import {
   CLOAKED_SCAN_ATTACK_WINDOW_HELP,
   JOB_QUEUE_PAUSE_HELP,
+  PILOT_NAME_LOOKALIKE_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
   USE_ITEM_DESCRIPTION,
 } from './command-descriptions.ts';
@@ -48,7 +49,8 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
     schemaExtensions: {
       username: {
         description:
-          'Your unique username (3-24 chars: Latin letters, digits, spaces, underscores, hyphens, apostrophes, periods, exclamation marks, single-codepoint emoji. Other scripts and joined emoji are rejected.) A new username cannot be the same as a station id: combat commands resolve a name to a player before a station, so that name would hide the station. The check ignores case and matches the whole name only, so ordinary names that merely contain a station word are still accepted.',
+          'Your unique username (3-24 chars: Latin letters, digits, spaces, underscores, hyphens, apostrophes, periods, exclamation marks, single-codepoint emoji. Other scripts and joined emoji are rejected.) A new username cannot be the same as a station id: combat commands resolve a name to a player before a station, so that name would hide the station. The check ignores case and matches the whole name only, so ordinary names that merely contain a station word are still accepted. ' +
+          PILOT_NAME_LOOKALIKE_HELP,
       },
       empire: {
         description:

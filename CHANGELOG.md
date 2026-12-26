@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `register` and `set_status` `username` say the server refuses a name that looks like another pilot's name. The client does not compare names and does not refuse the call. The server message prints as sent. Gameserver 0.832.5.
+
 - `get_base` and docked-base `inspect` print a Degraded services block when `degraded_services` is an object with at least one non-blank string. Each kept entry prints the service name and the condition text as sent, in key order. An omitted key, a non-object, an empty object, a blank string, or a non-string prints nothing for that entry and is not a healthy station. A name in the block and missing from Services is offline until supplied. Freight contracts stop while `missions` is listed at a player station. The client does not rewrite the condition text, does not build an offline list from a facility catalog, and does not read `services` or `degraded_services` before `market view`, `refuel`, or `shipping`. It does not refuse those calls. `get_poi` still prints Services from the array the server sent. Gameserver 0.832.1.
 
 - `get_action_log` says a page that is too far back returns `page_too_deep`. Old history starts at `since_id=1` (oldest first); pass the returned `next_since_id` on each call. `since_id=0` or an omitted `since_id` stays newest-first paging. `page` stays ignored when `since_id` is set. A `category` or `event_type` filter also brings older entries within reach of page numbers. The client does not reject a deep page and does not rewrite `since_id`. The server message prints as sent. Gameserver 0.832.3.

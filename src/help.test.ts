@@ -1436,6 +1436,12 @@ describe('help output branches', () => {
     expect(usernameField).toContain('ignores case');
     expect(usernameField).toContain('whole name only');
     expect(usernameField).toContain('contain a station word');
+    expect(usernameField).toContain("looks like another pilot's name");
+    expect(usernameField).toContain('does not compare names');
+    expect(usernameField).toContain('does not refuse the call');
+    expect(usernameField).toContain('The server message prints as sent.');
+    expect(usernameField).toContain('Gameserver 0.832.5.');
+    expect(usernameField).not.toContain('look-alike');
     expect(output).not.toContain('Create a player using a dashboard registration code. A new username');
     const empireField = output.split('\n').find((line) => /^\s*empire \(/.test(line));
     expect(empireField).toContain(

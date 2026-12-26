@@ -14,6 +14,7 @@ import {
   FACTION_CLAIM_CONTROL_HELP,
   FACTION_RECRUITMENT_UPKEEP_HELP,
   LOST_DOCKING_HOME_RESET_HELP,
+  PILOT_NAME_LOOKALIKE_HELP,
   READ_REPEAT_LIMITED_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
   REPEATER_WRECK_SCRAP_TOW_HELP,
@@ -790,6 +791,8 @@ describe('command metadata', () => {
     expect(curated).toContain('ignores case');
     expect(curated).toContain('whole name');
     expect(curated).toContain('contain a station word');
+    expect(curated).toContain(PILOT_NAME_LOOKALIKE_HELP);
+    expect(curated).not.toContain('look-alike');
     expect(curated).not.toBe(generated);
     expect(BUNDLED_COMMAND_REGISTRY.commands.login?.schema?.username?.description).toBe('Your username');
   });
@@ -9944,7 +9947,9 @@ describe('command metadata', () => {
     const usage =
       '[status=..] [clan_tag=..] [username=...]  (status max 64 characters, tag max 4 characters; the server counts characters, not bytes)';
     const description =
-      'Set your status message, clan tag, username, or idle-ship tow setting. idle_tow_off true stops the Galactic Salvage Authority from towing your ship when you leave it undocked and offline in known space. false is the default and turns tows back on. A ship left offline at a hazard, or in a frontier system (one with a frontier_tier), is still towed. A distress_signal with tow still comes. With tows off, the ship stays in space, where others can attack it. Send set_status with no fields to read the setting. That call sends an empty body. The response always includes idle_tow_off and message. message is the idle-ship tow setting in words when the request sent idle_tow_off. Every omitted field is kept. An empty string clears content or clan_tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. A refused change returns rename_cooldown with the next allowed time. The client does not check the 7 days, does not compute next_rename_at, and does not refuse the call. Gameserver 0.830.0 and 0.823.3.';
+      'Set your status message, clan tag, username, or idle-ship tow setting. idle_tow_off true stops the Galactic Salvage Authority from towing your ship when you leave it undocked and offline in known space. false is the default and turns tows back on. A ship left offline at a hazard, or in a frontier system (one with a frontier_tier), is still towed. A distress_signal with tow still comes. With tows off, the ship stays in space, where others can attack it. Send set_status with no fields to read the setting. That call sends an empty body. The response always includes idle_tow_off and message. message is the idle-ship tow setting in words when the request sent idle_tow_off. Every omitted field is kept. An empty string clears content or clan_tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. A refused change returns rename_cooldown with the next allowed time. ' +
+      PILOT_NAME_LOOKALIKE_HELP +
+      ' The client does not check the 7 days, does not compute next_rename_at, and does not refuse the call. Gameserver 0.830.0 and 0.823.3.';
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.set_status?.usage).toBe(usage);
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.set_status?.positionals).toEqual(['status_message', 'clan_tag']);
     expect(CURATED_COMMAND_DESCRIPTIONS.set_status).toBe(description);
@@ -9961,8 +9966,12 @@ describe('command metadata', () => {
     );
     expect(COMMANDS.set_status?.schema?.username?.positionalIndex).toBeUndefined();
     expect(COMMANDS.set_status?.schema?.username?.description).toBe(
-      'New pilot name; once every 7 days. Omit to keep your name.',
+      `New pilot name; once every 7 days. Omit to keep your name. ${PILOT_NAME_LOOKALIKE_HELP}`,
     );
+    expect(COMMANDS.set_status?.schema?.username?.description).toContain(
+      "The server refuses a name that looks like another pilot's name.",
+    );
+    expect(COMMANDS.set_status?.schema?.username?.description).not.toContain('look-alike');
     expect(COMMANDS.set_status?.schema?.idle_tow_off?.type).toBe('boolean');
     expect(COMMANDS.set_status?.schema?.idle_tow_off?.description).toBe(
       'True stops the automatic Salvage Authority tow of your ship when you leave it undocked and offline in known space. Ships at a hazard or in a frontier system (one with a frontier_tier) are still towed. False turns tows back on. Omit to keep it.',
@@ -9997,6 +10006,11 @@ describe('command metadata', () => {
     expect(help).toContain('does not check the 7 days');
     expect(help).toContain('does not compute next_rename_at');
     expect(help).toContain('does not refuse the call');
+    expect(help).toContain("looks like another pilot's name");
+    expect(help).toContain('does not compare names');
+    expect(help).toContain('The server message prints as sent.');
+    expect(help).toContain('Gameserver 0.832.5.');
+    expect(help).not.toContain('look-alike');
     expect(help).toContain('status_message -> content');
     expect(help).toContain('idle_tow_off');
     expect(help).not.toContain('When username is set');
