@@ -2115,6 +2115,20 @@ describe('command metadata', () => {
       );
       expect(text).toContain('Your drones no longer open a side against it.');
       expect(text).toContain('0.630.5 does not say whether an ally still comes first');
+      expect(text).toContain('Opening fire on a pirate that others already fight joins their side.');
+      expect(text).toContain("Attacking a player whom other pilots already attack joins the attackers' side.");
+      expect(text).toContain('You still get your own side if your faction is at war with theirs.');
+      expect(text).toContain('You still follow your faction, or an ally that already has another side in the battle.');
+      expect(text).toContain(
+        'Your faction mates and your drones follow you when you join a side that another faction opened, in fights against players and in pirate hunts.',
+      );
+      expect(text).toContain(
+        'The client does not choose a side, does not move mates or drones, and does not refuse the call.',
+      );
+      expect(text).toContain('Gameserver 0.831.1.');
+      expect(text).toContain(
+        "0.630.5 does not say whether an ally still comes first when that disagrees with the next two sentences. Pirates join the lowest-numbered NPC side. If your faction is at war with a faction in a battle with three or more sides, you join the lowest-numbered side that is not the enemy's.",
+      );
       expect(text).toContain('lost its ship');
       expect(text).toContain('returns to its stronghold when its battle ends');
       expect(text).toContain('place it died');

@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `attack` says attacking a player whom other pilots already attack joins the attackers' side. You still get your own side if your faction is at war with theirs. You still follow your faction, or an ally that already has another side in the battle. Your faction mates and your drones follow you when you join a side that another faction opened, in fights against players and in pirate hunts. The client does not choose a side, does not move mates or drones, and does not refuse the call. Gameserver 0.831.1.
+
 - `register` and `set_status` `username` say the server refuses a name that looks like another pilot's name. The client does not compare names and does not refuse the call. The server message prints as sent. Gameserver 0.832.5.
 
 - `get_base` and docked-base `inspect` print a Degraded services block when `degraded_services` is an object with at least one non-blank string. Each kept entry prints the service name and the condition text as sent, in key order. An omitted key, a non-object, an empty object, a blank string, or a non-string prints nothing for that entry and is not a healthy station. A name in the block and missing from Services is offline until supplied. Freight contracts stop while `missions` is listed at a player station. The client does not rewrite the condition text, does not build an offline list from a facility catalog, and does not read `services` or `degraded_services` before `market view`, `refuel`, or `shipping`. It does not refuse those calls. `get_poi` still prints Services from the array the server sent. Gameserver 0.832.1.
