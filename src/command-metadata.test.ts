@@ -6405,11 +6405,28 @@ describe('command metadata', () => {
     expect(COMMANDS.get_base?.description).not.toContain('Upkeep short');
     expect(COMMANDS.get_base?.description).not.toContain('Upkeep bucket');
     expect(COMMANDS.get_base?.description).toContain('one Jump gate line');
+    expect(COMMANDS.get_base?.description).toContain('top-level gate field');
+    expect(COMMANDS.get_base?.description).toContain('A gate nested on base prints nothing');
     expect(COMMANDS.get_base?.description).toContain('power as on, off, or auto');
     expect(COMMANDS.get_base?.description).toContain('An omitted power prints nothing and is not inferred from online');
     expect(COMMANDS.get_base?.description).toContain('An outpost without gate is not a gate');
     expect(COMMANDS.get_base?.description).not.toContain('allies only');
     expect(COMMANDS.found_gate_site?.description).not.toContain('allies only');
+    expect(COMMANDS.station_info?.description).toContain(
+      'Closed reason prints when closed_reason is a non-blank string',
+    );
+    expect(COMMANDS.station_info?.description).toContain('including surrounding spaces');
+    expect(COMMANDS.station_info?.description).toContain('is not an open gate');
+    expect(COMMANDS.station_info?.description).toContain('Partner upkeep cycles covered');
+    expect(COMMANDS.station_info?.description).toContain('do not copy local upkeep');
+    expect(COMMANDS.get_base?.description).toContain('Closed reason prints when closed_reason is a non-blank string');
+    expect(COMMANDS.get_base?.description).toContain('Partner upkeep cycles covered');
+    expect(COMMANDS.get_base?.description).toContain(
+      'Construction, entangler due, and local upkeep stay on station info',
+    );
+    expect(COMMANDS.get_base?.description).not.toContain('Upkeep short');
+    expect(COMMANDS.inspect?.description).not.toContain('Closed reason');
+    expect(COMMANDS.inspect?.description).not.toContain('Partner upkeep');
   });
 
   test('facility set_rent help replaces the shared station summary and price sentence', () => {

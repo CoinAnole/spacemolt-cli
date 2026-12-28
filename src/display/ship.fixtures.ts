@@ -1098,13 +1098,10 @@ export const shipHighValueFixtures: Record<string, HighValueFixtureEntry> = {
     command: 'get_base',
     fixture: {
       ...baseFixture,
-      base: {
-        ...baseFixture.base,
-        gate: {
-          far_system_id: 'vega',
-          online: true,
-          toll: 0,
-        },
+      gate: {
+        far_system_id: 'vega',
+        online: true,
+        toll: 0,
       },
     },
   },

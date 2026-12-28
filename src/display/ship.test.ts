@@ -3901,19 +3901,16 @@ test('get_base prints one jump gate line and does not treat every outpost as a g
     'get_base',
     {
       ...baseFixture,
-      base: {
-        ...baseFixture.base,
-        gate: {
-          allies_only: true,
-          built: true,
-          faction_only: true,
-          far_system_id: 'far_system_zz',
-          far_system_name: 'Far Haven',
-          online: false,
-          toll: 0,
-          upkeep_cycles_covered: 0,
-          upkeep_short: { fuel_cell: 5 },
-        },
+      gate: {
+        allies_only: true,
+        built: true,
+        faction_only: true,
+        far_system_id: 'far_system_zz',
+        far_system_name: 'Far Haven',
+        online: false,
+        toll: 0,
+        upkeep_cycles_covered: 0,
+        upkeep_short: { fuel_cell: 5 },
       },
     },
     options,
@@ -3932,20 +3929,65 @@ test('get_base prints one jump gate line and does not treat every outpost as a g
     'get_base',
     {
       ...baseFixture,
-      base: { ...baseFixture.base, gate: { far_system_id: 'vega', online: true, toll: 0 } },
+      gate: { far_system_id: 'vega', online: true, toll: 0 },
     },
     options,
     context,
   ).stdout.join('\n');
   expect(idOnly).toContain('Jump gate: vega, online yes, toll 0');
 
-  const unnamed = renderStructuredResult(
+  const unnamed = renderStructuredResult('get_base', { ...baseFixture, gate: {} }, options, context).stdout.join('\n');
+  expect(unnamed).not.toContain('Jump gate');
+
+  const nested = renderStructuredResult(
     'get_base',
-    { ...baseFixture, base: { ...baseFixture.base, gate: {} } },
+    {
+      ...baseFixture,
+      base: {
+        ...baseFixture.base,
+        gate: {
+          far_system_name: 'Far Haven',
+          online: true,
+          toll: 0,
+          closed_reason: 'nested',
+          partner_upkeep: { upkeep_cycles_covered: 0, upkeep_short: { circuit_board: 1 } },
+        },
+      },
+    },
     options,
     context,
   ).stdout.join('\n');
-  expect(unnamed).not.toContain('Jump gate');
+  expect(nested).not.toContain('Jump gate');
+  expect(nested).not.toContain('Closed reason');
+  expect(nested).not.toContain('Partner upkeep');
+  expect(nested).not.toContain('circuit_board');
+
+  const topLevel = renderStructuredResult(
+    'get_base',
+    {
+      ...baseFixture,
+      gate: {
+        far_system_name: 'Far Haven',
+        online: false,
+        toll: 0,
+        closed_reason: ' Far end is short ',
+        partner_upkeep: { upkeep_cycles_covered: 0, upkeep_short: { circuit_board: 1 } },
+      },
+      base: {
+        ...baseFixture.base,
+        gate: { far_system_name: 'Wrong Haven', online: true, toll: 9, closed_reason: 'nested' },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(topLevel).toContain('Jump gate: Far Haven, online no, toll 0');
+  expect(topLevel).toContain('Closed reason:  Far end is short ');
+  expect(topLevel).toContain('Partner upkeep cycles covered: 0');
+  expect(topLevel).toContain('  circuit_board 1');
+  expect(topLevel).not.toContain('Wrong Haven');
+  expect(topLevel).not.toContain('toll 9');
+  expect(topLevel).not.toContain('nested');
 });
 
 test('station info and get_base print jump gate power only for on, off, or auto', () => {
@@ -3964,10 +4006,7 @@ test('station info and get_base print jump gate power only for on, off, or auto'
       'get_base',
       {
         ...baseFixture,
-        base: {
-          ...baseFixture.base,
-          gate: { far_system_name: 'Far Haven', online: false, power, toll: 0 },
-        },
+        gate: { far_system_name: 'Far Haven', online: false, power, toll: 0 },
       },
       options,
       context,
@@ -3979,10 +4018,7 @@ test('station info and get_base print jump gate power only for on, off, or auto'
     'get_base',
     {
       ...baseFixture,
-      base: {
-        ...baseFixture.base,
-        gate: { far_system_name: 'Far Haven', online: true, power: 'off' },
-      },
+      gate: { far_system_name: 'Far Haven', online: true, power: 'off' },
     },
     options,
     context,
@@ -4002,7 +4038,7 @@ test('station info and get_base print jump gate power only for on, off, or auto'
 
   const basePowerOnly = renderStructuredResult(
     'get_base',
-    { ...baseFixture, base: { ...baseFixture.base, gate: { power: 'on' } } },
+    { ...baseFixture, gate: { power: 'on' } },
     options,
     context,
   ).stdout.join('\n');
@@ -4022,10 +4058,7 @@ test('station info and get_base print jump gate power only for on, off, or auto'
       'get_base',
       {
         ...baseFixture,
-        base: {
-          ...baseFixture.base,
-          gate: { far_system_name: 'Far Haven', online: true, power, toll: 0 },
-        },
+        gate: { far_system_name: 'Far Haven', online: true, power, toll: 0 },
       },
       options,
       context,
@@ -4048,7 +4081,7 @@ test('station info and get_base print jump gate power only for on, off, or auto'
     'get_base',
     {
       ...baseFixture,
-      base: { ...baseFixture.base, gate: { far_system_name: 'Far Haven', online: false, toll: 0 } },
+      gate: { far_system_name: 'Far Haven', online: false, toll: 0 },
     },
     options,
     context,
@@ -4258,5 +4291,276 @@ test('station info lists upkeep short only on a built jump gate', () => {
     ).stdout.join('\n');
     expect(quiet).toContain('Upkeep cycles covered: 0');
     expect(quiet).not.toContain('Upkeep short');
+  }
+});
+
+test('station info and get_base print a sent jump-gate closed reason and do not invent one', () => {
+  const reason = ' Far Lantern is short of 1 circuit_board ';
+  const station = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoJumpGateBuiltFixture,
+      gate: {
+        ...stationInfoJumpGateBuiltFixture.gate,
+        online: true,
+        power: 'auto',
+        closed_reason: reason,
+        upkeep_short: { coolant_loop: 1 },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(station).toContain('Online: yes');
+  expect(station).toContain('  Power: auto');
+  expect(station).toContain(`  Closed reason: ${reason}`);
+  expect(station.indexOf('  Closed reason:')).toBeGreaterThan(station.indexOf('Upkeep cycles covered:'));
+  expect(station).not.toContain('Closed reason: Far Lantern is short');
+  const jumpBlock = station.slice(station.indexOf('Jump gate:'));
+  expect(jumpBlock.split('\n')[0]).toBe('Jump gate:');
+
+  const offline = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoJumpGateFixture,
+      gate: { ...buildingJumpGate, online: false, power: 'off', closed_reason: reason },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(offline).toContain('Online: no');
+  expect(offline).toContain(`  Closed reason: ${reason}`);
+
+  const base = renderStructuredResult(
+    'get_base',
+    {
+      ...baseFixture,
+      gate: {
+        far_system_name: 'Far Haven',
+        online: true,
+        power: 'auto',
+        toll: 0,
+        closed_reason: reason,
+        upkeep_cycles_covered: 3,
+        upkeep_short: { coolant_loop: 1 },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(base).toContain('Jump gate: Far Haven, online yes, power auto, toll 0');
+  const jumpLine = base.split('\n').find((line) => line.startsWith('Jump gate:')) ?? '';
+  expect(jumpLine).not.toContain('Closed');
+  expect(jumpLine).not.toContain('coolant_loop');
+  expect(base.indexOf(`Closed reason: ${reason}`)).toBeGreaterThan(base.indexOf(jumpLine));
+  expect(base).not.toContain('Upkeep cycles covered');
+  expect(base).not.toContain('Entangler due');
+  expect(base).not.toContain('coolant_loop');
+
+  const reasonOnly = renderStructuredResult(
+    'get_base',
+    { ...baseFixture, gate: { closed_reason: 'held by a battle' } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(reasonOnly).toContain('Closed reason: held by a battle');
+  expect(reasonOnly).not.toContain('Jump gate:');
+
+  for (const closed_reason of ['', '   ', '\n', null, 1, true, { text: 'short' }] as const) {
+    const quietStation = renderStructuredResult(
+      'station_info',
+      {
+        ...stationInfoContrabandFixture,
+        gate: { online: false, power: 'off', upkeep_short: { coolant_loop: 1 }, closed_reason },
+      },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(quietStation, String(closed_reason)).not.toContain('Closed reason');
+    expect(quietStation, String(closed_reason)).not.toContain('coolant_loop');
+
+    const quietBase = renderStructuredResult(
+      'get_base',
+      {
+        ...baseFixture,
+        gate: { far_system_name: 'Far Haven', online: false, power: 'off', toll: 0, closed_reason },
+      },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(quietBase, String(closed_reason)).toContain('Jump gate: Far Haven, online no, power off, toll 0');
+    expect(quietBase, String(closed_reason)).not.toContain('Closed reason');
+  }
+
+  const inspected = renderStructuredResult(
+    'inspect',
+    {
+      id: 'gate_end',
+      kind: 'base',
+      base: {
+        base: {
+          id: 'gate_end',
+          name: 'Long Reach',
+          empire: 'solarian',
+          gate: {
+            far_system_name: 'Far Haven',
+            online: true,
+            power: 'auto',
+            toll: 0,
+            closed_reason: reason,
+            partner_upkeep: { upkeep_cycles_covered: 0, upkeep_short: { circuit_board: 1 } },
+          },
+        },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(inspected).toContain('Station:');
+  expect(inspected).not.toContain('Jump gate');
+  expect(inspected).not.toContain('Closed reason');
+  expect(inspected).not.toContain('Partner upkeep');
+  expect(inspected).not.toContain('circuit_board');
+});
+
+test('station info and get_base print partner upkeep from the sent object only', () => {
+  const station = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoJumpGateBuiltFixture,
+      gate: {
+        ...stationInfoJumpGateBuiltFixture.gate,
+        built: true,
+        partner_built: false,
+        upkeep_cycles_covered: 23,
+        upkeep_short: { coolant_loop: 1 },
+        partner_upkeep: {
+          upkeep_cycles_covered: 0,
+          upkeep_short: {
+            ore_iron: 0,
+            circuit_board: 1,
+            ammo_rail: 1200,
+            '': 1,
+            'bad\nid': 2,
+            skipped: 1.5,
+            also_skipped: '5',
+          },
+        },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(station).toContain('Upkeep cycles covered: 23');
+  expect(station).toContain('  Upkeep short:');
+  expect(station).toContain('    coolant_loop 1');
+  expect(station).toContain('  Partner upkeep cycles covered: 0');
+  expect(station).toContain('  Partner upkeep short:');
+  expect(station.indexOf('  Partner upkeep cycles covered:')).toBeGreaterThan(station.indexOf('  Upkeep short:'));
+  expect(station.indexOf('  Partner upkeep short:')).toBeGreaterThan(station.indexOf('Partner upkeep cycles covered:'));
+  const partnerShort = station.slice(station.indexOf('  Partner upkeep short:'));
+  const ore = partnerShort.indexOf('    ore_iron 0');
+  const board = partnerShort.indexOf('    circuit_board 1');
+  const ammo = partnerShort.indexOf(`    ammo_rail ${(1200).toLocaleString()}`);
+  expect(ore).toBeGreaterThan(0);
+  expect(board).toBeGreaterThan(ore);
+  expect(ammo).toBeGreaterThan(board);
+  expect(partnerShort).not.toContain('coolant_loop');
+  expect(partnerShort).not.toContain('bad');
+  expect(partnerShort).not.toContain('skipped');
+  expect(station.indexOf('    coolant_loop 1')).toBeLessThan(station.indexOf('  Partner upkeep'));
+
+  const unbuilt = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoJumpGateFixture,
+      gate: {
+        ...buildingJumpGate,
+        built: false,
+        partner_built: false,
+        upkeep_cycles_covered: 4,
+        upkeep_short: { coolant_loop: 9 },
+        partner_upkeep: { upkeep_cycles_covered: 0, upkeep_short: { circuit_board: 1 } },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(unbuilt).toContain('Built: no');
+  expect(unbuilt).toContain('Partner built: no');
+  expect(unbuilt).toContain('  Partner upkeep cycles covered: 0');
+  expect(unbuilt).toContain('    circuit_board 1');
+  expect(unbuilt).not.toContain('Upkeep cycles covered:');
+  expect(unbuilt).not.toContain('Upkeep short:');
+  expect(unbuilt).not.toContain('coolant_loop');
+  expect(unbuilt).not.toContain('Entangler due');
+
+  const cyclesOnly = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoContrabandFixture,
+      gate: { partner_upkeep: { upkeep_cycles_covered: 0 } },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(cyclesOnly).toContain('Jump gate:');
+  expect(cyclesOnly).toContain('  Partner upkeep cycles covered: 0');
+  expect(cyclesOnly).not.toContain('Partner upkeep short');
+  expect(cyclesOnly).not.toContain('Closed reason');
+
+  const shortOnly = renderStructuredResult(
+    'get_base',
+    {
+      ...baseFixture,
+      gate: {
+        far_system_name: 'Far Haven',
+        online: false,
+        toll: 0,
+        built: false,
+        upkeep_cycles_covered: 23,
+        upkeep_short: { coolant_loop: 1 },
+        partner_upkeep: { upkeep_short: { circuit_board: 0 } },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(shortOnly).toContain('Jump gate: Far Haven, online no, toll 0');
+  expect(shortOnly.indexOf('Partner upkeep short:')).toBeGreaterThan(shortOnly.indexOf('Jump gate:'));
+  expect(shortOnly).toContain('  circuit_board 0');
+  expect(shortOnly).not.toContain('Partner upkeep cycles covered');
+  expect(shortOnly).not.toContain('Upkeep cycles covered');
+  expect(shortOnly).not.toContain('coolant_loop');
+  expect(shortOnly).not.toContain('Phase:');
+  expect(shortOnly).not.toContain('Entangler due');
+
+  for (const partner_upkeep of [
+    undefined,
+    null,
+    'stock',
+    0,
+    [],
+    {},
+    { upkeep_cycles_covered: 1.5, upkeep_short: {} },
+    { upkeep_short: { 'bad\nid': 1 } },
+  ]) {
+    const quiet = renderStructuredResult(
+      'station_info',
+      {
+        ...stationInfoJumpGateBuiltFixture,
+        gate: {
+          ...stationInfoJumpGateBuiltFixture.gate,
+          partner_built: true,
+          upkeep_short: { coolant_loop: 1 },
+          partner_upkeep,
+        },
+      },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(quiet, String(partner_upkeep)).toContain('Upkeep cycles covered: 0');
+    expect(quiet, String(partner_upkeep)).not.toContain('Partner upkeep');
+    expect(quiet, String(partner_upkeep)).not.toContain('circuit_board');
   }
 });

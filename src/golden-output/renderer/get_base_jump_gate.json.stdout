@@ -21,12 +21,7 @@
     "type": "outpost",
     "weapon_dps": 120,
     "weapon_reach": 2,
-    "wrecked": false,
-    "gate": {
-      "far_system_id": "vega",
-      "online": true,
-      "toll": 0
-    }
+    "wrecked": false
   },
   "condition": {
     "condition": "critical",
@@ -102,5 +97,10 @@
     "market",
     "missions",
     "refuel"
-  ]
+  ],
+  "gate": {
+    "far_system_id": "vega",
+    "online": true,
+    "toll": 0
+  }
 }

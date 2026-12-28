@@ -856,7 +856,7 @@ export const shipFormatters = [
       emitStationAnchor(base);
       emitLine(`Empire: ${base.empire || 'None'}`);
       if (base.faction_id) emitLine(`Faction: ${base.faction_id}`);
-      emitGetBaseJumpGate(base);
+      emitGetBaseJumpGate(r);
       emitStationContrabandPolicy(base);
       emitStationDefences(base);
       if (base.fuel !== undefined || base.max_fuel !== undefined)
