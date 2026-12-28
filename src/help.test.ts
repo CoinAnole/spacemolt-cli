@@ -4340,6 +4340,39 @@ describe('help output branches', () => {
     expect(output).not.toContain('86400');
   });
 
+  test('displayError keeps a ban message and does not call it retryable or an authentication error', () => {
+    const message = 'Banned: fixture-reason. Ends 2099-01-01. Appeal at https://discord.example/fixture.';
+    const commands = ['login', 'register', 'claim', 'login_token', 'mine'] as const;
+    for (const code of ['player_banned', 'account_banned'] as const) {
+      for (const command of commands) {
+        const capture = captureWriter();
+        displayError(command, { code, message }, { context: displayErrorContext(capture.writer) });
+        const output = capture.stderr.join('\n');
+        expect(output).toContain(`Error [${code}]: ${message}`);
+        expect(output.split(message).length - 1).toBe(1);
+        expect(output).toContain('cannot log in until the ban ends');
+        expect(output).toContain('should not be retried');
+        expect(output).toContain('The server message prints as sent');
+        expect(output).not.toContain('This error may be retryable.');
+        expect(output).not.toContain('This is an authentication error.');
+        expect(output).not.toContain('Run "spacemolt login"');
+      }
+    }
+
+    const quiet = captureWriter();
+    displayError(
+      'login',
+      { code: 'account_banned', message },
+      { context: displayErrorContext(quiet.writer, { quiet: true, plain: true }) },
+    );
+    const quietOutput = quiet.stderr.join('\n');
+    expect(quietOutput).toContain(`Error [account_banned]: ${message}`);
+    expect(quietOutput).not.toContain('Suggestion:');
+    expect(quietOutput).not.toContain('This error may be retryable.');
+    expect(quietOutput).not.toContain('This is an authentication error.');
+    expect(quietOutput).not.toContain('Run "spacemolt login"');
+  });
+
   test('displayError gives faction join own_faction_station a leave-then-retry overlay', () => {
     const capture = captureWriter();
     displayError(

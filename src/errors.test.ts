@@ -1326,3 +1326,41 @@ describe('no_scanner', () => {
     expect(getErrorSuggestion('target_cloaked')).toBeUndefined();
   });
 });
+
+describe('player_banned and account_banned', () => {
+  const suggestion =
+    'That player cannot log in until the ban ends, and this call should not be retried. The server message prints as sent, including the reason, the end date when the message has one, and the appeal text.';
+  const commands = ['login', 'register', 'claim', 'login_token', 'mine'] as const;
+
+  test('are not retryable, are not authentication errors, and share one final suggestion', () => {
+    for (const code of ['player_banned', 'account_banned'] as const) {
+      expect(ERROR_REGISTRY[code]?.retryable).toBe(false);
+      expect(ERROR_REGISTRY[code]?.auth).toBe(false);
+      expect(isRetryableError(code)).toBe(false);
+      expect(isAuthError(code)).toBe(false);
+      expect(isKnownErrorCode(code)).toBe(true);
+      expect(ERROR_CODES).toContain(code);
+      expect(ERROR_REGISTRY[code]?.commandSuggestions).toBeUndefined();
+      expect(getErrorSuggestion(code)).toBe(suggestion);
+      expect(getRelatedCommands(code)).toEqual([]);
+      for (const command of commands) {
+        expect(getErrorSuggestion(code, command)).toBe(suggestion);
+        expect(getErrorSuggestion(code, command.replace('_', ' '))).toBe(suggestion);
+      }
+    }
+    expect(suggestion).toContain('cannot log in until the ban ends');
+    expect(suggestion).toContain('should not be retried');
+    expect(suggestion).toContain('The server message prints as sent');
+    expect(suggestion.toLowerCase()).not.toContain('discord');
+    expect(suggestion).not.toMatch(/https?:/);
+    expect(suggestion).not.toContain('spacemolt login');
+    expect(suggestion).not.toContain('This error may be retryable');
+    expect(suggestion.toLowerCase()).not.toContain('authentication error');
+    expect(ERROR_REGISTRY.player_banned?.message).toBe('That player is banned.');
+    expect(ERROR_REGISTRY.account_banned?.message).toBe('That account is banned.');
+    for (const code of ['not_authenticated', 'session_expired', 'session_invalid', 'invalid_session'] as const) {
+      expect(isAuthError(code)).toBe(true);
+      expect(isRetryableError(code)).toBe(true);
+    }
+  });
+});

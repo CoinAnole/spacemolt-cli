@@ -1791,6 +1791,44 @@ describe('SpaceMoltClient', () => {
     expect(store.saved).toEqual([]);
   });
 
+  test('player_banned and account_banned are returned as sent and are not session recovery', async () => {
+    const message = 'Banned: fixture-reason. Ends 2099-01-01. Appeal at https://discord.example/fixture.';
+    const cases: Array<{ command: string; payload?: Record<string, unknown>; url: string }> = [
+      { command: 'mine', url: 'https://game.test/api/v2/spacemolt/mine' },
+      {
+        command: 'login',
+        payload: { username: 'Pilot', password: 'secret' },
+        url: 'https://game.test/api/v2/spacemolt_auth/login',
+      },
+      {
+        command: 'register',
+        payload: { username: 'Pilot', empire: 'solarian', registration_code: 'code' },
+        url: 'https://game.test/api/v2/spacemolt_auth/register',
+      },
+      {
+        command: 'claim',
+        payload: { registration_code: 'code' },
+        url: 'https://game.test/api/v2/spacemolt_auth/claim',
+      },
+      {
+        command: 'login_token',
+        payload: { token: 'token' },
+        url: 'https://game.test/api/v2/spacemolt_auth/login_token',
+      },
+    ];
+    for (const code of ['player_banned', 'account_banned']) {
+      for (const entry of cases) {
+        const store = createStore(session({ username: 'Pilot', password: 'secret' }));
+        const { client, calls, sleeps } = createClient([response({ error: { code, message } })], store);
+        const result = await client.execute(entry.command, entry.payload);
+        expect(result.error?.code).toBe(code);
+        expect(result.error?.message).toBe(message);
+        expect(calls.map((call) => call.url)).toEqual([entry.url]);
+        expect(sleeps).toEqual([]);
+      }
+    }
+  });
+
   test('does not create and retry anonymous sessions for auth-required commands without saved credentials', async () => {
     const store = createStore(session({ player_id: 'player_without_saved_credentials' }));
     const { client, calls } = createClient(

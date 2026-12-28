@@ -11,6 +11,9 @@ export interface ErrorCodeEntry {
   commandSuggestions?: Record<string, string>;
 }
 
+const BAN_FINAL_SUGGESTION =
+  'That player cannot log in until the ban ends, and this call should not be retried. The server message prints as sent, including the reason, the end date when the message has one, and the appeal text.';
+
 export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
   not_authenticated: {
     code: 'not_authenticated',
@@ -51,6 +54,22 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     retryable: true,
     auth: true,
     relatedCommands: ['login'],
+  },
+  player_banned: {
+    code: 'player_banned',
+    message: 'That player is banned.',
+    suggestion: BAN_FINAL_SUGGESTION,
+    retryable: false,
+    auth: false,
+    relatedCommands: [],
+  },
+  account_banned: {
+    code: 'account_banned',
+    message: 'That account is banned.',
+    suggestion: BAN_FINAL_SUGGESTION,
+    retryable: false,
+    auth: false,
+    relatedCommands: [],
   },
   rate_limited: {
     code: 'rate_limited',
