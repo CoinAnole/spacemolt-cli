@@ -1227,6 +1227,13 @@ describe('command metadata', () => {
     expect(config?.description).toContain('Compare local_laws_etag per system.');
     expect(config?.description).toContain('The value none means no active claim.');
     expect(config?.description).toContain('The client does not judge a violation and does not refuse the jump.');
+    expect(config?.description).toContain(
+      'A jump toward a closed gate says the gate is closed. The client does not read gate status and does not refuse the call. The server message prints as sent. Gameserver 0.833.0.',
+    );
+    expect(config?.description).not.toContain('gate_refused');
+    expect(config?.description).not.toContain('gate_toll');
+    expect(config?.description).not.toContain('closed_gate');
+    expect(config?.description).not.toContain('gate_closed');
     expect(config?.description).not.toContain('max_guns');
     expect(config?.description).not.toContain('fleet gun');
     expect(config?.schema?.id?.description).toContain('fleet_no_pathfinder_drive');
@@ -1276,6 +1283,13 @@ describe('command metadata', () => {
     expect(help).toContain('Compare local_laws_etag per system.');
     expect(help).toContain('The value none means no active claim.');
     expect(help).toContain('does not judge a violation and does not refuse the jump');
+    expect(help).toContain(
+      'A jump toward a closed gate says the gate is closed. The client does not read gate status and does not refuse the call. The server message prints as sent. Gameserver 0.833.0.',
+    );
+    expect(help).not.toContain('gate_refused');
+    expect(help).not.toContain('gate_toll');
+    expect(help).not.toContain('closed_gate');
+    expect(help).not.toContain('gate_closed');
     expect(help).not.toContain('max_guns');
     expect(help).not.toContain('fleet gun');
     expect(help).not.toContain('invalid_poi');
