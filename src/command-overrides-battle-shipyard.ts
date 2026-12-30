@@ -1,4 +1,6 @@
 import {
+  LAWLESS_CITIZEN_BILLING_GAMESERVER,
+  LAWLESS_CITIZEN_BILLING_HELP,
   REPEATER_WRECK_SCRAP_TOW_HELP,
   SHIPYARD_SUPPLY_MISSION_END_HELP,
   STARTER_SHIP_ATTACK_LIMIT_HELP,
@@ -85,7 +87,11 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       ' ' +
       PIRATE_SALVAGER_WRECK_APPROACH_HELP +
       ' ' +
-      STARTER_SHIP_ATTACK_LIMIT_HELP,
+      STARTER_SHIP_ATTACK_LIMIT_HELP +
+      ' ' +
+      LAWLESS_CITIZEN_BILLING_HELP +
+      ' ' +
+      LAWLESS_CITIZEN_BILLING_GAMESERVER,
     example: 'spacemolt battle engage 1',
     discoverWith: ['get_battle_status'],
     seeAlso: ['attack', 'get_battle_status', 'battle_target', 'battle_stance'],
@@ -127,7 +133,10 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     description:
       'Set your battle stance (fire, evade, brace, flee, or board). A completed flee puts you at another POI in the system, the nearest with no hazard, battle, or mines if there is one. The client does not pick the POI. ' +
       WILDLIFE_FLEE_WINDOW_HELP +
-      " For board, the server requires target and marines=N (fit marines committed; the battle tick caps to marines actually available); other stances still take only <stance>. The CLI rejects marines below 1. A faster effective speed lets the boarder intercept the target's retreat and flee; an equal or faster target can kite. Changing away from board begins a non-instant withdrawal. Does not cost a tick — only reload does. plunder robs another player's cargo and leaves the hull; plunder targets only players. Capture is the default for other hulls. A starter hull can be plundered and cannot be captured, and intent=capture or an omitted intent is refused at once. The client does not read capture_policy, does not detect a starter hull, and does not refuse the call. The server message prints as sent. board against a pilot whose grant of safe passage binds you returns safe_passage.",
+      " For board, the server requires target and marines=N (fit marines committed; the battle tick caps to marines actually available); other stances still take only <stance>. The CLI rejects marines below 1. A faster effective speed lets the boarder intercept the target's retreat and flee; an equal or faster target can kite. Changing away from board begins a non-instant withdrawal. Does not cost a tick — only reload does. plunder robs another player's cargo and leaves the hull; plunder targets only players. Capture is the default for other hulls. A starter hull can be plundered and cannot be captured, and intent=capture or an omitted intent is refused at once. The client does not read capture_policy, does not detect a starter hull, and does not refuse the call. The server message prints as sent. board against a pilot whose grant of safe passage binds you returns safe_passage. " +
+      LAWLESS_CITIZEN_BILLING_HELP +
+      ' ' +
+      LAWLESS_CITIZEN_BILLING_GAMESERVER,
     example: 'spacemolt battle stance board pirate-1 marines=8',
     discoverWith: ['get_battle_status'],
     seeAlso: ['get_battle_status', 'battle_target'],

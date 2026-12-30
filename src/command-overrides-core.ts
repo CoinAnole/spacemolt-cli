@@ -1,6 +1,10 @@
 import {
   CLOAKED_SCAN_ATTACK_WINDOW_HELP,
   JOB_QUEUE_PAUSE_HELP,
+  LAWLESS_CITIZEN_BILLING_GAMESERVER,
+  LAWLESS_CITIZEN_BILLING_HELP,
+  LAWLESS_MUTUAL_DESTRUCTION_HELP,
+  LAWLESS_RESPAWN_BOUNTY_HELP,
   PILOT_NAME_LOOKALIKE_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
   STARTER_SHIP_ATTACK_LIMIT_HELP,
@@ -187,7 +191,13 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       ' ' +
       OUTPOST_GATE_ATTACK_HELP +
       ' ' +
-      STARTER_SHIP_ATTACK_LIMIT_HELP,
+      STARTER_SHIP_ATTACK_LIMIT_HELP +
+      ' ' +
+      LAWLESS_CITIZEN_BILLING_HELP +
+      ' ' +
+      LAWLESS_MUTUAL_DESTRUCTION_HELP +
+      ' ' +
+      LAWLESS_CITIZEN_BILLING_GAMESERVER,
     example: 'spacemolt attack <target_id>',
     discoverWith: ['get_nearby', 'get_status'],
     seeAlso: ['get_nearby', 'hunt', 'scan', 'get_battle_status', 'battle_target', 'battle_stance'],
@@ -527,7 +537,8 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
     usage:
       '[id] [source=self|faction]  (second bare token is source, e.g. pay_bounty solarian faction; omit id when you owe exactly one empire; use source=faction if omitting id)',
     description:
-      'Settle outstanding bounty with one empire from anywhere, including unpaid income and property tax. Pays from your wallet by default, or from the faction treasury with ManageTreasury. Releases detention only for that empire.',
+      'Settle outstanding bounty with one empire from anywhere, including unpaid income and property tax. Pays from your wallet by default, or from the faction treasury with ManageTreasury. Releases detention only for that empire. ' +
+      LAWLESS_RESPAWN_BOUNTY_HELP,
     example: 'spacemolt pay_bounty solarian faction',
     discoverWith: ['get_tax_estimate', 'get_status', 'get_empire_info'],
     seeAlso: ['get_tax_estimate', 'get_status', 'get_empire_info', 'prepay_tax'],

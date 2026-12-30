@@ -13,6 +13,10 @@ import {
   CURATED_COMMAND_DESCRIPTIONS,
   FACTION_CLAIM_CONTROL_HELP,
   FACTION_RECRUITMENT_UPKEEP_HELP,
+  LAWLESS_CITIZEN_BILLING_GAMESERVER,
+  LAWLESS_CITIZEN_BILLING_HELP,
+  LAWLESS_MUTUAL_DESTRUCTION_HELP,
+  LAWLESS_RESPAWN_BOUNTY_HELP,
   LOST_DOCKING_HOME_RESET_HELP,
   PILOT_NAME_LOOKALIKE_HELP,
   READ_REPEAT_LIMITED_HELP,
@@ -2245,6 +2249,16 @@ describe('command metadata', () => {
       expect(text).not.toContain('and your drones, no longer open a side');
       expect(text).toContain(STARTER_SHIP_ATTACK_LIMIT_HELP);
       expect(text.indexOf(OUTPOST_GATE_ATTACK_HELP)).toBeLessThan(text.indexOf(STARTER_SHIP_ATTACK_LIMIT_HELP));
+      expect(text).toContain(LAWLESS_CITIZEN_BILLING_HELP);
+      expect(text).toContain(LAWLESS_MUTUAL_DESTRUCTION_HELP);
+      expect(text).toContain(LAWLESS_CITIZEN_BILLING_GAMESERVER);
+      expect(text.indexOf(STARTER_SHIP_ATTACK_LIMIT_HELP)).toBeLessThan(text.indexOf(LAWLESS_CITIZEN_BILLING_HELP));
+      expect(text.indexOf(LAWLESS_CITIZEN_BILLING_HELP)).toBeLessThan(text.indexOf(LAWLESS_MUTUAL_DESTRUCTION_HELP));
+      expect(text.indexOf(LAWLESS_MUTUAL_DESTRUCTION_HELP)).toBeLessThan(
+        text.indexOf(LAWLESS_CITIZEN_BILLING_GAMESERVER),
+      );
+      expect(text).not.toContain(LAWLESS_RESPAWN_BOUNTY_HELP);
+      expect(text).not.toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
     }
   });
 
@@ -2330,6 +2344,12 @@ describe('command metadata', () => {
       expect(text.indexOf(PIRATE_SALVAGER_WRECK_APPROACH_HELP)).toBeLessThan(
         text.indexOf(STARTER_SHIP_ATTACK_LIMIT_HELP),
       );
+      expect(text).toContain(LAWLESS_CITIZEN_BILLING_HELP);
+      expect(text).toContain(LAWLESS_CITIZEN_BILLING_GAMESERVER);
+      expect(text).not.toContain(LAWLESS_MUTUAL_DESTRUCTION_HELP);
+      expect(text).not.toContain(LAWLESS_RESPAWN_BOUNTY_HELP);
+      expect(text.indexOf(STARTER_SHIP_ATTACK_LIMIT_HELP)).toBeLessThan(text.indexOf(LAWLESS_CITIZEN_BILLING_HELP));
+      expect(text.indexOf(LAWLESS_CITIZEN_BILLING_HELP)).toBeLessThan(text.indexOf(LAWLESS_CITIZEN_BILLING_GAMESERVER));
     }
   });
 
@@ -2870,6 +2890,12 @@ describe('command metadata', () => {
       expect(text).not.toContain('flee_required');
       expect(text).not.toContain('`');
       expect(text).not.toContain('attack or hunt still starts or joins');
+      expect(text).toContain(LAWLESS_CITIZEN_BILLING_HELP);
+      expect(text).toContain(LAWLESS_CITIZEN_BILLING_GAMESERVER);
+      expect(text).not.toContain(LAWLESS_MUTUAL_DESTRUCTION_HELP);
+      expect(text).not.toContain(LAWLESS_RESPAWN_BOUNTY_HELP);
+      expect(text.indexOf('returns safe_passage.')).toBeLessThan(text.indexOf(LAWLESS_CITIZEN_BILLING_HELP));
+      expect(text.indexOf(LAWLESS_CITIZEN_BILLING_HELP)).toBeLessThan(text.indexOf(LAWLESS_CITIZEN_BILLING_GAMESERVER));
     }
     expect(config?.schema?.id?.description).not.toContain('target_id');
     expect(config?.schema?.id?.description).toContain('auto-retreats to escape');
@@ -4601,7 +4627,8 @@ describe('command metadata', () => {
 
     expect(CORE_COMMAND_OVERRIDES.self_destruct?.usage).toBe(selfDestructUsage);
     expect(COMMANDS.self_destruct?.usage).toBe(selfDestructUsage);
-    expect(COMMANDS.self_destruct?.description).toBe('Destroy your own ship');
+    expect(COMMANDS.self_destruct?.description).toBe(`Destroy your own ship. ${LAWLESS_RESPAWN_BOUNTY_HELP}`);
+    expect(CURATED_COMMAND_DESCRIPTIONS.self_destruct).toBe(`Destroy your own ship. ${LAWLESS_RESPAWN_BOUNTY_HELP}`);
     expect(CURATED_COMMAND_DESCRIPTIONS.set_home_base).toBe(setHomeDescription);
     expect(COMMANDS.set_home_base?.description).toBe(setHomeDescription);
     expect(COMMANDS.set_home_base?.usage).toBe('<base_id>  (set respawn point, requires cloning service)');
@@ -4616,6 +4643,11 @@ describe('command metadata', () => {
     expect(selfHelp).toContain('Emergency Warp Stabilizer jump home');
     expect(selfHelp).toContain('does not choose the station and does not refuse the call');
     expect(selfHelp).toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
+    expect(selfHelp).toContain(LAWLESS_RESPAWN_BOUNTY_HELP);
+    expect(selfHelp).not.toContain(LAWLESS_CITIZEN_BILLING_HELP);
+    expect(selfHelp).not.toContain(LAWLESS_MUTUAL_DESTRUCTION_HELP);
+    expect(selfHelp).not.toContain('half its policed-space');
+    expect(selfHelp).not.toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
     expect(selfHelp).not.toContain(LOST_DOCKING_HOME_RESET_HELP);
     expect(selfHelp).not.toContain("empire's capital");
     expect(selfHelp).not.toContain('Unpaid fines');
@@ -9740,6 +9772,17 @@ describe('command metadata', () => {
     expect(COMMANDS.get_empire_info?.seeAlso).toContain('pay_bounty');
     expect(COMMANDS.get_player?.seeAlso).toContain('pay_bounty');
     expect(COMMANDS.get_status?.seeAlso).not.toContain('pay_bounty');
+    expect(config.description).toContain(
+      'Settle outstanding bounty with one empire from anywhere, including unpaid income and property tax.',
+    );
+    expect(config.description).toContain(LAWLESS_RESPAWN_BOUNTY_HELP);
+    expect(config.description).not.toContain(LAWLESS_CITIZEN_BILLING_HELP);
+    expect(config.description).not.toContain('half its policed-space');
+    expect(config.description).not.toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
+    const help = captureHelp('pay_bounty');
+    expect(help).toContain(LAWLESS_RESPAWN_BOUNTY_HELP);
+    expect(help).not.toContain(LAWLESS_CITIZEN_BILLING_HELP);
+    expect(help).not.toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
   });
 
   test('get_tax_estimate help names weekly statement, exemption, and pay_bounty', () => {

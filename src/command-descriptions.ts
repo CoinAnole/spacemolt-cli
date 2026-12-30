@@ -54,6 +54,16 @@ export const SHIPYARD_SUPPLY_MISSION_END_HELP =
 export const STARTER_SHIP_ATTACK_LIMIT_HELP =
   'A starter ship can no longer attack other pilots, player stations, or claim beacons. The attack returns starter_ship. Fly any other ship to attack. A starter ship is not pulled into an attack that a faction or fleet mate starts, and it cannot join the attacking side with battle engage. It can still defend: shoot back when attacked, and help a faction mate, station, or claim beacon that is under attack. Arena matches and fights with pirates, police, and creatures work as before. The client does not detect a starter hull and does not refuse attack or battle engage. The server message prints as sent. Gameserver 0.842.0.';
 
+export const LAWLESS_CITIZEN_BILLING_HELP =
+  'If you have no faction and you attack, hold, plunder, capture, or destroy another pilot in lawless space, every empire that pilot belongs to lowers your reputation and puts a bounty on you, at half its policed-space rates. No police come. A faction pilot is not billed. Self-defense is no crime. An empire that already has a crime bounty on that pilot does not bill you for harming them. Unpaid tax is not that bounty. Other empires that pilot belongs to still bill you. The client does not check faction, citizenship, or bounty, does not choose a rate, and does not refuse the call. The server message prints as sent.';
+
+export const LAWLESS_CITIZEN_BILLING_GAMESERVER = 'Gameserver 0.846.0 and 0.850.0.';
+
+export const LAWLESS_MUTUAL_DESTRUCTION_HELP = 'Mutual destruction in the same tick is not billed for the kill.';
+
+export const LAWLESS_RESPAWN_BOUNTY_HELP =
+  'Respawn at a station of an empire you owe, including unpaid taxes, collects the bounty or detains you, the same as docking. The client does not check faction, citizenship, or bounty and does not refuse the call. The server message prints as sent. Gameserver 0.846.0.';
+
 export const STARTER_SHIP_DRONE_HELP =
   'While you fly a starter ship, your drones follow the starter-ship rule, including ATTACK and repair. They can defend you or the side that was attacked. A script order to attack another pilot, or to repair someone on the attacking side, does nothing. nearest skips pilots they cannot attack. The client does not rewrite the script and does not refuse the upload. Gameserver 0.843.0.';
 
@@ -280,7 +290,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
     "Scrap a towed wreck at a salvage yard or your faction's own player station, or cut a wreck in place with mode=field and id. Field cutting destroys half of the hull's build materials; a salvage yard destroys 10%. The rest, plus cargo and modules still aboard, goes into your cargo, most valuable first. What does not fit is destroyed and listed in lost. " +
     REPEATER_WRECK_SCRAP_TOW_HELP,
   search_systems: `Search for systems by name. ${FACTION_CLAIM_CONTROL_HELP}`,
-  self_destruct: 'Destroy your own ship',
+  self_destruct: `Destroy your own ship. ${LAWLESS_RESPAWN_BOUNTY_HELP}`,
   wreck_sell: 'Sell a towed wreck to an NPC salvage yard for credits. Leftover modules go to station storage.',
   service_prize:
     'Stop, resume, redirect, refuel, or repair a claimed intact prize. Both ships must be out of combat at the same POI. Stop, resume, and redirect are claimant-only. Refuel and repair also accept a faction-mate of the claimant once that faction runs an operational Prize Recovery Yard at any station; a yard under construction or damaged does not unlock it. Refuel spends fuel from your own ship. Repair spends any repair item from your cargo. Omit item_id to use the cheapest repair item in your cargo; pass item_id=<id> to choose one. On refuel, omit quantity or pass 0 to transfer the safe maximum fuel. On repair, omit quantity or pass 0 to spend one repair item.',
