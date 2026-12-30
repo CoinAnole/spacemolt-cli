@@ -6397,6 +6397,20 @@ describe('command metadata', () => {
     expect(found?.description).toContain('does not check the claim and does not refuse the call');
     expect(found?.description).toContain('A jump gate end has no fuel bunker and does not refuel');
     expect(found?.description).toContain('does not special-case a gate and does not invent a fuel capacity');
+    expect(found?.description).toContain(
+      "Each of your faction's jump gate ends holds a territory claim, like an outpost.",
+    );
+    expect(found?.description).toContain('adds 10 points of claim strength');
+    expect(found?.description).toContain('Wrecked ends do not count');
+    expect(found?.description).toContain('open or closed, from the day you found it');
+    expect(found?.description).toContain(
+      'If your faction already proclaimed a claim over a system where it owns a gate end, that claim and its laws are active.',
+    );
+    expect(found?.description).toContain('lower the control of rival claims in the same system');
+    expect(found?.description).toContain(
+      'does not add the 10 points, does not proclaim a claim, does not invent a claim id, and does not refuse the call',
+    );
+    expect(found?.description).toContain('Gameserver 0.839.0.');
     expect(found?.description).toContain(GATE_END_WRECK_UNTIL_REPAIR_HELP);
     expect(found?.description?.indexOf('dismantle_outpost at either end')).toBeLessThan(
       found?.description?.indexOf(GATE_END_WRECK_UNTIL_REPAIR_HELP) ?? -1,
@@ -6422,6 +6436,12 @@ describe('command metadata', () => {
     expect(foundHelp).toContain('does not check the claim and does not refuse the call');
     expect(foundHelp).toContain('A jump gate end has no fuel bunker and does not refuel');
     expect(foundHelp).toContain('does not special-case a gate and does not invent a fuel capacity');
+    expect(foundHelp).toContain("Each of your faction's jump gate ends holds a territory claim, like an outpost.");
+    expect(foundHelp).toContain('adds 10 points of claim strength');
+    expect(foundHelp).toContain('Wrecked ends do not count');
+    expect(foundHelp).toContain(
+      'does not add the 10 points, does not proclaim a claim, does not invent a claim id, and does not refuse the call',
+    );
     expect(foundHelp).toContain(GATE_END_WRECK_UNTIL_REPAIR_HELP);
     expect(foundHelp).not.toContain('bunker fuel is lost');
     expect(foundHelp).not.toContain('home garage');
