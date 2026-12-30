@@ -714,7 +714,26 @@ function appendGateClosureLines(lines: string[], gate: Record<string, unknown>, 
   for (const line of short) lines.push(`${indent}  ${line}`);
 }
 
-/** Station info. An omitted or empty gate prints nothing. Upkeep short prints only when built is true. faction_only prints yes or no only when it is a boolean, including false. Omission is not no. allies_only is not printed. power prints on, off, or auto only and is not inferred from online. Closed reason and partner upkeep print when sent, including while online is true, and are not inferred. */
+// String names only, including a name that is only spaces. A non-string is not an open gate.
+// Do not require built, online, or partner_built, and do not read treaties.
+function appendBannedFactionLines(
+  lines: string[],
+  gate: Record<string, unknown>,
+  headingIndent: string,
+  entryIndent: string,
+): void {
+  if (!isRecord(gate.banned_factions)) return;
+  const entries: string[] = [];
+  for (const [id, name] of Object.entries(gate.banned_factions)) {
+    if (typeof name !== 'string') continue;
+    entries.push(`${entryIndent}${id} ${name}`);
+  }
+  if (entries.length === 0) return;
+  lines.push(`${headingIndent}Banned factions:`);
+  for (const entry of entries) lines.push(entry);
+}
+
+/** Station info. An omitted or empty gate prints nothing. Upkeep short prints only when built is true. faction_only prints yes or no only when it is a boolean, including false. Omission is not no. allies_only is not printed. power prints on, off, or auto only and is not inferred from online. Closed reason and partner upkeep print when sent, including while online is true, and are not inferred. Banned factions prints each string name in key order, including a name that is only spaces, and does not require built, online, or partner_built. */
 export function emitStationJumpGate(gate: unknown): boolean {
   if (!isRecord(gate)) return false;
   const lines: string[] = [];
@@ -771,13 +790,14 @@ export function emitStationJumpGate(gate: unknown): boolean {
   }
 
   appendGateClosureLines(lines, gate, '  ');
+  appendBannedFactionLines(lines, gate, '  ', '    ');
   if (lines.length === 0) return false;
   emitLine('Jump gate:');
   for (const line of lines) emitLine(line);
   return true;
 }
 
-/** get_base only. Reads the top-level gate field, not base.gate. Name or id, online, power, and toll stay on one line. Closed reason and partner upkeep follow that line when sent. Construction and local upkeep stay on station info. power is not inferred from online. */
+/** get_base only. Reads the top-level gate field, not base.gate. Name or id, online, power, and toll stay on one line. Closed reason, partner upkeep, and banned factions follow that line when sent. A banned-factions list does not require built, online, or partner_built. Construction and local upkeep stay on station info. power is not inferred from online. */
 export function emitGetBaseJumpGate(result: unknown): boolean {
   if (!isRecord(result) || !isRecord(result.gate)) return false;
   const gate = result.gate;
@@ -792,6 +812,7 @@ export function emitGetBaseJumpGate(result: unknown): boolean {
   if (toll !== undefined) parts.push(`toll ${toll}`);
   const extra: string[] = [];
   appendGateClosureLines(extra, gate, '');
+  appendBannedFactionLines(extra, gate, '', '  ');
   if (parts.length === 0 && extra.length === 0) return false;
   if (parts.length > 0) emitLine(`Jump gate: ${parts.join(', ')}`);
   for (const line of extra) emitLine(line);

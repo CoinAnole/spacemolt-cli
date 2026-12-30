@@ -119,6 +119,9 @@ const FACTION_FIRE_DESCRIPTION =
   FACTION_FIRE_TARGET_HELP +
   ' Human output prints message and target when sent. It prints battle_id when that value is a non-blank string, hit as yes or no when it is boolean, and mines_destroyed when it is a finite integer, including 0 only if the server sends it. An omitted key prints nothing. It does not print a hit chance, an ammo count, or a salvage line. The client does not check manage_bases, dock state, or the target prefix, and does not refuse the call.';
 
+const JUMP_GATE_FACTION_BAN_HELP =
+  'The ban covers both ends and beats a gate_access treaty. It needs manage_bases while docked at a gate end. station ban still bans one pilot from docking. An embargo is a different command. The client does not check permission, docking, or treaties, and does not refuse the call. The server message prints as sent.';
+
 export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   mission_list: {
     category: 'Missions',
@@ -1275,7 +1278,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   station_info: {
     description:
-      "Show the current configuration for your faction's station or outpost. Table output prints Base ID, access, fees, dock lists, build_access, and the contraband policy. Allowed factions is not printed. Contraband mode and Contraband items use the same lines as get_base. default uses the general rules. custom replaces them with the item ids. Null items are the default rules. An empty list in custom mode allows all items. Smuggling skill still bypasses listed items. Empire customs still apply in empire territory, including aboard a mobile base. Change the list with station set_contraband. station reset_contraband restores the default rules. After service access and before the jump gate, table output prints Upkeep bucket from upkeep_bucket_id and upkeep_bucket_name. It uses the same printable-id rule as the other station config ids. When both print and differ, it prints name (id). When they are the same, it prints that text once. When only one prints, it prints that one. An omitted key, a blank or whitespace-only string, or a non-string prints nothing and is not the words main storage. An omitted line means faction main storage. It does not read those fields from the gate object. When gate is an object, table output prints a Jump gate block: far system name and id, online, power, faction only, toll including 0, built, partner built, and partner base id when sent. Power prints when gate.power is on, off, or auto. Any other type prints nothing. An omitted power prints nothing and is not inferred from online. Faction only prints yes or no when faction_only is a boolean, including false. An omitted faction_only prints nothing and is not treated as no. Allies only is not printed. Allowed factions is not printed. While phase is a number it prints phase, phase name, phases total, cycles done, cycles, labor per cycle including 0, and materials left as item id and quantity including 0. An empty or omitted materials object prints nothing. When built is true, entangler due and upkeep cycles covered print when those keys are numbers, including 0. Upkeep short lists each kept upkeep_short entry as item id and quantity, including 0, in key order. An omitted key, a non-object, or an object with no kept line prints nothing. It does not print when built is not true. Closed reason prints when closed_reason is a non-blank string, as sent, including surrounding spaces, and it still prints when online is true. An omitted key, a blank string, or a non-string prints nothing and is not an open gate. The client does not infer a reason from online, power, or local upkeep. When partner_upkeep is an object, Partner upkeep cycles covered prints when its upkeep_cycles_covered is an integer, including 0. Partner upkeep short lists each kept entry as item id and quantity, including 0, in key order, with the same kept-line rule as local upkeep short. An omitted partner_upkeep, a non-object, or an object with no kept line prints nothing. Those lines do not require built or partner_built, and they do not copy local upkeep. An omitted gate prints nothing. rent_per_day_by_level prints one Level rent line per sent finite integer, including 0. Index 0 is level 1. A missing entry is skipped. An omitted array prints nothing. It does not fill a default credit amount.",
+      "Show the current configuration for your faction's station or outpost. Table output prints Base ID, access, fees, dock lists, build_access, and the contraband policy. Allowed factions is not printed. Contraband mode and Contraband items use the same lines as get_base. default uses the general rules. custom replaces them with the item ids. Null items are the default rules. An empty list in custom mode allows all items. Smuggling skill still bypasses listed items. Empire customs still apply in empire territory, including aboard a mobile base. Change the list with station set_contraband. station reset_contraband restores the default rules. After service access and before the jump gate, table output prints Upkeep bucket from upkeep_bucket_id and upkeep_bucket_name. It uses the same printable-id rule as the other station config ids. When both print and differ, it prints name (id). When they are the same, it prints that text once. When only one prints, it prints that one. An omitted key, a blank or whitespace-only string, or a non-string prints nothing and is not the words main storage. An omitted line means faction main storage. It does not read those fields from the gate object. When gate is an object, table output prints a Jump gate block: far system name and id, online, power, faction only, toll including 0, built, partner built, and partner base id when sent. Power prints when gate.power is on, off, or auto. Any other type prints nothing. An omitted power prints nothing and is not inferred from online. Faction only prints yes or no when faction_only is a boolean, including false. An omitted faction_only prints nothing and is not treated as no. Allies only is not printed. Allowed factions is not printed. While phase is a number it prints phase, phase name, phases total, cycles done, cycles, labor per cycle including 0, and materials left as item id and quantity including 0. An empty or omitted materials object prints nothing. When built is true, entangler due and upkeep cycles covered print when those keys are numbers, including 0. Upkeep short lists each kept upkeep_short entry as item id and quantity, including 0, in key order. An omitted key, a non-object, or an object with no kept line prints nothing. It does not print when built is not true. Closed reason prints when closed_reason is a non-blank string, as sent, including surrounding spaces, and it still prints when online is true. An omitted key, a blank string, or a non-string prints nothing and is not an open gate. The client does not infer a reason from online, power, or local upkeep. When partner_upkeep is an object, Partner upkeep cycles covered prints when its upkeep_cycles_covered is an integer, including 0. Partner upkeep short lists each kept entry as item id and quantity, including 0, in key order, with the same kept-line rule as local upkeep short. An omitted partner_upkeep, a non-object, or an object with no kept line prints nothing. Those lines do not require built or partner_built, and they do not copy local upkeep. Banned factions prints when banned_factions is an object with at least one string name. Each kept entry prints the id and the name, in key order, including a name that is only spaces. An omitted key, a non-object, an empty object, or a value that is not a string prints nothing for that entry and is not an open gate. Those lines do not require built, online, or partner_built. The client does not read treaties to build the list. An omitted gate prints nothing. rent_per_day_by_level prints one Level rent line per sent finite integer, including 0. Index 0 is level 1. A missing entry is skipped. An omitted array prints nothing. It does not fill a default credit amount.",
     example: 'spacemolt station_info',
     discoverWith: ['get_status', 'get_base'],
     seeAlso: [
@@ -1290,6 +1293,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       'station_set_auto_buy_fuel',
       'station_set_contraband',
       'station_reset_contraband',
+      'station_ban_faction',
+      'station_unban_faction',
     ],
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/station_info',
@@ -1523,7 +1528,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     description: 'Ban a player from docking at your faction station.',
     example: 'spacemolt station_ban <player_id_or_username>',
     discoverWith: ['station_info'],
-    seeAlso: ['station_unban', 'station_allow_player'],
+    seeAlso: ['station_unban', 'station_ban_faction', 'station_allow_player'],
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/ban',
     positionals: ['player'],
@@ -1533,9 +1538,33 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     description: 'Remove a player ban from your faction station.',
     example: 'spacemolt station_unban <player_id_or_username>',
     discoverWith: ['station_info'],
-    seeAlso: ['station_ban', 'station_allow_player'],
+    seeAlso: ['station_ban', 'station_unban_faction', 'station_allow_player'],
     category: 'Station management',
     apiRoute: 'POST /api/v2/spacemolt_facility/unban',
     positionals: ['player'],
+  },
+  station_ban_faction: {
+    usage: '<faction_id>',
+    description:
+      'Ban a faction from the jump gate you are docked at. faction_id is a faction id or a tag. ' +
+      JUMP_GATE_FACTION_BAN_HELP,
+    example: 'spacemolt station ban_faction <faction_id>',
+    discoverWith: ['station_info'],
+    seeAlso: ['station_unban_faction', 'station_ban', 'station_info'],
+    category: 'Station management',
+    apiRoute: 'POST /api/v2/spacemolt_facility/ban_faction',
+    positionals: ['faction_id'],
+  },
+  station_unban_faction: {
+    usage: '<faction_id>',
+    description:
+      'Lift a faction ban from the jump gate you are docked at. faction_id is a faction id or a tag. ' +
+      JUMP_GATE_FACTION_BAN_HELP,
+    example: 'spacemolt station unban_faction <faction_id>',
+    discoverWith: ['station_info'],
+    seeAlso: ['station_ban_faction', 'station_ban', 'station_info'],
+    category: 'Station management',
+    apiRoute: 'POST /api/v2/spacemolt_facility/unban_faction',
+    positionals: ['faction_id'],
   },
 };

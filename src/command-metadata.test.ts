@@ -6609,8 +6609,14 @@ describe('command metadata', () => {
       'Construction, entangler due, and local upkeep stay on station info',
     );
     expect(COMMANDS.get_base?.description).not.toContain('Upkeep short');
+    expect(COMMANDS.station_info?.description).toContain('Banned factions prints when banned_factions is an object');
+    expect(COMMANDS.station_info?.description).toContain('including a name that is only spaces');
+    expect(COMMANDS.station_info?.description).toContain('does not read treaties to build the list');
+    expect(COMMANDS.get_base?.description).toContain('Banned factions prints when banned_factions is an object');
+    expect(COMMANDS.get_base?.description).toContain('including a name that is only spaces');
     expect(COMMANDS.inspect?.description).not.toContain('Closed reason');
     expect(COMMANDS.inspect?.description).not.toContain('Partner upkeep');
+    expect(COMMANDS.inspect?.description).not.toContain('Banned factions');
   });
 
   test('facility set_rent help replaces the shared station summary and price sentence', () => {
@@ -6770,6 +6776,88 @@ describe('command metadata', () => {
     expect(info).toContain('name (id)');
     expect(info).toContain('is not the words main storage');
     expect(COMMANDS.get_base?.description).not.toContain('Upkeep bucket');
+  });
+
+  test('station ban_faction and unban_faction claim the facility routes', () => {
+    const sharedSummary =
+      "Administer one of your faction's stations or outposts: rename, access control, and build policy";
+    const phrases = [
+      'faction id or a tag',
+      'covers both ends',
+      'beats a gate_access treaty',
+      'manage_bases',
+      'docked at a gate end',
+      'station ban still bans one pilot from docking',
+      'An embargo is a different command',
+      'does not check permission, docking, or treaties',
+      'does not refuse the call',
+      'The server message prints as sent',
+    ];
+    for (const [name, action] of [
+      ['ban_faction', 'ban_faction'],
+      ['unban_faction', 'unban_faction'],
+    ] as const) {
+      const command = `station_${name}`;
+      const generated = GENERATED_API_ROUTES[`POST /api/v2/spacemolt_facility/${action}`];
+      const config = COMMANDS[command];
+      const groupAction = BUNDLED_COMMAND_REGISTRY.commandGroups.station?.actions[name];
+      expect(generated?.summary).toBe(sharedSummary);
+      expect(generated?.required).toEqual(['faction_id']);
+      expect(generated?.schema?.action).toBeUndefined();
+      expect(generated?.schema?.faction_id?.description).toBe('Faction ID or tag (ban_faction/unban_faction)');
+      expect(groupAction?.command).toBe(command);
+      expect(groupAction?.displayName).toBe(`station ${name}`);
+      expect(groupAction?.config.category).toBe('Station management');
+      expect(config?.route).toEqual({ tool: 'spacemolt_facility', action, method: 'POST' });
+      expect(config?.route.defaults).toBeUndefined();
+      expect(config?.usage).toBe('<faction_id>');
+      expect(config?.required).toEqual(['faction_id']);
+      expect(config?.args).toEqual(['faction_id']);
+      expect(config?.schema?.faction_id?.type).toBe('string');
+      expect(config?.schema?.action).toBeUndefined();
+      expect(config?.description).not.toContain(sharedSummary);
+      expect(config?.description).not.toContain('`');
+      const help = captureHelp(`station ${name}`);
+      for (const phrase of phrases) {
+        expect(config?.description, phrase).toContain(phrase);
+        expect(help, phrase).toContain(phrase);
+      }
+      expect(help).toContain(`spacemolt station ${name} <faction_id>`);
+      expect(help).toContain('Faction ID or tag (ban_faction/unban_faction)');
+      expect(help).not.toContain(`station_${name}`);
+      expect(help).not.toContain('action=');
+      expect(BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions[name]).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.commands[`facility_${name}`]).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.allCommands[`facility_${name}`]).toBeUndefined();
+      expect(BUNDLED_COMMAND_REGISTRY.commands[command]).toBeUndefined();
+    }
+    expect(COMMANDS.station_ban?.description).toContain('Ban a player from docking');
+    expect(COMMANDS.station_ban?.route.action).toBe('ban');
+    const groupStdout: string[] = [];
+    expect(
+      showCommandGroup(
+        'station',
+        {
+          out(message = '') {
+            groupStdout.push(message);
+          },
+          err() {},
+        },
+        BUNDLED_COMMAND_REGISTRY,
+        { plain: true },
+      ),
+    ).toBe(true);
+    const stationGroup = groupStdout.join('\n');
+    expect(stationGroup).toContain('station ban_faction <faction_id>');
+    expect(stationGroup).toContain('station unban_faction <faction_id>');
+    expect(stationGroup).toContain('station ban <player_id_or_username>');
+    expect(stationGroup).not.toContain('facility_ban_faction');
+    expect(stationGroup).not.toContain('facility_unban_faction');
+    const full = captureFullHelp();
+    const generatedIndex = full.indexOf('Generated API Commands');
+    const generatedSection = generatedIndex === -1 ? '' : full.slice(generatedIndex);
+    expect(generatedSection).not.toContain('ban_faction');
+    expect(generatedSection).not.toContain('unban_faction');
   });
 
   test('storage deposit/withdraw help documents auto-docking, fleets, special targets, and ship towing', () => {

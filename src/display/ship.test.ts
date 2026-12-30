@@ -4564,3 +4564,178 @@ test('station info and get_base print partner upkeep from the sent object only',
     expect(quiet, String(partner_upkeep)).not.toContain('circuit_board');
   }
 });
+
+test('station info and get_base print banned factions in key order and do not invent a gate', () => {
+  const spacesOnly = '   ';
+  const banned = {
+    zed: 'Zed Compact',
+    spaces: spacesOnly,
+    '   ': spacesOnly,
+    alpha: '',
+    skipped: 1,
+    also_skipped: null,
+    object_name: { name: 'Nope' },
+    false_name: false,
+  };
+  const station = renderStructuredResult(
+    'station_info',
+    {
+      ...stationInfoJumpGateBuiltFixture,
+      treaties: [{ clause: 'gate_access', faction_id: 'zed', name: 'From Treaty' }],
+      gate: {
+        ...stationInfoJumpGateBuiltFixture.gate,
+        built: false,
+        online: false,
+        partner_built: false,
+        banned_factions: banned,
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  const block = [
+    '  Banned factions:',
+    '    zed Zed Compact',
+    `    spaces ${spacesOnly}`,
+    `    ${spacesOnly} ${spacesOnly}`,
+    '    alpha ',
+  ].join('\n');
+  expect(station).toContain(block);
+  expect(station.indexOf('  Banned factions:')).toBeGreaterThan(station.indexOf('Built: no'));
+  expect(station).toContain('Online: no');
+  expect(station).toContain('Partner built: no');
+  expect(station).not.toContain('skipped');
+  expect(station).not.toContain('also_skipped');
+  expect(station).not.toContain('object_name');
+  expect(station).not.toContain('false_name');
+  expect(station).not.toContain('From Treaty');
+  expect(station).not.toContain('Nope');
+  const jumpBlock = station.slice(station.indexOf('Jump gate:'));
+  expect(jumpBlock.split('\n')[0]).toBe('Jump gate:');
+
+  const only = renderStructuredResult(
+    'station_info',
+    { ...stationInfoContrabandFixture, gate: { banned_factions: { fac_only: 'Only Spaces? no, a name' } } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(only).toContain('Jump gate:');
+  expect(only).toContain('  Banned factions:');
+  expect(only).toContain('    fac_only Only Spaces? no, a name');
+  expect(only).not.toContain('Built:');
+  expect(only).not.toContain('Online:');
+  expect(only).not.toContain('Partner built:');
+
+  const base = renderStructuredResult(
+    'get_base',
+    {
+      ...baseFixture,
+      treaties: [{ type: 'gate_access', faction_id: 'zed' }],
+      gate: {
+        far_system_name: 'Far Haven',
+        online: false,
+        toll: 0,
+        built: false,
+        partner_built: false,
+        banned_factions: banned,
+      },
+      base: {
+        ...baseFixture.base,
+        gate: { banned_factions: { nested: 'Nested Name' } },
+      },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(base).toContain('Jump gate: Far Haven, online no, toll 0');
+  const baseBlock = [
+    'Banned factions:',
+    '  zed Zed Compact',
+    `  spaces ${spacesOnly}`,
+    `  ${spacesOnly} ${spacesOnly}`,
+    '  alpha ',
+  ].join('\n');
+  expect(base).toContain(baseBlock);
+  expect(base.indexOf('Banned factions:')).toBeGreaterThan(base.indexOf('Jump gate:'));
+  const jumpLine = base.split('\n').find((line) => line.startsWith('Jump gate:')) ?? '';
+  expect(jumpLine).not.toContain('Banned');
+  expect(jumpLine).not.toContain('zed');
+  expect(base).not.toContain('Nested Name');
+  expect(base).not.toContain('From Treaty');
+  expect(base).not.toContain('Built:');
+  expect(base).not.toContain('Phase:');
+
+  const listOnly = renderStructuredResult(
+    'get_base',
+    { ...baseFixture, gate: { banned_factions: { ' fac ': '  spaced  ' } } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(listOnly).toContain(`Banned factions:\n  ${' fac '} ${'  spaced  '}`);
+  expect(listOnly).not.toContain('Jump gate:');
+
+  for (const banned_factions of [
+    undefined,
+    null,
+    'zed',
+    0,
+    [],
+    {},
+    { zed: 1, alpha: false },
+    { zed: { name: 'Zed' } },
+  ]) {
+    const quietStation = renderStructuredResult(
+      'station_info',
+      { ...stationInfoContrabandFixture, gate: { banned_factions } },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(quietStation, String(banned_factions)).not.toContain('Banned factions');
+    expect(quietStation, String(banned_factions)).not.toContain('Jump gate');
+
+    const quietBase = renderStructuredResult(
+      'get_base',
+      { ...baseFixture, gate: { banned_factions, built: true, partner_built: true } },
+      options,
+      context,
+    ).stdout.join('\n');
+    expect(quietBase, String(banned_factions)).not.toContain('Banned factions');
+    expect(quietBase, String(banned_factions)).not.toContain('Jump gate');
+  }
+
+  const openWithoutList = renderStructuredResult(
+    'get_base',
+    { ...baseFixture, gate: { far_system_name: 'Far Haven', online: true, banned_factions: { zed: 1 } } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(openWithoutList).toContain('Jump gate: Far Haven, online yes');
+  expect(openWithoutList).not.toContain('Banned factions');
+
+  const inspected = renderStructuredResult(
+    'inspect',
+    {
+      id: 'gate_end',
+      kind: 'base',
+      base: {
+        base: {
+          id: 'gate_end',
+          name: 'Long Reach',
+          empire: 'solarian',
+          gate: {
+            far_system_name: 'Far Haven',
+            online: true,
+            banned_factions: { zed: 'Zed Compact' },
+          },
+        },
+      },
+      gate: { banned_factions: { zed: 'Zed Compact' } },
+    },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(inspected).toContain('Station:');
+  expect(inspected).not.toContain('Jump gate');
+  expect(inspected).not.toContain('Banned factions');
+  expect(inspected).not.toContain('Zed Compact');
+});

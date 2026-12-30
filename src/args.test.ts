@@ -1634,6 +1634,16 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
     expect(parseInternalOk(['station_remove_player', 'pilot-1']).payload).toEqual({ player: 'pilot-1' });
     expect(parseInternalOk(['station_ban', 'pilot-1']).payload).toEqual({ player: 'pilot-1' });
     expect(parseInternalOk(['station_unban', 'pilot-1']).payload).toEqual({ player: 'pilot-1' });
+    expect(parseInternalOk(['station_ban_faction', 'smc']).payload).toEqual({ faction_id: 'smc' });
+    expect(parseInternalOk(['station_unban_faction', '  TAG  ']).payload).toEqual({ faction_id: '  TAG  ' });
+    expect(parseInternalOk(['station_ban_faction', 'faction_id=fac-1']).payload).toEqual({ faction_id: 'fac-1' });
+    expect(validateInternalRequiredArgs('station_ban_faction', {})).toBe('faction_id');
+    expect(validateInternalRequiredArgs('station_unban_faction', {})).toBe('faction_id');
+    expect(validatePayloadAgainstSchema('station_ban_faction', { faction_id: 'smc' }, internalCommandRegistry)).toEqual(
+      [],
+    );
+    expect(COMMANDS.station_ban_faction?.schema?.action).toBeUndefined();
+    expect(COMMANDS.station_unban_faction?.route.defaults).toBeUndefined();
   });
 
   test('station set_build_policy keeps allow_outsiders first and sends access', () => {
