@@ -3043,6 +3043,17 @@ describe('command metadata', () => {
     expect(fight?.description).toContain('track the live objective with arena status');
     expect(fight?.description).not.toContain('Consequence-free combat at an arena POI: challenge a pilot');
 
+    expect(fight?.description).toContain('A ship with no fit crew is knocked out even if its hull holds.');
+    expect(fight?.description).toContain('That includes players and arena opponents.');
+    expect(fight?.description).toContain('A boarding party already aboard finishes its assault first.');
+    expect(fight?.description).toContain('knocked out on the first tick');
+    expect(fight?.description).toContain('The ship and crew are still restored when you leave the fight.');
+    expect(fight?.description).toContain(
+      'The client does not count crew, does not refuse the fight, and does not invent a crew field.',
+    );
+    expect(fight?.description).toContain('The server message prints as sent. Gameserver 0.837.4.');
+    expect(fight?.description).not.toContain('fit_crew');
+
     const descriptions = [status, challenge, accept, decline, cancel, challenges, fight].map(
       (config) => config?.description,
     );
@@ -3110,6 +3121,17 @@ describe('command metadata', () => {
     expect(fightHelp).toContain('rule_*');
     expect(fightHelp).toContain('refuses the whole side');
     expect(fightHelp).not.toContain('`');
+
+    expect(fightHelp).toContain('A ship with no fit crew is knocked out even if its hull holds.');
+    expect(fightHelp).toContain('That includes players and arena opponents.');
+    expect(fightHelp).toContain('A boarding party already aboard finishes its assault first.');
+    expect(fightHelp).toContain('knocked out on the first tick');
+    expect(fightHelp).toContain('The ship and crew are still restored when you leave the fight.');
+    expect(fightHelp).toContain('does not count crew');
+    expect(fightHelp).toContain('does not refuse the fight');
+    expect(fightHelp).toContain('does not invent a crew field');
+    expect(fightHelp).toContain('The server message prints as sent. Gameserver 0.837.4.');
+    expect(fightHelp).not.toContain('fit_crew');
 
     expect(captureFullHelp()).toContain(
       'arena status              Arena lobby: record, pending challenges, live match, XP cap',

@@ -825,6 +825,17 @@ describe('help output branches', () => {
     expect(fightHelp).toContain('refuses the whole side');
     expect(fightHelp).not.toContain('Consequence-free combat at an arena POI: challenge a pilot');
     expect(fightHelp).not.toContain('`');
+
+    expect(fightHelp).toContain('A ship with no fit crew is knocked out even if its hull holds.');
+    expect(fightHelp).toContain('That includes players and arena opponents.');
+    expect(fightHelp).toContain('A boarding party already aboard finishes its assault first.');
+    expect(fightHelp).toContain('knocked out on the first tick');
+    expect(fightHelp).toContain('The ship and crew are still restored when you leave the fight.');
+    expect(fightHelp).toContain('does not count crew');
+    expect(fightHelp).toContain('does not refuse the fight');
+    expect(fightHelp).toContain('does not invent a crew field');
+    expect(fightHelp).toContain('The server message prints as sent. Gameserver 0.837.4.');
+    expect(fightHelp).not.toContain('fit_crew');
   });
 
   test('storage group includes nested actions and standalone storage workflows', () => {
