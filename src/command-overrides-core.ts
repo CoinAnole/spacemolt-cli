@@ -4,6 +4,7 @@ import {
   PILOT_NAME_LOOKALIKE_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
   STARTER_SHIP_ATTACK_LIMIT_HELP,
+  UNSUBSCRIBE_OBSERVATION_DESCRIPTION,
   USE_ITEM_DESCRIPTION,
 } from './command-descriptions.ts';
 import type { CommandOverride } from './commands';
@@ -713,6 +714,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   unsubscribe_observation: {
     category: 'Exploration',
     apiRoute: 'POST /api/v2/spacemolt/unsubscribe_observation',
+    description: UNSUBSCRIBE_OBSERVATION_DESCRIPTION,
     discoverWith: ['subscribe_observation'],
     seeAlso: ['subscribe_observation'],
   },

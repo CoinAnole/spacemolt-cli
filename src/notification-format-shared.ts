@@ -2722,7 +2722,16 @@ const OBSERVATION_RESYNC_SENTENCE = 'This update is the full watch because an ea
 const OBSERVATION_RESYNC_LISTS =
   'players, prizes, pirates, empire NPCs, creatures, arena NPCs, Repeaters, offline_collapsed, ship_counts, and cloaked contacts.';
 
-function observationEndedSentence(poi: string): string {
+/** Non-blank drone_id as sent, including surrounding spaces. Blank and non-strings are omitted. */
+function observationDroneId(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  return value;
+}
+
+function observationEndedSentence(poi: string, droneId: string | undefined): string {
+  if (droneId !== undefined) {
+    return `The watch at ${poi} for drone ${droneId} ended because the drone moved away, was recalled, or was lost.`;
+  }
   return `The watch at ${poi} ended because you left. Subscribe again.`;
 }
 
@@ -2772,12 +2781,16 @@ function previewObservationUpdate(
   const poi = observationText(data.poi_id) ?? 'current POI';
   const system = observationText(data.system_id) ?? 'current system';
   const tick = finiteNumber(data.tick);
+  const droneId = observationDroneId(data.drone_id);
   const suffixes: string[] = [];
   if (data.unknown_signature === true) suffixes.push('unknown signature');
   if (typeof data.active_scan === 'boolean') suffixes.push(`active scan: ${data.active_scan}`);
   const suffixText = suffixes.join('; ');
   const tickText = tick === undefined ? '?' : String(tick);
-  const place = `Observation at ${poi} in ${system} (tick ${tickText})`;
+  const place =
+    droneId === undefined
+      ? `Observation at ${poi} in ${system} (tick ${tickText})`
+      : `Observation at ${poi} in ${system} (tick ${tickText}) for drone ${droneId}`;
   const counts = `${changedCount} changed, ${departedCount} departed`;
   const headline = resync
     ? suffixText
@@ -2792,7 +2805,7 @@ function previewObservationUpdate(
     details.push(truncate(OBSERVATION_RESYNC_SENTENCE, options));
     details.push(truncate(OBSERVATION_RESYNC_LISTS, options));
   }
-  if (ended) details.push(truncate(observationEndedSentence(poi), options));
+  if (ended) details.push(truncate(observationEndedSentence(poi, droneId), options));
   if (!resync) {
     details.push(
       ...[

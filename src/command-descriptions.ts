@@ -57,6 +57,12 @@ export const STARTER_SHIP_ATTACK_LIMIT_HELP =
 export const STARTER_SHIP_DRONE_HELP =
   'While you fly a starter ship, your drones follow the starter-ship rule, including ATTACK and repair. They can defend you or the side that was attacked. A script order to attack another pilot, or to repair someone on the attacking side, does nothing. nearest skips pilots they cannot attack. The client does not rewrite the script and does not refuse the upload. Gameserver 0.843.0.';
 
+export const SCOUT_DRONE_SUBSCRIBE_HELP =
+  'A scout script can run SUBSCRIBE. The watch arrives as observation_update with drone_id. The client does not parse the script and does not refuse the upload. Gameserver 0.845.0.';
+
+export const UNSUBSCRIBE_OBSERVATION_DESCRIPTION =
+  "Stops every observation_update stream you have: your own from subscribe_observation, and every scout-drone SUBSCRIBE watch. A script that still runs SUBSCRIBE starts that drone's stream again. The client does not clear scripts. Gameserver 0.845.0.";
+
 export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   mission_abandon:
     'Abandon an active mission. Missing cargo becomes fixer debt only on a smuggling courier. Other missions charge the wallet, capped at the balance, with no debt.',

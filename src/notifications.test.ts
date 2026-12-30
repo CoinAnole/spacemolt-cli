@@ -12774,6 +12774,132 @@ describe('notification formatting', () => {
         expect(rendered).not.toContain('Subscribe again');
       }
     });
+
+    test('a non-blank drone_id is printed on the headline as sent and does not drop other contacts', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'observation_update',
+        data: {
+          poi_id: 'sol_belt',
+          system_id: 'sol',
+          tick: 90,
+          drone_id: ' scout-1 ',
+          nearby_changed: [{ username: 'Ada', player_id: 'p1' }],
+          pirates_changed: [{ pirate_id: 'pirate-1', name: 'Corsair' }],
+          creatures_changed: [{ name: 'Pod 1', creature_id: 'creature-1' }],
+        },
+      });
+      const rendered = [preview.headline, ...preview.details].join('\n');
+
+      expect(preview.tag).toBe('OBSERVATION');
+      expect(preview.headline).toBe(
+        'Observation at sol_belt in sol (tick 90) for drone  scout-1 : 3 changed, 0 departed',
+      );
+      expect(preview.details).toEqual([
+        'Nearby players — changed 1: Ada [p1]',
+        'Pirates — changed 1: Corsair [pirate-1]',
+        'Creatures — changed 1: Pod 1 [creature-1]',
+      ]);
+      expect(rendered).not.toContain('ship');
+      expect(rendered).not.toContain('profile');
+      expect(rendered).not.toContain('drone get');
+      expect(rendered).not.toContain('drone recall');
+      expect(rendered).not.toContain('subscribe_observation');
+    });
+
+    test('ended true with a non-blank drone_id says the drone watch ended and keeps sent contacts', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'observation_update',
+        data: {
+          poi_id: 'sol_belt',
+          system_id: 'sol',
+          tick: 91,
+          drone_id: 'scout-1',
+          ended: true,
+          nearby_changed: [{ username: 'Ada', player_id: 'p1' }],
+          nearby_departed: ['p2'],
+          pirates_departed: ['pirate-old'],
+        },
+      });
+      const rendered = [preview.headline, ...preview.details].join('\n');
+
+      expect(preview.headline).toBe(
+        'Observation at sol_belt in sol (tick 91) for drone scout-1: 1 changed, 2 departed',
+      );
+      expect(preview.details).toEqual([
+        'The watch at sol_belt for drone scout-1 ended because the drone moved away, was recalled, or was lost.',
+        'Nearby players — changed 1: Ada [p1]; departed 1: p2',
+        'Pirates — departed 1: pirate-old',
+      ]);
+      expect(rendered).not.toContain('you left');
+      expect(rendered).not.toContain('Subscribe again');
+      expect(rendered).not.toContain('subscribe_observation');
+      expect(rendered).not.toContain('drone get');
+      expect(rendered).not.toContain('drone recall');
+    });
+
+    test('a blank, non-string, or omitted drone_id keeps the pilot ended sentence and the old headline', () => {
+      const cases: Array<Record<string, unknown>> = [
+        {},
+        { drone_id: '' },
+        { drone_id: '   ' },
+        { drone_id: '\n' },
+        { drone_id: 1 },
+        { drone_id: true },
+        { drone_id: null },
+        { drone_id: { id: 'scout-1' } },
+      ];
+      for (const extra of cases) {
+        const preview = formatNotificationPreview({
+          msg_type: 'observation_update',
+          data: {
+            poi_id: 'sol_earth',
+            system_id: 'sol',
+            tick: 92,
+            ended: true,
+            ...extra,
+          },
+        });
+        const rendered = [preview.headline, ...preview.details].join('\n');
+        expect(preview.headline, JSON.stringify(extra)).toBe(
+          'Observation at sol_earth in sol (tick 92): 0 changed, 0 departed',
+        );
+        expect(preview.details, JSON.stringify(extra)).toEqual([
+          'The watch at sol_earth ended because you left. Subscribe again.',
+        ]);
+        expect(rendered, JSON.stringify(extra)).not.toContain('for drone');
+        expect(rendered, JSON.stringify(extra)).not.toContain('moved away');
+      }
+    });
+
+    test('resync with a drone_id still names that drone and does not count contact arrays', () => {
+      const preview = formatNotificationPreview({
+        msg_type: 'observation_update',
+        data: {
+          poi_id: 'sol_gate',
+          system_id: 'sol',
+          tick: 93,
+          drone_id: 'scout-2',
+          resync: true,
+          ended: true,
+          nearby_changed: [{ username: 'Ada', player_id: 'p1', ship_name: 'Quiet' }],
+          pirates_changed: [{ pirate_id: 'pirate-1', name: 'Corsair' }],
+        },
+      });
+      const rendered = [preview.headline, ...preview.details].join('\n');
+
+      expect(preview.headline).toBe('Observation at sol_gate in sol (tick 93) for drone scout-2');
+      expect(preview.details).toEqual([
+        'This update is the full watch because an earlier observation_update was dropped.',
+        'players, prizes, pirates, empire NPCs, creatures, arena NPCs, Repeaters, offline_collapsed, ship_counts, and cloaked contacts.',
+        'The watch at sol_gate for drone scout-2 ended because the drone moved away, was recalled, or was lost.',
+      ]);
+      expect(rendered).not.toContain('changed');
+      expect(rendered).not.toContain('departed');
+      expect(rendered).not.toContain('Ada');
+      expect(rendered).not.toContain('Corsair');
+      expect(rendered).not.toContain('you left');
+      expect(rendered).not.toContain('Subscribe again');
+    });
   });
 
   describe('0.597.1 typed payload poll fixture', () => {
