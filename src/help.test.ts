@@ -1245,6 +1245,16 @@ describe('help output branches', () => {
     expect(output).toContain('this is not the battle_ended notification frame');
     expect(output).not.toContain('piloting_xp');
     expect(output).not.toContain('damage_dealt');
+    expect(output).toContain('event_type=faction.ranch_harvest');
+    expect(output).toContain(
+      'for a ranch herd harvest, which lists what the herd grazed separately from the stored feed it ate',
+    );
+    expect(output).toContain('gameserver 0.844.0');
+    expect(output).toContain(
+      'The summary prints as sent and is not parsed. OpenAPI does not name grazed or a stored-feed key. No columns are added.',
+    );
+    expect(output).toContain('OpenAPI does not name grazed or a stored-feed key; no columns are added');
+    expect(description).toContain('event_type=faction.ranch_harvest');
     expect(description).toContain('event_type=combat.battle_ended');
     expect(description).toContain('this is not the battle_ended notification frame');
     expect(output).toContain('placer_id and module_instance_id are not looked up');

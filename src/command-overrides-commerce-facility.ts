@@ -1159,9 +1159,9 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_ranch_status: {
     usage: '[facility_id=...]',
     description:
-      "Read a wildlife ranch. Range health is the share of the diet resource left at the anchor, and capacity ignores it. Pen capacity is the corral's tier capacity, not a share of remaining ore. The herd eats stocked feed. The message line is why taming stopped, printed as sent. The client does not parse that message into unsupplied, unfed, reserve, pens full, or offline, and does not add a reason field. An empty message prints nothing. " +
+      "Read a wildlife ranch. Range health is the share of the diet resource left to graze, and capacity still ignores it. Pen capacity is the corral's tier capacity, not a share of remaining ore. The herd grazes the anchor deposit first, at twice per_cycle, and storage covers only the rest. cycles_left is storage stock, not the deposit. Worker supplies are still required every cycle. The message line is why taming stopped, printed as sent. The client does not parse that message into unsupplied, unfed, reserve, pens full, or offline, and does not add a reason field. An empty message prints nothing. The client does not add a deposit-covers line. " +
       RANCH_FACILITY_ID_HELP +
-      ' Gameserver 0.732.1. Gameserver 0.732.3.',
+      ' Gameserver 0.732.1. Gameserver 0.732.3. Gameserver 0.844.0.',
     example: 'spacemolt facility_ranch_status facility_id=ranch-1',
     discoverWith: ['faction_facility_list'],
     seeAlso: ['facility_ranch_set_cull', 'faction_build'],
