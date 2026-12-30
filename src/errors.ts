@@ -696,6 +696,15 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     auth: false,
     relatedCommands: ['craft', 'get_ship'],
   },
+  starter_ship: {
+    code: 'starter_ship',
+    message: 'A starter ship cannot make that attack.',
+    suggestion:
+      'Fly any other ship to attack. A starter ship can still defend and can still fight pirates, police, creatures, and arena matches. The server message prints as sent.',
+    retryable: false,
+    auth: false,
+    relatedCommands: [],
+  },
 };
 
 export const ERROR_CODES = Object.keys(ERROR_REGISTRY);

@@ -51,6 +51,12 @@ export const REPEATER_WRECK_SCRAP_TOW_HELP =
 export const SHIPYARD_SUPPLY_MISSION_END_HELP =
   'An accepted shipyard supply mission ends when the shipyard gets all of those materials another way. You keep the cargo. There is no penalty and no reward. A partial delivery leaves the mission and its reward unchanged. The client does not watch the shipyard, does not cancel the mission, and does not refuse commission supply. The server message prints as sent. Gameserver 0.836.1.';
 
+export const STARTER_SHIP_ATTACK_LIMIT_HELP =
+  'A starter ship can no longer attack other pilots, player stations, or claim beacons. The attack returns starter_ship. Fly any other ship to attack. A starter ship is not pulled into an attack that a faction or fleet mate starts, and it cannot join the attacking side with battle engage. It can still defend: shoot back when attacked, and help a faction mate, station, or claim beacon that is under attack. Arena matches and fights with pirates, police, and creatures work as before. The client does not detect a starter hull and does not refuse attack or battle engage. The server message prints as sent. Gameserver 0.842.0.';
+
+export const STARTER_SHIP_DRONE_HELP =
+  'While you fly a starter ship, your drones follow the starter-ship rule, including ATTACK and repair. They can defend you or the side that was attacked. A script order to attack another pilot, or to repair someone on the attacking side, does nothing. nearest skips pilots they cannot attack. The client does not rewrite the script and does not refuse the upload. Gameserver 0.843.0.';
+
 export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   mission_abandon:
     'Abandon an active mission. Missing cargo becomes fixer debt only on a smuggling courier. Other missions charge the wallet, capped at the balance, with no debt.',

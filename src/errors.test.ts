@@ -1364,3 +1364,38 @@ describe('player_banned and account_banned', () => {
     }
   });
 });
+
+describe('starter_ship', () => {
+  const suggestion =
+    'Fly any other ship to attack. A starter ship can still defend and can still fight pirates, police, creatures, and arena matches. The server message prints as sent.';
+  const commands = ['attack', 'battle engage', 'battle_engage', 'drone upload', 'mine'] as const;
+
+  test('is not retryable and is not an authentication error', () => {
+    expect(ERROR_REGISTRY.starter_ship?.retryable).toBe(false);
+    expect(ERROR_REGISTRY.starter_ship?.auth).toBe(false);
+    expect(isRetryableError('starter_ship')).toBe(false);
+    expect(isAuthError('starter_ship')).toBe(false);
+    expect(isKnownErrorCode('starter_ship')).toBe(true);
+    expect(ERROR_CODES).toContain('starter_ship');
+    expect(ERROR_REGISTRY.starter_ship?.commandSuggestions).toBeUndefined();
+    expect(ERROR_REGISTRY.starter_ship?.message).toBe('A starter ship cannot make that attack.');
+    expect(getErrorSuggestion('starter_ship')).toBe(suggestion);
+    expect(getRelatedCommands('starter_ship')).toEqual([]);
+    for (const command of commands) {
+      expect(getErrorSuggestion('starter_ship', command)).toBe(suggestion);
+    }
+    expect(suggestion).toContain('Fly any other ship to attack.');
+    expect(suggestion).toContain(
+      'A starter ship can still defend and can still fight pirates, police, creatures, and arena matches.',
+    );
+    expect(suggestion).toContain('The server message prints as sent.');
+    expect(suggestion).not.toContain('_');
+    expect(suggestion).not.toMatch(/\b(frigate|corvette|hauler|fighter|shuttle)\b/i);
+    expect(suggestion).not.toContain('This error may be retryable');
+    expect(suggestion.toLowerCase()).not.toContain('authentication error');
+    expect(suggestion).not.toContain('spacemolt login');
+    for (const code of ['not_authenticated', 'session_expired', 'session_invalid', 'invalid_session'] as const) {
+      expect(isAuthError(code)).toBe(true);
+    }
+  });
+});

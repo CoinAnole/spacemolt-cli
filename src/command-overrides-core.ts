@@ -3,6 +3,7 @@ import {
   JOB_QUEUE_PAUSE_HELP,
   PILOT_NAME_LOOKALIKE_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
+  STARTER_SHIP_ATTACK_LIMIT_HELP,
   USE_ITEM_DESCRIPTION,
 } from './command-descriptions.ts';
 import type { CommandOverride } from './commands';
@@ -183,7 +184,9 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       ' ' +
       PIRATE_SALVAGER_WRECK_APPROACH_HELP +
       ' ' +
-      OUTPOST_GATE_ATTACK_HELP,
+      OUTPOST_GATE_ATTACK_HELP +
+      ' ' +
+      STARTER_SHIP_ATTACK_LIMIT_HELP,
     example: 'spacemolt attack <target_id>',
     discoverWith: ['get_nearby', 'get_status'],
     seeAlso: ['get_nearby', 'hunt', 'scan', 'get_battle_status', 'battle_target', 'battle_stance'],

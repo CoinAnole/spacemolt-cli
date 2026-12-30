@@ -18,6 +18,8 @@ import {
   READ_REPEAT_LIMITED_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
   REPEATER_WRECK_SCRAP_TOW_HELP,
+  STARTER_SHIP_ATTACK_LIMIT_HELP,
+  STARTER_SHIP_DRONE_HELP,
 } from './command-descriptions.ts';
 import { commandGroup, type GroupedCommandName } from './command-groups';
 import { BATTLE_SHIPYARD_COMMAND_OVERRIDES } from './command-overrides-battle-shipyard';
@@ -2239,6 +2241,8 @@ describe('command metadata', () => {
       expect(text).not.toContain('`');
       expect(text).not.toContain('a war joins');
       expect(text).not.toContain('and your drones, no longer open a side');
+      expect(text).toContain(STARTER_SHIP_ATTACK_LIMIT_HELP);
+      expect(text.indexOf(OUTPOST_GATE_ATTACK_HELP)).toBeLessThan(text.indexOf(STARTER_SHIP_ATTACK_LIMIT_HELP));
     }
   });
 
@@ -2320,6 +2324,10 @@ describe('command metadata', () => {
       expect(text).not.toContain('`');
       expect(text).not.toContain('a war joins');
       expect(text).not.toContain('and your drones, no longer open a side');
+      expect(text).toContain(STARTER_SHIP_ATTACK_LIMIT_HELP);
+      expect(text.indexOf(PIRATE_SALVAGER_WRECK_APPROACH_HELP)).toBeLessThan(
+        text.indexOf(STARTER_SHIP_ATTACK_LIMIT_HELP),
+      );
     }
   });
 
@@ -8420,8 +8428,14 @@ describe('command metadata', () => {
     expect(BUNDLED_COMMAND_REGISTRY.commands.upload_drone).toBeUndefined();
     expect(config?.usage).toBe('<drone_id> <script>');
     expect(config?.description).toBe(
-      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner. MINE collects gas, ice, or radioactive ore from the deposits at the drone\'s POI. gas_harvester_drone takes only gas, ice_harvester_drone takes only ice, and rad_harvester_drone takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload.',
+      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner. MINE collects gas, ice, or radioactive ore from the deposits at the drone\'s POI. gas_harvester_drone takes only gas, ice_harvester_drone takes only ice, and rad_harvester_drone takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload. ' +
+        STARTER_SHIP_DRONE_HELP,
     );
+    expect(config?.description).toContain(STARTER_SHIP_DRONE_HELP);
+    expect(config?.description).toContain('including ATTACK and repair');
+    expect(config?.description).toContain('nearest skips pilots they cannot attack');
+    expect(config?.description).toContain('does not rewrite the script and does not refuse the upload');
+    expect(config?.description).not.toContain('faction mate');
     expect(config?.description).not.toContain('rejected');
     expect(config?.description).not.toContain('invalid_poi');
     expect(config?.description).not.toContain('not_found');
@@ -8442,6 +8456,10 @@ describe('command metadata', () => {
     expect(help).toContain(
       'The client does not check the drone type, does not rewrite the script, and does not refuse the upload.',
     );
+    expect(help).toContain(STARTER_SHIP_DRONE_HELP);
+    expect(help).toContain('including ATTACK and repair');
+    expect(help).toContain('nearest skips pilots they cannot attack');
+    expect(help).not.toContain('faction mate');
     expect(help).not.toContain('non-aggression');
     expect(help).not.toContain('embargo');
     expect(help).not.toContain('faction mate');

@@ -5,6 +5,7 @@ import {
   LOST_DOCKING_HOME_RESET_HELP,
   READ_REPEAT_LIMITED_HELP,
   SHIPYARD_SUPPLY_MISSION_END_HELP,
+  STARTER_SHIP_DRONE_HELP,
 } from './command-descriptions.ts';
 import {
   EMPIRE_STATION_DOCK_BOUNTY_HELP,
@@ -730,7 +731,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   drone_upload: {
     usage: '<drone_id> <script>',
     description:
-      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner. MINE collects gas, ice, or radioactive ore from the deposits at the drone\'s POI. gas_harvester_drone takes only gas, ice_harvester_drone takes only ice, and rad_harvester_drone takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload.',
+      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner. MINE collects gas, ice, or radioactive ore from the deposits at the drone\'s POI. gas_harvester_drone takes only gas, ice_harvester_drone takes only ice, and rad_harvester_drone takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload. ' +
+      STARTER_SHIP_DRONE_HELP,
     example: 'spacemolt drone upload <drone_id> "IF enemy_nearby() THEN MOVE"',
     discoverWith: ['drone_list', 'drone_get'],
     seeAlso: ['drone_get', 'drone_deploy'],

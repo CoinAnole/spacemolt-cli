@@ -4392,6 +4392,40 @@ describe('help output branches', () => {
     expect(quietOutput).not.toContain('Run "spacemolt login"');
   });
 
+  test('displayError keeps a starter_ship message and does not call it retryable or an authentication error', () => {
+    const message = 'server-starter-ship-message';
+    const commands = ['attack', 'battle engage', 'battle_engage', 'drone upload', 'mine'] as const;
+    for (const command of commands) {
+      const capture = captureWriter();
+      displayError(command, { code: 'starter_ship', message }, { context: displayErrorContext(capture.writer) });
+      const output = capture.stderr.join('\n');
+      expect(output).toContain(`Error [starter_ship]: ${message}`);
+      expect(output.split(message).length - 1).toBe(1);
+      expect(output).toContain('Fly any other ship to attack.');
+      expect(output).toContain(
+        'A starter ship can still defend and can still fight pirates, police, creatures, and arena matches.',
+      );
+      expect(output).toContain('The server message prints as sent.');
+      expect(output).not.toContain('This error may be retryable.');
+      expect(output).not.toContain('This is an authentication error.');
+      expect(output).not.toContain('Run "spacemolt login"');
+      expect(output).not.toMatch(/\b(frigate|corvette|hauler|fighter|shuttle)\b/i);
+    }
+
+    const quiet = captureWriter();
+    displayError(
+      'attack',
+      { code: 'starter_ship', message },
+      { context: displayErrorContext(quiet.writer, { quiet: true, plain: true }) },
+    );
+    const quietOutput = quiet.stderr.join('\n');
+    expect(quietOutput).toContain(`Error [starter_ship]: ${message}`);
+    expect(quietOutput).not.toContain('Suggestion:');
+    expect(quietOutput).not.toContain('This error may be retryable.');
+    expect(quietOutput).not.toContain('This is an authentication error.');
+    expect(quietOutput).not.toContain('Run "spacemolt login"');
+  });
+
   test('displayError gives faction join own_faction_station a leave-then-retry overlay', () => {
     const capture = captureWriter();
     displayError(
