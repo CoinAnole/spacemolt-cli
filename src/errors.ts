@@ -705,6 +705,15 @@ export const ERROR_REGISTRY: Record<string, ErrorCodeEntry> = {
     auth: false,
     relatedCommands: [],
   },
+  commission_failed: {
+    code: 'commission_failed',
+    message: 'The faction commission was refused.',
+    suggestion:
+      'The order was refused. Nothing was taken from faction storage or the treasury. The server message is the reason.',
+    retryable: false,
+    auth: false,
+    relatedCommands: [],
+  },
 };
 
 export const ERROR_CODES = Object.keys(ERROR_REGISTRY);

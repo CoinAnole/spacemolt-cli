@@ -1399,3 +1399,40 @@ describe('starter_ship', () => {
     }
   });
 });
+
+describe('commission_failed', () => {
+  const suggestion =
+    'The order was refused. Nothing was taken from faction storage or the treasury. The server message is the reason.';
+  const commands = ['commission ship', 'commission_ship', 'mine', 'buy'] as const;
+
+  test('is not retryable and is not an authentication error', () => {
+    expect(ERROR_REGISTRY.commission_failed?.retryable).toBe(false);
+    expect(ERROR_REGISTRY.commission_failed?.auth).toBe(false);
+    expect(isRetryableError('commission_failed')).toBe(false);
+    expect(isAuthError('commission_failed')).toBe(false);
+    expect(isKnownErrorCode('commission_failed')).toBe(true);
+    expect(ERROR_CODES).toContain('commission_failed');
+    expect(ERROR_REGISTRY.commission_failed?.commandSuggestions).toBeUndefined();
+    expect(ERROR_REGISTRY.commission_failed?.message).toBe('The faction commission was refused.');
+    expect(getErrorSuggestion('commission_failed')).toBe(suggestion);
+    expect(getRelatedCommands('commission_failed')).toEqual([]);
+    for (const command of commands) {
+      expect(getErrorSuggestion('commission_failed', command)).toBe(suggestion);
+    }
+    expect(suggestion).toContain('The order was refused.');
+    expect(suggestion).toContain('Nothing was taken from faction storage or the treasury.');
+    expect(suggestion).toContain('The server message is the reason.');
+    expect(suggestion).not.toContain('persist_failed');
+    expect(suggestion).not.toMatch(/retry/i);
+    expect(suggestion).not.toContain('This error may be retryable');
+    expect(suggestion.toLowerCase()).not.toContain('authentication error');
+    expect(suggestion).not.toContain('spacemolt login');
+    expect(getErrorSuggestion('commission_failed')).not.toBe(getErrorSuggestion('persist_failed'));
+    expect(ERROR_REGISTRY.persist_failed?.retryable).toBe(true);
+    expect(isRetryableError('persist_failed')).toBe(true);
+    expect(ERROR_REGISTRY.missing_faction_materials).toBeUndefined();
+    expect(isKnownErrorCode('missing_faction_materials')).toBe(false);
+    expect(isRetryableError('missing_faction_materials')).toBe(true);
+    expect(getErrorSuggestion('missing_faction_materials')).toBeUndefined();
+  });
+});

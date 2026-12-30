@@ -4426,6 +4426,40 @@ describe('help output branches', () => {
     expect(quietOutput).not.toContain('Run "spacemolt login"');
   });
 
+  test('displayError keeps a commission_failed message and does not call it a failed save', () => {
+    const message = 'server-commission-failed-message';
+    const commands = ['commission ship', 'commission_ship', 'mine', 'buy'] as const;
+    for (const command of commands) {
+      const capture = captureWriter();
+      displayError(command, { code: 'commission_failed', message }, { context: displayErrorContext(capture.writer) });
+      const output = capture.stderr.join('\n');
+      expect(output).toContain(`Error [commission_failed]: ${message}`);
+      expect(output.split(message).length - 1).toBe(1);
+      expect(output).toContain('The order was refused.');
+      expect(output).toContain('Nothing was taken from faction storage or the treasury.');
+      expect(output).toContain('The server message is the reason.');
+      expect(output).not.toContain('persist_failed');
+      expect(output).not.toContain('=== Missing materials ===');
+      expect(output).not.toContain('This error may be retryable.');
+      expect(output).not.toContain('This is an authentication error.');
+      expect(output).not.toContain('Run "spacemolt login"');
+      expect(output).not.toMatch(/retry the save|then retry/i);
+    }
+
+    const quiet = captureWriter();
+    displayError(
+      'commission ship',
+      { code: 'commission_failed', message },
+      { context: displayErrorContext(quiet.writer, { quiet: true, plain: true }) },
+    );
+    const quietOutput = quiet.stderr.join('\n');
+    expect(quietOutput).toContain(`Error [commission_failed]: ${message}`);
+    expect(quietOutput).not.toContain('Suggestion:');
+    expect(quietOutput).not.toContain('This error may be retryable.');
+    expect(quietOutput).not.toContain('This is an authentication error.');
+    expect(quietOutput).not.toContain('Run "spacemolt login"');
+  });
+
   test('displayError gives faction join own_faction_station a leave-then-retry overlay', () => {
     const capture = captureWriter();
     displayError(
@@ -4752,6 +4786,7 @@ describe('help output branches', () => {
     );
     expect(capture.stderr.join('\n')).toContain('=== Missing materials ===');
     expect(capture.stderr.join('\n')).toContain('Circuit Board');
+    expect(capture.stderr.join('\n')).toContain('This error may be retryable.');
     expect(capture.stderr.join('\n')).toContain('Next: run "spacemolt get_status" or "spacemolt get_commands".');
   });
 

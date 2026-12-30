@@ -3472,6 +3472,15 @@ describe('command metadata', () => {
     expect(commission?.description).toContain(
       'A faction-funded build pays labor and the per-build royalty from the treasury.',
     );
+    expect(commission?.description).toContain(
+      'A faction order the storage or treasury cannot cover returns missing_faction_materials or commission_failed, not persist_failed, and takes nothing.',
+    );
+    expect(commission?.description).toContain(
+      'The client does not check storage or the treasury and does not refuse the call.',
+    );
+    const refusedAt = (commission?.description ?? '').indexOf('A faction order the storage or treasury cannot cover');
+    expect(refusedAt).toBeGreaterThan((commission?.description ?? '').indexOf('per-build royalty'));
+    expect(refusedAt).toBeLessThan((commission?.description ?? '').indexOf('Members of an allied faction'));
     expect(commission?.description).not.toContain('royalty credit');
     expect(commission?.description).not.toContain('royalty_percent');
     expect(commission?.description).toContain('NPC, empire, and faction yards');
@@ -3554,6 +3563,10 @@ describe('command metadata', () => {
     expect(commissionHelp).toContain('Do not combine provide_materials with source_missing_materials');
     expect(commissionHelp).toContain('do not market-source missing materials');
     expect(commissionHelp).toContain('pays labor and the per-build royalty from the treasury');
+    expect(commissionHelp).toContain(
+      'A faction order the storage or treasury cannot cover returns missing_faction_materials or commission_failed, not persist_failed, and takes nothing.',
+    );
+    expect(commissionHelp).toContain('The client does not check storage or the treasury and does not refuse the call.');
     expect(commissionHelp).not.toContain('royalty credit');
     expect(commissionHelp).toContain('If true, commission only the hull without its default module loadout.');
     expect(commissionHelp).toContain('Do not combine with provide_materials.');
