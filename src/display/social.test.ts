@@ -1976,6 +1976,64 @@ test('does not lift direct_supplied off other events', () => {
   expect(pirate).not.toContain('yes');
 });
 
+test('prints mission.cancelled as sent and does not print Direct supplied', () => {
+  const summary = 'Shipyard got the materials. Cargo kept.';
+  const entry = missionEntry(
+    {
+      direct_supplied: true,
+      commission_id: 'comm-cancel',
+      base_name: 'Earth Station',
+      item_id: 'iron_ore',
+      mission_id: 'msn-1',
+      reward: 500,
+    },
+    { event_type: 'mission.cancelled', summary },
+  );
+  const stdout = renderActionLog(actionLogPage([entry]));
+  expect(actionLogHeaderColumns(stdout)).toEqual([
+    'ID',
+    'Timestamp',
+    'Summary',
+    'Category',
+    'Event',
+    'Commission',
+    'Base',
+    'Item ID',
+  ]);
+  expect(actionLogCell(stdout, 'mission.cancelled', 'Event')).toBe('mission.cancelled');
+  expect(actionLogCell(stdout, 'mission.cancelled', 'Summary')).toBe(summary);
+  expect(actionLogCell(stdout, 'mission.cancelled', 'Commission')).toBe('comm-cancel');
+  expect(actionLogCell(stdout, 'mission.cancelled', 'Base')).toBe('Earth Station');
+  expect(actionLogCell(stdout, 'mission.cancelled', 'Item ID')).toBe('iron_ore');
+  expect(stdout).not.toContain('Direct supplied');
+  expect(stdout).not.toContain('yes');
+  expect(stdout).not.toContain('msn-1');
+
+  const baseId = renderActionLog(
+    actionLogPage([
+      missionEntry(
+        { commission_id: 'comm-9', base_id: 'base-9', item_id: 'steel' },
+        { event_type: 'mission.cancelled', summary: 'Partial delivery. Mission unchanged.' },
+      ),
+    ]),
+  );
+  expect(actionLogHeaderColumns(baseId)).not.toContain('Direct supplied');
+  expect(actionLogCell(baseId, 'mission.cancelled', 'Base')).toBe('base-9');
+  expect(actionLogCell(baseId, 'mission.cancelled', 'Item ID')).toBe('steel');
+  expect(actionLogCell(baseId, 'Partial delivery. Mission unchanged.', 'Summary')).toBe(
+    'Partial delivery. Mission unchanged.',
+  );
+
+  const mixed = renderActionLog(
+    actionLogPage([missionEntry({ direct_supplied: true, commission_id: 'comm-done', base_id: 'base-1' }), entry]),
+  );
+  expect(actionLogCell(mixed, 'mission.completed', 'Direct supplied')).toBe('yes');
+  expect(actionLogCell(mixed, 'mission.cancelled', 'Direct supplied')).toBe('');
+  expect(actionLogCell(mixed, 'mission.cancelled', 'Summary')).toBe(summary);
+  expect(actionLogCell(mixed, 'mission.cancelled', 'Item ID')).toBe('iron_ore');
+  expect(actionLogCell(mixed, 'mission.completed', 'Item ID')).toBe('');
+});
+
 test('does not treat a prefix, different case, data event_type, or losing type as mission.completed', () => {
   const rejected = [
     missionEntry({ direct_supplied: true }, { event_type: 'mission.completed.extra' }),

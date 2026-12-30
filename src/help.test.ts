@@ -1137,6 +1137,14 @@ describe('help output branches', () => {
     expect(output).toContain('Facilities');
     expect(output).toContain('credits_owed');
     expect(output).toContain('mission.completed');
+    expect(output).toContain('event_type=mission.cancelled');
+    expect(output).toContain('This is not mission.completed. Direct supplied is not printed.');
+    expect(output).toContain('OpenAPI does not contain mission.cancelled and does not name the data keys.');
+    expect(output).toContain(
+      'Commission, Base, and Item ID already print when a row sends commission_id, base_name or base_id, and item_id.',
+    );
+    expect(description).toContain('event_type=mission.cancelled');
+    expect(description).toContain('No columns are added.');
     expect(output).toContain('Direct supplied');
     expect(output).toContain('direct_supplied');
     expect(output).toContain('trading.exchange_fill');

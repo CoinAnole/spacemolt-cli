@@ -1,4 +1,4 @@
-import { REPEATER_WRECK_SCRAP_TOW_HELP } from './command-descriptions.ts';
+import { REPEATER_WRECK_SCRAP_TOW_HELP, SHIPYARD_SUPPLY_MISSION_END_HELP } from './command-descriptions.ts';
 import {
   PIRATE_SALVAGER_WRECK_APPROACH_HELP,
   PIRATE_SUPPORT_SHIP_HELP,
@@ -392,7 +392,8 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   commission_supply: {
     usage: '<commission_id> <item_id> <quantity>  (donate materials to a stuck commission)',
     description:
-      'Donate one material type to a stuck commission from cargo then station storage. Table output lists material names with needed/gathered progress.',
+      'Donate one material type to a stuck commission from cargo then station storage. Table output lists material names with needed/gathered progress. ' +
+      SHIPYARD_SUPPLY_MISSION_END_HELP,
     category: 'Shipyard',
     apiRoute: 'POST /api/v2/spacemolt_ship/supply_commission',
     positionals: ['commission_id', 'item_id', 'quantity'],
