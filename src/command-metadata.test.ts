@@ -8097,7 +8097,7 @@ describe('command metadata', () => {
     expect(facilityActions?.job_add?.config.usage).toContain('label');
     expect(facilityActions?.job_add?.config.usage).toContain('target=');
     expect(facilityActions?.job_add?.config.usage).toContain(
-      'target=storage|cargo|faction|faction:<bucket>|poi:<POI ID>',
+      'target=storage|cargo|faction|faction:<bucket>|poi:<POI ID>|angle:<0-359>',
     );
     expect(facilityActions?.job_add?.config.required ?? []).not.toContain('target');
     expect(facilityActions?.job_add?.config.schema?.target?.description).toContain(
@@ -8105,6 +8105,9 @@ describe('command metadata', () => {
     );
     expect(facilityActions?.job_add?.config.schema?.target?.description).toContain(
       'For a job at an Orbital Transfer Engine, target=poi:<POI ID> is the POI in this system each run moves the station toward.',
+    );
+    expect(facilityActions?.job_add?.config.schema?.target?.description).toContain(
+      'target=angle:<0-359> turns the station around its anchor POI (0 is +x, 90 is +y).',
     );
     expect(facilityActions?.job_add?.config.schema?.target?.description).toContain(
       'poi:<POI ID> is not required for other jobs',
@@ -8128,6 +8131,7 @@ describe('command metadata', () => {
     expect(jobAddHelp).toContain('items');
     expect(jobAddHelp).toContain('target');
     expect(jobAddHelp).toContain('poi:<POI ID>');
+    expect(jobAddHelp).toContain('angle:<0-359>');
     expect(jobAddHelp).toContain('Orbital Transfer Engine');
     expect(jobAddHelp).not.toContain('orbital_transfer_burn');
     expect(jobAddHelp).not.toContain('military fuel');

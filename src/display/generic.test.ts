@@ -6595,6 +6595,132 @@ test('does not open Target POI when every job omits a non-blank target_poi_id', 
   expect(stdout).not.toContain('=== Response ===');
 });
 
+test('prints target_angle as Target angle and does not copy target', () => {
+  const jobs = [
+    {
+      job_id: 'turn-job',
+      recipe: 'Orbital Burn',
+      mode: 'craft',
+      status: 'active',
+      runs_total: 2,
+      runs_done: 0,
+      runs_remaining: 2,
+      position: 0,
+      pause_reason: 'in_battle',
+      target: 'angle:90',
+      target_poi_id: 'poi-belt',
+      target_angle: 0,
+    },
+    {
+      job_id: 'plain-job',
+      recipe: 'Refine Steel',
+      mode: 'craft',
+      status: 'queued',
+      runs_total: 1,
+      runs_done: 0,
+      runs_remaining: 1,
+      position: 1,
+      target: 'angle:copied',
+      target_angle: '90',
+    },
+    {
+      job_id: 'wide-job',
+      recipe: 'Orbital Burn',
+      status: 'queued',
+      position: 2,
+      target_angle: 359,
+    },
+    {
+      job_id: 'bigint-job',
+      recipe: 'Orbital Burn',
+      status: 'queued',
+      position: 3,
+      target_angle: 90n,
+    },
+  ];
+  const rendered = renderStructuredResult('craft', { action: 'queue', jobs }, options, context);
+  const stdout = rendered.stdout.join('\n');
+  const header = queueHeader(stdout);
+  expect(rendered.success).toBe(true);
+  expect(header.indexOf('Status')).toBeLessThan(header.indexOf('Pause'));
+  expect(header.indexOf('Pause')).toBeLessThan(header.indexOf('Target POI'));
+  expect(header.indexOf('Target POI')).toBeLessThan(header.indexOf('Target angle'));
+  expect(header.indexOf('Target angle')).toBeLessThan(header.indexOf('Pos'));
+  const headers = header.split('|').map((cell) => cell.trim());
+  const cells = (jobId: string) =>
+    stdout
+      .split('\n')
+      .find((line) => line.includes(jobId))
+      ?.split('|')
+      .map((cell) => cell.trim());
+  expect(cells('turn-job')?.[headers.indexOf('Target angle')]).toBe('0');
+  expect(cells('turn-job')?.[headers.indexOf('Target POI')]).toBe('poi-belt');
+  expect(cells('plain-job')?.[headers.indexOf('Target angle')]).toBe('');
+  expect(cells('wide-job')?.[headers.indexOf('Target angle')]).toBe('359');
+  expect(cells('bigint-job')?.[headers.indexOf('Target angle')]).toBe('90');
+  expect(stdout).not.toContain('angle:90');
+  expect(stdout).not.toContain('angle:copied');
+
+  for (const command of ['recycle', 'facility job_list'] as const) {
+    const listed = renderStructuredResult(
+      command,
+      {
+        jobs: [
+          {
+            job_id: `${command}-angle`,
+            recipe: 'Orbital Burn',
+            status: 'queued',
+            target: 'angle:180',
+            target_angle: -0,
+          },
+        ],
+      },
+      options,
+      context,
+    );
+    const listedOut = listed.stdout.join('\n');
+    const listedHeader = queueHeader(listedOut);
+    expect(listed.success).toBe(true);
+    expect(listedHeader).not.toContain('Pause');
+    expect(listedHeader).not.toContain('Target POI');
+    expect(listedHeader.indexOf('Status')).toBeLessThan(listedHeader.indexOf('Target angle'));
+    expect(listedHeader.indexOf('Target angle')).toBeLessThan(listedHeader.indexOf('Pos'));
+    const listedHeaders = listedHeader.split('|').map((cell) => cell.trim());
+    const listedCells = listedOut
+      .split('\n')
+      .find((line) => line.includes(`${command}-angle`))
+      ?.split('|')
+      .map((cell) => cell.trim());
+    expect(listedCells?.[listedHeaders.indexOf('Target angle')]).toBe('0');
+    expect(listedOut).not.toContain('angle:180');
+  }
+});
+
+test('does not open Target angle when every job omits an integer target_angle', () => {
+  const rendered = renderStructuredResult(
+    'craft',
+    {
+      action: 'queue',
+      jobs: [
+        { job_id: 'omitted-job', recipe: 'Refine Steel', status: 'queued', target: 'angle:copied' },
+        { job_id: 'string-job', recipe: 'Refine Steel', status: 'queued', target_angle: '0' },
+        { job_id: 'float-job', recipe: 'Refine Steel', status: 'queued', target_angle: 90.5 },
+        { job_id: 'bool-job', recipe: 'Refine Steel', status: 'active', target_angle: true },
+        { job_id: 'null-job', recipe: 'Refine Steel', status: 'queued', target_angle: null },
+        { job_id: 'nan-job', recipe: 'Refine Steel', status: 'queued', target_angle: Number.NaN },
+      ],
+    },
+    options,
+    context,
+  );
+  const stdout = rendered.stdout.join('\n');
+  expect(rendered.success).toBe(true);
+  expect(queueHeader(stdout)).not.toContain('Target angle');
+  expect(stdout).not.toContain('angle:copied');
+  expect(stdout).toContain('omitted-job');
+  expect(stdout).not.toContain('=== Response ===');
+});
+
 test('renders queued craft destinations when present', () => {
   const rendered = renderStructuredResult(
     'craft',

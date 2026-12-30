@@ -84,6 +84,13 @@ function sentNonBlankString(value: unknown): string | undefined {
   return value;
 }
 
+// JobView.target_angle is a whole number, including 0. A non-integer prints nothing.
+function sentWholeInteger(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  return Object.is(value, -0) ? '0' : String(value);
+}
+
 // Appended after the target slot. Neither string is labeled as an id.
 function countingBaseTexts(objective: Record<string, unknown>): string[] {
   const name = sentNonBlankString(objective.target_base_name);
@@ -1407,6 +1414,7 @@ export const genericFormatters = [
           escrow_display: formatCreditsAmount(craftEscrowCredits(job)),
           pause_reason: sentNonBlankString(isRecord(job) ? job.pause_reason : undefined),
           target_poi_id: sentNonBlankString(isRecord(job) ? job.target_poi_id : undefined),
+          target_angle: sentWholeInteger(isRecord(job) ? job.target_angle : undefined),
         }));
         const columns: Array<[string, string[]]> = [
           ['Job', ['job_id']],
@@ -1436,6 +1444,10 @@ export const genericFormatters = [
         insertOptionalColumn(columns, rows, 'Pause', ['pause_reason'], 'Status');
         const afterPause = columns.some(([columnLabel]) => columnLabel === 'Pause') ? 'Pause' : 'Status';
         insertOptionalColumn(columns, rows, 'Target POI', ['target_poi_id'], afterPause);
+        const afterTargetPoi = columns.some(([columnLabel]) => columnLabel === 'Target POI')
+          ? 'Target POI'
+          : afterPause;
+        insertOptionalColumn(columns, rows, 'Target angle', ['target_angle'], afterTargetPoi);
         printCompactTable(craftTitleWithStation(command, r), rows, columns, { maxCellWidth: 64 });
         if (presentCount(r.total_jobs)) {
           const shown = jobs.length;

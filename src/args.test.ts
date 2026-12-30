@@ -1429,6 +1429,20 @@ describe('parseArgs - new and fixed commands (v0.8.0)', () => {
       access: 'public',
     });
 
+    const turn = parseInternalOk(['facility_job_add', 'facility-1', 'refine_steel', '2', 'target=angle:90']);
+    expect(convertInternalPayloadTypes(turn.payload, 'facility_job_add')).toEqual({
+      facility_id: 'facility-1',
+      recipe_id: 'refine_steel',
+      quantity: 2,
+      target: 'angle:90',
+    });
+    const zeroTurn = parseInternalOk(['facility_job_add', 'facility-1', 'refine_steel', '1', 'target=angle:0']);
+    expect(convertInternalPayloadTypes(zeroTurn.payload, 'facility_job_add').target).toBe('angle:0');
+    const wideTurn = parseInternalOk(['facility_job_add', 'facility-1', 'refine_steel', '1', 'target=angle:400']);
+    expect(convertInternalPayloadTypes(wideTurn.payload, 'facility_job_add').target).toBe('angle:400');
+    const poiMove = parseInternalOk(['facility_job_add', 'facility-1', 'other_recipe', '1', 'target=poi:belt']);
+    expect(convertInternalPayloadTypes(poiMove.payload, 'facility_job_add').target).toBe('poi:belt');
+
     expect(parseInternalArgs(['facility_job_add', 'facility-1', 'refine_steel', '12', 'to_faction'])).toEqual({
       ok: false,
       errors: [
