@@ -975,6 +975,25 @@ describe('command metadata', () => {
     expect(config?.description).toContain('over 3 ticks');
     expect(config?.description).toContain('never returns credits');
     expect(config?.description).toContain('holds the target for 5 ticks');
+    expect(config?.description).toContain(
+      'It works in a battle, without a hold, including when the ship has a warp scrambler, and that scan is not a crime.',
+    );
+    expect(config?.description).toContain('Until that scan ends, only battle, reload, and use_item work.');
+    expect(config?.description).toContain('Every other scan still returns in_battle.');
+    expect(config?.description).toContain(
+      "Outside a battle, a ship with a warp scrambler also holds the target for 5 ticks, which is a crime in empire space (without a faction, also against an empire's citizen in lawless space) like a toll hold.",
+    );
+    expect(config?.description).toContain(
+      'The client does not detect the battle, does not skip the hold, and does not refuse the call.',
+    );
+    expect(config?.description).toContain('The server message prints as sent.');
+    expect(config?.description).toContain('Gameserver 0.837.0.');
+    expect(config?.description?.indexOf('without a hold') ?? -1).toBeLessThan(
+      config?.description?.indexOf('Outside a battle') ?? -1,
+    );
+    expect(config?.description?.indexOf('Until that scan ends') ?? -1).toBeLessThan(
+      config?.description?.indexOf('Outside a battle') ?? -1,
+    );
     expect(config?.description).toContain('prints an empty hold');
     expect(config?.description).toContain('does not invent an empty hold');
     expect(config?.description).toContain(
@@ -985,6 +1004,13 @@ describe('command metadata', () => {
     expect(help).toContain('mode=cargo');
     expect(help).toContain('over 3 ticks');
     expect(help).toContain('5 ticks');
+    expect(help).toContain(
+      'It works in a battle, without a hold, including when the ship has a warp scrambler, and that scan is not a crime.',
+    );
+    expect(help).toContain('Until that scan ends, only battle, reload, and use_item work.');
+    expect(help).toContain('Every other scan still returns in_battle.');
+    expect(help).toContain("also against an empire's citizen in lawless space");
+    expect(help).toContain('does not detect the battle, does not skip the hold, and does not refuse the call.');
     expect(config?.usage).toContain('repeater_id from get_nearby');
     expect(config?.description).toContain('A repeater_id from get_nearby is also accepted.');
     expect(config?.description).toContain('That target no longer returns invalid_target.');
