@@ -5,7 +5,7 @@ import { type RunnerDependencies, runInvocation } from './runner.ts';
 import { deduplicatedNotifications } from './subscription-follow.ts';
 import type { APIResponse } from './types.ts';
 
-type FollowKind = 'market' | 'observation';
+type FollowKind = 'market' | 'observation' | 'battle';
 type SignalName = 'SIGINT' | 'SIGTERM';
 
 interface FollowHarnessOptions {
@@ -26,6 +26,14 @@ interface FollowHarnessOptions {
 
 async function runFollowHarness(options: FollowHarnessOptions = {}) {
   const kind: FollowKind = options.kind ?? (options.command === 'subscribe_observation' ? 'observation' : 'market');
+  const baselineAction =
+    kind === 'market' ? 'subscribe_market' : kind === 'battle' ? 'subscribe_battles' : 'subscribe_observation';
+  const baselineMessage =
+    kind === 'market'
+      ? 'Subscribed baseline market.'
+      : kind === 'battle'
+        ? 'Battle baseline ready.'
+        : 'Observation baseline ready.';
   const stdout: string[] = [];
   const stderr: string[] = [];
   const calls: Array<{ command: string; payload: Record<string, unknown> }> = [];
@@ -42,12 +50,14 @@ async function runFollowHarness(options: FollowHarnessOptions = {}) {
     config: { profile: 'pilot' },
     async executeCommandConfig(name: string, _config: unknown, payload: Record<string, unknown>) {
       calls.push({ command: name, payload });
+      const baselineContent: Record<string, unknown> = {
+        action: baselineAction,
+        message: baselineMessage,
+      };
+      if (kind === 'battle') baselineContent.active = [];
       return structuredClone(
         options.baseline ?? {
-          structuredContent: {
-            action: kind === 'market' ? 'subscribe_market' : 'subscribe_observation',
-            message: kind === 'market' ? 'Subscribed baseline market.' : 'Observation baseline ready.',
-          },
+          structuredContent: baselineContent,
         },
       );
     },
@@ -68,7 +78,7 @@ async function runFollowHarness(options: FollowHarnessOptions = {}) {
         events.push('poll-settled');
         return response;
       }
-      if (name === 'market_unsubscribe' || name === 'unsubscribe_observation') {
+      if (name === 'market_unsubscribe' || name === 'unsubscribe_observation' || name === 'battle_unsubscribe') {
         events.push('unsubscribe');
         if (options.cleanup instanceof Error) throw options.cleanup;
         return options.cleanup ?? { structuredContent: { ok: true } };
@@ -135,7 +145,9 @@ async function runFollowHarness(options: FollowHarnessOptions = {}) {
     options.argv ??
       (kind === 'market'
         ? ['--plain', '--no-timestamp', 'market', 'subscribe', '--follow']
-        : ['--plain', '--no-timestamp', 'subscribe_observation', '--follow']),
+        : kind === 'battle'
+          ? ['--plain', '--no-timestamp', 'battle', 'subscribe', '--follow']
+          : ['--plain', '--no-timestamp', 'subscribe_observation', '--follow']),
     client,
     context,
     dependencies,
@@ -490,6 +502,49 @@ describe('subscription follow runner integration', () => {
     expect(update).not.toContain('[12:00:10');
     expect(update).toContain('Ore prices changed');
   });
+});
+
+test('battle follow polls combat notices and unsubscribes', async () => {
+  const result = await runFollowHarness({
+    kind: 'battle',
+    argv: ['--plain', '--no-timestamp', 'battle', 'subscribe', 'categories=pvp,pirate', '--follow'],
+    poll: () => ({
+      structuredContent: {
+        notifications: [
+          notification('combat-1', 'combat', 'damage', 'Hull hit'),
+          {
+            id: 'combat-2',
+            type: 'combat',
+            msg_type: 'battle_feed_update',
+            timestamp: '2026-08-15T12:00:10.000Z',
+            data: {
+              tick: 4,
+              updates: [{ event: 'started', battle: { battle_id: 'battle_1', system_name: 'Sol' } }],
+            },
+          },
+        ],
+      },
+    }),
+  });
+
+  expect(result.exitCode).toBe(0);
+  expect(result.calls[0]).toEqual({ command: 'battle_subscribe', payload: { categories: 'pvp,pirate' } });
+  expect(result.calls[1]).toEqual({
+    command: 'get_notifications',
+    payload: { clear: true, limit: 100, types: ['combat'] },
+  });
+  expect(result.calls.filter((call) => call.command === 'battle_unsubscribe')).toEqual([
+    { command: 'battle_unsubscribe', payload: {} },
+  ]);
+  expect(result.calls.filter((call) => call.command === 'market_unsubscribe')).toHaveLength(0);
+  expect(result.calls.filter((call) => call.command === 'unsubscribe_observation')).toHaveLength(0);
+  expect(result.stdout.join('\n')).toContain('following battle');
+  expect(result.stdout.join('\n')).toContain('Battle baseline ready.');
+  expect(result.stdout.join('\n')).toContain('No battles are in progress.');
+  expect(result.stdout.join('\n')).toContain('Hull hit');
+  expect(result.stdout.join('\n')).toContain('1 battle update (tick 4)');
+  expect(result.stdout.join('\n')).toContain('started battle_1 in Sol');
+  expect(result.sleeps).toEqual([10_000, 10_000]);
 });
 
 describe('subscription follow validation', () => {

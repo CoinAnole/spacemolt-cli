@@ -23,6 +23,7 @@ import {
   battleStatusCombatStateFixture,
   battleStatusFixture,
   battleStatusLatchStatusFixture,
+  battleSubscribeFixture,
   battleSummaryArenaFixture,
   battleSummaryCapturesFixture,
   battleSummaryCapturesKindFixture,
@@ -30,6 +31,7 @@ import {
   battleSummaryFixture,
   battleSummaryHuntFixture,
   battleSummaryInterruptedFixture,
+  battleUnsubscribeFixture,
   facilityListFixture,
   facilityListSimpleFixture,
   facilityOwnedFixture,
@@ -14849,6 +14851,123 @@ test('battle list next line uses sent filters and the spec page, not the row cou
   expect(ships).not.toContain('NotYourShipColumn');
   expect(ships).not.toContain('unknown system');
   expect(listBattlesColumns(ships)).not.toContain('Your ships');
+});
+
+function renderBattleSubscribe(fixture: Record<string, unknown>): string {
+  const rendered = renderStructuredResult('battle_subscribe', structuredClone(fixture), options, context);
+  expect(rendered.success).toBe(true);
+  return rendered.stdout.join('\n');
+}
+
+test('battle subscribe prints the message, battle list columns, and your ships', () => {
+  const stdout = renderBattleSubscribe(battleSubscribeFixture);
+  expect(stdout).toContain('Subscribed to your battles.');
+  expect(stdout).not.toContain('OK:');
+  expect(stdout).not.toContain('No battles are in progress.');
+  expect(listBattlesColumns(stdout)).toEqual([
+    'System',
+    'Category',
+    'Status',
+    'Outcome',
+    'Pilots',
+    'Ticks',
+    'Destroyed',
+    'Captured',
+    'Damage',
+    'Top',
+    'Station',
+    'Origin',
+    'Origin name',
+    'Origin type',
+    'ID',
+  ]);
+  expect(stdout).toContain('=== Your ships ===');
+  expect(stdout).toContain('Marlowe');
+  expect(stdout).toContain('pilot-1');
+  expect(stdout).toContain('station-1');
+  expect(stdout).toContain('faction-1');
+  expect(stdout).toContain('yes');
+  expect(stdout).toContain('no');
+  const ships = stdout.split('=== Your ships ===')[1] ?? '';
+  expect(ships).toContain('Pilot');
+  expect(ships).toContain('Faction');
+  expect(ships).not.toContain('unknown system');
+});
+
+test('battle subscribe prints an empty feed and does not require a fixed action', () => {
+  const empty = renderBattleSubscribe({
+    action: 'not_subscribe_battles',
+    message: '  Watching.  ',
+    active: [],
+  });
+  expect(empty).toContain('  Watching.  ');
+  expect(empty).toContain('No battles are in progress.');
+  expect(empty).not.toContain('OK:');
+  expect(empty).not.toContain('=== Battles ===');
+  expect(empty).not.toContain('=== Your ships ===');
+
+  const blank = renderBattleSubscribe({ action: 'subscribe_battles', message: '   ', active: [] });
+  expect(blank).toBe('No battles are in progress.');
+  expect(blank).not.toContain('OK:');
+
+  const omittedPilot = renderBattleSubscribe({
+    action: 'other',
+    message: 'One battle.',
+    active: [
+      {
+        battle_id: 'owned',
+        status: 'active',
+        category: 'pvp',
+        system_id: 'sol',
+        system_name: 'Sol',
+        your_ships: [{ id: 'drone-1', name: 'Scout', kind: 'drone', side_id: 0, status: 'left', own: false }],
+      },
+    ],
+  });
+  expect(omittedPilot).toContain('One battle.');
+  expect(omittedPilot).toContain('Scout');
+  expect(omittedPilot).not.toContain('Pilot');
+  expect(omittedPilot).not.toContain('Faction');
+  expect(omittedPilot.split('=== Your ships ===')[1]).toContain('no');
+
+  const dry = renderStructuredResult(
+    'battle_subscribe',
+    { dry_run: true, command: 'battle_subscribe', payload: {}, active: [], message: 'hidden' },
+    options,
+    context,
+  );
+  expect(dry.stdout.join('\n')).toContain('=== Response ===');
+  expect(dry.stdout.join('\n')).not.toContain('No battles are in progress.');
+});
+
+test('battle unsubscribe prints the message as sent', () => {
+  const stdout = renderStructuredResult(
+    'battle_unsubscribe',
+    structuredClone(battleUnsubscribeFixture),
+    options,
+    context,
+  );
+  expect(stdout.success).toBe(true);
+  expect(stdout.stdout.join('\n')).toBe('Battle feed stopped.');
+  expect(stdout.stdout.join('\n')).not.toContain('OK:');
+
+  const spaced = renderStructuredResult(
+    'battle unsubscribe',
+    { action: 'nope', message: '  Stopped.  ' },
+    options,
+    context,
+  );
+  expect(spaced.stdout.join('\n')).toBe('  Stopped.  ');
+
+  const blank = renderStructuredResult(
+    'battle_unsubscribe',
+    { action: 'unsubscribe_battles', message: '' },
+    options,
+    context,
+  );
+  expect(blank.success).toBe(true);
+  expect(blank.stdout.join('\n')).toBe('');
+  expect(blank.stdout.join('\n')).not.toContain('OK:');
 });
 
 test('read_note prints the author and does not print value or a derived length', () => {

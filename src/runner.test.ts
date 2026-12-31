@@ -1308,6 +1308,48 @@ describe('runInvocation option isolation', () => {
     }
   });
 
+  test('battle subscribe dry run sends categories as an array and unsubscribe stays empty', async () => {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-battle-subscribe-dry-run-'));
+    const env = {
+      HOME: tempDir,
+      XDG_CONFIG_HOME: path.join(tempDir, 'config'),
+      SPACEMOLT_NO_UPDATE_CHECK: 'true',
+    };
+
+    try {
+      const result = await captureInvocation(
+        ['--json', '--dry-run', 'battle', 'subscribe', 'categories=pvp,pirate'],
+        env,
+      );
+      const body = JSON.parse(result.stdout);
+      expect(result.exitCode).toBe(0);
+      expect(result.stderr).toBe('');
+      expect(body.structuredContent).toMatchObject({
+        command: 'battle_subscribe',
+        method: 'POST',
+        payload: { categories: ['pvp', 'pirate'] },
+        server_request_sent: false,
+      });
+      expect(body.structuredContent.url).toContain('/api/v2/spacemolt_battle/subscribe');
+      expect(body.structuredContent.payload).not.toHaveProperty('category');
+
+      const bare = await captureInvocation(['--json', '--dry-run', 'battle', 'subscribe'], env);
+      expect(JSON.parse(bare.stdout).structuredContent.payload).toEqual({});
+
+      const stop = await captureInvocation(['--json', '--dry-run', 'battle', 'unsubscribe'], env);
+      const stopped = JSON.parse(stop.stdout);
+      expect(stop.exitCode).toBe(0);
+      expect(stopped.structuredContent.payload).toEqual({});
+      expect(stopped.structuredContent.url).toContain('/api/v2/spacemolt_battle/unsubscribe');
+
+      const singular = await captureInvocation(['--json', '--dry-run', 'battle', 'subscribe', 'category=pvp'], env);
+      expect(singular.exitCode).not.toBe(0);
+      expect(singular.stderr).toContain('category');
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   test('public list_battles renders without a configured profile', async () => {
     const configHome = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-public-list-battles-'));
     const calls: Array<{ command: string; payload: Record<string, unknown> }> = [];

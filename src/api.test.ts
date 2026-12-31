@@ -573,6 +573,34 @@ describe('SpaceMoltClient', () => {
     expect(calls[1]?.options?.payload).toEqual({});
   });
 
+  test('battle subscribe posts a categories array and unsubscribe posts an empty body', async () => {
+    const { client, calls } = createClient([
+      response({ structuredContent: { action: 'subscribe_battles', active: [], message: 'ok' } }),
+      response({ structuredContent: { action: 'subscribe_battles', active: [], message: 'ok' } }),
+      response({ structuredContent: { action: 'unsubscribe_battles', message: 'stopped' } }),
+    ]);
+    const subscribe = BUNDLED_COMMAND_REGISTRY.commandGroups.battle?.actions.subscribe?.config;
+    const unsubscribe = BUNDLED_COMMAND_REGISTRY.commandGroups.battle?.actions.unsubscribe?.config;
+    if (!subscribe || !unsubscribe) throw new Error('battle feed commands are not curated');
+
+    await client.executeCommandConfig('battle_subscribe', subscribe, { categories: 'pvp,pirate' });
+    expect(calls[0]?.url).toBe('https://game.test/api/v2/spacemolt_battle/subscribe');
+    expect(calls[0]?.options?.method).toBe('POST');
+    expect(calls[0]?.options?.sessionId).toBe('sess_old');
+    expect(calls[0]?.options?.payload).toEqual({ categories: ['pvp', 'pirate'] });
+    expect(calls[0]?.options?.payload).not.toHaveProperty('category');
+
+    await client.executeCommandConfig('battle_subscribe', subscribe, {});
+    expect(calls[1]?.options?.payload).toEqual({});
+    expect(calls[1]?.options?.sessionId).toBe('sess_old');
+
+    await client.executeCommandConfig('battle_unsubscribe', unsubscribe, {});
+    expect(calls[2]?.url).toBe('https://game.test/api/v2/spacemolt_battle/unsubscribe');
+    expect(calls[2]?.options?.method).toBe('POST');
+    expect(calls[2]?.options?.sessionId).toBe('sess_old');
+    expect(calls[2]?.options?.payload).toEqual({});
+  });
+
   test('player_profile normalizes bare public error bodies', async () => {
     const client = new SpaceMoltClient({
       config: {

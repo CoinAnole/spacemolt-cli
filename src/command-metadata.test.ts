@@ -11388,6 +11388,99 @@ describe('command metadata', () => {
     );
   });
 
+  test('battle subscribe and unsubscribe are logged-in curated feed commands', () => {
+    const subscribe = BUNDLED_COMMAND_REGISTRY.commandGroups.battle?.actions.subscribe;
+    const unsubscribe = BUNDLED_COMMAND_REGISTRY.commandGroups.battle?.actions.unsubscribe;
+    expect(subscribe?.command).toBe('battle_subscribe');
+    expect(subscribe?.displayName).toBe('battle subscribe');
+    expect(unsubscribe?.command).toBe('battle_unsubscribe');
+    expect(unsubscribe?.displayName).toBe('battle unsubscribe');
+    expect(subscribe?.config.category).toBe('Battle');
+    expect(unsubscribe?.config.category).toBe('Battle');
+    expect(subscribe?.config.category).not.toBe('Generated API');
+    expect(subscribe?.config.route).toEqual({ tool: 'spacemolt_battle', action: 'subscribe', method: 'POST' });
+    expect(unsubscribe?.config.route).toEqual({ tool: 'spacemolt_battle', action: 'unsubscribe', method: 'POST' });
+    expect(subscribe?.config.route.publicUnauthenticated).toBeUndefined();
+    expect(subscribe?.config.arrayFields).toEqual(['categories']);
+    expect(unsubscribe?.config.arrayFields).toBeUndefined();
+    expect(COMMANDS.battle_subscribe?.route).toEqual(subscribe?.config.route);
+    expect(COMMANDS.battle_unsubscribe?.route).toEqual(unsubscribe?.config.route);
+    expect(BUNDLED_COMMAND_REGISTRY.commands.battle_subscribe).toBeUndefined();
+    expect(BUNDLED_COMMAND_REGISTRY.commands.battle_unsubscribe).toBeUndefined();
+
+    const description = subscribe?.config.description ?? '';
+    expect(description).toContain('Do not poll each pilot');
+    expect(description).toContain('members and stations of their factions');
+    expect(description).toContain('drones of all of them');
+    expect(description).toContain('unless categories is set');
+    expect(description).toContain('categories=pvp,pirate');
+    expect(description).toContain('JSON array');
+    expect(description).toContain('Do not send category');
+    expect(description).toContain('battle list only');
+    expect(description).toContain('Subscribe again after you reconnect');
+    expect(description).toContain('does not detect a restart');
+    expect(description).toContain('does not open a WebSocket');
+    expect(description).toContain('types combat');
+    expect(description).toContain('battle unsubscribe');
+    expect(description).toContain('battle_feed_update');
+    expect(description).toContain('without --follow still returns the active baseline');
+    expect(description).toContain('Your ships');
+    expect(description).toContain('no battles are in progress');
+    expect(description).not.toContain('`');
+    expect(description).not.toBe(GENERATED_API_ROUTES['POST /api/v2/spacemolt_battle/subscribe']?.summary);
+    expect(unsubscribe?.config.description).toContain('body stays empty');
+    expect(unsubscribe?.config.description).toContain('does not open a WebSocket');
+    expect(unsubscribe?.config.description).not.toContain('`');
+    expect(subscribe?.config.schema?.categories?.type).toBe('array');
+    expect(subscribe?.config.schema?.categories?.enum).toEqual([
+      'pvp',
+      'pirate',
+      'police',
+      'wildlife',
+      'pve',
+      'npc',
+      'arena',
+    ]);
+    expect(subscribe?.config.schema?.category).toBeUndefined();
+    expect(unsubscribe?.config.schema?.category).toBeUndefined();
+    expect(Object.keys(unsubscribe?.config.schema ?? {})).toEqual([]);
+
+    const passed = parseArgs(['battle_subscribe', 'categories=pvp,pirate'], { registry: internalCommandRegistry });
+    expect(passed.ok).toBe(true);
+    if (!passed.ok) return;
+    expect(
+      applyPayloadTransforms(
+        'battle_subscribe',
+        convertPayloadTypes(passed.payload, 'battle_subscribe', internalCommandRegistry),
+        internalCommandRegistry,
+      ),
+    ).toEqual({ categories: ['pvp', 'pirate'] });
+    expect(
+      validatePayloadAgainstSchema('battle_subscribe', { categories: ['pvp', 'pirate'] }, internalCommandRegistry),
+    ).toEqual([]);
+    const bare = parseArgs(['battle_subscribe'], { registry: internalCommandRegistry });
+    expect(bare.ok).toBe(true);
+    if (bare.ok) expect(bare.payload).toEqual({});
+    const emptyUnsub = parseArgs(['battle_unsubscribe'], { registry: internalCommandRegistry });
+    expect(emptyUnsub.ok).toBe(true);
+    if (emptyUnsub.ok) expect(emptyUnsub.payload).toEqual({});
+    expect(
+      validatePayloadAgainstSchema('battle_subscribe', { categories: ['nope'] }, internalCommandRegistry)[0]?.code,
+    ).toBe('invalid_enum');
+    const singular = parseArgs(['battle_subscribe', 'category=pvp'], { registry: internalCommandRegistry });
+    expect(singular.ok).toBe(false);
+    if (!singular.ok) expect(singular.errors[0]?.code).toBe('unknown_field');
+
+    const help = captureHelp('battle subscribe');
+    expect(help).toContain('POST /api/v2/spacemolt_battle/subscribe');
+    expect(help).toContain('categories=pvp,pirate');
+    expect(help).toContain('Do not send category');
+    expect(help).not.toContain('`');
+    const unsubHelp = captureHelp('battle unsubscribe');
+    expect(unsubHelp).toContain('POST /api/v2/spacemolt_battle/unsubscribe');
+    expect(unsubHelp).toContain('body stays empty');
+  });
+
   test('all curated commands can parse minimal args and build dry-run route previews', () => {
     const failures: string[] = [];
 

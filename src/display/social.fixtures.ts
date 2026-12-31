@@ -2240,6 +2240,70 @@ export const battleListFixture = {
   total: 928,
 };
 
+export const battleSubscribeFixture = {
+  action: 'subscribe_battles',
+  message: 'Subscribed to your battles.',
+  active: [
+    {
+      battle_id: 'a1b2c3d4e5f6789012345678abcdef01',
+      system_id: 'sol',
+      system_name: 'Sol',
+      category: 'pvp',
+      status: 'active',
+      outcome: 'stalemate',
+      winning_side: -1,
+      participant_count: 3,
+      duration_ticks: 14,
+      start_tick: 10,
+      ships_destroyed: 1,
+      ships_captured: 1,
+      total_damage: 5100,
+      top_damage: { username: 'Marlowe', damage: 5100 },
+      has_station: true,
+      sides: [{ side_id: 1, participants: ['Marlowe', 'Ibis'] }],
+      origin_poi: 'sol_belt',
+      origin_poi_name: 'Sol Belt',
+      origin_poi_type: 'asteroid_belt',
+      captures: [
+        {
+          ship_id: 'e1b2c3d4e5f6789012345678abcdef05',
+          ship_class: 'skiff',
+          captor_username: 'Marlowe',
+          captor_id: 'player-1',
+          former_owner_username: 'Corsair-7',
+          former_owner_id: 'pirate-1',
+          boarding_operation_id: 'boarding_a1b2c3d4e5f6789012345678',
+        },
+      ],
+      your_ships: [
+        {
+          id: 'pilot-1',
+          name: 'Marlowe',
+          kind: 'player',
+          side_id: 1,
+          status: 'fighting',
+          own: true,
+          pilot_id: 'pilot-1',
+        },
+        {
+          id: 'station-1',
+          name: 'Sol Station',
+          kind: 'station',
+          side_id: 1,
+          status: 'fighting',
+          own: false,
+          faction_id: 'faction-1',
+        },
+      ],
+    },
+  ],
+};
+
+export const battleUnsubscribeFixture = {
+  action: 'unsubscribe_battles',
+  message: 'Battle feed stopped.',
+};
+
 export const listBattlesEmptyFixture = {
   battles: null,
   has_more: false,
@@ -2448,6 +2512,16 @@ export const socialHighValueFixtures: Record<string, HighValueFixtureEntry> = {
     command: 'battle_list',
     fixture: battleListFixture,
     apiRoute: 'POST /api/v2/spacemolt_battle/list',
+  },
+  battle_subscribe: {
+    command: 'battle_subscribe',
+    fixture: battleSubscribeFixture,
+    apiRoute: 'POST /api/v2/spacemolt_battle/subscribe',
+  },
+  battle_unsubscribe: {
+    command: 'battle_unsubscribe',
+    fixture: battleUnsubscribeFixture,
+    apiRoute: 'POST /api/v2/spacemolt_battle/unsubscribe',
   },
   list_battles_empty: { command: 'list_battles', fixture: listBattlesEmptyFixture },
   list_battles_past_end: { command: 'list_battles', fixture: listBattlesPastEndFixture },

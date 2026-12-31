@@ -180,13 +180,16 @@ updates from 10-second HTTP notification polling:
 ```bash
 spacemolt market subscribe --follow
 spacemolt subscribe_observation active_scan=true --follow
+spacemolt battle subscribe --follow
 ```
 
 Press Ctrl+C to stop; the CLI makes one best-effort unsubscribe request. If cleanup cannot finish,
-run `spacemolt market unsubscribe` or `spacemolt unsubscribe_observation` manually. If you subscribed
+run `spacemolt market unsubscribe`, `spacemolt battle unsubscribe`, or `spacemolt unsubscribe_observation` manually. If you subscribed
 with `active_scan=true`, watch follow output for `active scan: false` before re-subscribing; that is
 the sweep shutting down, not a prompt to re-arm. Observation follow polls `get_notifications` with
-`types=observation`, the same pattern as market follow (`types=market`). Machine-readable streaming
+`types=observation`, the same pattern as market follow (`types=market`). Battle follow polls
+`types=combat` and is not limited to `battle_feed_update`. A `battle subscribe` without `--follow`
+still returns the active baseline. Machine-readable streaming
 is not yet supported; automation can use one-shot subscription plus explicit `get_notifications`
 polling.
 

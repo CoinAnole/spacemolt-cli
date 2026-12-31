@@ -957,6 +957,34 @@ function battleListNextLine(result: Record<string, unknown>): string | undefined
   return `Next: spacemolt battle list ${args.join(' ')}`;
 }
 
+function emitBattleFeedShips(battles: Array<Record<string, unknown>>): void {
+  const rows: Array<Record<string, unknown>> = [];
+  for (const battle of battles) {
+    if (!Array.isArray(battle.your_ships)) continue;
+    for (const ship of battle.your_ships) {
+      if (!isRecord(ship)) continue;
+      rows.push({ ...ship, own_display: formatYesNo(ship.own) });
+    }
+  }
+  if (rows.length === 0) return;
+  const columns: Array<[string, string[]]> = [
+    ['ID', ['id']],
+    ['Name', ['name']],
+    ['Kind', ['kind']],
+    ['Side', ['side_id']],
+    ['Status', ['status']],
+    ['Own', ['own_display']],
+  ];
+  if (hasAnyField(rows, ['pilot_id'])) columns.push(['Pilot', ['pilot_id']]);
+  if (hasAnyField(rows, ['faction_id'])) columns.push(['Faction', ['faction_id']]);
+  printCompactTable('Your ships', rows, columns, { maxCellWidth: 64 });
+}
+
+function emitSentMessage(result: Record<string, unknown>): void {
+  const message = nonBlankSent(result.message);
+  if (message !== undefined) emitLine(message);
+}
+
 function emitListedBattleTables(battles: Array<Record<string, unknown>>): void {
   if (battles.length === 0) return;
   const rows = battles.map((row) => ({
@@ -3104,6 +3132,32 @@ export const socialFormatters = [
       return true;
     },
     { commands: ['battle_list'] },
+  ),
+
+  formatter(
+    (result, command) => {
+      if (!commandNameEquals(command, 'battle_subscribe')) return false;
+      if (result.dry_run === true) return false;
+      emitSentMessage(result);
+      if (Array.isArray(result.active)) {
+        const battles = result.active.filter(isRecord);
+        if (result.active.length === 0) emitLine('No battles are in progress.');
+        else emitListedBattleTables(battles);
+        emitBattleFeedShips(battles);
+      }
+      return true;
+    },
+    { commands: ['battle_subscribe'] },
+  ),
+
+  formatter(
+    (result, command) => {
+      if (!commandNameEquals(command, 'battle_unsubscribe')) return false;
+      if (result.dry_run === true) return false;
+      emitSentMessage(result);
+      return true;
+    },
+    { commands: ['battle_unsubscribe'] },
   ),
 
   formatter(

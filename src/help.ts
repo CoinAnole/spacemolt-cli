@@ -895,7 +895,7 @@ ${c.bright}Global Flags:${c.reset}
   --structured      Output structuredContent only (for automation)
   --no-timestamp    Suppress timestamps on output
   --watch, -w       Re-run command on interval (seconds, default 10)
-  --follow          Follow market/observation subscriptions via 10-second HTTP polling
+  --follow          Follow market, battle, and observation subscriptions via 10-second HTTP polling
   --jq              Extract with path syntax (.key, .key[], .key | length, ...)
   --fuzzy           Auto-resolve simple --jq paths to similar keys (jq only; not ID soft match)
   --fuzzy-ids       Soft ID-cache payload match (prefix/substring; system/poi prefix-only); default is exact id/name only
@@ -996,7 +996,7 @@ ${c.bright}Global Flags:${c.reset}
   --structured      Output structuredContent only (for automation)
   --no-timestamp    Suppress timestamps on output
   --watch, -w       Re-run command on interval (seconds, default 10)
-  --follow          Follow market/observation subscriptions via 10-second HTTP polling
+  --follow          Follow market, battle, and observation subscriptions via 10-second HTTP polling
   --jq              Extract with path syntax (.key, .key[], .key | length, ...)
   --fuzzy           Auto-resolve simple --jq paths to similar keys (jq only; not ID soft match)
   --fuzzy-ids       Soft ID-cache payload match (prefix/substring; system/poi prefix-only); default is exact id/name only
@@ -1088,7 +1088,7 @@ ${c.bright}Usage:${c.reset}
       --structured        Output structuredContent only (for automation)
       --no-timestamp      Suppress timestamps on output
       --watch, -w <secs>  Re-run command on interval (default 10s)
-      --follow            Follow market/observation subscriptions via 10-second HTTP polling
+      --follow            Follow market, battle, and observation subscriptions via 10-second HTTP polling
       --jq <expr>         Extract with path syntax (.key, .key[], .key | length, ...)
       --fuzzy             Auto-resolve simple --jq paths to similar keys (jq only; not ID soft match)
       --fuzzy-ids         Soft ID-cache payload match (prefix/substring; system/poi prefix-only); default is exact id/name only
@@ -1178,6 +1178,8 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
 
   ${c.cyan}Battle:${c.reset}
     battle list [filters]     Logged-in galaxy battles (not list_battles)
+    battle subscribe [categories]  Live feed for your pilots and factions; --follow polls combat
+    battle unsubscribe        Stop that feed
     battle engage [side_id]   Join an existing battle only (no tick)
     battle advance            Advance battle range (no tick)
     battle retreat            Retreat from battle (no tick)

@@ -199,6 +199,33 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       battle_id: 'id',
     },
   },
+  battle_subscribe: {
+    usage: '[categories=pvp,pirate,police,wildlife,pve,npc,arena]',
+    description:
+      'Subscribe to live updates on the battles of every pilot on your website account, the members and stations of their factions, and the drones of all of them. Login required. POST /api/v2/spacemolt_battle/subscribe. One subscribe covers that whole set. Do not poll each pilot. Arena matches and wildlife hunts are included unless categories is set. categories is an array of pvp, pirate, police, wildlife, pve, npc, and arena. Pass categories=pvp,pirate so the body is a JSON array of those strings. Omit categories when you omit it. Do not send category. That string stays on battle list only. The feed ends when you unsubscribe, go offline, or the server restarts. Subscribe again after you reconnect. The client does not detect a restart and does not open a WebSocket. Add --follow to poll get_notifications with types combat every 10 seconds until stopped. On stop, the client calls battle unsubscribe. --follow does not keep only battle_feed_update, because those updates arrive with other combat notices. A subscribe without --follow still returns the active baseline. Human output prints message when it is a non-blank string, as sent. It prints active with the same columns as battle list, plus a Your ships table. An empty active array says no battles are in progress and still prints message. The client does not require action to equal a fixed word.',
+    example:
+      'spacemolt battle subscribe; spacemolt battle subscribe categories=pvp,pirate; spacemolt battle subscribe --follow',
+    seeAlso: ['battle_unsubscribe', 'battle_list', 'get_notifications'],
+    category: 'Battle',
+    apiRoute: 'POST /api/v2/spacemolt_battle/subscribe',
+    positionals: ['categories'],
+    arrayFields: ['categories'],
+    schemaExtensions: {
+      categories: {
+        description:
+          'Battle categories to receive: pvp, pirate, police, wildlife, pve, npc, or arena. Comma-separated, sent as a JSON array. Omit for all, including arena matches and wildlife hunts. Do not send category.',
+      },
+    },
+  },
+  battle_unsubscribe: {
+    description:
+      'Stop the live battle feed from battle subscribe. Login required. POST /api/v2/spacemolt_battle/unsubscribe. The body stays empty. The feed also ends when you go offline or the server restarts. Subscribe again after you reconnect. The client does not detect a restart and does not open a WebSocket. Human output prints message when it is a non-blank string, as sent. The client does not require action to equal a fixed word.',
+    example: 'spacemolt battle unsubscribe',
+    discoverWith: ['battle_subscribe'],
+    seeAlso: ['battle_subscribe', 'battle_list'],
+    category: 'Battle',
+    apiRoute: 'POST /api/v2/spacemolt_battle/unsubscribe',
+  },
   battle_list: {
     usage:
       '[status=all|active|completed] [category=pvp|pirate|police|wildlife|pve|npc|arena] [search=name] [system=id-or-name] [station=true/false] [captured=true/false] [limit=N] [offset=N]',

@@ -24,15 +24,37 @@ export interface SubscriptionFollowDependencies {
   renderConnectionError(error: unknown): number;
 }
 
+type FollowTarget = {
+  label: 'market' | 'observation' | 'battle';
+  notificationType: 'market' | 'observation' | 'combat';
+  unsubscribeCommand: 'market_unsubscribe' | 'unsubscribe_observation' | 'battle_unsubscribe';
+};
+
+function subscriptionFollowTarget(args: string[]): FollowTarget | undefined {
+  const [command, action] = args;
+  if (command === 'subscribe_observation') {
+    return {
+      label: 'observation',
+      notificationType: 'observation',
+      unsubscribeCommand: 'unsubscribe_observation',
+    };
+  }
+  if (command === 'market' && action === 'subscribe') {
+    return { label: 'market', notificationType: 'market', unsubscribeCommand: 'market_unsubscribe' };
+  }
+  if (command === 'battle' && action === 'subscribe') {
+    return { label: 'battle', notificationType: 'combat', unsubscribeCommand: 'battle_unsubscribe' };
+  }
+  return undefined;
+}
+
 export function validateSubscriptionFollow(invocation: FollowInvocation): CommandError | undefined {
   if (!invocation.options.follow) return undefined;
 
-  const [command, action] = invocation.args;
-  const supported = command === 'subscribe_observation' || (command === 'market' && action === 'subscribe');
-  if (!supported) {
+  if (!subscriptionFollowTarget(invocation.args)) {
     return {
       code: 'invalid_follow_mode',
-      message: '--follow is only supported with market subscribe and subscribe_observation.',
+      message: '--follow is only supported with market subscribe, battle subscribe, and subscribe_observation.',
     };
   }
 
@@ -90,8 +112,14 @@ export async function runSubscriptionFollow(
     return dependencies.renderConnectionError(error);
   }
 
-  const marketSubscribe = invocation.args[0] === 'market' && invocation.args[1] === 'subscribe';
-  const unsubscribeCommand = marketSubscribe ? 'market_unsubscribe' : 'unsubscribe_observation';
+  const follow = subscriptionFollowTarget(invocation.args);
+  if (!follow) {
+    return dependencies.renderCommandError({
+      code: 'invalid_follow_mode',
+      message: '--follow is only supported with market subscribe, battle subscribe, and subscribe_observation.',
+    });
+  }
+  const { unsubscribeCommand } = follow;
   let running = true;
   let wake: (() => void) | undefined;
   let cleanupAttempted = false;
@@ -105,7 +133,7 @@ export async function runSubscriptionFollow(
 
   const colors = colorsForPlain(Boolean(invocation.options.plain));
   context.writer.out(
-    `${colors.dim}[following ${marketSubscribe ? 'market' : 'observation'} notifications every ${FOLLOW_POLL_INTERVAL_SECONDS}s — Ctrl+C to stop]${colors.reset}`,
+    `${colors.dim}[following ${follow.label} notifications every ${FOLLOW_POLL_INTERVAL_SECONDS}s — Ctrl+C to stop]${colors.reset}`,
   );
 
   let retryIndex = 0;
@@ -130,7 +158,7 @@ export async function runSubscriptionFollow(
         response = await client.execute('get_notifications', {
           clear: true,
           limit: 100,
-          types: [marketSubscribe ? 'market' : 'observation'],
+          types: [follow.notificationType],
         });
       } catch (error) {
         if (!running) break;
@@ -253,7 +281,7 @@ function throttledRetryAfter(response: APIResponse): number | undefined {
 }
 
 async function bestEffortUnsubscribe(
-  command: 'market_unsubscribe' | 'unsubscribe_observation',
+  command: FollowTarget['unsubscribeCommand'],
   client: SpaceMoltClient,
   context: CliRuntimeContext,
   colors: ReturnType<typeof colorsForPlain>,
@@ -266,7 +294,12 @@ async function bestEffortUnsubscribe(
     failure = error instanceof Error ? error.message : String(error);
   }
   if (!failure) return;
-  const warningCommand = command === 'market_unsubscribe' ? 'market unsubscribe' : command;
+  const warningCommand =
+    command === 'market_unsubscribe'
+      ? 'market unsubscribe'
+      : command === 'battle_unsubscribe'
+        ? 'battle unsubscribe'
+        : command;
   context.writer.err(
     `${colors.yellow}Warning:${colors.reset} automatic cleanup failed: ${failure}. Run "spacemolt ${warningCommand}" manually.`,
   );

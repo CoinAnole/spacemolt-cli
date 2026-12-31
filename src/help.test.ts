@@ -3567,6 +3567,28 @@ describe('help output branches', () => {
     expect(output).toContain('See also: list_battles, get_battle_summary, get_battle_log');
   });
 
+  test('help battle subscribe documents the account feed and not a singular category', () => {
+    const capture = captureWriter();
+    expect(showCommandHelp('battle subscribe', capture.writer, undefined, { plain: true })).toBe(true);
+    const output = capture.stdout.join('\n');
+    expect(output).toContain('POST /api/v2/spacemolt_battle/subscribe');
+    expect(output).toContain('Do not poll each pilot');
+    expect(output).toContain('categories=pvp,pirate');
+    expect(output).toContain('Do not send category');
+    expect(output).toContain('does not open a WebSocket');
+    expect(output).toContain('--follow');
+    expect(output).toContain('types combat');
+    expect(output).not.toContain('`');
+
+    const stop = captureWriter();
+    expect(showCommandHelp('battle unsubscribe', stop.writer, undefined, { plain: true })).toBe(true);
+    const unsub = stop.stdout.join('\n');
+    expect(unsub).toContain('POST /api/v2/spacemolt_battle/unsubscribe');
+    expect(unsub).toContain('body stays empty');
+    expect(unsub).toContain('does not open a WebSocket');
+    expect(unsub).not.toContain('`');
+  });
+
   test('showFullHelp includes cache sections near command discovery', () => {
     const capture = captureWriter();
 
