@@ -100,6 +100,9 @@ const GATE_END_NO_REFUEL_HELP =
 const GATE_END_TERRITORY_CLAIM_HELP =
   "Each of your faction's jump gate ends holds a territory claim, like an outpost. Each end counts in its own system, open or closed, from the day you found it, and adds 10 points of claim strength. Wrecked ends do not count. If your faction already proclaimed a claim over a system where it owns a gate end, that claim and its laws are active. New claims can lower the control of rival claims in the same system. The client does not add the 10 points, does not proclaim a claim, does not invent a claim id, and does not refuse the call. Gameserver 0.839.0.";
 
+const GATE_END_POWER_CARRIES_HELP =
+  'The power setting on the first end is the power setting of the second end when you found it. The client does not copy power, does not send power on found_gate_site, and does not refuse the call. Gameserver 0.852.1.';
+
 const SHIPPING_CARRIER_BLOCK_HELP =
   "A shipper can keep carriers off its freight with block_carrier, unblock_carrier, and list_blocked. A blocked carrier cannot see or accept that shipper's listings, invited ones included. Blocking a faction also covers its members hauling as themselves. Blocking a player also stops that player from accepting the shipper's listings for their faction. shipper=faction edits the faction list and needs the leader or Manage Diplomacy. It does not use Manage Treasury. That permission stays on faction posting. blocked_carrier_type is player or faction. blocked_carrier_id is that player or faction id. The client does not resolve a username, does not check diplomacy or treasury permission, does not refuse the call, and does not add an error-registry entry. The server message prints as sent. The client does not expand a faction into member rows.";
 
@@ -830,7 +833,9 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       ' ' +
       GATE_END_NO_REFUEL_HELP +
       ' ' +
-      GATE_END_TERRITORY_CLAIM_HELP,
+      GATE_END_TERRITORY_CLAIM_HELP +
+      ' ' +
+      GATE_END_POWER_CARRIES_HELP,
     example: 'spacemolt found_gate_site "Long Reach" vega',
     discoverWith: ['get_poi', 'get_system'],
     seeAlso: ['station_info', 'facility_set_gate_access', 'facility_set_gate_power', 'facility_set_toll'],
@@ -1431,7 +1436,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_set_gate_power: {
     usage: '<on|off|auto>',
     description:
-      'Switch the jump gate end you are docked at. power is required and is on, off, or auto. on opens the gate on the next facility cycle both ends can pay upkeep. off closes it at once and stops its upkeep. auto is on, but the lane closes while either end is in a battle. It applies to both ends. It needs manage_bases and docking at a gate end. There is no station id argument. The client does not check permission or docking, and does not refuse the call. The server message prints as sent.',
+      'Switch the jump gate end you are docked at. power is required and is on, off, or auto. on opens the gate on the next facility cycle both ends can pay upkeep. off closes it at once and stops its upkeep. auto is on, but the lane closes while either end is in a battle. It applies to both ends. It needs manage_bases and docking at a gate end. There is no station id argument. The client does not check permission or docking, and does not refuse the call. The server message prints as sent. ' +
+      GATE_END_POWER_CARRIES_HELP,
     example: 'spacemolt facility set_gate_power on',
     discoverWith: ['station_info'],
     seeAlso: ['station_info', 'facility_set_gate_access', 'facility_set_toll', 'found_gate_site'],

@@ -8,6 +8,8 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- `found_gate_site` and `facility set_gate_power` say the power setting on the first end is the power setting of the second end when you found it. The client does not copy power, does not send power on `found_gate_site`, and does not refuse the call. Printed Power on `station info` and `get_base` stays the value the server sent. Gameserver 0.852.1.
+
 - `mission list`, `mission active`, and `mission view` say a one-time mission's credit reward on the board and on the active list is what it pays you now. It is lower after several pilots of the same account have completed it. Past completions count. Items, skill XP, and reputation do not change. On `mission view`, `credits` is the full reward, before any reduction. The client does not count completions, does not scale the integer, and does not refuse the call. Printed credits stay the integer the server sent. Gameserver 0.852.0.
 
 - `facility ranch_status` prints a Deposit covers column on the feed table when any row sends a boolean `deposit_covers_next_cycle`, including false. The cell is yes or no, after Cycles Left. An omitted key or a non-boolean stays blank and does not open the column. The ranch still prints when the key is omitted. The client does not read the message, does not copy `supplies_ok`, `stocked`, or `per_cycle` into the cell, and does not compute the flag. The herd still grazes the anchor deposit first at twice `per_cycle`, `cycles_left` is still storage stock, and worker supplies are still required every cycle. `get_action_log` still does not name `grazed` and adds no column. Gameserver 0.851.0.

@@ -6509,6 +6509,14 @@ describe('command metadata', () => {
       'does not add the 10 points, does not proclaim a claim, does not invent a claim id, and does not refuse the call',
     );
     expect(found?.description).toContain('Gameserver 0.839.0.');
+    expect(found?.description).toContain(
+      'The power setting on the first end is the power setting of the second end when you found it.',
+    );
+    expect(found?.description).toContain(
+      'does not copy power, does not send power on found_gate_site, and does not refuse the call',
+    );
+    expect(found?.description).toContain('Gameserver 0.852.1.');
+    expect(found?.schema?.power).toBeUndefined();
     expect(found?.description).toContain(GATE_END_WRECK_UNTIL_REPAIR_HELP);
     expect(found?.description?.indexOf('dismantle_outpost at either end')).toBeLessThan(
       found?.description?.indexOf(GATE_END_WRECK_UNTIL_REPAIR_HELP) ?? -1,
@@ -6540,6 +6548,13 @@ describe('command metadata', () => {
     expect(foundHelp).toContain(
       'does not add the 10 points, does not proclaim a claim, does not invent a claim id, and does not refuse the call',
     );
+    expect(foundHelp).toContain(
+      'The power setting on the first end is the power setting of the second end when you found it.',
+    );
+    expect(foundHelp).toContain(
+      'does not copy power, does not send power on found_gate_site, and does not refuse the call',
+    );
+    expect(foundHelp).toContain('Gameserver 0.852.1.');
     expect(foundHelp).toContain(GATE_END_WRECK_UNTIL_REPAIR_HELP);
     expect(foundHelp).not.toContain('bunker fuel is lost');
     expect(foundHelp).not.toContain('home garage');
@@ -6732,7 +6747,15 @@ describe('command metadata', () => {
     expect(config?.description).toContain('does not refuse the call');
     expect(config?.description).toContain('The server message prints as sent');
     expect(config?.description).toContain('no station id argument');
+    expect(config?.description).toContain(
+      'The power setting on the first end is the power setting of the second end when you found it.',
+    );
+    expect(config?.description).toContain(
+      'does not copy power, does not send power on found_gate_site, and does not refuse the call',
+    );
+    expect(config?.description).toContain('Gameserver 0.852.1.');
     expect(config?.description).not.toContain('`');
+    expect(Object.keys(config?.schema ?? {})).toEqual(['power']);
     expect(BUNDLED_COMMAND_REGISTRY.commands.facility_set_gate_power).toBeUndefined();
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.facility_set_gate_power).toBeUndefined();
     const help = captureHelp('facility set_gate_power');
@@ -6740,6 +6763,10 @@ describe('command metadata', () => {
     expect(help).toContain('power (on|off|auto)');
     expect(help).toContain('does not check permission or docking');
     expect(help).toContain('The server message prints as sent');
+    expect(help).toContain(
+      'The power setting on the first end is the power setting of the second end when you found it.',
+    );
+    expect(help).toContain('does not copy power, does not send power on found_gate_site, and does not refuse the call');
     expect(help).not.toContain(sharedSummary);
     expect(help).not.toContain('station_id');
     expect(help).not.toContain('`');
