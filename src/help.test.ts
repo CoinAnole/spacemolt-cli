@@ -1133,6 +1133,18 @@ describe('help output branches', () => {
     expect(pageHelp).not.toContain('maximum page');
     expect(sinceHelp).not.toContain('maximum page');
     expect(output).toContain('session.daily_balance');
+    expect(output).toContain(
+      'event_type=session.daily_balance for UTC-day credit snapshots (book balancing / reconciliation); event_type=faction.daily_balance for the faction treasury balance recorded once per UTC day',
+    );
+    expect(output).toContain('pass faction_id=; gameserver 0.853.0');
+    expect(output).toContain(
+      "The changelog says each entry holds balance and date. OpenAPI does not name those keys. The summary prints as sent and is not parsed. No Balance column and no Date column are added. Key names are not invented on a row. This is not the caller's credit snapshot.",
+    );
+    expect(output).toContain(
+      "faction.daily_balance for the faction treasury balance recorded once per UTC day (pass faction_id=; gameserver 0.853.0; the changelog says each entry holds balance and date; OpenAPI does not name those keys; the summary prints as sent and is not parsed; no Balance column and no Date column are added; key names are not invented on a row; this is not the caller's credit snapshot)",
+    );
+    expect(output).not.toContain('faction.daily_balance for UTC-day');
+    expect(description).not.toContain('faction.daily_balance for UTC-day');
     expect(output).toContain('other.jettison_dispersed');
     expect(output).toContain('faction.refuel');
     expect(output).toContain('Pilot');
