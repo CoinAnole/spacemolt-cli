@@ -10034,6 +10034,23 @@ describe('command metadata', () => {
     expect(playerHelp).toContain(
       'See also: player_profile, get_player_profile, get_skills, get_achievements, pay_bounty, arena challenges',
     );
+    const playerDescription = COMMANDS.get_player?.description ?? '';
+    expect(playerDescription).toContain('counted once a minute');
+    expect(playerDescription).toContain('A character with several sessions counts once');
+    expect(playerDescription).toContain('No login is refused before January 15, 2027');
+    expect(playerDescription).toContain('does not refuse login');
+    expect(playerDescription).toContain('does not disconnect a character');
+    expect(playerDescription).toContain('does not compute 200 or 300');
+    expect(playerDescription).toContain('does not know whether Patreon is connected');
+    expect(playerDescription).toContain('Patreon linking stays on the dashboard');
+    expect(playerDescription).toContain('including 0');
+    expect(playerHelp).toContain('counted once a minute');
+    expect(playerHelp).toContain('January 15, 2027');
+    expect(playerHelp).not.toContain('`');
+    for (const command of ['get_status', 'get_state'] as const) {
+      expect(COMMANDS[command]?.description ?? '').not.toContain('account_logins');
+      expect(captureHelp(command)).not.toContain('account_logins');
+    }
   });
 
   test('pay_bounty is curated under Taxes with empire aliases', () => {

@@ -2338,6 +2338,108 @@ test('get_player prints detention after trading restriction and before stats', (
   expect(standingsIdx).toBeGreaterThan(statsIdx);
 });
 
+test('get_player prints account_logins connected and limit beside player', () => {
+  const both = structuredClone(playerProfileFixture) as Record<string, unknown>;
+  both.account_logins = { connected: 2, limit: 1200 };
+  const stdout = renderStructuredResult('get_player', both, options, context).stdout.join('\n');
+  expect(stdout).toContain('Username: Marlowe');
+  expect(stdout).toContain('=== Account Logins ===');
+  expect(stdout).toContain('Connected: 2');
+  expect(stdout).toContain('Limit: 1,200');
+  expect(stdout.indexOf('Standings:')).toBeLessThan(stdout.indexOf('=== Account Logins ==='));
+  expect(stdout.indexOf('Connected:')).toBeLessThan(stdout.indexOf('Limit:'));
+  expect(stdout).not.toContain('[object Object]');
+
+  const zeros = renderStructuredResult(
+    'get_player',
+    { player: { username: 'Marlowe' }, account_logins: { connected: 0, limit: -0 } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(zeros.split('\n')).toContain('Connected: 0');
+  expect(zeros.split('\n')).toContain('Limit: 0');
+
+  const negative = renderStructuredResult(
+    'get_player',
+    { player: { username: 'Marlowe' }, account_logins: { connected: -3, limit: 4n } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(negative.split('\n')).toContain('Connected: -3');
+  expect(negative.split('\n')).toContain('Limit: 4');
+
+  const onlyLimit = renderStructuredResult(
+    'get_player',
+    { player: { username: 'Marlowe' }, account_logins: { limit: 0, connected: 1.5 } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(onlyLimit).toContain('=== Account Logins ===');
+  expect(onlyLimit.split('\n')).toContain('Limit: 0');
+  expect(onlyLimit).not.toContain('Connected:');
+
+  const onlyConnected = renderStructuredResult(
+    'get_player',
+    { player: { username: 'Marlowe' }, account_logins: { connected: 0, limit: '2' } },
+    options,
+    context,
+  ).stdout.join('\n');
+  expect(onlyConnected.split('\n')).toContain('Connected: 0');
+  expect(onlyConnected).not.toContain('Limit:');
+
+  const nested = structuredClone(playerProfileFixture) as {
+    player: Record<string, unknown>;
+  };
+  nested.player.account_logins = { connected: 9, limit: 9 };
+  const nestedOut = renderStructuredResult('get_player', nested, options, context).stdout.join('\n');
+  expect(nestedOut).toContain('Username: Marlowe');
+  expect(nestedOut).not.toContain('Account Logins');
+  expect(nestedOut).not.toContain('Connected:');
+  expect(nestedOut).not.toContain('Limit:');
+
+  for (const account_logins of [
+    undefined,
+    null,
+    '2',
+    2,
+    [],
+    { connected: '1', limit: true },
+    { connected: 1.2, limit: {} },
+  ]) {
+    const payload: Record<string, unknown> = { player: { username: 'Marlowe' } };
+    if (account_logins !== undefined) payload.account_logins = account_logins;
+    const silent = renderStructuredResult('get_player', payload, options, context).stdout.join('\n');
+    expect(silent).toContain('Username: Marlowe');
+    expect(silent).not.toContain('Account Logins');
+    expect(silent).not.toContain('Connected:');
+    expect(silent).not.toContain('Limit:');
+  }
+
+  const jsonPayload = {
+    player: { username: 'Marlowe' },
+    account_logins: { connected: 0, limit: 2 },
+  };
+  const json = renderStructuredResult('get_player', jsonPayload, { ...options, format: 'json' }, context).stdout.join(
+    '\n',
+  );
+  expect(JSON.parse(json)).toEqual(jsonPayload);
+  expect(json).not.toContain('Account Logins');
+});
+
+test('get_status and get_state do not print account_logins', () => {
+  const payload = {
+    player: { username: 'Marlowe', empire: 'Terran', credits: 1 },
+    account_logins: { connected: 3, limit: 4 },
+  };
+  for (const command of ['get_status', 'get_state'] as const) {
+    const stdout = renderStructuredResult(command, payload, options, context).stdout.join('\n');
+    expect(stdout).toContain('Marlowe');
+    expect(stdout).not.toContain('Account Logins');
+    expect(stdout).not.toContain('Connected:');
+    expect(stdout).not.toContain('Limit:');
+  }
+});
+
 test('get_status omits detention when standings have no jailed_until', () => {
   for (const standings of [
     {

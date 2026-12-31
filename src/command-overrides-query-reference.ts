@@ -367,7 +367,8 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     apiRoute: 'POST /api/v2/spacemolt/survey_system',
   },
   get_player: {
-    description: 'Show your player profile, credits, empire, faction, home station, standings, and arena stats.',
+    description:
+      'Show your player profile, credits, empire, faction, home station, standings, and arena stats. account_logins is how many characters of your website account are logged in now, counted once a minute, and the most that account can have logged in at once. A character with several sessions counts once. The field is omitted when the character has no website account, or until the first count after a server start. No login is refused before January 15, 2027. The client does not refuse login, does not disconnect a character, does not compute 200 or 300, and does not know whether Patreon is connected. Patreon linking stays on the dashboard. Table output prints Connected and Limit when account_logins is an object and that field is an integer, including 0. An omitted account_logins prints nothing. A non-object prints nothing. A missing or non-integer field prints nothing for that field and does not blank the other one. get_status and get_state do not print this block. JSON output stays the payload.',
     seeAlso: [
       'player_profile',
       'get_player_profile',

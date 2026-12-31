@@ -1685,6 +1685,24 @@ function finiteInteger(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) ? value : undefined;
 }
 
+function accountLoginCount(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toLocaleString();
+  const number = finiteInteger(value);
+  if (number === undefined) return undefined;
+  return (Object.is(number, -0) ? 0 : number).toLocaleString();
+}
+
+// V2GameState.account_logins is a sibling of player. Only the get_player formatter prints it.
+function emitAccountLogins(result: Record<string, unknown>): void {
+  if (!isRecord(result.account_logins)) return;
+  const connected = accountLoginCount(result.account_logins.connected);
+  const limit = accountLoginCount(result.account_logins.limit);
+  if (connected === undefined && limit === undefined) return;
+  emitLine(`\n${c.bright}=== Account Logins ===${c.reset}`);
+  if (connected !== undefined) emitLine(`Connected: ${connected}`);
+  if (limit !== undefined) emitLine(`Limit: ${limit}`);
+}
+
 function emitGetNearbyPlayerVisibility(result: Record<string, unknown>): void {
   const totalPlayers = finiteInteger(result.total_players);
   if (totalPlayers === undefined) return;
@@ -1890,6 +1908,7 @@ export const statusFormatters = [
       }
 
       emitStandings(player);
+      emitAccountLogins(r);
       return true;
     },
     { commands: ['get_player'] },
