@@ -1635,10 +1635,22 @@ describe('command metadata', () => {
       'The client does not choose the station, does not check that it sells fuel, does not check a route back to the lanes, does not check a ban or an embargo, and does not refuse the call (gameserver 0.774.1 and 0.787.1).',
     );
     expect(config.description).toContain('idle-ship recovery');
-    expect(config.description).toContain('500 credits');
-    expect(config.description).toContain('waived when you run low');
-    expect(config.description).toContain('higher from a hazard');
-    expect(config.description).toContain('Pathfinder fee from the frontier');
+    expect(config.description).toContain(
+      'A known-space tow costs 100 credits plus 100 per jump, at most 500, and is free under 1,000 credits.',
+    );
+    expect(config.description).toContain('An idle-ship recovery has that same fee.');
+    expect(config.description).toContain(
+      'A ship already at a station you can use is docked for 100 credits, including a frontier station.',
+    );
+    expect(config.description).toContain('A tow from a hazard or out of the frontier costs more.');
+    expect(config.description).toContain('Those other fees do not change.');
+    expect(config.description).toContain('Gameserver 0.854.0.');
+    expect(config.description).toContain('The response has no fee field, so no fee is printed.');
+    expect(config.description).toContain('The client does not compute a fee.');
+    expect(config.description).toContain('The server message prints as sent.');
+    expect(config.description).not.toContain('500 credits');
+    expect(config.description).not.toContain('waived when you run low');
+    expect(config.description).not.toContain('Pathfinder');
     expect(config.description).toContain('One tug can be on the way at a time');
     expect(config.description).toContain('cannot call a tow while held or in a battle');
     expect(config.description).toContain('warp scrambler');
@@ -1650,8 +1662,15 @@ describe('command metadata', () => {
     expect(config.seeAlso).toEqual(['mission_accept', 'mission_active']);
     expect(config.schema?.distress_type?.description).toContain('Omit to default to fuel');
     expect(config.schema?.distress_type?.description).toContain(
-      'Salvage Authority tug docks you at the nearest public station that sells fuel and has a route back to the lanes after 5 minutes, for a fee',
+      'Salvage Authority tug docks you at the nearest public station that sells fuel and has a route back to the lanes after 5 minutes.',
     );
+    expect(config.schema?.distress_type?.description).toContain(
+      'A known-space tow costs 100 credits plus 100 per jump, at most 500, and is free under 1,000 credits.',
+    );
+    expect(config.schema?.distress_type?.description).toContain('does not compute a fee');
+    expect(config.schema?.distress_type?.description).toContain('The server message prints as sent.');
+    expect(config.schema?.distress_type?.description).not.toContain('for a fee');
+    expect(config.schema?.distress_type?.description).not.toContain('Pathfinder');
     expect(config.schema?.distress_type?.description).toContain(
       'a pocket station whose only gate is offline is not a destination',
     );
@@ -1691,8 +1710,14 @@ describe('command metadata', () => {
     expect(help).toContain('A pocket station whose only gate is offline is not a destination (gameserver 0.799.1).');
     expect(help).toContain('a pocket station whose only gate is offline is not a destination');
     expect(help).toContain(
-      'Salvage Authority tug docks you at the nearest public station that sells fuel and has a route back to the lanes after 5 minutes, for a fee',
+      'Salvage Authority tug docks you at the nearest public station that sells fuel and has a route back to the lanes after 5 minutes.',
     );
+    expect(help).toContain('100 credits plus 100 per jump, at most 500, and is free under 1,000 credits');
+    expect(help).toContain('docked for 100 credits, including a frontier station');
+    expect(help).toContain('does not compute a fee');
+    expect(help).not.toContain('for a fee');
+    expect(help).not.toContain('Pathfinder');
+    expect(help).not.toContain('500 credits');
     expect(help).toContain('an idle-ship recovery also docks you at the nearest public station that sells fuel');
     expect(help).toContain('If that station bans you or its faction embargoes yours, neither docks you there.');
     expect(help).toContain('Each docks you at the next station that sells fuel.');
@@ -1703,7 +1728,8 @@ describe('command metadata', () => {
       'does not choose the station, does not check that it sells fuel, does not check a route back to the lanes, does not check a ban or an embargo, and does not refuse the call',
     );
     expect(help).toContain('gameserver 0.696.0');
-    expect(help).toContain('500 credits');
+    expect(help).toContain('Gameserver 0.854.0.');
+    expect(help).toContain('no fee is printed');
     expect(help).toContain('tow_arrives_seconds');
     expect(help).toContain('spacemolt distress_signal fuel');
     expect(help).toContain('Fields:');
@@ -10468,7 +10494,7 @@ describe('command metadata', () => {
     const usage =
       '[status=..] [clan_tag=..] [username=...]  (status max 64 characters, tag max 4 characters; the server counts characters, not bytes)';
     const description =
-      'Set your status message, clan tag, username, or idle-ship tow setting. idle_tow_off true stops the Galactic Salvage Authority from towing your ship when you leave it undocked and offline in known space. false is the default and turns tows back on. A ship left offline at a hazard, or in a frontier system (one with a frontier_tier), is still towed. A distress_signal with tow still comes. With tows off, the ship stays in space, where others can attack it. Send set_status with no fields to read the setting. That call sends an empty body. The response always includes idle_tow_off and message. message is the idle-ship tow setting in words when the request sent idle_tow_off. Every omitted field is kept. An empty string clears content or clan_tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. A refused change returns rename_cooldown with the next allowed time. ' +
+      'Set your status message, clan tag, username, or idle-ship tow setting. idle_tow_off true stops the Galactic Salvage Authority from towing your ship when you leave it undocked and offline in known space. false is the default and turns tows back on. A ship left offline at a hazard, or in a frontier system (one with a frontier_tier), is still towed. A distress_signal with tow still comes. With tows off, the ship stays in space, where others can attack it. A known-space tow costs 100 credits plus 100 per jump, at most 500, and is free under 1,000 credits. An idle-ship recovery has that same fee. A ship already at a station you can use is docked for 100 credits, including a frontier station. A tow from a hazard or out of the frontier costs more. Those other fees do not change. The client does not choose the station, does not compute a fee, and does not refuse the call. The server message prints as sent. Gameserver 0.854.0. Send set_status with no fields to read the setting. That call sends an empty body. The response always includes idle_tow_off and message. message is the idle-ship tow setting in words when the request sent idle_tow_off. Every omitted field is kept. An empty string clears content or clan_tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. A refused change returns rename_cooldown with the next allowed time. ' +
       PILOT_NAME_LOOKALIKE_HELP +
       ' The client does not check the 7 days, does not compute next_rename_at, and does not refuse the call. Gameserver 0.830.0 and 0.823.3.';
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.set_status?.usage).toBe(usage);
@@ -10537,7 +10563,15 @@ describe('command metadata', () => {
     expect(help).not.toContain('When username is set');
     expect(help).not.toContain('empty username');
     expect(help).not.toContain('clears the name');
-    expect(help).not.toContain('100');
+    expect(help).toContain('100 credits plus 100 per jump, at most 500, and is free under 1,000 credits');
+    expect(help).toContain('An idle-ship recovery has that same fee.');
+    expect(help).toContain('docked for 100 credits, including a frontier station');
+    expect(help).toContain('does not compute a fee');
+    expect(help).toContain('Gameserver 0.854.0.');
+    expect(help).not.toContain('100 characters');
+    expect(help).not.toContain('max 100');
+    expect(help).not.toContain('Pathfinder');
+    expect(help).not.toContain('500 credits');
     expect(help).not.toContain('`');
     expect(help).not.toContain('name_ship');
     expect(help).not.toContain('station set_name');
