@@ -1773,7 +1773,24 @@ describe('command metadata', () => {
     expect(config.description).toContain(
       'The client does not watch the shipyard, does not cancel the mission, and does not refuse commission supply.',
     );
-    expect(config.description).toContain('The server message prints as sent. Gameserver 0.836.1.');
+    expect(config.description).toContain('The server message prints as sent. Gameserver 0.836.1 and 0.853.1.');
+    expect(config.description).toContain('That log entry is mission.cancelled.');
+    expect(config.description).toContain('This is not what happens when the owner supplies the material.');
+    expect(config.description).toContain(
+      "That supply pays the pilot who accepted that material's procurement mission, for the share supplied.",
+    );
+    expect(config.description).toContain('A full supply pays the full reward.');
+    expect(config.description).toContain('The log entry is mission.completed.');
+    expect(config.description).toContain('The summary prints as sent and is not parsed.');
+    expect(config.description).toContain('Item ID and Quantity already print when a row sends item_id and quantity.');
+    expect(config.description).toContain('No column is added.');
+    expect(config.description).toContain('ActionLogData does not name the item or the quantity.');
+    expect(config.description).toContain(
+      'The client does not invent a key for the item or the quantity and does not set direct_supplied.',
+    );
+    expect(config.description).toContain('The client does not pay the pilot and does not watch the mission.');
+    expect(config.description).toContain('Gameserver 0.836.1 and 0.853.1.');
+    expect(config.description).not.toContain('supply_commission');
     expect(config.description).toContain('5-mission');
     expect(config.description).toContain('30 minutes');
     expect(config.description).toContain('3 hours');
@@ -1824,7 +1841,21 @@ describe('command metadata', () => {
     );
     expect(help).toContain('You keep the cargo.');
     expect(help).toContain('does not refuse commission supply');
-    expect(help).toContain('Gameserver 0.836.1.');
+    expect(help).toContain('Gameserver 0.836.1 and 0.853.1.');
+    expect(help).toContain('That log entry is mission.cancelled.');
+    expect(help).toContain('This is not what happens when the owner supplies the material.');
+    expect(help).toContain(
+      "That supply pays the pilot who accepted that material's procurement mission, for the share supplied.",
+    );
+    expect(help).toContain('A full supply pays the full reward.');
+    expect(help).toContain('The log entry is mission.completed.');
+    expect(help).toContain('The summary prints as sent and is not parsed.');
+    expect(help).toContain('Item ID and Quantity already print when a row sends item_id and quantity.');
+    expect(help).toContain('No column is added.');
+    expect(help).toContain('does not set direct_supplied');
+    expect(help).toContain('The client does not pay the pilot and does not watch the mission.');
+    expect(help).toContain('Gameserver 0.836.1 and 0.853.1.');
+    expect(help).not.toContain('supply_commission');
     expect(help).not.toContain('mission_already_settled');
     expect(help).toContain('5-mission');
     expect(help).toContain('30 minutes');
@@ -3905,7 +3936,23 @@ describe('command metadata', () => {
     expect(supply).toContain(
       'The client does not watch the shipyard, does not cancel the mission, and does not refuse commission supply.',
     );
-    expect(supply).toContain('The server message prints as sent. Gameserver 0.836.1.');
+    expect(supply).toContain('The server message prints as sent. Gameserver 0.836.1 and 0.853.1.');
+    expect(supply).toContain('That log entry is mission.cancelled.');
+    expect(supply).toContain('This is not what happens when the owner supplies the material.');
+    expect(supply).toContain(
+      "That supply pays the pilot who accepted that material's procurement mission, for the share supplied.",
+    );
+    expect(supply).toContain('A full supply pays the full reward.');
+    expect(supply).toContain('The log entry is mission.completed.');
+    expect(supply).toContain('The summary prints as sent and is not parsed.');
+    expect(supply).toContain('Item ID and Quantity already print when a row sends item_id and quantity.');
+    expect(supply).toContain('No column is added.');
+    expect(supply).toContain('ActionLogData does not name the item or the quantity.');
+    expect(supply).toContain(
+      'The client does not invent a key for the item or the quantity and does not set direct_supplied.',
+    );
+    expect(supply).toContain('The client does not pay the pilot and does not watch the mission.');
+    expect(supply).toContain('Gameserver 0.836.1 and 0.853.1.');
     expect(CURATED_COMMAND_DESCRIPTIONS.commission_supply).toBe(supply);
   });
 
