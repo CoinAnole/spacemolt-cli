@@ -4807,8 +4807,7 @@ describe('command metadata', () => {
     expect(description).not.toContain('chooses the new home station');
     expect(description).not.toContain('savings_');
 
-    const buildBase =
-      'Found a faction-owned station at the current eligible lawless point of interest. ' + privateStationPassengers;
+    const buildBase = `Found a faction-owned station at the current eligible lawless point of interest. ${privateStationPassengers}`;
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.build_base?.description).toBe(buildBase);
     expect(COMMANDS.build_base?.description).toBe(buildBase);
     const buildHelp = captureHelp('build_base');

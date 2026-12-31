@@ -2,17 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { schemaAllowsType, schemaRequiredScalarType } from '../src/openapi-metadata';
 import {
-  generate,
   type GeneratedApiRoute,
+  generate,
   generateApiMetadataFile,
   type OpenApiSpec,
   renderGeneratedApiRoutes,
 } from './generate-api-metadata';
-import {
-  schemaAllowsType,
-  schemaRequiredScalarType,
-} from '../src/openapi-metadata';
 
 describe('generate-api-metadata', () => {
   test('schema type helpers distinguish allowed shapes from required scalar coercion', () => {

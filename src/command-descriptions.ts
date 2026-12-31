@@ -340,7 +340,7 @@ export const CURATED_COMMAND_DESCRIPTIONS: Record<string, string> = {
   uninstall_mod:
     'Uninstall a module from your ship. You must be docked, have a Ship Maintenance Bay fitted, or be at the same POI as an undocked faction-mate whose ship has one. In space the module must fit in cargo, measured against the hold after the module is off. A module that grants CPU, power, or cargo is refused with cpu_exceeded, power_exceeded, or cargo_capacity_exceeded while the rest of the fit still needs that capacity. A module that costs capacity is not refused for that reason. A module built into the hull is refused with module_fixed. Removing a drone bay module is refused while the drones in that bay would not fit the remaining bay capacity. Move them to cargo with drone unload first (gameserver 0.802.2). The client does not count the bay, does not refuse the call, and does not keep a list of hulls or module ids. The server message prints as sent. A stored ship is still uninstalled only while you are docked at its station. When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
   use_item: USE_ITEM_DESCRIPTION,
-  mission_view: 'View full details of a completed mission. ' + ONE_TIME_MISSION_CREDIT_HELP,
+  mission_view: `View full details of a completed mission. ${ONE_TIME_MISSION_CREDIT_HELP}`,
   insurance_view: 'View your active insurance policies',
   ship_market_buy_orders: 'View your open ship buy orders across all stations',
 };

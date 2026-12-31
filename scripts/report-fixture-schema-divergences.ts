@@ -36,11 +36,22 @@ for (let i = 0; i < argv.length; i++) {
   if (a === '--only' || a === '-o') {
     const next = argv[i + 1];
     if (next && !next.startsWith('-')) {
-      only.push(...next.split(',').map((s) => s.trim()).filter(Boolean));
+      only.push(
+        ...next
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      );
       i++;
     }
   } else if (a.startsWith('--only=')) {
-    only.push(...a.slice(7).split(',').map((s) => s.trim()).filter(Boolean));
+    only.push(
+      ...a
+        .slice(7)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    );
   } else if (a === '--strict') {
     strict = true;
   } else if (a === '--update-baseline') {

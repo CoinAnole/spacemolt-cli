@@ -8,7 +8,7 @@ describe('local install scripts', () => {
   test('Unix installer stages in the install directory before replacing the target', () => {
     const script = fs.readFileSync(path.join(scriptsDir, 'install-local.sh'), 'utf-8');
 
-    expect(script).toContain('TMP="$(mktemp "$INSTALL_DIR/.${TARGET_NAME}.tmp.XXXXXX")"');
+    expect(script).toContain(`TMP="$(mktemp "$INSTALL_DIR/.\${TARGET_NAME}.tmp.XXXXXX")"`);
     expect(script).toContain('"$BUN_BIN" scripts/build.ts');
     expect(script).toContain('cp "$ROOT_DIR/spacemolt" "$TMP"');
     expect(script).toContain('chmod 755 "$TMP"');
