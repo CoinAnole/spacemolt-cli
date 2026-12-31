@@ -152,7 +152,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   passenger_list_station: {
     usage: '[id]',
     description:
-      'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight. A waiting passenger can show Access denied when station access rules deny you docking or the destination station is offline, and you can still load them. Reputation and active battles are separate. The client does not check access, does not check that the station is offline, and does not refuse passenger load.',
+      'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight. A waiting passenger can show Access denied when station access rules deny you docking or the destination station is offline, and you can still load them. Reputation and active battles are separate. The client does not check access, does not check that the station is offline, and does not refuse passenger load. A private station has no waiting citizens, and the server text says why. Human output prints market_conditions as sent, including when waiting is empty, above No passengers waiting. The client does not add a reason line, does not replace No passengers waiting, and does not invent the sentence. Gameserver 0.853.4.',
     example: 'spacemolt passenger list_station nova_central; spacemolt passenger list_station base_id=nova_central',
     category: 'Passenger Transport',
     apiRoute: 'POST /api/v2/spacemolt/list_station_passengers',
@@ -175,7 +175,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   passenger_unload: {
     usage: '<passenger_name_or_id_or_all> [target=lounge|<ship>]',
     description:
-      'Put a passenger off the ship at the current station. Pass "all" to put every passenger off at once. For connecting flights, pass target=lounge to check them into your faction Transit Lounge, or target=<ship id or name> to transfer them to a docked ship (yours or a faction mate); fares and deadlines continue unchanged.',
+      'Put a passenger off the ship at the current station. Pass "all" to put every passenger off at once. For connecting flights, pass target=lounge to check them into your faction Transit Lounge, or target=<ship id or name> to transfer them to a docked ship (yours or a faction mate); fares and deadlines continue unchanged. Passengers already aboard keep their trip, and delivery still needs docking access. The client does not check docking and does not refuse the call. The server message prints as sent. Gameserver 0.853.4.',
     category: 'Passenger Transport',
     apiRoute: 'POST /api/v2/spacemolt/unload_passenger',
     positionals: ['id'],

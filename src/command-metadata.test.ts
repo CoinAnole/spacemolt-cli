@@ -3423,7 +3423,7 @@ describe('command metadata', () => {
 
   test('passenger list_station help documents a remote charted station', () => {
     const description =
-      'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight. A waiting passenger can show Access denied when station access rules deny you docking or the destination station is offline, and you can still load them. Reputation and active battles are separate. The client does not check access, does not check that the station is offline, and does not refuse passenger load.';
+      'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight. A waiting passenger can show Access denied when station access rules deny you docking or the destination station is offline, and you can still load them. Reputation and active battles are separate. The client does not check access, does not check that the station is offline, and does not refuse passenger load. A private station has no waiting citizens, and the server text says why. Human output prints market_conditions as sent, including when waiting is empty, above No passengers waiting. The client does not add a reason line, does not replace No passengers waiting, and does not invent the sentence. Gameserver 0.853.4.';
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.passenger?.actions.list_station?.config;
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.usage).toBe('[id]');
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.positionals).toEqual(['id']);
@@ -3457,6 +3457,13 @@ describe('command metadata', () => {
     expect(help).toContain(
       'The client does not check access, does not check that the station is offline, and does not refuse passenger load.',
     );
+    expect(help).toContain('A private station has no waiting citizens, and the server text says why.');
+    expect(help).toContain(
+      'Human output prints market_conditions as sent, including when waiting is empty, above No passengers waiting.',
+    );
+    expect(help).toContain(
+      'The client does not add a reason line, does not replace No passengers waiting, and does not invent the sentence.',
+    );
 
     const loadHelp = captureHelp('passenger load');
     expect(loadHelp).toContain(
@@ -3484,6 +3491,9 @@ describe('command metadata', () => {
     expect(help).toContain('Transit Lounge');
     expect(help).toContain('spacemolt passenger unload');
     expect(help).not.toContain('spacemolt unload_passenger');
+    expect(help).toContain('Passengers already aboard keep their trip, and delivery still needs docking access.');
+    expect(help).toContain('The client does not check docking and does not refuse the call.');
+    expect(help).toContain('The server message prints as sent.');
   });
 
   test('fleet board seeAlso names passenger list', () => {
@@ -4751,19 +4761,33 @@ describe('command metadata', () => {
   });
 
   test('station set_public help names unpaid-fine docking and a lost home reset', () => {
+    const privateStationPassengers =
+      "While public docking is off, citizens take no new passenger trips to or from the station, and waiting trips are cancelled. The citizen pool drains to the nearest empire capital. The changelog calls that the citizens' savings. The client does not cancel trips, does not invent a savings field, a capital id, or a move, and does not refuse the call. Gameserver 0.853.4.";
     const description =
       'Control whether any pilot may dock at your faction station. Public access and the allow list do not override deny_docking_unpaid_fines. ' +
-      LOST_DOCKING_HOME_RESET_HELP;
+      LOST_DOCKING_HOME_RESET_HELP +
+      ' ' +
+      privateStationPassengers;
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.station_set_public?.description).toBe(description);
     expect(COMMANDS.station_set_public?.description).toBe(description);
     const help = captureHelp('station set_public');
     expect(help).toContain('Control whether any pilot may dock at your faction station.');
     expect(help).toContain('Public access and the allow list do not override deny_docking_unpaid_fines.');
     expect(help).toContain(LOST_DOCKING_HOME_RESET_HELP);
+    expect(help).toContain(privateStationPassengers);
     expect(help).not.toContain('An outpost cannot be the home');
     expect(help).not.toContain('Emergency Warp Stabilizer');
     expect(help).not.toContain("your empire's home station");
     expect(description).not.toContain('chooses the new home station');
+    expect(description).not.toContain('savings_');
+
+    const buildBase =
+      'Found a faction-owned station at the current eligible lawless point of interest. ' + privateStationPassengers;
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.build_base?.description).toBe(buildBase);
+    expect(COMMANDS.build_base?.description).toBe(buildBase);
+    const buildHelp = captureHelp('build_base');
+    expect(buildHelp).toContain(privateStationPassengers);
+    expect(buildHelp).not.toContain('savings_');
   });
 
   test('get_faction_achievements help documents the current/target table', () => {

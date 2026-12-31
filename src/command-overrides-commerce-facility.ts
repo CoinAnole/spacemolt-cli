@@ -109,6 +109,9 @@ const GATE_PILOT_BAN_BOTH_ENDS_HELP =
 const GATE_PILOT_BAN_FOUNDING_HELP =
   "The second end takes the first end's pilot bans. The client does not copy the list, does not merge the two ends, and does not refuse the call. The server message prints as sent. Gameserver 0.853.3.";
 
+const PRIVATE_STATION_PASSENGER_FLIGHTS_HELP =
+  "While public docking is off, citizens take no new passenger trips to or from the station, and waiting trips are cancelled. The citizen pool drains to the nearest empire capital. The changelog calls that the citizens' savings. The client does not cancel trips, does not invent a savings field, a capital id, or a move, and does not refuse the call. Gameserver 0.853.4.";
+
 const SHIPPING_CARRIER_BLOCK_HELP =
   "A shipper can keep carriers off its freight with block_carrier, unblock_carrier, and list_blocked. A blocked carrier cannot see or accept that shipper's listings, invited ones included. Blocking a faction also covers its members hauling as themselves. Blocking a player also stops that player from accepting the shipper's listings for their faction. shipper=faction edits the faction list and needs the leader or Manage Diplomacy. It does not use Manage Treasury. That permission stays on faction posting. blocked_carrier_type is player or faction. blocked_carrier_id is that player or faction id. The client does not resolve a username, does not check diplomacy or treasury permission, does not refuse the call, and does not add an error-registry entry. The server message prints as sent. The client does not expand a faction into member rows.";
 
@@ -780,7 +783,9 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   build_base: {
     usage: '<name> [public_access=true/false]',
-    description: 'Found a faction-owned station at the current eligible lawless point of interest.',
+    description:
+      'Found a faction-owned station at the current eligible lawless point of interest. ' +
+      PRIVATE_STATION_PASSENGER_FLIGHTS_HELP,
     example: 'spacemolt build_base "Aurora Freeport" public_access=true',
     discoverWith: ['get_base_cost', 'get_poi'],
     seeAlso: ['get_base_cost', 'station_info', 'faction_build'],
@@ -1347,7 +1352,9 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '<true|false>',
     description:
       'Control whether any pilot may dock at your faction station. Public access and the allow list do not override deny_docking_unpaid_fines. ' +
-      LOST_DOCKING_HOME_RESET_HELP,
+      LOST_DOCKING_HOME_RESET_HELP +
+      ' ' +
+      PRIVATE_STATION_PASSENGER_FLIGHTS_HELP,
     example: 'spacemolt station_set_public true',
     discoverWith: ['station_info'],
     seeAlso: ['station_info', 'station_allow_player'],

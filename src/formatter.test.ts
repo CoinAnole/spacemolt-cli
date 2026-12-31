@@ -9623,6 +9623,26 @@ describe('structuredContent formatters', () => {
     expect(rendered.stdout).not.toContain('=== Response ===');
   });
 
+  test('list_station_passengers prints market_conditions above No passengers waiting when waiting is empty', () => {
+    const marketConditions = 'server text';
+    const rendered = captureStructuredOutput('passenger_list_station', {
+      station: 'Private Station',
+      count: 0,
+      fare_surge: 1,
+      demand_level: 'none',
+      market_conditions: marketConditions,
+      waiting: [],
+    });
+
+    expect(rendered.stderr).toBe('');
+    const conditionsAt = rendered.stdout.indexOf(marketConditions);
+    const noneAt = rendered.stdout.indexOf('No passengers waiting.');
+    expect(conditionsAt).toBeGreaterThanOrEqual(0);
+    expect(noneAt).toBeGreaterThan(conditionsAt);
+    expect(rendered.stdout).not.toContain('=== Response ===');
+    expect(rendered.stdout.split(marketConditions)).toHaveLength(2);
+  });
+
   test('list_station_passengers prints Access denied only when a waiting row sends true', () => {
     const baseWaiting = listStationPassengersFixture.waiting[0];
     if (!baseWaiting) throw new Error('expected waiting passenger');
