@@ -5494,7 +5494,16 @@ describe('command metadata', () => {
     expect(status?.description).toContain('Worker supplies are still required every cycle');
     expect(status?.description).not.toContain('The herd eats stocked feed');
     expect(status?.description).not.toContain('deposit-covers field');
-    expect(status?.description).toContain('does not add a deposit-covers line');
+    expect(status?.description).not.toContain('does not add a deposit-covers line');
+    expect(status?.description).toContain(
+      'The feed table prints Deposit covers after Cycles Left when any row sends a boolean deposit_covers_next_cycle, including false.',
+    );
+    expect(status?.description).toContain('It prints yes or no.');
+    expect(status?.description).toContain('An omitted key or a non-boolean stays blank and does not open the column.');
+    expect(status?.description).toContain('does not require the key before printing the rest of the ranch');
+    expect(status?.description).toContain('does not read the message');
+    expect(status?.description).toContain('does not copy supplies_ok, stocked, or per_cycle into the cell');
+    expect(status?.description).toContain('does not compute the flag');
     expect(status?.description).toContain('why taming stopped, printed as sent');
     expect(status?.description).toContain(
       'does not parse that message into unsupplied, unfed, reserve, pens full, or offline',
@@ -5502,6 +5511,7 @@ describe('command metadata', () => {
     expect(status?.description).toContain('does not add a reason field');
     expect(status?.description).toContain('An empty message prints nothing');
     expect(status?.description).toContain('Gameserver 0.844.0');
+    expect(status?.description).toContain('Gameserver 0.851.0');
     expect(cull?.description).not.toContain('unsupplied');
 
     const statusHelp = captureHelp(statusAction?.displayName || 'facility ranch_status');
@@ -5510,7 +5520,11 @@ describe('command metadata', () => {
     expect(statusHelp).toContain('share of the diet resource left to graze');
     expect(statusHelp).toContain('at twice per_cycle');
     expect(statusHelp).toContain('cycles_left is storage stock, not the deposit');
-    expect(statusHelp).toContain('does not add a deposit-covers line');
+    expect(statusHelp).toContain('Deposit covers after Cycles Left');
+    expect(statusHelp).toContain('deposit_covers_next_cycle, including false');
+    expect(statusHelp).toContain('It prints yes or no.');
+    expect(statusHelp).toContain('does not open the column');
+    expect(statusHelp).not.toContain('does not add a deposit-covers line');
     expect(statusHelp).toContain('An empty message prints nothing');
     expect(statusHelp).not.toContain('The herd eats stocked feed');
     expect(statusHelp).toContain('See also: facility ranch_set_cull, faction build');

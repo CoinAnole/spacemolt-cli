@@ -1787,12 +1787,21 @@ function renderRanchStatus(result: Record<string, unknown>): boolean {
 
   if (feed.length === 0) emitLine('\nNo feed requirements.');
   else {
-    printCompactTable('Feed', feed, [
+    const feedRows = feed.map((entry) => ({
+      ...entry,
+      deposit_covers_display: formatYesNo(entry.deposit_covers_next_cycle),
+    }));
+    const columns: Array<[string, string[]]> = [
       ['Resource', ['resource']],
       ['Per Cycle', ['per_cycle']],
       ['Stocked', ['stocked']],
       ['Cycles Left', ['cycles_left']],
-    ]);
+    ];
+    // Boolean only, including false. Omitted and non-boolean stay blank and do not open the column.
+    if (hasAnyField(feedRows, ['deposit_covers_display'])) {
+      columns.push(['Deposit covers', ['deposit_covers_display']]);
+    }
+    printCompactTable('Feed', feedRows, columns);
   }
 
   if (produces !== undefined) {

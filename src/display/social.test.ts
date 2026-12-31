@@ -4214,10 +4214,132 @@ test('renders ranch status as a dashboard with feed and production tables', () =
   expect(stdout).toContain('=== Feed ===');
   expect(stdout).toContain('iron_ore');
   expect(stdout).toContain('Cycles Left');
+  expect(stdout).not.toContain('Deposit covers');
   expect(stdout).toContain('=== Production ===');
   expect(stdout).toContain('ember_grazer_meat');
   expect(stdout).not.toContain('=== Response ===');
   expect(stdout).not.toMatch(/NaN|undefined|\[object Object\]/);
+});
+
+function ranchFeedHeader(stdout: string): string | undefined {
+  return stdout
+    .split('\n')
+    .find((line) => line.includes('|') && line.includes('Resource') && line.includes('Cycles Left'));
+}
+
+function ranchFeedColumns(stdout: string): string[] {
+  const header = ranchFeedHeader(stdout);
+  expect(header).toBeDefined();
+  return (header ?? '')
+    .split('|')
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function ranchFeedCell(stdout: string, resource: string, column: string): string | undefined {
+  const header = ranchFeedHeader(stdout);
+  const row = stdout
+    .split('\n')
+    .find(
+      (line) => line.includes('|') && line.includes(resource) && !line.includes('---') && !line.includes('Resource'),
+    );
+  if (!header || !row) return undefined;
+  const headers = header.split('|').map((part) => part.trim());
+  const cells = row.split('|').map((part) => part.trim());
+  const index = headers.indexOf(column);
+  return index >= 0 ? cells[index] : undefined;
+}
+
+function ranchFeedFixture(
+  rows: Array<Record<string, unknown>>,
+  patch: { supplies_ok?: boolean; message?: string } = {},
+): typeof ranchStatusFixture {
+  const fixture = structuredClone(ranchStatusFixture);
+  if (patch.supplies_ok !== undefined) fixture.supplies_ok = patch.supplies_ok;
+  if (patch.message !== undefined) fixture.message = patch.message;
+  fixture.feed = rows as typeof fixture.feed;
+  return fixture;
+}
+
+function renderRanchStatus(fixture: typeof ranchStatusFixture): string {
+  return renderStructuredResult('facility_ranch_status', fixture, options, context).stdout.join('\n');
+}
+
+test('prints Deposit covers yes or no after Cycles Left and does not copy other fields', () => {
+  const stdout = renderRanchStatus(
+    ranchFeedFixture(
+      [
+        {
+          resource: 'iron_ore',
+          per_cycle: 2,
+          stocked: 10,
+          cycles_left: 5,
+          deposit_covers_next_cycle: true,
+        },
+        {
+          resource: 'water',
+          per_cycle: 0,
+          stocked: 0,
+          cycles_left: -1,
+          deposit_covers_next_cycle: false,
+        },
+        { resource: 'grain', per_cycle: 4, stocked: 8, cycles_left: 2 },
+        { resource: 'dust', per_cycle: 1, stocked: 3, cycles_left: 3, deposit_covers_next_cycle: 'yes' },
+        { resource: 'silicate', per_cycle: 7, stocked: 9, cycles_left: 1, deposit_covers_next_cycle: 1 },
+      ],
+      { supplies_ok: true, message: 'The deposit covers the next cycle: yes.' },
+    ),
+  );
+  const columns = ranchFeedColumns(stdout);
+
+  expect(stdout).toContain('=== Wildlife Ranch ===');
+  expect(stdout).toContain('Supplies: yes');
+  expect(stdout).toContain('The deposit covers the next cycle: yes.');
+  expect(columns.indexOf('Deposit covers')).toBe(columns.indexOf('Cycles Left') + 1);
+  expect(ranchFeedCell(stdout, 'iron_ore', 'Deposit covers')).toBe('yes');
+  expect(ranchFeedCell(stdout, 'iron_ore', 'Per Cycle')).toBe('2');
+  expect(ranchFeedCell(stdout, 'iron_ore', 'Stocked')).toBe('10');
+  expect(ranchFeedCell(stdout, 'water', 'Deposit covers')).toBe('no');
+  expect(ranchFeedCell(stdout, 'water', 'Per Cycle')).toBe('0');
+  expect(ranchFeedCell(stdout, 'grain', 'Deposit covers')).toBe('');
+  expect(ranchFeedCell(stdout, 'dust', 'Deposit covers')).toBe('');
+  expect(ranchFeedCell(stdout, 'silicate', 'Deposit covers')).toBe('');
+  expect(stdout).not.toContain('true');
+  expect(stdout).not.toContain('false');
+  expect(stdout).not.toContain('grazed');
+});
+
+test('opens Deposit covers when the only sent boolean is false', () => {
+  const stdout = renderRanchStatus(
+    ranchFeedFixture([
+      { resource: 'iron_ore', per_cycle: 2, stocked: 100, cycles_left: 50, deposit_covers_next_cycle: false },
+    ]),
+  );
+
+  expect(ranchFeedColumns(stdout)).toContain('Deposit covers');
+  expect(ranchFeedCell(stdout, 'iron_ore', 'Deposit covers')).toBe('no');
+  expect(ranchFeedCell(stdout, 'iron_ore', 'Stocked')).toBe('100');
+  expect(stdout).toContain('Supplies: no');
+});
+
+test('omitted and non-boolean deposit_covers_next_cycle do not open the column', () => {
+  const badValues = ['true', 'false', 'yes', 'no', '', '   ', 0, 1, 1.5, Number.NaN, null, { covered: true }, [true]];
+  for (const value of badValues) {
+    const row: Record<string, unknown> = { resource: 'iron_ore', per_cycle: 2, stocked: 10, cycles_left: 5 };
+    if (value !== undefined) row.deposit_covers_next_cycle = value;
+    const stdout = renderRanchStatus(ranchFeedFixture([row], { supplies_ok: false, message: '' }));
+    expect(ranchFeedColumns(stdout), String(value)).not.toContain('Deposit covers');
+    expect(stdout, String(value)).toContain('=== Wildlife Ranch ===');
+    expect(stdout, String(value)).toContain('iron_ore');
+    expect(stdout, String(value)).not.toContain('=== Response ===');
+  }
+
+  const omitted = renderRanchStatus(
+    ranchFeedFixture([{ resource: 'iron_ore', per_cycle: 0, stocked: 0, cycles_left: 0 }], { message: '' }),
+  );
+  expect(ranchFeedColumns(omitted)).not.toContain('Deposit covers');
+  expect(omitted).toContain('=== Wildlife Ranch ===');
+  expect(omitted).not.toContain('yes');
 });
 
 test('renders explicit empty ranch feed and production states', () => {
