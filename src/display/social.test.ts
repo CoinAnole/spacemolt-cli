@@ -10,6 +10,7 @@ import {
   actionLogFreightEscrowFixture,
   actionLogPersonnelCaptureFixture,
   actionLogPirateDestroyedFixture,
+  battleListFixture,
   battleLogArenaFixture,
   battleLogBoardingFixture,
   battleLogFixture,
@@ -14709,6 +14710,145 @@ test('list_battles formatter ignores a dry-run preview and other commands that s
 
   const log = renderStructuredResult('get_battle_log', { battles: null, has_more: true, total: 4 }, options, context);
   expect(log.stdout.join('\n')).not.toContain('Public battles');
+});
+
+function renderBattleList(fixture: Record<string, unknown>, extra: Partial<GlobalOptions> = {}): string {
+  const rendered = renderStructuredResult('battle_list', structuredClone(fixture), { ...options, ...extra }, context);
+  expect(rendered.success).toBe(true);
+  return rendered.stdout.join('\n');
+}
+
+test('battle list reuses public columns and prints total as sent', () => {
+  const stdout = renderBattleList(battleListFixture);
+  expect(stdout).toContain('Battles: 2 of 928 (more)');
+  expect(stdout).not.toContain('Public battles');
+  expect(stdout).not.toContain('Next:');
+  expect(stdout).not.toContain('list_battles');
+  expect(stdout).not.toContain('your_ships');
+  expect(stdout).not.toContain('unknown system');
+  expect(listBattlesColumns(stdout)).toEqual([
+    'Ended',
+    'System',
+    'Category',
+    'Status',
+    'Outcome',
+    'Side',
+    'Pilots',
+    'Ticks',
+    'Destroyed',
+    'Captured',
+    'Damage',
+    'Top',
+    'Station',
+    'Origin',
+    'Origin name',
+    'Origin type',
+    'ID',
+  ]);
+  expect(listBattlesCell(stdout, LIST_BATTLE_VICTORY_ID, 'System')).toBe('Sol');
+  expect(listBattlesCell(stdout, LIST_BATTLE_VICTORY_ID, 'Origin')).toBe('sol_belt');
+  expect(listBattlesCell(stdout, LIST_BATTLE_DRAW_ID, 'System')).toBe('');
+  expect(listBattlesCell(stdout, LIST_BATTLE_DRAW_ID, 'Side')).toBe('');
+  expect(listBattlesCell(stdout, LIST_BATTLE_DRAW_ID, 'Captured')).toBe('');
+  expect(stdout).not.toContain('your_ships');
+});
+
+test('battle list empty page names this page and does not recompute total', () => {
+  const empty = renderBattleList({ battles: [], has_more: false, total: 0 });
+  expect(empty).toContain('Battles: 0 of 0');
+  expect(empty).toContain('No battles on this page.');
+  expect(empty).not.toContain('No battles.');
+  expect(empty).not.toContain('=== Battles ===');
+  expect(empty).not.toContain('Next:');
+
+  const stale = renderBattleList({
+    battles: [{ battle_id: 'one', status: 'active', category: 'pvp', system_id: '' }],
+    has_more: false,
+    total: 0,
+  });
+  expect(stale).toContain('Battles: 1 of 0');
+  expect(stale).not.toContain('unknown system');
+  expect(stale).not.toContain('1 of 1');
+
+  const big = renderBattleList({
+    battles: [{ battle_id: 'big', status: 'active', category: 'pvp' }],
+    has_more: true,
+    total: 100000,
+  });
+  expect(big).toContain('Battles: 1 of 100000 (more)');
+  expect(big).not.toContain('100,000');
+  expect(big).not.toContain('minute');
+});
+
+test('battle list next line uses sent filters and the spec page, not the row count', () => {
+  const omitted = renderBattleList({
+    battles: [{ battle_id: 'row-0', status: 'active', category: 'pvp' }],
+    has_more: true,
+    total: 40,
+    battle_list_query: {},
+  });
+  expect(omitted).toContain('Next: spacemolt battle list offset=20');
+  expect(omitted).not.toContain('offset=1');
+  expect(omitted).not.toContain('list_battles');
+  expect(omitted).not.toContain('status=');
+
+  const filtered = renderBattleList({
+    battles: [{ battle_id: 'row-0', status: 'completed', category: 'pvp' }],
+    has_more: true,
+    total: 80,
+    battle_list_query: {
+      status: 'all',
+      category: 'pvp',
+      search: ' Probe ',
+      system: 'SoL',
+      station: false,
+      captured: false,
+      limit: 50,
+      offset: 10,
+    },
+  });
+  expect(filtered).toContain(
+    'Next: spacemolt battle list status=all category=pvp search= Probe  system=SoL station=false captured=false limit=50 offset=60',
+  );
+  expect(filtered).not.toContain('offset=11');
+  expect(filtered).not.toContain('offset=10');
+  expect(filtered).not.toContain('system=sol');
+  expect(filtered).not.toContain('list_battles');
+
+  const emptyMore = renderBattleList({
+    battles: [],
+    has_more: true,
+    total: 4,
+    battle_list_query: { limit: 20, offset: 40 },
+  });
+  expect(emptyMore).toContain('No battles on this page.');
+  expect(emptyMore).toContain('Next: spacemolt battle list limit=20 offset=60');
+
+  const done = renderBattleList({
+    battles: [],
+    has_more: false,
+    total: 0,
+    battle_list_query: { captured: false },
+  });
+  expect(done).not.toContain('Next:');
+
+  const ships = renderBattleList({
+    battles: [
+      {
+        battle_id: 'owned',
+        status: 'active',
+        category: 'pvp',
+        system_id: '',
+        your_ships: [{ id: 'ship-secret', name: 'NotYourShipColumn', kind: 'player', status: 'fighting' }],
+      },
+    ],
+    has_more: false,
+    total: 1,
+  });
+  expect(ships).not.toContain('Your ships');
+  expect(ships).not.toContain('NotYourShipColumn');
+  expect(ships).not.toContain('unknown system');
+  expect(listBattlesColumns(ships)).not.toContain('Your ships');
 });
 
 test('read_note prints the author and does not print value or a derived length', () => {

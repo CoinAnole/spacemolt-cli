@@ -227,7 +227,11 @@ function prepareHumanDisplay(
   if (!isStorageCarrierLoad(commandRun, displayResponse)) {
     return {
       command: commandRun.displayCommand,
-      response: attachListBattlesQuery(commandRun, displayResponse, displayOptions.options),
+      response: attachBattleListQuery(
+        commandRun,
+        attachListBattlesQuery(commandRun, displayResponse, displayOptions.options),
+        displayOptions.options,
+      ),
     };
   }
 
@@ -253,6 +257,41 @@ function attachListBattlesQuery(
   // An empty object still marks a live human render.
   next.list_battles_query = listBattlesHumanQuery(commandRun.payload ?? {});
   return { ...response, structuredContent: next };
+}
+
+function attachBattleListQuery(
+  commandRun: CommandRunResult,
+  response: APIResponse,
+  options: GlobalOptions,
+): APIResponse {
+  if (commandRun.command !== 'battle_list') return response;
+  if (options.dryRun || options.compact || options.structured || options.json) return response;
+  const format = options.format ?? 'table';
+  if (format !== 'table' && format !== 'text') return response;
+  const structured = getStructuredResult(response);
+  if (!structured || structured.dry_run === true) return response;
+
+  const next = structuredClone(structured);
+  // Echo only fields the user passed. Do not drop captured=false or inject status=all.
+  next.battle_list_query = battleListHumanQuery(commandRun.payload ?? {});
+  return { ...response, structuredContent: next };
+}
+
+function battleListHumanQuery(payload: Record<string, unknown>): Record<string, unknown> {
+  const query: Record<string, unknown> = {};
+  if (typeof payload.status === 'string') query.status = payload.status;
+  if (typeof payload.category === 'string') query.category = payload.category;
+  if (typeof payload.search === 'string') query.search = payload.search;
+  if (typeof payload.system === 'string') query.system = payload.system;
+  if (typeof payload.station === 'boolean') query.station = payload.station;
+  if (typeof payload.captured === 'boolean') query.captured = payload.captured;
+  if (typeof payload.limit === 'bigint' || (typeof payload.limit === 'number' && Number.isInteger(payload.limit))) {
+    query.limit = payload.limit;
+  }
+  if (typeof payload.offset === 'bigint' || (typeof payload.offset === 'number' && Number.isInteger(payload.offset))) {
+    query.offset = payload.offset;
+  }
+  return query;
 }
 
 function listBattlesHumanQuery(payload: Record<string, unknown>): Record<string, unknown> {

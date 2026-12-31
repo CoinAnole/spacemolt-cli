@@ -1257,6 +1257,57 @@ describe('runInvocation option isolation', () => {
     ]);
   });
 
+  test('battle list dry run keeps passed filters and does not retarget list_battles', async () => {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-battle-list-dry-run-'));
+    const env = {
+      HOME: tempDir,
+      XDG_CONFIG_HOME: path.join(tempDir, 'config'),
+      SPACEMOLT_NO_UPDATE_CHECK: 'true',
+    };
+
+    try {
+      const result = await captureInvocation(
+        [
+          '--json',
+          '--dry-run',
+          'battle',
+          'list',
+          'captured=false',
+          'status=all',
+          'system=Sol',
+          'station=true',
+          'limit=250',
+          'search= Probe ',
+        ],
+        env,
+      );
+      const body = JSON.parse(result.stdout);
+      expect(result.exitCode).toBe(0);
+      expect(result.stderr).toBe('');
+      expect(body.structuredContent).toMatchObject({
+        command: 'battle_list',
+        method: 'POST',
+        payload: {
+          captured: false,
+          status: 'all',
+          system: 'Sol',
+          station: true,
+          limit: 250,
+          search: ' Probe ',
+        },
+        server_request_sent: false,
+      });
+      expect(body.structuredContent.url).toContain('/api/v2/spacemolt_battle/list');
+      expect(body.structuredContent.payload).not.toHaveProperty('category');
+      expect(body.structuredContent.url).not.toContain('/api/battles');
+
+      const bare = await captureInvocation(['--json', '--dry-run', 'battle', 'list'], env);
+      expect(JSON.parse(bare.stdout).structuredContent.payload).toEqual({});
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   test('public list_battles renders without a configured profile', async () => {
     const configHome = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-public-list-battles-'));
     const calls: Array<{ command: string; payload: Record<string, unknown> }> = [];

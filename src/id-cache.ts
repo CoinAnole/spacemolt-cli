@@ -113,6 +113,7 @@ const COMMAND_ID_RESOLVER_RULES: Record<string, Partial<Record<IdKind, string[]>
   petition: {},
   // Empty rules block the field-name heuristic. system is a filter, not a cached id.
   list_battles: {},
+  battle_list: {},
   faction_info: { faction: ['faction_id', 'id'] },
   faction_join: { faction: ['faction_id', 'id'] },
   faction_accept_invite: { faction: ['faction_id', 'id'] },

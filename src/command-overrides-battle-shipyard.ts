@@ -199,14 +199,55 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       battle_id: 'id',
     },
   },
+  battle_list: {
+    usage:
+      '[status=all|active|completed] [category=pvp|pirate|police|wildlife|pve|npc|arena] [search=name] [system=id-or-name] [station=true/false] [captured=true/false] [limit=N] [offset=N]',
+    description:
+      "List battles across the galaxy, active and completed. Login required. POST /api/v2/spacemolt_battle/list. This is not list_battles. list_battles stays the public history feed on GET /api/battles: no login, its own limit of 1-100, no status, no station, and the public API budget. This command sends only the fields you pass. status is all, active, or completed. Omit it for the server default all. Do not send all unless you passed it. category is one of pvp, pirate, police, wildlife, pve, npc, or arena. Omitting category leaves arena matches and wildlife hunts out. That is not the public list's default feed. search is participant-name text, sent as given. system is a system id or name, sent as given, including letter case. The client does not look up a system id and does not change case. station is a boolean. true means only battles a station fought in. It is not a station id. captured is a boolean, sent as given, including false. limit and offset are integers, sent as given. The spec default page is 20 and the max is 200. The client does not clamp limit to 100 and does not reject a value you passed. Human output prints battles, total, and has_more. total is printed as sent, including 0. The client does not recompute it. A system filter can leave completed battles past 10000 uncounted, and a total from 100000 can be a minute old. The client does not invent a fresher total. An empty battles array says this page has no battles. When has_more is true, the next line is spacemolt battle list plus the filters you sent. The next offset is the sent offset plus the sent limit, or plus 20 when limit was omitted. It does not add the row count and it does not print spacemolt list_battles. Rows have no your_ships column. An empty system_id prints as sent. The client does not look it up and does not invent an unknown system label. Attacks on lone, undefended claim beacons are not listed. This is a query. No tick cost.",
+    example:
+      'spacemolt battle list; spacemolt battle list status=active category=pvp; spacemolt battle list captured=false station=true; spacemolt battle list system=Sol limit=200 offset=20; spacemolt battle list search=Probe category=wildlife',
+    seeAlso: ['list_battles', 'get_battle_summary', 'get_battle_log'],
+    category: 'Battle',
+    apiRoute: 'POST /api/v2/spacemolt_battle/list',
+    schemaExtensions: {
+      status: {
+        description: 'all, active, or completed. Omit for the server default all. all is sent only when you pass it.',
+      },
+      category: {
+        description:
+          "pvp, pirate, police, wildlife, pve, npc, or arena. Omitting it leaves arena matches and wildlife hunts out. That is not the public list's default feed.",
+      },
+      search: {
+        description: 'Participant-name text. Sent as given.',
+      },
+      system: {
+        description:
+          'System id or name. Sent as given, including letter case. The client does not look up a system id and does not change case.',
+      },
+      station: {
+        description:
+          'Boolean. true means only battles a station fought in. It is not a station id. false is sent when passed.',
+      },
+      captured: {
+        description: 'Boolean. Sent as given, including false. false is not dropped.',
+      },
+      limit: {
+        description:
+          'Integer page size, sent as given. The spec default is 20 and the max is 200. The client does not clamp to 100 and does not reject a value you passed.',
+      },
+      offset: {
+        description: 'Integer rows to skip, sent as given. The client does not reject a value you passed.',
+      },
+    },
+  },
   list_battles: {
     usage:
       '[search=name] [category=pirate|pvp|police|wildlife|arena] [limit=1-100] [offset=0] [captured=true] [system=id-or-name]',
     description:
-      'List public battles. No login. GET /api/battles. This is public history. A capture row is not the caller\'s prize. Call claim_prize only with a prize_id from a capture you took. Arena rows omit prize fields. Omitting category uses the server\'s default feed. captured=true lists only battles in which a ship was captured by boarding; paging and totals reflect that filter. captured=false is not a negative filter and is not sent. Wildlife are not boarding captures, so do not combine category=wildlife with captured=true. If you do, the server returns battle history temporarily unavailable. The CLI retries only through the existing 503 policy and then stops. Page with limit (1-100; omit for the server default of 20) and offset. search matches participant names only. It is a case-insensitive substring of a participant name, not a system, faction tag, or ship class. An interrupted hunt is left off this list; read one battle with get_battle_summary. Do not poll. This uses the public web/data API budget, 60 requests per minute per IP (public_api). See limits.md. catalog_dump is a separate 1 request per minute endpoint and is not this budget. Attacks on lone, undefended claim beacons are not in this public battle list. The client does not filter rows. Optional system is a system id or a system name in any letter case. It limits the list to battles in that system and combines with the filters this command already sends. The value is sent as given, including letter case. The client does not look up a system id and does not change case. An unknown system returns the error "invalid system". The server message prints as sent. search stays a participant name, not a system.',
+      'List public battles. No login. GET /api/battles. battle list is a different logged-in command. This is public history. A capture row is not the caller\'s prize. Call claim_prize only with a prize_id from a capture you took. Arena rows omit prize fields. Omitting category uses the server\'s default feed. captured=true lists only battles in which a ship was captured by boarding; paging and totals reflect that filter. captured=false is not a negative filter and is not sent. Wildlife are not boarding captures, so do not combine category=wildlife with captured=true. If you do, the server returns battle history temporarily unavailable. The CLI retries only through the existing 503 policy and then stops. Page with limit (1-100; omit for the server default of 20) and offset. search matches participant names only. It is a case-insensitive substring of a participant name, not a system, faction tag, or ship class. An interrupted hunt is left off this list; read one battle with get_battle_summary. Do not poll. This uses the public web/data API budget, 60 requests per minute per IP (public_api). See limits.md. catalog_dump is a separate 1 request per minute endpoint and is not this budget. Attacks on lone, undefended claim beacons are not in this public battle list. The client does not filter rows. Optional system is a system id or a system name in any letter case. It limits the list to battles in that system and combines with the filters this command already sends. The value is sent as given, including letter case. The client does not look up a system id and does not change case. An unknown system returns the error "invalid system". The server message prints as sent. search stays a participant name, not a system.',
     example:
       'spacemolt list_battles; spacemolt list_battles captured=true; spacemolt list_battles category=arena captured=true; spacemolt list_battles search=Probe offset=20 limit=20; spacemolt list_battles category=wildlife limit=20; spacemolt list_battles --captured --limit 20; spacemolt list_battles system=Sol',
-    seeAlso: ['get_battle_summary', 'get_battle_log', 'claim_prize'],
+    seeAlso: ['get_battle_summary', 'get_battle_log', 'claim_prize', 'battle_list'],
     category: 'Battle',
     route: {
       tool: 'public',

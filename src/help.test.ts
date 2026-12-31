@@ -711,7 +711,7 @@ describe('help output branches', () => {
     expect(output).not.toContain('Consequence-free combat at an arena POI: challenge a pilot');
   });
 
-  test('help battle lists the seven battle actions and not the combat index', () => {
+  test('help battle lists battle actions including list and not the combat index', () => {
     const capture = captureWriter();
 
     expect(showCommandGroup('battle', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
@@ -719,7 +719,18 @@ describe('help output branches', () => {
     const output = capture.stdout.join('\n');
     expect(output).toContain('battle Commands');
     expect(output).not.toContain('Combat / Battle');
-    for (const action of ['advance', 'default_stance', 'engage', 'retreat', 'self_destruct', 'stance', 'target']) {
+    for (const action of [
+      'advance',
+      'default_stance',
+      'engage',
+      'list',
+      'retreat',
+      'self_destruct',
+      'stance',
+      'subscribe',
+      'target',
+      'unsubscribe',
+    ]) {
       expect(output).toContain(`battle ${action}`);
     }
     expect(output).not.toContain('battle_engage');
@@ -3503,7 +3514,8 @@ describe('help output branches', () => {
     expect(config?.usage).toContain('[system=id-or-name]');
     expect(config?.usage).not.toContain('status');
     expect(config?.usage).not.toContain('station');
-    expect(config?.seeAlso).toEqual(['get_battle_summary', 'get_battle_log', 'claim_prize']);
+    expect(description).toContain('battle list is a different logged-in command');
+    expect(config?.seeAlso).toEqual(['get_battle_summary', 'get_battle_log', 'claim_prize', 'battle_list']);
     expect(config?.usage).toContain('[category=pirate|pvp|police|wildlife|arena]');
 
     const capture = captureWriter();
@@ -3523,12 +3535,36 @@ describe('help output branches', () => {
     expect(output).toContain('System id or system name, any letter case.');
     expect(output).not.toContain('status');
     expect(output).not.toContain('station');
-    expect(output).toContain('See also: get_battle_summary, get_battle_log, claim_prize');
+    expect(output).toContain('battle list is a different logged-in command');
+    expect(output).toContain('See also: get_battle_summary, get_battle_log, claim_prize, battle list');
     expect(output).not.toContain('pirate, pvp, and police');
     expect(output).not.toContain('not wildlife or arena');
     expect(output).not.toContain('Do not use that pair as the example');
     expect(output).not.toContain('category=wildlife captured=true');
     expect(output).not.toContain('`');
+  });
+
+  test('help battle list documents the logged-in galaxy list', () => {
+    const capture = captureWriter();
+    expect(showCommandHelp('battle list', capture.writer, undefined, { plain: true })).toBe(true);
+    const output = capture.stdout.join('\n');
+    expect(output).toContain('This is not list_battles');
+    expect(output).toContain('GET /api/battles');
+    expect(output).toContain('POST /api/v2/spacemolt_battle/list');
+    expect(output).toContain('Do not send all unless you passed it');
+    expect(output).toContain('including false');
+    expect(output).toContain('past 10000');
+    expect(output).toContain('from 100000');
+    expect(output).toContain('spacemolt battle list');
+    expect(output).toContain('does not print spacemolt list_battles');
+    expect(output).toContain('unknown system');
+    expect(output).toContain('status (all|active|completed)');
+    expect(output).toContain('category (pvp|pirate|police|wildlife|pve|npc|arena)');
+    expect(output).toContain('It is not a station id');
+    expect(output).toContain('false is not dropped');
+    expect(output).not.toContain('captured=false is not a negative filter');
+    expect(output).not.toContain('`');
+    expect(output).toContain('See also: list_battles, get_battle_summary, get_battle_log');
   });
 
   test('showFullHelp includes cache sections near command discovery', () => {

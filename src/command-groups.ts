@@ -47,7 +47,7 @@ export type CommandGroups = Partial<Record<GroupedCommandName, NestedCommandGrou
 
 const GROUP_DESCRIPTIONS: Record<GroupedCommandName, string> = {
   arena: 'Run arena challenge and lobby actions.',
-  battle: 'Run in-battle maneuver, stance, targeting, and self-destruct actions.',
+  battle: 'List galaxy battles, and run in-battle maneuver, stance, targeting, and self-destruct actions.',
   captains_log: "Run captain's log actions.",
   citizenship: 'Run citizenship actions.',
   commission: 'Run shipyard commission actions.',

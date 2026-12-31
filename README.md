@@ -310,9 +310,10 @@ There is no compatibility shim. Flat internal names remain registry keys only.
 
 ### Battle command group
 
-In-battle maneuver, stance, targeting, and self-destruct are a grouped multi-command. `get_battle_status`, `get_battle_summary`, `get_battle_log`, `list_battles`, `attack`, and `reload` stay top-level. `self_destruct` stays the ship scuttle (`POST /api/v2/spacemolt/self_destruct`). `battle self_destruct` is the in-battle command (`POST /api/v2/spacemolt_battle/self_destruct`).
+Galaxy battle listing and in-battle maneuver, stance, targeting, and self-destruct are a grouped multi-command. `battle list` needs a login (`POST /api/v2/spacemolt_battle/list`). It is not `list_battles`. `list_battles` stays the public history feed. `get_battle_status`, `get_battle_summary`, `get_battle_log`, `list_battles`, `attack`, and `reload` stay top-level. `self_destruct` stays the ship scuttle (`POST /api/v2/spacemolt/self_destruct`). `battle self_destruct` is the in-battle command (`POST /api/v2/spacemolt_battle/self_destruct`).
 
 ```bash
+spacemolt battle list [filters]
 spacemolt battle engage [side_id]
 spacemolt battle stance <stance>
 spacemolt battle target <pilot>

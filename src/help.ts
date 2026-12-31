@@ -1177,6 +1177,7 @@ ${c.bright}Action Commands (1 per tick, ~10 seconds):${c.reset}
     transfer_personnel <ally>            Move personnel to an allied ship
 
   ${c.cyan}Battle:${c.reset}
+    battle list [filters]     Logged-in galaxy battles (not list_battles)
     battle engage [side_id]   Join an existing battle only (no tick)
     battle advance            Advance battle range (no tick)
     battle retreat            Retreat from battle (no tick)

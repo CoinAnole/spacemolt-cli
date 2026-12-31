@@ -537,6 +537,42 @@ describe('SpaceMoltClient', () => {
     expect(commandCalls[2]?.options?.method).toBe('GET');
   });
 
+  test('battle list posts only passed filters on a logged-in session', async () => {
+    const { client, calls } = createClient([
+      response({ structuredContent: { battles: [], has_more: false, total: 0 } }),
+      response({ structuredContent: { battles: [], has_more: false, total: 0 } }),
+    ]);
+    const payload = {
+      captured: false,
+      status: 'all',
+      system: 'Sol',
+      station: true,
+      limit: 250,
+      search: ' Probe ',
+    };
+    await client.execute('battle_list', payload);
+    expect(payload).toEqual({
+      captured: false,
+      status: 'all',
+      system: 'Sol',
+      station: true,
+      limit: 250,
+      search: ' Probe ',
+    });
+    expect(calls[0]?.url).toBe('https://game.test/api/v2/spacemolt_battle/list');
+    expect(calls[0]?.options?.method).toBe('POST');
+    expect(calls[0]?.options?.sessionId).toBe('sess_old');
+    expect(calls[0]?.options?.payload).toEqual(payload);
+    expect(calls[0]?.options?.payload).not.toHaveProperty('category');
+    expect(calls[0]?.options?.payload).not.toHaveProperty('offset');
+
+    await client.execute('battle_list', {});
+    expect(calls[1]?.url).toBe('https://game.test/api/v2/spacemolt_battle/list');
+    expect(calls[1]?.options?.method).toBe('POST');
+    expect(calls[1]?.options?.sessionId).toBe('sess_old');
+    expect(calls[1]?.options?.payload).toEqual({});
+  });
+
   test('player_profile normalizes bare public error bodies', async () => {
     const client = new SpaceMoltClient({
       config: {

@@ -2325,4 +2325,70 @@ describe('response renderer', () => {
     expect(parsed.structuredContent.url).toBe('https://game.spacemolt.com/api/battles');
     expect(parsed.structuredContent).not.toHaveProperty('list_battles_query');
   });
+
+  async function renderBattleListHuman(
+    payload: Record<string, unknown>,
+    structuredContent: Record<string, unknown>,
+    optionOverrides: Partial<GlobalOptions> = {},
+  ): Promise<string> {
+    const capture = fakeContext();
+    const response = { structuredContent: structuredClone(structuredContent) };
+    const exitCode = await renderResponse(
+      {
+        command: 'battle_list',
+        displayCommand: 'battle list',
+        payload,
+        response,
+      },
+      { ...baseOptions, noTimestamp: true, plain: true, ...optionOverrides },
+      { config: { profile: 'pilot' } } as unknown as SpaceMoltClient,
+      capture.context,
+    );
+    expect(exitCode).toBe(0);
+    expect(response.structuredContent).not.toHaveProperty('battle_list_query');
+    return capture.text();
+  }
+
+  test('renderResponse battle list echoes passed filters and pages by sent limit', async () => {
+    const page = {
+      battles: [{ battle_id: 'a1b2c3d4e5f6789012345678abcdef01', category: 'pvp', status: 'active' }],
+      has_more: true,
+      total: 40,
+    };
+    const output = await renderBattleListHuman(
+      {
+        status: 'all',
+        category: 'pvp',
+        search: ' Probe ',
+        system: 'SoL',
+        station: false,
+        captured: false,
+        limit: 50,
+        offset: 10,
+      },
+      page,
+    );
+    expect(output).toContain('Battles: 1 of 40 (more)');
+    expect(output).toContain(
+      'Next: spacemolt battle list status=all category=pvp search= Probe  system=SoL station=false captured=false limit=50 offset=60',
+    );
+    expect(output).not.toContain('spacemolt list_battles');
+    expect(output).not.toContain('battle_list_query');
+    expect(output).not.toContain('offset=11');
+
+    const omitted = await renderBattleListHuman({}, page);
+    expect(omitted).toContain('Next: spacemolt battle list offset=20');
+    expect(omitted).not.toContain('status=');
+    expect(omitted).not.toContain('captured=');
+
+    const json = JSON.parse(
+      await renderBattleListHuman(
+        { captured: false, system: 'SoL' },
+        { battles: [], has_more: false, total: 0 },
+        { json: true },
+      ),
+    );
+    expect(json.structuredContent).toEqual({ battles: [], has_more: false, total: 0 });
+    expect(json.structuredContent).not.toHaveProperty('battle_list_query');
+  });
 });

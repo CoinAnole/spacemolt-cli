@@ -11287,6 +11287,107 @@ describe('command metadata', () => {
     expect(maxima).toEqual(['list_battles.limit']);
   });
 
+  test('battle list is a logged-in route and does not clamp limit', () => {
+    const action = BUNDLED_COMMAND_REGISTRY.commandGroups.battle?.actions.list;
+    expect(action?.command).toBe('battle_list');
+    expect(action?.displayName).toBe('battle list');
+    expect(action?.config.route).toMatchObject({
+      tool: 'spacemolt_battle',
+      action: 'list',
+      method: 'POST',
+    });
+    expect(action?.config.route.publicUnauthenticated).toBeUndefined();
+    expect(action?.config.route.method).not.toBe('GET');
+    expect(COMMANDS.battle_list?.route).toEqual(action?.config.route);
+    expect(BUNDLED_COMMAND_REGISTRY.commands.list_battles?.route.method).toBe('GET');
+    expect(BUNDLED_COMMAND_REGISTRY.commands.list_battles?.route.rootPath).toBe('api/battles');
+
+    const description = action?.config.description ?? '';
+    expect(description).toContain('This is not list_battles');
+    expect(description).toContain('no status, no station');
+    expect(description).toContain('Do not send all unless you passed it');
+    expect(description).toContain('including false');
+    expect(description).toContain('does not clamp limit to 100');
+    expect(description).toContain('does not reject a value you passed');
+    expect(description).toContain('past 10000');
+    expect(description).toContain('from 100000');
+    expect(description).toContain('does not invent a fresher total');
+    expect(description).toContain('does not print spacemolt list_battles');
+    expect(description).toContain('no your_ships');
+    expect(description).toContain('unknown system');
+    expect(description).not.toContain('`');
+    expect(action?.config.schema?.status?.enum).toEqual(['all', 'active', 'completed']);
+    expect(action?.config.schema?.category?.enum).toEqual([
+      'pvp',
+      'pirate',
+      'police',
+      'wildlife',
+      'pve',
+      'npc',
+      'arena',
+    ]);
+    expect(action?.config.schema?.station).toMatchObject({ type: 'boolean' });
+    expect(action?.config.schema?.captured).toMatchObject({ type: 'boolean' });
+    expect(action?.config.schema?.system?.enum).toBeUndefined();
+    expect(action?.config.schema?.limit?.maximum).toBeUndefined();
+    expect(action?.config.schema?.limit?.minimum).toBeUndefined();
+    expect(action?.config.schema?.offset?.maximum).toBeUndefined();
+    expect(action?.config.route.defaults).toBeUndefined();
+
+    const passed = parseArgs(
+      [
+        'battle_list',
+        'captured=false',
+        'status=all',
+        'system=Sol',
+        'station=false',
+        'limit=250',
+        'offset=0',
+        'search= Probe ',
+      ],
+      { registry: internalCommandRegistry },
+    );
+    expect(passed.ok).toBe(true);
+    if (!passed.ok) return;
+    expect(passed.payload).toEqual({
+      captured: 'false',
+      status: 'all',
+      system: 'Sol',
+      station: 'false',
+      limit: '250',
+      offset: '0',
+      search: ' Probe ',
+    });
+    expect(
+      validatePayloadAgainstSchema(
+        'battle_list',
+        convertPayloadTypes(passed.payload, 'battle_list', internalCommandRegistry),
+        internalCommandRegistry,
+      ),
+    ).toEqual([]);
+    expect(convertPayloadTypes(passed.payload, 'battle_list', internalCommandRegistry)).toEqual({
+      captured: false,
+      status: 'all',
+      system: 'Sol',
+      station: false,
+      limit: 250,
+      offset: 0,
+      search: ' Probe ',
+    });
+    const bare = parseArgs(['battle_list'], { registry: internalCommandRegistry });
+    expect(bare.ok).toBe(true);
+    if (bare.ok) expect(bare.payload).toEqual({});
+    expect(
+      validatePayloadAgainstSchema('battle_list', { limit: 0, offset: -5, captured: false }, internalCommandRegistry),
+    ).toEqual([]);
+    expect(validatePayloadAgainstSchema('battle_list', { status: 'nope' }, internalCommandRegistry)[0]?.code).toBe(
+      'invalid_enum',
+    );
+    expect(validatePayloadAgainstSchema('battle_list', { station: 'sol' }, internalCommandRegistry)[0]?.code).toBe(
+      'invalid_boolean',
+    );
+  });
+
   test('all curated commands can parse minimal args and build dry-run route previews', () => {
     const failures: string[] = [];
 

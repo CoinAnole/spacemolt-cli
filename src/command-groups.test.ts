@@ -493,10 +493,13 @@ describe('nested command groups', () => {
       'advance',
       'default_stance',
       'engage',
+      'list',
       'retreat',
       'self_destruct',
       'stance',
+      'subscribe',
       'target',
+      'unsubscribe',
     ]);
     expect(battle?.actions.self_destruct?.command).toBe('battle_self_destruct');
     expect(battle?.actions.self_destruct?.displayName).toBe('battle self_destruct');
@@ -531,7 +534,7 @@ describe('nested command groups', () => {
     expect(groupedCommandParts('get_faction_achievements')).toBeUndefined();
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.shipping?.description).toBe('Run sealed-package freight actions.');
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.battle?.description).toBe(
-      'Run in-battle maneuver, stance, targeting, and self-destruct actions.',
+      'List galaxy battles, and run in-battle maneuver, stance, targeting, and self-destruct actions.',
     );
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.captains_log?.description).toBe("Run captain's log actions.");
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.personal_facility?.description).toBe('Run personal quarters actions.');

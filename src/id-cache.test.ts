@@ -1271,6 +1271,10 @@ describe('id cache', () => {
     expect(commandResolverFields('list_battles')).toEqual({});
     expect(idKindForCommandField('list_battles', 'system')).toBeUndefined();
     expect(idKindForCommandField('list_battles', 'search')).toBeUndefined();
+    expect(commandResolverFields('battle_list')).toEqual({});
+    expect(idKindForCommandField('battle_list', 'system')).toBeUndefined();
+    expect(idKindForCommandField('battle_list', 'search')).toBeUndefined();
+    expect(idKindForCommandField('battle_list', 'station')).toBeUndefined();
     expect(commandResolverFields('note_write')).toEqual({});
     expect(commandResolverFields('note_read')).toEqual({});
     expect(commandResolverFields('note_delete')).toEqual({});

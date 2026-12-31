@@ -2507,4 +2507,32 @@ describe('cached ID payload resolver', () => {
       },
     );
   });
+
+  test('battle list system is not looked up or lowercased', () => {
+    const sessionPath = useTempSession();
+    fs.writeFileSync(
+      getIdCachePath(sessionPath),
+      `${JSON.stringify({
+        version: 1,
+        hints: [
+          {
+            kind: 'system',
+            id: 'sol',
+            name: 'Sol',
+            sourceCommand: 'get_system',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+        ],
+      })}\n`,
+    );
+
+    expect(prepareInternalPayload('battle_list', { system: 'Sol', station: true }, options(), sessionPath)).toEqual({
+      type: 'payload',
+      payload: { system: 'Sol', station: true },
+    });
+    expect(prepareInternalPayload('battle_list', { system: 'Sol' }, options({ fuzzyIds: true }), sessionPath)).toEqual({
+      type: 'payload',
+      payload: { system: 'Sol' },
+    });
+  });
 });

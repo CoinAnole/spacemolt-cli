@@ -916,6 +916,73 @@ function listBattlesNextLine(result: Record<string, unknown>, rowCount: number):
   return `Next: spacemolt list_battles ${args.join(' ')}`;
 }
 
+function battleListHeader(rowCount: number, result: Record<string, unknown>): string {
+  const total = ungroupedInteger(result.total);
+  const counts = total === undefined ? String(rowCount) : `${rowCount} of ${total}`;
+  const more = result.has_more === true ? ' (more)' : '';
+  return `Battles: ${counts}${more}`;
+}
+
+function battleListPageInteger(value: unknown): number | bigint | undefined {
+  if (typeof value === 'bigint') return value;
+  if (typeof value === 'number' && Number.isInteger(value)) return value;
+  return undefined;
+}
+
+function battleListNextOffset(query: Record<string, unknown>): string {
+  // Spec default page is 20. Add the sent limit, not the row count.
+  const limit = battleListPageInteger(query.limit) ?? 20;
+  const offset = battleListPageInteger(query.offset) ?? 0;
+  if (typeof limit === 'bigint' || typeof offset === 'bigint') return (BigInt(offset) + BigInt(limit)).toString();
+  return String(offset + limit);
+}
+
+function battleListEchoArg(key: string, value: unknown): string | undefined {
+  if (typeof value === 'boolean') return `${key}=${value ? 'true' : 'false'}`;
+  if (typeof value === 'string') return `${key}=${value}`;
+  if (typeof value === 'bigint') return `${key}=${value.toString()}`;
+  if (typeof value === 'number' && Number.isInteger(value)) return `${key}=${value}`;
+  return undefined;
+}
+
+function battleListNextLine(result: Record<string, unknown>): string | undefined {
+  if (!isRecord(result.battle_list_query) || result.has_more !== true) return undefined;
+  const query = result.battle_list_query;
+  const args: string[] = [];
+  for (const key of ['status', 'category', 'search', 'system', 'station', 'captured', 'limit'] as const) {
+    const arg = battleListEchoArg(key, query[key]);
+    if (arg !== undefined) args.push(arg);
+  }
+  args.push(`offset=${battleListNextOffset(query)}`);
+  return `Next: spacemolt battle list ${args.join(' ')}`;
+}
+
+function emitListedBattleTables(battles: Array<Record<string, unknown>>): void {
+  if (battles.length === 0) return;
+  const rows = battles.map((row) => ({
+    ...row,
+    ended_display: formatTimestampPreview(row.ended_at),
+    winning_side_display: formatWinningSide(row.winning_side),
+    top_damage_display: formatTopDamageCell(row.top_damage),
+    station_display: formatYesNo(row.has_station),
+    origin_name_display: nonBlankSent(row.origin_poi_name),
+    origin_type_display: nonBlankSent(row.origin_poi_type),
+  }));
+  const columns = listBattleColumns(rows);
+  if (columns.length > 0) {
+    printCompactTable('Battles', rows, columns, { maxCellWidth: 64 });
+  }
+  const captureRows = listBattleCaptureRows(battles);
+  if (captureRows.length > 0) {
+    printCompactTable(
+      'Captures',
+      captureRows,
+      [['Battle', ['battle_id']], ...captureTableColumns(false, captureRows)],
+      { maxCellWidth: 64 },
+    );
+  }
+}
+
 function boardingStatusColumns(rows: Array<Record<string, unknown>>): Array<[string, string[]]> {
   // Live boarding is BoardingPublicStatus (no event).
   const columns: Array<[string, string[]]> = [
@@ -3011,35 +3078,32 @@ export const socialFormatters = [
       }
 
       const battles = (result.battles as unknown[]).filter(isRecord);
-      if (battles.length > 0) {
-        const rows = battles.map((row) => ({
-          ...row,
-          ended_display: formatTimestampPreview(row.ended_at),
-          winning_side_display: formatWinningSide(row.winning_side),
-          top_damage_display: formatTopDamageCell(row.top_damage),
-          station_display: formatYesNo(row.has_station),
-          origin_name_display: nonBlankSent(row.origin_poi_name),
-          origin_type_display: nonBlankSent(row.origin_poi_type),
-        }));
-        const columns = listBattleColumns(rows);
-        if (columns.length > 0) {
-          printCompactTable('Battles', rows, columns, { maxCellWidth: 64 });
-        }
-        const captureRows = listBattleCaptureRows(battles);
-        if (captureRows.length > 0) {
-          printCompactTable(
-            'Captures',
-            captureRows,
-            [['Battle', ['battle_id']], ...captureTableColumns(false, captureRows)],
-            { maxCellWidth: 64 },
-          );
-        }
-      }
+      emitListedBattleTables(battles);
       const next = listBattlesNextLine(result, rowCount);
       if (next) emitLine(next);
       return true;
     },
     { commands: ['list_battles'] },
+  ),
+
+  formatter(
+    (result, command) => {
+      if (!commandNameEquals(command, 'battle_list')) return false;
+      if (result.dry_run === true) return false;
+      if (!('battles' in result) && !('has_more' in result) && !('total' in result)) return false;
+
+      const rowCount = Array.isArray(result.battles) ? result.battles.length : 0;
+      emitLine(battleListHeader(rowCount, result));
+      if (Array.isArray(result.battles) && result.battles.length === 0) {
+        emitLine('No battles on this page.');
+      } else if (rowCount > 0) {
+        emitListedBattleTables((result.battles as unknown[]).filter(isRecord));
+      }
+      const next = battleListNextLine(result);
+      if (next) emitLine(next);
+      return true;
+    },
+    { commands: ['battle_list'] },
   ),
 
   formatter(
