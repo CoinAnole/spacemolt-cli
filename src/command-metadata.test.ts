@@ -6571,6 +6571,13 @@ describe('command metadata', () => {
       'does not copy power, does not send power on found_gate_site, and does not refuse the call',
     );
     expect(found?.description).toContain('Gameserver 0.852.1.');
+    expect(found?.description).toContain("The second end takes the first end's pilot bans.");
+    expect(found?.description).toContain(
+      'does not copy the list, does not merge the two ends, and does not refuse the call',
+    );
+    expect(found?.description).toContain('The server message prints as sent');
+    expect(found?.description).toContain('Gameserver 0.853.3.');
+    expect(found?.description).not.toContain('banned_factions');
     expect(found?.schema?.power).toBeUndefined();
     expect(found?.description).toContain(GATE_END_WRECK_UNTIL_REPAIR_HELP);
     expect(found?.description?.indexOf('dismantle_outpost at either end')).toBeLessThan(
@@ -6610,6 +6617,11 @@ describe('command metadata', () => {
       'does not copy power, does not send power on found_gate_site, and does not refuse the call',
     );
     expect(foundHelp).toContain('Gameserver 0.852.1.');
+    expect(foundHelp).toContain("The second end takes the first end's pilot bans.");
+    expect(foundHelp).toContain('does not copy the list, does not merge the two ends, and does not refuse the call');
+    expect(foundHelp).toContain('The server message prints as sent');
+    expect(foundHelp).toContain('Gameserver 0.853.3.');
+    expect(foundHelp).not.toContain('banned_factions');
     expect(foundHelp).toContain(GATE_END_WRECK_UNTIL_REPAIR_HELP);
     expect(foundHelp).not.toContain('bunker fuel is lost');
     expect(foundHelp).not.toContain('home garage');
@@ -6946,6 +6958,27 @@ describe('command metadata', () => {
     }
     expect(COMMANDS.station_ban?.description).toContain('Ban a player from docking');
     expect(COMMANDS.station_ban?.route.action).toBe('ban');
+    expect(COMMANDS.station_unban?.description).toContain('Remove a player ban from your faction station.');
+    expect(COMMANDS.station_unban?.route.action).toBe('unban');
+    for (const name of ['station_ban', 'station_unban'] as const) {
+      const description = COMMANDS[name]?.description ?? '';
+      const help = captureHelp(name.replace('_', ' '));
+      expect(description).toContain('At a jump gate the pilot ban covers both ends.');
+      expect(description).toContain('One unban lets the pilot cross again.');
+      expect(description).toContain(
+        'does not copy the list, does not merge the two ends, and does not refuse the call',
+      );
+      expect(description).toContain('The server message prints as sent.');
+      expect(description).toContain('Gameserver 0.853.3.');
+      expect(description).not.toContain('banned_factions');
+      expect(description).not.toContain("first end's pilot bans");
+      expect(help).toContain('At a jump gate the pilot ban covers both ends.');
+      expect(help).toContain('One unban lets the pilot cross again.');
+      expect(help).not.toContain('`');
+    }
+    expect(COMMANDS.station_ban_faction?.description).toContain('station ban still bans one pilot from docking');
+    expect(COMMANDS.station_ban_faction?.description).not.toContain("first end's pilot bans");
+    expect(COMMANDS.station_unban_faction?.description).not.toContain("first end's pilot bans");
     const groupStdout: string[] = [];
     expect(
       showCommandGroup(

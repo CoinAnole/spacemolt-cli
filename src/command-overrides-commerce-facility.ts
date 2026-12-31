@@ -103,6 +103,12 @@ const GATE_END_TERRITORY_CLAIM_HELP =
 const GATE_END_POWER_CARRIES_HELP =
   'The power setting on the first end is the power setting of the second end when you found it. The client does not copy power, does not send power on found_gate_site, and does not refuse the call. Gameserver 0.852.1.';
 
+const GATE_PILOT_BAN_BOTH_ENDS_HELP =
+  'At a jump gate the pilot ban covers both ends. One unban lets the pilot cross again. The client does not copy the list, does not merge the two ends, and does not refuse the call. The server message prints as sent. Gameserver 0.853.3.';
+
+const GATE_PILOT_BAN_FOUNDING_HELP =
+  "The second end takes the first end's pilot bans. The client does not copy the list, does not merge the two ends, and does not refuse the call. The server message prints as sent. Gameserver 0.853.3.";
+
 const SHIPPING_CARRIER_BLOCK_HELP =
   "A shipper can keep carriers off its freight with block_carrier, unblock_carrier, and list_blocked. A blocked carrier cannot see or accept that shipper's listings, invited ones included. Blocking a faction also covers its members hauling as themselves. Blocking a player also stops that player from accepting the shipper's listings for their faction. shipper=faction edits the faction list and needs the leader or Manage Diplomacy. It does not use Manage Treasury. That permission stays on faction posting. blocked_carrier_type is player or faction. blocked_carrier_id is that player or faction id. The client does not resolve a username, does not check diplomacy or treasury permission, does not refuse the call, and does not add an error-registry entry. The server message prints as sent. The client does not expand a faction into member rows.";
 
@@ -835,7 +841,9 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       ' ' +
       GATE_END_TERRITORY_CLAIM_HELP +
       ' ' +
-      GATE_END_POWER_CARRIES_HELP,
+      GATE_END_POWER_CARRIES_HELP +
+      ' ' +
+      GATE_PILOT_BAN_FOUNDING_HELP,
     example: 'spacemolt found_gate_site "Long Reach" vega',
     discoverWith: ['get_poi', 'get_system'],
     seeAlso: ['station_info', 'facility_set_gate_access', 'facility_set_gate_power', 'facility_set_toll'],
@@ -1533,7 +1541,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   station_ban: {
     usage: '<player_id_or_username>',
-    description: 'Ban a player from docking at your faction station.',
+    description: `Ban a player from docking at your faction station. ${GATE_PILOT_BAN_BOTH_ENDS_HELP}`,
     example: 'spacemolt station_ban <player_id_or_username>',
     discoverWith: ['station_info'],
     seeAlso: ['station_unban', 'station_ban_faction', 'station_allow_player'],
@@ -1543,7 +1551,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   station_unban: {
     usage: '<player_id_or_username>',
-    description: 'Remove a player ban from your faction station.',
+    description: `Remove a player ban from your faction station. ${GATE_PILOT_BAN_BOTH_ENDS_HELP}`,
     example: 'spacemolt station_unban <player_id_or_username>',
     discoverWith: ['station_info'],
     seeAlso: ['station_ban', 'station_unban_faction', 'station_allow_player'],
