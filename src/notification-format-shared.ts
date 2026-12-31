@@ -3680,6 +3680,82 @@ function previewHoldUpdate(
   return { ...preview, severity: event === 'ended' ? 'info' : 'warning' };
 }
 
+/** Integer tick as sent, including 0. Floats, strings, and other values are omitted. */
+function battleFeedTickText(value: unknown): string | undefined {
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value === 'number' && Number.isInteger(value)) return Object.is(value, -0) ? '0' : String(value);
+  return undefined;
+}
+
+/** First line, trimmed. Blank and non-strings are omitted. */
+function battleFeedText(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const text = (value.split(/\r?\n/, 1)[0] ?? '').trim();
+  return text || undefined;
+}
+
+function battleFeedShipText(ship: Record<string, unknown>): string | undefined {
+  const name = battleFeedText(ship.name);
+  const tags: string[] = [];
+  const kind = battleFeedText(ship.kind);
+  const status = battleFeedText(ship.status);
+  if (kind !== undefined) tags.push(kind);
+  if (status !== undefined) tags.push(status);
+  if (ship.own === true) tags.push('own');
+  if (name !== undefined && tags.length > 0) return `${name} (${tags.join(', ')})`;
+  if (name !== undefined) return name;
+  if (tags.length > 0) return `(${tags.join(', ')})`;
+  return undefined;
+}
+
+function battleFeedShipsClause(value: unknown): string | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const parts: string[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    const text = battleFeedShipText(entry);
+    if (text !== undefined) parts.push(text);
+  }
+  return parts.length > 0 ? parts.join(', ') : undefined;
+}
+
+function battleFeedUpdateLine(update: unknown): string | undefined {
+  if (!isRecord(update)) return undefined;
+  const event = battleFeedText(update.event);
+  const battle = isRecord(update.battle) ? update.battle : undefined;
+  const battleId = battle !== undefined ? battleFeedText(battle.battle_id) : undefined;
+  const place =
+    battle !== undefined ? (battleFeedText(battle.system_name) ?? battleFeedText(battle.system_id)) : undefined;
+  const ships = battle !== undefined ? battleFeedShipsClause(battle.your_ships) : undefined;
+  const head = [event, battleId].filter((part): part is string => part !== undefined).join(' ');
+  let line = head;
+  if (place !== undefined) line = line.length > 0 ? `${line} in ${place}` : place;
+  if (ships !== undefined) line = line.length > 0 ? `${line}: ${ships}` : ships;
+  return line.length > 0 ? line : undefined;
+}
+
+/** Notification_battle_feed_update. Headline is the update count. No cached battle and no invented location or winner. */
+function previewBattleFeedUpdate(
+  data: Record<string, unknown>,
+  _notification: NormalizedNotification,
+  options: ResolvedPreviewOptions,
+): NotificationPreview {
+  const updates = Array.isArray(data.updates) ? data.updates : [];
+  const noun = updates.length === 1 ? 'update' : 'updates';
+  const tick = battleFeedTickText(data.tick);
+  const headline =
+    tick !== undefined ? `${updates.length} battle ${noun} (tick ${tick})` : `${updates.length} battle ${noun}`;
+  const details = updates
+    .map((update) => battleFeedUpdateLine(update))
+    .filter((line): line is string => line !== undefined)
+    .map((line) => truncate(line, options));
+  return {
+    tag: 'BATTLE',
+    headline: truncate(headline, options),
+    details,
+  };
+}
+
 function previewBattleAlert(
   data: Record<string, unknown>,
   _notification: NormalizedNotification,
@@ -4024,6 +4100,7 @@ const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
   battle_joined: previewBattleJoined,
   battle_left: previewBattleLeft,
   battle_ended: previewBattleEnded,
+  battle_feed_update: previewBattleFeedUpdate,
   arena_challenge: previewArenaChallenge,
   arena_objective: previewArenaObjective, // 0.597.0 NPC waves/verdict; coarse type is system, not combat
   ship_captured: previewShipCaptured,

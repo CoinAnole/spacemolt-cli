@@ -325,6 +325,30 @@ describe('notification formatting', () => {
       snippets: ['[BATTLE]', 'Alpha hit Beta for 3 damage'],
     },
     { msgType: 'battle_ended', data: { message: 'Victory' }, snippets: ['[BATTLE]', 'Battle ended! Victory'] },
+    {
+      msgType: 'battle_feed_update',
+      data: {
+        tick: 12,
+        updates: [
+          {
+            event: 'started',
+            battle: {
+              battle_id: 'battle_1',
+              system_name: 'Sol',
+              system_id: 'sol',
+              your_ships: [{ name: 'Marlowe', kind: 'player', status: 'fighting', own: true }],
+            },
+          },
+        ],
+      },
+      snippets: [
+        '[BATTLE]',
+        '1 battle update',
+        '(tick 12)',
+        'started battle_1 in Sol',
+        'Marlowe (player, fighting, own)',
+      ],
+    },
     { msgType: 'battle_joined', data: { username: 'Marlowe' }, snippets: ['[BATTLE]', 'Marlowe joined'] },
     { msgType: 'battle_left', data: { username: 'Marlowe' }, snippets: ['[BATTLE]', 'Marlowe left'] },
     {
@@ -14379,6 +14403,266 @@ describe('notification formatting', () => {
     });
   });
 
+  describe('battle_feed_update preview', () => {
+    function note(data: Record<string, unknown>) {
+      return {
+        type: 'combat' as const,
+        msg_type: 'battle_feed_update' as const,
+        timestamp: '2026-05-18T12:00:00.000Z',
+        data,
+      };
+    }
+
+    function previewText(preview: { headline: string; details: string[] }): string {
+      return [preview.headline, ...preview.details].join('\n');
+    }
+
+    test('registers a handler and keeps the coarse type combat', () => {
+      expect(hasPreviewHandler('battle_feed_update')).toBe(true);
+      expect(NOTIFICATION_TYPES).toContain('battle_feed_update');
+
+      const notification = note({ tick: 0, updates: [] });
+      const preview = formatNotificationPreview(notification);
+      expect(preview.tag).toBe('BATTLE');
+      expect(preview.headline).toBe('0 battle updates (tick 0)');
+      expect(preview.details).toEqual([]);
+
+      const output = stripAnsi(formatNotification(notification).join('\n'));
+      expect(output).toContain('[BATTLE]');
+      expect(output).toContain('0 battle updates (tick 0)');
+      expect(output).not.toContain('[COMBAT]');
+      expect(output).not.toContain('notification');
+      expectNoDiagnosticTokens(output);
+      expectNoNestedJsonDump(output);
+    });
+
+    test('keeps the other battle previews', () => {
+      expect(formatNotificationPreview({ msg_type: 'battle_started', data: { battle_id: 'battle_1' } }).headline).toBe(
+        'Battle started! ID: battle_1',
+      );
+      expect(
+        formatNotificationPreview({ msg_type: 'battle_update', data: { tick: 9, message: 'shields holding' } })
+          .headline,
+      ).toBe('Battle tick 9 - shields holding');
+      expect(formatNotificationPreview({ msg_type: 'battle_ended', data: { message: 'Victory' } }).headline).toBe(
+        'Battle ended! Victory',
+      );
+      expect(
+        formatNotificationPreview({ msg_type: 'battle_alert', data: { message: 'Battle underway in Sol' } }).headline,
+      ).toBe('Battle underway in Sol');
+    });
+
+    test('names the update count and one line per battle', () => {
+      const notification = note({
+        tick: 12,
+        updates: [
+          {
+            event: 'started',
+            battle: {
+              battle_id: 'battle_1',
+              system_name: 'Sol',
+              system_id: 'vega_secret_id',
+              your_ships: [
+                {
+                  id: 'ship-id-secret',
+                  name: 'Marlowe',
+                  kind: 'player',
+                  status: 'fighting',
+                  own: true,
+                  pilot_id: 'pilot-secret',
+                  faction_id: 'fac-secret',
+                  side_id: 1,
+                },
+                {
+                  id: 'drone-id-secret',
+                  name: 'Scout',
+                  kind: 'drone',
+                  status: 'destroyed',
+                  own: true,
+                },
+                { id: 'station-id-secret', name: 'Gate', kind: 'station', status: 'left', own: false },
+                { name: 'Prize', kind: 'player', status: 'captured' },
+              ],
+            },
+          },
+          {
+            event: 'updated',
+            battle: {
+              battle_id: 'battle_2',
+              system_name: '   ',
+              system_id: 'vega',
+              your_ships: [{ name: 'Ada', kind: 'player', status: 'fighting', own: false }],
+            },
+          },
+          {
+            event: 'ended',
+            battle: {
+              battle_id: 'battle_3',
+              system_id: '',
+              your_ships: [],
+            },
+          },
+        ],
+      });
+      const preview = formatNotificationPreview(notification);
+      expect(preview.headline).toBe('3 battle updates (tick 12)');
+      expect(preview.details).toEqual([
+        'started battle_1 in Sol: Marlowe (player, fighting, own), Scout (drone, destroyed, own), Gate (station, left), Prize (player, captured)',
+        'updated battle_2 in vega: Ada (player, fighting)',
+        'ended battle_3',
+      ]);
+      const text = previewText(preview);
+      expect(text).not.toContain('vega_secret_id');
+      expect(text).not.toContain('pilot-secret');
+      expect(text).not.toContain('fac-secret');
+      expect(text).not.toContain('ship-id-secret');
+      expect(text).not.toContain('pilot_id');
+      expect(text).not.toContain('faction_id');
+      expect(text).not.toContain('{');
+      expect(text).not.toContain('your_ships');
+      // First detail is over the 80-character table fold, so the cell keeps the count.
+      expect(formatNotificationMessage(notification)).toBe('3 battle updates (tick 12)');
+      const short = note({
+        tick: 3,
+        updates: [{ event: 'ended', battle: { battle_id: 'battle_9', system_id: 'vega', your_ships: [] } }],
+      });
+      expect(formatNotificationMessage(short)).toBe('1 battle update (tick 3); ended battle_9 in vega');
+      const output = stripAnsi(formatNotification(notification).join('\n'));
+      expect(output).toContain('ended battle_3');
+      expect(output).not.toContain('unknown system');
+      expect(output).not.toContain('uncharted');
+      expectNoNestedJsonDump(output);
+    });
+
+    test('prints tick 0 and skips a non-integer tick', () => {
+      expect(formatNotificationPreview(note({ tick: 0, updates: [] })).headline).toBe('0 battle updates (tick 0)');
+      expect(formatNotificationPreview(note({ tick: 0n, updates: [] })).headline).toBe('0 battle updates (tick 0)');
+      expect(formatNotificationPreview(note({ tick: -3, updates: [] })).headline).toBe('0 battle updates (tick -3)');
+      for (const tick of [undefined, null, 1.5, '0', true, Number.NaN]) {
+        const preview = formatNotificationPreview(
+          note({ tick, updates: [{ event: 'started', battle: { battle_id: 'b1', your_ships: [] } }] }),
+        );
+        expect(preview.headline).toBe('1 battle update');
+        expect(preview.headline).not.toContain('tick');
+      }
+    });
+
+    test('empty ships and a blank system add no ship clause and no location', () => {
+      const preview = formatNotificationPreview(
+        note({
+          updates: [
+            {
+              event: 'ended',
+              battle: {
+                battle_id: 'battle_hidden',
+                system_id: '',
+                system_name: '   ',
+                your_ships: [],
+                winning_side: -1,
+                outcome: 'mutual_destruction',
+                message: 'Side won the hidden fight',
+                reason: 'victory_reason_token',
+                destroyed_names: ['NotYourShip'],
+                sides: [{ side_id: 1, name: 'HiddenSide' }],
+              },
+            },
+          ],
+        }),
+      );
+      expect(preview.headline).toBe('1 battle update');
+      expect(preview.details).toEqual(['ended battle_hidden']);
+      const text = previewText(preview);
+      expect(text).not.toContain(':');
+      expect(text).not.toContain('ship');
+      expect(text).not.toContain('unknown system');
+      expect(text).not.toContain('uncharted');
+      expect(text).not.toContain('winning');
+      expect(text).not.toContain('mutual_destruction');
+      expect(text).not.toContain('Side won the hidden fight');
+      expect(text).not.toContain('victory_reason_token');
+      expect(text).not.toContain('NotYourShip');
+      expect(text).not.toContain('HiddenSide');
+      expect(text).not.toContain('{');
+    });
+
+    test('a hidden POI name is not a location when the system strings are blank', () => {
+      const preview = formatNotificationPreview(
+        note({
+          updates: [
+            {
+              event: 'started',
+              battle: {
+                battle_id: 'battle_hidden',
+                system_id: '',
+                system_name: '',
+                origin_poi_name: 'an uncharted location',
+                origin_poi_type: 'asteroid_belt',
+                your_ships: [{ id: 'only-id' }],
+              },
+            },
+          ],
+        }),
+      );
+      expect(preview.details).toEqual(['started battle_hidden']);
+      const text = previewText(preview);
+      expect(text).not.toContain('uncharted');
+      expect(text).not.toContain('unknown system');
+      expect(text).not.toContain('asteroid');
+      expect(text).not.toContain('only-id');
+    });
+
+    test('prints sent ship fields and skips omitted ones', () => {
+      const preview = formatNotificationPreview(
+        note({
+          tick: 4,
+          updates: [
+            {
+              event: 'updated',
+              battle: {
+                battle_id: 'battle_4',
+                system_name: 'Sol',
+                your_ships: [
+                  { name: 'Marlowe' },
+                  { kind: 'drone', status: 'fighting', own: true },
+                  { name: 'Ada', status: 'left' },
+                  { name: 'Bee', kind: 'station' },
+                  { id: 'skip-me' },
+                  'not-a-ship',
+                ],
+              },
+            },
+          ],
+        }),
+      );
+      expect(preview.details).toEqual([
+        'updated battle_4 in Sol: Marlowe, (drone, fighting, own), Ada (left), Bee (station)',
+      ]);
+      expect(previewText(preview)).not.toContain('skip-me');
+      expect(previewText(preview)).not.toContain('not-a-ship');
+    });
+
+    test('does not drop updates past the default detail cap', () => {
+      const updates = Array.from({ length: 8 }, (_, index) => ({
+        event: 'updated',
+        battle: { battle_id: `battle_${index}`, system_id: '', your_ships: [] },
+      }));
+      const preview = formatNotificationPreview(note({ tick: 1, updates }), { maxDetails: 1 });
+      expect(preview.headline).toBe('8 battle updates (tick 1)');
+      expect(preview.details).toEqual(updates.map((update) => `updated ${update.battle.battle_id}`));
+      const output = stripAnsi(formatNotification(note({ tick: 1, updates })).join('\n'));
+      expect(output).toContain('updated battle_7');
+      expect(output).not.toContain('{');
+    });
+
+    test('a missing updates array still renders the notification', () => {
+      const preview = formatNotificationPreview(note({ tick: 4, updates: { event: 'started' } }));
+      expect(preview.headline).toBe('0 battle updates (tick 4)');
+      expect(preview.details).toEqual([]);
+      expect(previewText(preview)).not.toContain('started');
+      expect(formatNotificationPreview(note({})).headline).toBe('0 battle updates');
+    });
+  });
+
   describe('OpenAPI NotificationPayload inventory lock', () => {
     test('every bundled Notification_* msg_type has a preview handler', () => {
       const types = openapiNotificationMsgTypes(loadOpenApiSpec());
@@ -14388,6 +14672,7 @@ describe('notification formatting', () => {
         expect.arrayContaining([
           'cloak',
           'battle_alert',
+          'battle_feed_update',
           'personnel_update',
           'facility_rent_warning',
           'refueled_by',
