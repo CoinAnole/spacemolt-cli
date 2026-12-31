@@ -2072,7 +2072,9 @@ describe('structuredContent formatters', () => {
     expect(stdout).toContain('Created: 2026-07-11 23:34:42');
     expect(stdout).not.toContain('753280018');
     expect(stdout).toContain('Faction: Interstellar Continental [NOIR] (Officer)');
-    expect(stdout).toContain("System: Trader's Rest");
+    expect(stdout).not.toContain('Location:');
+    expect(stdout).not.toContain("System: Trader's Rest");
+    expect(stdout).not.toContain("Station: Trader's Rest Resort Station");
     expect(stdout).toContain('Credits Earned');
     expect(stdout).toContain('385,586');
     expect(stdout).toContain('Jumps Completed');
@@ -2092,7 +2094,15 @@ describe('structuredContent formatters', () => {
     const { stdout, stderr } = captureStructuredOutput('player_profile', publicPlayerProfileFixture);
     expect(stderr).toBe('');
     expect(stdout).toContain('=== Public Player Profile ===');
-    expect(stdout).toContain("System: Trader's Rest");
+    expect(stdout).not.toContain('Location:');
+    expect(stdout).not.toContain("System: Trader's Rest");
+    expect(stdout).not.toContain("Station: Trader's Rest Resort Station");
+    const json = captureStructuredOutput('player_profile', publicPlayerProfileFixture, { format: 'json' });
+    const yaml = captureStructuredOutput('player_profile', publicPlayerProfileFixture, { format: 'yaml' });
+    expect(json.stdout).toContain('"location"');
+    expect(json.stdout).toContain("Trader's Rest");
+    expect(yaml.stdout).toContain('location:');
+    expect(yaml.stdout).toContain("Trader's Rest");
     expect(stdout).not.toContain('Joined:');
     expect(stdout).not.toContain('Leaderboard snapshot');
     expect(stdout).not.toContain('Titles:');

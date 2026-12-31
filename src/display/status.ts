@@ -1082,17 +1082,6 @@ function emitPilotProfile(record: Record<string, unknown>, kind: 'web' | 'v2'): 
     if (titles.length) emitLine(`Titles: ${titles.join(', ')}`);
   }
 
-  if (kind === 'web' && isRecord(record.location)) {
-    const loc = record.location;
-    const system = loc.system_name ?? loc.system_id;
-    const station = loc.docked_station_name ?? loc.docked_station_id;
-    if (system || station) {
-      emitLine(`\n${c.bright}Location:${c.reset}`);
-      if (system) emitLine(`  System: ${system}`);
-      if (station) emitLine(`  Station: ${station}`);
-    }
-  }
-
   emitLifetimeStats(record.stats);
 
   if (kind === 'v2' && usableLabel(record.ranks_generated_at)) {

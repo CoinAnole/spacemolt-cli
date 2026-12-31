@@ -9949,9 +9949,9 @@ describe('command metadata', () => {
 
   test('get_player_profile is a logged-in query lookup and is not player_profile', () => {
     const description =
-      "Look up another pilot's public profile by username. The server match ignores case and the response username keeps its registered capitalization. Table output shows empire, clan tag, status message, colors, join date, online (yes or no), titles, faction and role, a leaderboard snapshot time, lifetime stats, leaderboard placements, and an achievement summary. An omitted key prints nothing. An explicit 0 prints 0. An empty ranks array prints No top-N leaderboard placements using ranks_top_n. Never returns a system, POI, or docked station, cloaked or not, and table output does not print a location block even if a later payload includes one. Finding a pilot uses get_nearby or scan. An unknown username is player_not_found. Requires a logged-in profile. The argument is username, not name. This is not player_profile, which takes name, needs no session, and may include a location when the server sends one. Gameserver 0.636.0.";
+      "Look up another pilot's public profile by username. The server match ignores case and the response username keeps its registered capitalization. Table output shows empire, clan tag, status message, colors, join date, online (yes or no), titles, faction and role, a leaderboard snapshot time, lifetime stats, leaderboard placements, and an achievement summary. An omitted key prints nothing. An explicit 0 prints 0. An empty ranks array prints No top-N leaderboard placements using ranks_top_n. Never returns a system, POI, or docked station, cloaked or not, and table output does not print a location block even if a later payload includes one. Finding a pilot uses get_nearby or scan. An unknown username is player_not_found. Requires a logged-in profile. The argument is username, not name. This is not player_profile, which takes name and needs no session. Gameserver 0.636.0.";
     const publicDescription =
-      'Show a public pilot profile by username from GET /api/players/{name}: identity, stats, ranks, achievements, and location when the server sends it. No login required. The argument is name, not username. Cloaked location and hidden pilots follow server rules. This is not get_player_profile, which takes username.';
+      'Show a public pilot profile by username from GET /api/players/{name}: identity, stats, ranks, and achievements. This command no longer includes a location. Finding a pilot uses get_nearby or scan. The client does not call the website live map or live feed and does not add a location lookup. Human output does not print a Location block, even when a payload still has location. JSON and YAML stay the payload, including a leftover location object. The client does not strip that key from machine output. No login required. The argument is name, not username. This is not get_player_profile, which takes username. Gameserver 0.855.0.';
     const override = QUERY_REFERENCE_COMMAND_OVERRIDES.get_player_profile;
     expect(override).toEqual({
       description,
@@ -10019,6 +10019,12 @@ describe('command metadata', () => {
     expect(publicHelp).toContain('The argument is name, not username');
     expect(publicHelp).not.toContain('Requires a logged-in profile');
     expect(publicHelp).not.toContain('Never returns a system, POI, or docked station');
+    expect(publicHelp).not.toContain('Cloaked');
+    expect(publicHelp).not.toContain('when the server sends it');
+    expect(publicHelp).toContain('no longer includes a location');
+    expect(publicHelp).toContain('get_nearby or scan');
+    expect(publicHelp).toContain('does not print a Location block');
+    expect(publicHelp).toContain('does not strip that key');
     expect(publicHelp).toContain('See also: get_player, faction profile, get_achievements, get_player_profile');
     expect(publicHelp).not.toContain('`');
 
