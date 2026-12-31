@@ -18,6 +18,7 @@ import {
   LAWLESS_MUTUAL_DESTRUCTION_HELP,
   LAWLESS_RESPAWN_BOUNTY_HELP,
   LOST_DOCKING_HOME_RESET_HELP,
+  ONE_TIME_MISSION_CREDIT_HELP,
   PILOT_NAME_LOOKALIKE_HELP,
   READ_REPEAT_LIMITED_HELP,
   REFUSED_HOME_BASE_RESPAWN_HELP,
@@ -1473,7 +1474,8 @@ describe('command metadata', () => {
 
   test('get_active_missions help names post-action reprints including complete_mission', () => {
     const description =
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, wreck sell, wreck scrap, survey_system, mission complete, storage deposit, storage withdraw, storage loot, wreck loot, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block.';
+      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, wreck sell, wreck scrap, survey_system, mission complete, storage deposit, storage withdraw, storage loot, wreck loot, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block. ' +
+      ONE_TIME_MISSION_CREDIT_HELP;
     const config = COMMANDS.mission_active;
     expect(config?.description).toBe(description);
     expect(CURATED_COMMAND_DESCRIPTIONS.mission_active).toBe(description);
@@ -1502,8 +1504,23 @@ describe('command metadata', () => {
     expect(help).not.toContain('storage_jettison');
     expect(help).not.toContain('next get_notifications poll');
     expect(help).not.toContain('kill and crafting');
+    expect(help).toContain(ONE_TIME_MISSION_CREDIT_HELP);
     expect(help).not.toContain('`');
     expect(help).not.toMatch(/\btravel\b/);
+  });
+
+  test('mission list, mission active, and mission view say a one-time mission pays the credits you would get now', () => {
+    for (const [command, helpName] of [
+      ['mission_list', 'mission list'],
+      ['mission_active', 'mission active'],
+      ['mission_view', 'mission view'],
+    ] as const) {
+      expect(COMMANDS[command]?.description, command).toContain(ONE_TIME_MISSION_CREDIT_HELP);
+      expect(CURATED_COMMAND_DESCRIPTIONS[command], command).toContain(ONE_TIME_MISSION_CREDIT_HELP);
+      const help = captureHelp(helpName);
+      expect(help, command).toContain(ONE_TIME_MISSION_CREDIT_HELP);
+      expect(help, command).not.toContain('`');
+    }
   });
 
   test('cargo and storage command help names the Active Missions reprint', () => {
