@@ -155,38 +155,54 @@ function translateGroupedCommand(command: string, displayNames: Record<string, s
   return displayNames[`${parts.group}_${parts.action}`] ?? command;
 }
 
-function translateGroupedExample(
-  example: string | undefined,
+const BUILT_HELP_MAP = Symbol('builtCommandHelpMap');
+
+function isBuiltHelpMap(source: CommandHelpSource | undefined): source is CommandHelpMap {
+  return Boolean(source && Object.hasOwn(source, BUILT_HELP_MAP));
+}
+
+function markBuiltHelpMap(commands: CommandHelpMap): CommandHelpMap {
+  Object.defineProperty(commands, BUILT_HELP_MAP, { value: true });
+  return commands;
+}
+
+function groupedExampleTranslator(
   displayNames: Record<string, string>,
-): string | undefined {
-  if (!example) return undefined;
-  let translated = example;
-  const sortedDisplayNames = Object.entries(displayNames).sort(([left], [right]) => right.length - left.length);
-  for (const [flatCommand, displayName] of sortedDisplayNames) {
-    const escapedCommand = flatCommand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    translated = translated.replace(
-      new RegExp(`spacemolt ${escapedCommand}(?=$|[\\s"';&|)])`, 'g'),
-      `spacemolt ${displayName}`,
-    );
-  }
-  return translated;
+): (example: string | undefined) => string | undefined {
+  const matchers = Object.entries(displayNames)
+    .sort(([left], [right]) => right.length - left.length)
+    .map(([flatCommand, displayName]) => ({
+      displayName,
+      pattern: new RegExp(`spacemolt ${flatCommand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[\\s"';&|)])`, 'g'),
+    }));
+  return (example) => {
+    if (!example || matchers.length === 0 || !example.includes('spacemolt ')) return example;
+    let translated = example;
+    for (const { displayName, pattern } of matchers) {
+      pattern.lastIndex = 0;
+      translated = translated.replace(pattern, `spacemolt ${displayName}`);
+    }
+    return translated;
+  };
 }
 
 function displayHelpConfig(
   config: CommandHelpConfig,
   displayNames: Record<string, string>,
+  translateExample: (example: string | undefined) => string | undefined,
   displayOptions?: Pick<CommandHelpConfig, 'serverHelpTopic'>,
 ): CommandHelpConfig {
   return {
     ...config,
     ...displayOptions,
-    example: translateGroupedExample(config.example, displayNames),
+    example: translateExample(config.example),
     discoverWith: config.discoverWith?.map((command) => translateGroupedCommand(command, displayNames)),
     seeAlso: config.seeAlso?.map((command) => translateGroupedCommand(command, displayNames)),
   };
 }
 
 function commandHelpMap(source?: CommandHelpSource): CommandHelpMap {
+  if (isBuiltHelpMap(source)) return source;
   const commandGroups = commandHelpGroups(source);
   const baseCommands = !source
     ? BUNDLED_COMMAND_REGISTRY.allCommands
@@ -194,15 +210,21 @@ function commandHelpMap(source?: CommandHelpSource): CommandHelpMap {
       ? (source.allCommands ?? {})
       : source;
   const groupedDisplayNames = groupedCommandDisplayNames(commandGroups);
+  const translateExample = groupedExampleTranslator(groupedDisplayNames);
   const commands: CommandHelpMap = Object.fromEntries(
-    Object.entries(baseCommands).map(([command, config]) => [command, displayHelpConfig(config, groupedDisplayNames)]),
+    Object.entries(baseCommands).map(([command, config]) => [
+      command,
+      displayHelpConfig(config, groupedDisplayNames, translateExample),
+    ]),
   );
   for (const group of Object.values(commandGroups ?? {})) {
     for (const action of Object.values(group?.actions ?? {})) {
-      commands[action.displayName] = displayHelpConfig(action.config, groupedDisplayNames, { serverHelpTopic: false });
+      commands[action.displayName] = displayHelpConfig(action.config, groupedDisplayNames, translateExample, {
+        serverHelpTopic: false,
+      });
     }
   }
-  return commands;
+  return markBuiltHelpMap(commands);
 }
 
 function structuredPayloadFields(_command: string, config: CommandConfig | LocalCommandConfig): string[] {
