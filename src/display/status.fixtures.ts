@@ -250,6 +250,7 @@ export const getStateLeviathansFixture = {
 
 /** Every top-level V2GameState property. */
 export const getStateSnapshotFixture = {
+  account_logins: { connected: 1, limit: 2 },
   bay_capacity: 2,
   bay_used: 1,
   cargo: [{ item_id: 'ore_iron', item_name: 'Iron Ore', quantity: 4, size: 1 }],

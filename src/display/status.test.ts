@@ -9489,12 +9489,12 @@ test('get_state prints an empty queue when has_pending is false', () => {
   expect(stdout).not.toContain('1 action pending');
 });
 
-test('get_state snapshot covers every V2GameState property except duplicate credits', () => {
+test('get_state snapshot covers every V2GameState property except duplicate credits and get_player account_logins', () => {
   const spec = JSON.parse(readFileSync(join(import.meta.dir, '../../spacemolt-docs/openapi.json'), 'utf8')) as {
     components: { schemas: { V2GameState: { properties: Record<string, unknown> } } };
   };
   const properties = spec.components.schemas.V2GameState.properties;
-  const skippedTopLevelKeys = ['credits'] as const;
+  const skippedTopLevelKeys = ['account_logins', 'credits'] as const;
   const markers: Record<string, string> = {
     bay_capacity: 'Carrier bay: 1/2',
     bay_used: 'Carrier bay: 1/2',
@@ -9522,13 +9522,17 @@ test('get_state snapshot covers every V2GameState property except duplicate cred
     context,
   ).stdout.join('\n');
 
-  expect([...skippedTopLevelKeys]).toEqual(['credits']);
+  expect([...skippedTopLevelKeys]).toEqual(['account_logins', 'credits']);
   for (const key of Object.keys(properties)) {
     expect(getStateSnapshotFixture).toHaveProperty(key);
-    if ((skippedTopLevelKeys as readonly string[]).includes(key)) {
-      expect(key).toBe('credits');
+    if (key === 'credits') {
       expect(getStateSnapshotFixture.credits).toBe(getStateSnapshotFixture.player.credits);
       expect(stdout).not.toContain('State credits:');
+      continue;
+    }
+    // Gameserver 0.858.0. OpenAPI says this field is get_player only.
+    if (key === 'account_logins') {
+      expect(stdout).not.toContain('=== Account Logins ===');
       continue;
     }
     expect(markers[key], key).toBeTruthy();
