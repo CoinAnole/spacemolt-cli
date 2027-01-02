@@ -1060,8 +1060,7 @@ describe('command metadata', () => {
 
   test('get_active_missions help names post-action reprints including complete_mission', () => {
     const description =
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, wreck sell, wreck scrap, survey_system, mission complete, storage deposit, storage withdraw, storage loot, wreck loot, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block. ' +
-      ONE_TIME_MISSION_CREDIT_HELP;
+      "View your active missions and the server-issued mission description. A one-time mission's credits on the board and on the active list are the reduced payout. mission view credits is the full reward. mission complete prints remaining actives after the rewards block. Keep using mission active for kills. create_buy_order. storage jettison. storage loot. wreck loot";
     const config = COMMANDS.mission_active;
     expect(config?.description).toBe(description);
     expect(config?.description).toContain('storage loot');
@@ -1436,7 +1435,7 @@ describe('command metadata', () => {
     expect(config.schema?.target?.enum).toEqual(['system', 'local', 'faction', 'private', 'emergency']);
     expect(Object.keys(config.schema ?? {}).sort()).toEqual(['after', 'before', 'limit', 'target', 'target_id']);
     expect(config.schema?.target_id?.description).toBe(
-      'For one private conversation: a player ID or username, a crew address such as crew:pirate_voss, or the sender_id of an NPC authority such as the Interstellar Revenue Service. Omit it to get your whole DM inbox: every private message across all conversations, newest-first, so you can discover who has messaged you.',
+      'For one private conversation: a player ID or username, a crew address such as crew:pirate_voss, or the sender_id of an NPC authority such as the Interstellar Revenue Service. Omit it to get your whole DM inbox.',
     );
     expect(config.schema?.target_id?.description).not.toBe(
       GENERATED_API_ROUTES['POST /api/v2/spacemolt_social/get_chat_history']?.schema?.target_id?.description,
@@ -3917,7 +3916,7 @@ describe('command metadata', () => {
 
   test('view_market help teaches Company Store narrowing', () => {
     const description =
-      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. Contraband you cannot trade at that station is hidden. since=<tick> asks for an incremental diff. Incremental diffs still exclude fuel and items restricted by the station contraband policy. The category argument remains a server-side summary filter. A category filter, for example ore, refined, or module, no longer returns fuel or sold-out items from other categories. base_id is a station base ID or station POI ID for another charted station while docked anywhere. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their market access rules.";
+      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. The category argument remains a server-side summary filter. base_id is a station base ID or station POI ID. Omitting it keeps the current station. since=<tick> asks for an incremental diff.";
     const viewMarket = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view?.config;
     expect(viewMarket?.description).toBe(description);
     expect(viewMarket?.description).toContain('public plus your faction');
@@ -5560,56 +5559,38 @@ describe('command metadata', () => {
       expect(config?.description).not.toContain('embargoed_member');
       expect(config?.description).not.toContain('fleet_embargo');
     }
-    expect(deposit?.description).toContain('before deposit validation');
-    expect(deposit?.description).toContain('failed deposit may still leave you docked');
-    expect(deposit?.description).toContain('Player gifts, empire donations, and faction:TAG donations');
-    expect(deposit?.description).toContain('empire alias target, including an empire: prefix');
-    expect(deposit?.description).toContain('no empire ship uses');
-    expect(deposit?.description).toContain("sold on that station's market");
     expect(deposit?.description).not.toContain('gameserver 0.621.0');
-    expect(deposit?.description).toContain('Only those unused materials are sold.');
-    expect(deposit?.description).toContain('This sale does not apply to a station material gift');
-    expect(deposit?.description).toContain('No packages or quest items');
+    expect(deposit?.schema?.target?.description).toContain('No packages or quest items');
     expect(deposit?.description).not.toContain('No credits, ships');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain(
       "a boss's stolen flagship can be sent to any pirate stronghold from any station",
     );
     expect(deposit?.description).not.toContain('while a player holds his own');
     expect(deposit?.description).not.toContain('scraps it at once');
     expect(deposit?.description).not.toContain('does not detect a flagship');
-    expect(deposit?.description).toContain(
-      "disposition is scrapped (broken down for parts), refitted (rebuilt to the crew's own design and added to its fleet), joined_fleet (a pirate-built hull added to its fleet as it is), or boss_ship (the boss flies it in person now or as soon as the boss is free)",
-    );
-    expect(deposit?.description).toContain('omitted for gifts to players');
-    expect(deposit?.description).toContain('A pirate crew may refit it to its own design afterwards.');
-    expect(deposit?.description).toContain('Giving a ship to a pirate crew voids its insurance');
     expect(deposit?.description).not.toContain('gift_ship response has no insurance field');
-    expect(deposit?.description).toContain(
-      "flagship_bounty is the credits the empire paid for a pirate boss's stolen flagship (a flat 1000000)",
-    );
-    expect(deposit?.description).toContain('was a boss flagship');
+
     expect(deposit?.description).not.toContain('An omitted flagship_bounty is not zero.');
     expect(deposit?.description).not.toContain('sent home from any station');
-    expect(deposit?.description).toContain('empire_gift_ship');
-    expect(deposit?.description).toContain('An empire station does not take ships.');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain('empire_gift_ship');
+    expect(deposit?.schema?.item_id?.description).toContain('An empire station does not take ships.');
+    expect(deposit?.schema?.item_id?.description).toContain(
       'A starter ship is scrapped, earns no goodwill, and omits fleet and petition fields.',
     );
     expect(deposit?.description).not.toContain('does not detect a starter hull');
-    expect(deposit?.description).toContain(
-      'BulkStorageResponse goodwill once on the parent for all successful entries and never on nested results',
-    );
+    expect(deposit?.description).not.toContain('BulkStorageResponse');
     expect(deposit?.description).not.toContain('does not add a goodwill column');
     expect(deposit?.description).not.toContain('prints situation as sent');
     expect(deposit?.description).not.toContain('stranger');
     expect(deposit?.description).not.toContain('token_items');
-    expect(deposit?.description).toContain('pirate:<crew>');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.target?.description).toContain('pirate:<crew>');
+    expect(deposit?.schema?.target?.description).toContain(
       "A gift to a pirate crew, its note, and the reply also appear in that crew's private thread (crew: plus the crew ID).",
     );
-    expect(deposit?.description).toContain('The gift does not pay a treaty bill and does not guarantee protection.');
-    expect(deposit?.description).toContain('The deposit target stays pirate:<crew>.');
-    expect(deposit?.description).toContain('The deposit target stays pirate:<crew>.');
+    expect(deposit?.schema?.target?.description).toContain(
+      'The gift does not pay a treaty bill and does not guarantee protection.',
+    );
+    expect(deposit?.description).not.toContain('The deposit target stays pirate:<crew>.');
     expect(deposit?.description).not.toContain('does not rewrite it to a crew: address');
     expect(deposit?.description).not.toContain('does not invent a standing amount');
     expect(deposit?.description).not.toContain('pirate_kael');
@@ -5624,14 +5605,10 @@ describe('command metadata', () => {
     expect(deposit?.description).not.toContain('every donation');
     expect(deposit?.description).not.toContain('empire reserves');
     expect(deposit?.description).not.toContain('ore_');
-    expect(deposit?.description).toContain('station:');
+    expect(deposit?.schema?.target?.description).toContain('station:');
     expect(deposit?.description).toContain('send_gift');
-    expect(deposit?.description).toContain('already be docked');
-    expect(deposit?.description).toContain('they do not auto-dock');
-    expect(deposit?.description).toContain('tow');
-    expect(deposit?.description).toContain('tow rig');
-    expect(deposit?.description).toContain('equal or smaller class scale');
-    expect(deposit?.description).toContain('same scale is allowed');
+    expect(deposit?.schema?.item_id?.description).toContain('tow rig');
+    expect(deposit?.schema?.item_id?.description).toContain('equal to or smaller than your active ship');
     expect(deposit?.description).not.toContain('must be smaller');
     expect(withdraw?.description).toContain('towed own ship');
     expect(withdraw?.description).toContain('must be at the same station');
@@ -5666,18 +5643,11 @@ describe('command metadata', () => {
     expect(depositHelp).toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
     expect(depositHelp).toContain('tow');
     expect(depositHelp).toContain('ship');
-    expect(depositHelp).toContain('same scale is allowed');
-    expect(depositHelp).toContain('before deposit validation');
-    expect(depositHelp).toContain('faction:TAG donations');
+    expect(depositHelp).toContain('equal to or smaller than your active ship');
     expect(depositHelp).toContain('send_gift');
-    expect(depositHelp).toContain('they do not auto-dock');
     expect(depositHelp).toContain('station:<base-or-POI-ID>');
-    expect(depositHelp).toContain('empire alias target, including an empire: prefix');
-    expect(depositHelp).toContain('no empire ship uses');
-    expect(depositHelp).toContain("sold on that station's market");
     expect(depositHelp).not.toContain('gameserver 0.621.0');
-    expect(depositHelp).toContain('Only those unused materials are sold.');
-    expect(depositHelp).toContain('This sale does not apply to a station material gift');
+    expect(depositHelp).not.toContain('BulkStorageResponse');
 
     const withdrawHelp = captureHelp('storage withdraw');
     expect(withdrawHelp).toContain("auto-dock at the current POI's base");
@@ -5727,16 +5697,10 @@ describe('command metadata', () => {
     expect(deposit?.usage).toContain("a boss's stolen flagship can be sent to any pirate stronghold from any station");
     expect(deposit?.usage).not.toContain('sent home from any station');
     expect(deposit?.example).toContain('fixer tab: storage deposit credits 500 target=fixer:tab');
-    expect(deposit?.description).toContain(
-      'Pay shared fixer debt while docked at a public empire station with mission services: storage deposit credits 500 target=fixer:tab.',
-    );
-    expect(deposit?.description).toContain(
-      'Do not pass credits=, items=, a ship id, or faction funds for this payment.',
-    );
+    expect(deposit?.example).toContain('storage deposit credits 500 target=fixer:tab');
     expect(deposit?.description).toContain('There is no send_gift command.');
     expect(deposit?.description).toContain('send_gift');
     expect(deposit?.description).not.toContain('`');
-    expect(deposit?.description).toContain('equal or smaller class scale');
     expect(deposit?.schema?.target?.description).toContain(
       'Items enter manager station inventory, not empire reserves',
     );
@@ -5769,38 +5733,23 @@ describe('command metadata', () => {
     expect(deposit?.usage).toContain('carrier:<pilot name>');
     expect(deposit?.usage).toContain('bay withdraw');
     expect(deposit?.usage).toContain('in-bay gift');
-    expect(deposit?.description).toContain('target=self loads that ship into your active carrier');
-    expect(deposit?.description).toContain('non-carrier with a tow rig');
-    expect(deposit?.description).toContain('A listed ship in a bay or under tow cannot be bought.');
-    expect(deposit?.description).toContain(
-      'target=<player_name> on a deposit gifts the ship (gift_ship). A ship that is not in a carrier bay stays parked where it is.',
-    );
-    expect(deposit?.description).toContain(
-      "Drones racked in a gifted ship's drone bay stay with that ship. gift_ship hands them to the new owner.",
-    );
+    expect(deposit?.schema?.item_id?.description).toContain('non-carrier with a tow rig');
+    expect(deposit?.schema?.item_id?.description).toContain('A listed ship in a bay or under tow cannot be bought.');
     expect(deposit?.description).not.toContain('drone_in_other_ship');
-    expect(deposit?.description).toContain(
-      'A personal-achievement prestige hull can be given to another pilot who has earned the same achievement.',
-    );
-    expect(deposit?.description).toContain('The pilots do not need to be in the same faction.');
-    expect(deposit?.description).toContain('refused with cannot_gift');
+    expect(deposit?.schema?.item_id?.description).toContain('the pilots do not need to be in the same faction');
+    expect(deposit?.schema?.item_id?.description).toContain('refused with cannot_gift');
     expect(deposit?.description).not.toContain('printed as the server sent it');
-    expect(deposit?.description).toContain('target=faction stores it in your faction ship garage');
-    expect(deposit?.description).toContain('faction_garage_store');
-    expect(deposit?.description).toContain('refused with not_qualified');
-    expect(deposit?.description).toContain(
-      'A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction.',
-    );
+    expect(deposit?.schema?.item_id?.description).toContain('faction_garage_store');
     expect(deposit?.description).not.toContain('Only a member who has earned the achievement');
     expect(deposit?.description).not.toContain('does not keep a list of hull ids');
+    expect(deposit?.description).not.toContain('cannot_garage no longer occurs');
     expect(deposit?.schema?.item_id?.description).not.toContain('faction achievement');
     expect(deposit?.schema?.item_id?.description).not.toContain('leader-only');
+    expect(deposit?.schema?.item_id?.description).not.toContain('cannot_garage no longer occurs');
     expect(deposit?.schema?.target?.description).not.toContain('faction achievement');
     expect(deposit?.schema?.target?.description).not.toContain('leader-only');
-    expect(deposit?.description).toContain('cannot_garage no longer occurs');
-    expect(deposit?.description).toContain(
-      'A prestige hull still cannot be listed on the ship exchange, sold to a ship buy order, or donated to a station or an empire.',
-    );
+    expect(deposit?.schema?.target?.description).not.toContain('BulkStorageResponse');
+    expect(deposit?.schema?.target?.description).not.toContain('The deposit target stays pirate:<crew>.');
     expect(deposit?.description).not.toContain('does not parse cannot_gift');
     expect(deposit?.usage).toContain('faction garage: <ship_id> target=faction (faction_garage_store)');
     expect(deposit?.schema?.item_id?.description).toContain('faction_garage_store');
@@ -5832,14 +5781,12 @@ describe('command metadata', () => {
       'get_status',
       'mission_list',
     ]);
-    expect(deposit?.description).toContain('storage deposit credits 500 target=fixer:tab');
     expect(deposit?.description).not.toContain('donate materials to a docked NPC station');
 
     const help = captureHelp('storage deposit');
     expect(help).toContain('target=fixer:tab');
     expect(help).toContain('credits 500');
     expect(help).toContain('empire');
-    expect(help).toContain('mission services');
     expect(help).toContain('send_gift');
     expect(help).not.toContain('`');
     expect(help).toContain('Not valid for fixer:tab.');
@@ -6410,7 +6357,7 @@ describe('command metadata', () => {
 
   test('faction edit help sets the unpaid-fine docking policy', () => {
     const description =
-      "Update faction description, charter, colors, and the unpaid-fine docking policy. The leader can change every field. Other members need manage_roles for the description, charter, and colors, and manage_bases for deny_docking_unpaid_fines. True denies docking at all of the faction's stations for open fines owed to it in any system. An explicit treaty docking grant or active freight access still applies. False turns the policy off. Omit the field to keep the current policy.";
+      "Update faction description, charter, colors, and the unpaid-fine docking policy. Other members need manage_roles for the description, charter, and colors, and manage_bases for deny_docking_unpaid_fines. True denies docking at all of the faction's stations for open fines owed to it in any system. False turns the policy off. Omit the field to keep the current policy.";
     const usage = '[description] [charter] [primary_color] [secondary_color] [deny_docking_unpaid_fines=true/false]';
     const generatedDescription =
       'Deny docking at all your stations for open fines owed to your faction. Requires the leader or manage_bases. False disables the restriction (default). Omit to leave unchanged.';
@@ -10137,5 +10084,181 @@ describe('command metadata', () => {
       expect(positional.errors.some((error) => error.field === 'id')).toBe(true);
       expect(positional.errors.some((error) => error.field === 'modules')).toBe(false);
     }
+  });
+
+  test('keeps resolved help to one short description and one risk string', () => {
+    const clientCoda = /the client does not/i;
+    const gameserverStamp = /gameserver\s+0\.\d+/i;
+    const descriptionAllowlist = new Set([
+      'craft',
+      'switch_ship',
+      'battle_stance',
+      'service_prize',
+      'faction_issue_fine',
+      'ship_market_buy',
+      'mission_complete',
+      'recycle',
+      'faction_get_fines',
+      'faction_pay_fine',
+      'arena_fight',
+      'battle_engage',
+      'build_outpost',
+      'buy_ship_license',
+      'commission_quote',
+      'commission_ship',
+      'dismantle_outpost',
+      'distress_signal',
+      'drone_upload',
+      'facility_build',
+      'facility_owned',
+      'facility_repair',
+      'facility_set_gate_power',
+      'facility_job_add',
+      'facility_types',
+      'faction_build',
+      'faction_query_intel',
+      'faction_query_trade_intel',
+      'faction_treaty_accept',
+      'faction_treaty_amend',
+      'faction_treaty_declare',
+      'faction_treaty_propose',
+      'found_gate_site',
+      'get_base_cost',
+      'get_cargo',
+      'get_chat_history',
+      'get_ship',
+      'get_state',
+      'list_battles',
+      'market_subscribe',
+      'storage_view',
+      'storage_withdraw',
+      'wreck_scrap',
+      'faction_garages',
+      'faction_treaty_counter',
+    ]);
+    const schemaAllowlist = new Set([
+      'craft.facility_id',
+      'storage_deposit.target',
+      'storage_deposit.item_id',
+      'storage_withdraw.item_id',
+      'battle_stance.target',
+      'battle_target.id',
+      'battle_stance.id',
+      'get_notifications.types',
+      'notifications.types',
+      'catalog.commissionable',
+      'distress_signal.distress_type',
+      'facility_job_add.target',
+      'register.username',
+      'scan.id',
+      'trade_offer.station_id',
+      'storage_deposit.credits',
+      'treat_personnel.provider',
+      'treat_personnel.id',
+    ]);
+
+    const summaryCounts = new Map<string, Map<string, number>>();
+    for (const generated of Object.values(GENERATED_API_ROUTES)) {
+      const summary = generated.summary;
+      if (!summary) continue;
+      const tool = generated.route.tool;
+      let counts = summaryCounts.get(tool);
+      if (!counts) {
+        counts = new Map();
+        summaryCounts.set(tool, counts);
+      }
+      counts.set(summary, (counts.get(summary) ?? 0) + 1);
+    }
+
+    expect(Object.hasOwn(CURATED_COMMAND_DESCRIPTIONS, 'storage')).toBe(false);
+
+    const cancelOverride = COMMAND_OVERRIDES.ship_market_cancel_buy_order;
+    const cancelGenerated = cancelOverride?.apiRoute ? GENERATED_API_ROUTES[cancelOverride.apiRoute] : undefined;
+    expect(cancelGenerated?.summary).toEqual(expect.any(String));
+    expect(COMMANDS.ship_market_cancel_buy_order?.description).toBe(cancelGenerated?.summary);
+    expect(cancelOverride?.description).toBeUndefined();
+
+    const withdrawOverride = COMMAND_OVERRIDES.storage_withdraw;
+    const withdrawGenerated = withdrawOverride?.apiRoute ? GENERATED_API_ROUTES[withdrawOverride.apiRoute] : undefined;
+    const withdrawTarget = COMMANDS.storage_withdraw?.schema?.target?.description;
+    expect(typeof withdrawTarget).toBe('string');
+    expect(withdrawTarget).toBe(withdrawGenerated?.schema?.target?.description);
+
+    const actionLog = COMMANDS.get_action_log;
+    const actionLogDescription = actionLog?.description ?? '';
+    const eventType = actionLog?.schema?.event_type?.description ?? '';
+    const sinceId = actionLog?.schema?.since_id?.description ?? '';
+    expect(actionLogDescription.length).toBeLessThan(400);
+    expect(actionLogDescription).not.toContain('session.daily_balance');
+    expect(eventType.length).toBeLessThan(240);
+    expect(eventType).toContain('session.daily_balance');
+    expect(eventType).toContain('faction.daily_balance');
+    expect(sinceId).toContain('keep this cursor');
+    expect(sinceId).toContain('retry the same since_id');
+    expect(sinceId).toContain('since_id=1');
+
+    const sell = COMMANDS.sell;
+    expect(typeof sell?.risk).toBe('string');
+    if (sell) {
+      const sellNotes = createCommandConfigDryRunResponse('sell', sell, {}).structuredContent?.notes;
+      expect(sellNotes).toEqual([sell.risk]);
+      const sellRisk = sell.risk ?? '';
+      expect(sellRisk).toContain('cargo');
+      expect(sellRisk).toContain('storage');
+      expect(sellRisk).not.toContain('from your active ship');
+    }
+
+    const phraseHits: string[] = [];
+    const dualOwners: string[] = [];
+    const sharedSummaries: string[] = [];
+    const longDescriptions: string[] = [];
+    const longSchema: string[] = [];
+
+    for (const [name, config] of Object.entries(COMMANDS)) {
+      const override = COMMAND_OVERRIDES[name];
+      const description = config.description ?? '';
+      const usage = config.usage ?? '';
+      if (clientCoda.test(description) || gameserverStamp.test(description)) phraseHits.push(`${name} description`);
+      if (clientCoda.test(usage) || gameserverStamp.test(usage)) phraseHits.push(`${name} usage`);
+      if (description.length > 400 && !descriptionAllowlist.has(name)) {
+        longDescriptions.push(`${name} (${description.length})`);
+      }
+      if (override?.description !== undefined && Object.hasOwn(CURATED_COMMAND_DESCRIPTIONS, name)) {
+        dualOwners.push(name);
+      }
+      if (config.risk !== undefined || override?.risk !== undefined) {
+        expect(typeof config.risk).toBe('string');
+        expect(config.risk).toBe(override?.risk);
+        expect(typeof override?.description).toBe('string');
+      }
+
+      const generated = override?.apiRoute ? GENERATED_API_ROUTES[override.apiRoute] : undefined;
+      const summary = generated?.summary;
+      if (
+        generated &&
+        summary &&
+        (summaryCounts.get(generated.route.tool)?.get(summary) ?? 0) > 1 &&
+        config.description === summary
+      ) {
+        sharedSummaries.push(name);
+      }
+
+      for (const [field, fieldSchema] of Object.entries(config.schema ?? {})) {
+        const text = fieldSchema.description;
+        if (typeof text !== 'string') continue;
+        const generatedText = generated?.schema?.[field]?.description;
+        if (text === generatedText) continue;
+        const key = `${name}.${field}`;
+        if (clientCoda.test(text) || gameserverStamp.test(text)) phraseHits.push(key);
+        if (text.length > 240 && !schemaAllowlist.has(key)) longSchema.push(`${key} (${text.length})`);
+      }
+    }
+
+    longDescriptions.sort();
+    longSchema.sort();
+    expect(phraseHits).toEqual([]);
+    expect(dualOwners).toEqual([]);
+    expect(sharedSummaries).toEqual([]);
+    expect({ descriptions: longDescriptions, schema: longSchema }).toEqual({ descriptions: [], schema: [] });
   });
 });

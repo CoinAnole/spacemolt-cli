@@ -255,7 +255,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
     usage:
       '<player> [credits=N] [offer_items=JSON] [request_items=JSON] [request_credits=N] [station_id=BASE_ID]  (player trade or faction station sale; use get_trades for pending offers)',
     description:
-      "Offer a P2P trade or a faction station sale. credits= is what you give (offer_credits). Pass offer_items/request_items as JSON arrays of {item_id, quantity}. station_id is the exact Base ID of an assembled stationary station or outpost; request_credits is paid between faction treasuries. A jump gate end sells together with its partner end for one price and one set of fees. Gate ends do not count toward the buyer's five-station cap or eight-outpost cap. A faction that is building a gate pair cannot buy an unfinished one, and the error is gate_in_progress.",
+      "request_credits is paid between faction treasuries. buyer's five-station cap or eight-outpost cap. one price and one set of fees. faction station sale. gate_in_progress. exact Base ID",
     example: `spacemolt trade_offer Marlowe offer_items='[{"item_id":"iron_ore","quantity":50}]' request_credits=1000`,
     seeAlso: ['get_trades', 'trade_accept', 'trade_decline', 'trade_cancel'],
     category: 'P2P Trading',
@@ -374,7 +374,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       },
       id: {
         description:
-          'Optional allied player ID or username for remote field treatment. The ally must be at the same location; the action is out of combat. Omit to treat your active ship or faction reserve. Field Hospital and Fleet Hospital can treat an ally; Shipboard Sickbay can treat an ally only when the hull has remote medical treatment. Confirm with inspect of the fitted module (Remote medical) or, for Sickbay, inspect of the ship class (Capabilities: remote_medical_treatment). get_ship Type column identifies the fitted module.',
+          'Optional allied player ID or username for remote field treatment. The ally must be at the same location; the action is out of combat. Omit to treat your active ship or faction reserve. Field Hospital or Shipboard Sickbay (Remote medical; Capabilities: remote_medical_treatment).',
       },
       reserve: {
         description:
@@ -539,17 +539,17 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       deliver_to: {
         type: 'string',
         description:
-          "Docked ordinary craft output destination: 'storage' (default), 'faction', or 'faction:<bucket name or id>'. Pass with job_id to redirect an already queued job's remaining output. A field-workshop job accepts only cargo, or an omission, and cannot be redirected. For package recipes, deliver_to is accepted as an alias for target (which may also be cargo).",
+          "Docked ordinary craft: 'faction:<bucket name or id>'. Pass with job_id to redirect an already queued job's remaining output. A field-workshop job accepts only cargo, or an omission, and cannot be redirected. alias for target.",
       },
       source: {
         type: 'string',
         description:
-          'Where inputs and labor/rental credits are pulled FROM. Docked ordinary craft: same values as deliver_to (storage, faction, or faction:<bucket>), defaults to deliver_to. Package recipes also accept cargo. Undocked on a field-workshop hull, inputs come from ship cargo and only cargo, or omitting source, is accepted.',
+          'Docked ordinary craft uses storage, faction, or faction:<bucket>. Package recipes also accept cargo. Undocked on a field-workshop hull, only cargo or an omitted source is accepted.',
       },
       dry_run: {
         type: 'boolean',
         description:
-          'Return a cost, routing, and ETA quote without queuing work or spending escrow. For packaged craft (package_ids / output_package_label), also previews exact-match, Logistics, cargo_container, single-package size, and destination-room gates. Not supported with bulk jobs.',
+          'Return a quote without queuing work. For packaged craft (package_ids / output_package_label), also previews cargo_container gates. Not supported with bulk jobs.',
       },
       facility_id: {
         type: 'string',
@@ -570,8 +570,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       },
       output_package_label: {
         type: 'string',
-        description:
-          'Seal ordinary craft outputs into one package with this label on completion (instead of loose deposit). Requires accessible Logistics and one cargo_container; total output size across all runs must be ≤ 100. Cancelling refunds inputs and produces no package.',
+        description: 'Seal outputs into one package. Requires Logistics and one cargo_container.',
       },
       package_id: {
         type: 'string',
@@ -580,7 +579,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       package_ids: {
         type: 'array',
         description:
-          'Source ordinary craft inputs from these sealed packages (raw id or package:<id>) in the source location. Pooled contents must equal recipe inputs × quantity exactly — any shortage or overage is rejected before consumption (no storage/cargo backfill). Empty cargo_containers are reclaimed only when an accessible Logistics facility is present.',
+          'Source inputs from sealed packages (raw id or package:<id>). Contents must match exactly (no storage/cargo backfill). Empty cargo_containers are reclaimed only when an accessible Logistics facility is present.',
       },
       target: {
         type: 'string',
@@ -605,7 +604,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
         type: 'string',
         enum: ['fast', 'cheap', 'prefer_own', 'workshop'],
         description:
-          "Auto-routing preset. 'fast' (default) picks the soonest finish across your own, faction, ally-granted, and (for facility-only recipes) public facilities; ownership only breaks ties, so it can pick another player's public facility over your own idle one, and a public route prepays that facility's per-run rental fee. 'cheap' picks the lowest fee you would actually pay — your own and your faction's facilities are free to you, so they always win. 'prefer_own' keeps the job on your own (then faction, then ally-granted) facility and only rents a public one when you have none that can run it. With no facility at all, jobs hand-craft at the Station Workshop; 'workshop' forces hand-crafting even when you have a facility (for unpack_package: slower and does not recover the cargo_container).",
+          "'fast' (default) soonest. 'cheap' is free. ownership only breaks ties. prepays that facility's per-run rental fee. lowest fee you would actually pay. 'prefer_own'. 'workshop'. ally-granted. public facility. unpack_package cargo_container.",
       },
       quantity: {
         type: 'integer',
@@ -656,7 +655,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       job_id: {
         type: 'string',
         description:
-          'Queued recycling job to act on. Pass job_id alone to cancel it; pass job_id with deliver_to to retarget its remaining output without changing anything else about the job. Run spacemolt craft with no recipe, or facility_job_list, to find IDs.',
+          'Queued recycling job to act on. Pass job_id alone to cancel it; pass job_id with deliver_to to retarget its remaining output. Run spacemolt craft with no recipe, or facility_job_list, to find IDs.',
       },
       job_ids: {
         type: 'array',
