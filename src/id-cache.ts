@@ -22,7 +22,6 @@ export const ID_KINDS = [
   'package',
 ] as const;
 export type IdKind = (typeof ID_KINDS)[number];
-const ID_KIND_SET: ReadonlySet<IdKind> = new Set(ID_KINDS);
 
 export interface IdHint {
   kind: IdKind;
@@ -171,7 +170,7 @@ interface Clock {
 }
 
 export function isIdKind(value: string): value is IdKind {
-  return ID_KIND_SET.has(value as IdKind);
+  return (ID_KINDS as readonly string[]).includes(value);
 }
 
 export function commandResolverFields(command: string): Record<string, string[]> | undefined {
