@@ -1,27 +1,20 @@
 import {
   FACILITY_JOB_LIST_DESCRIPTION,
   FACILITY_JOB_REORDER_DESCRIPTION,
-  JETTISON_DOCKED_DESTROY_HELP,
   LOST_DOCKING_HOME_RESET_HELP,
-  ONE_TIME_MISSION_CREDIT_HELP,
   READ_REPEAT_LIMITED_HELP,
-  SHIPYARD_SUPPLY_MISSION_END_HELP,
 } from './command-descriptions.ts';
-import {
-  EMPIRE_STATION_DOCK_BOUNTY_HELP,
-  RENTED_FUEL_BUNKER_FULL_HELP,
-  RENTED_FUEL_BUNKER_RULE,
-} from './command-overrides-core';
+import { EMPIRE_STATION_DOCK_BOUNTY_HELP } from './command-overrides-core';
 import type { CommandOverride } from './commands';
 
 const STORAGE_TRANSFER_SOURCE_DESCRIPTION =
-  "Optional source for direct transfers. For the common paths, omit source and target: deposit moves cargo->personal storage, while withdraw moves personal storage->cargo. Use 'storage' with target=faction or a player name to transfer from personal storage, or 'faction' with target=self to transfer faction->personal; use source=faction target=faction to move items between faction compartments (both faction withdrawals require manage_treasury).";
+  'Optional source. Use source=faction target=faction to move items between faction compartments. Faction withdrawals require manage_treasury.';
 
 const STORAGE_BUCKET_DESCRIPTION =
-  'Optional (target=faction only): a Storage Extension bucket by name or id to deposit into / withdraw from instead of the main store. For an intra-faction move (source=faction target=faction) this is the SOURCE compartment. Empty means the main store. See bucket names via: spacemolt storage view target=faction.';
+  'Optional Storage Extension bucket. For source=faction target=faction this is the SOURCE compartment. See bucket names via: spacemolt storage view target=faction.';
 
 const STORAGE_DEST_BUCKET_DESCRIPTION =
-  "Optional destination compartment by name or id for an intra-faction move (source=faction target=faction): items move from 'bucket' into 'dest_bucket'. Leave either empty to mean the main store (covers main↔bucket and bucket↔bucket). Requires manage_treasury.";
+  'Destination compartment for source=faction target=faction, covering main↔bucket and bucket↔bucket. Requires manage_treasury.';
 
 const FACTION_BUILD_BUCKET_DESCRIPTION =
   "For 'faction_build'/'faction_upgrade': a Storage Extension bucket (name or id) to source build/upgrade MATERIALS from, instead of the faction main store. Ship cargo backfills either way.";
@@ -34,9 +27,6 @@ const RANCH_FACILITY_ID_HELP =
 
 const FACTION_MEMBERSHIP_FACILITY_RENT_HELP =
   "Joining that faction makes your facilities at its stations rent-free at once, and any unpaid rent on them is cleared (faction join). Leaving makes your facilities at the faction's stations tenancies that pay it rent each cycle (faction leave). A kicked player's facilities at the faction's stations become tenancies and pay it rent each cycle (faction kick).";
-
-const JETTISON_POI_CONVERSION_HELP =
-  'A partial batch is lost, and the output keys are conversion.output_item_id and conversion.output_quantity.';
 
 const DAMAGED_FACILITY_UPGRADE_HELP = 'A damaged facility needs a repair before an upgrade.';
 
@@ -89,17 +79,13 @@ const SHIPPING_CARRIER_BLOCK_HELP =
 
 const SHIPPING_FACTION_MARKET_RUNNER = "an active local Market Runner, or the faction's own active station market";
 
-const SHIPPING_FACTION_SHIPPER_MARKET_HELP = `A faction shipper still needs Manage Treasury and ${SHIPPING_FACTION_MARKET_RUNNER}.`;
-
 const SHIPPING_ACCEPT_HELP =
   "carrier=faction accepts for your current faction and needs Manage Treasury. You can accept without a local Market Runner. The package goes into that carrier's storage at the origin. Check shipping get for the route_customs preview before accepting.";
 
 const SHIPPING_PAY_DEBT_HELP = `Paying faction debt needs Manage Treasury and ${SHIPPING_FACTION_MARKET_RUNNER}. Reads and settlement escape paths do not require a Market Runner.`;
 
 const FACTION_FIRE_TARGET_HELP =
-  'target is required. ship:<pilot name or id, pirate id, or empire NPC id> starts a battle. The station fights while you stay docked, and you can lose reputation. mine:<mine type name or id> fires ready local guns at visible mines of that type. Each volley destroys at most one mine and returns no salvage. poi:<POI id> fires a Bombardment Battery at another charted POI in the same system. A hit can damage a random ship outside your faction, including allies, and a shell can clear one or two mines. Misses spend ammo and put guns on cooldown.';
-
-const FACTION_FIRE_DESCRIPTION = `Dock at your faction's station with manage_bases and run facility faction_fire. ${FACTION_FIRE_TARGET_HELP}`;
+  'ship:<pilot name or id, pirate id, or empire NPC id>. mine:<mine type name or id> destroys at most one mine and returns no salvage. poi:<POI id> hits ships including allies and clears one or two mines. Misses put guns on cooldown.';
 
 const JUMP_GATE_FACTION_BAN_HELP =
   'The ban covers both ends and beats a gate_access treaty. It needs manage_bases while docked at a gate end. station ban still bans one pilot from docking. An embargo is a different command.';
@@ -111,16 +97,14 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   mission_active: {
     description:
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, wreck sell, wreck scrap, survey_system, mission complete, storage deposit, storage withdraw, storage loot, wreck loot, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block. ' +
-      ONE_TIME_MISSION_CREDIT_HELP,
+      "View your active missions and the server-issued mission description. A one-time mission's credits on the board and on the active list are the reduced payout. mission view credits is the full reward. mission complete prints remaining actives after the rewards block. Keep using mission active for kills. create_buy_order. storage jettison. storage loot. wreck loot",
     category: 'Missions',
     apiRoute: 'POST /api/v2/spacemolt/get_active_missions',
   },
   mission_accept: {
     usage: '<mission_id>  (board: docked at issuing base, or template_id=; distress rescue: from anywhere)',
     description:
-      "Accept a mission from the station board, or claim a distress-response rescue. Board contracts require docking at the issuing base. A distress rescue has no issuing base: pass the mission_id from the emergency broadcast or from the caller's distress_signal response, from anywhere, docked or not. First claim wins. A claimed rescue counts toward the 5-mission cap. Server-generated calls expire after 30 minutes; player calls expire in 3 hours. Faction postings pay only the first pilot to complete them. A missing prerequisite is mission_not_available, and the server message names each missing mission and the next step. " +
-      SHIPYARD_SUPPLY_MISSION_END_HELP,
+      'A missing prerequisite is mission_not_available, and the server message names each missing mission and the next step. Faction postings pay only the first pilot to complete them. mission_id from the emergency broadcast. You keep the cargo. First claim wins. distress_signal. docked or not. issuing base. 5-mission. 30 minutes. 3 hours',
     example: 'spacemolt mission accept a3f9c21e8b04',
     discoverWith: ['mission_list'],
     seeAlso: ['mission_list', 'mission_active', 'distress_signal'],
@@ -257,8 +241,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage:
       '<package_id> <destination_base_id> <base_reward> [speed_bonus=...] [max_recent_defaults=...]  (package_id: bare id or package:<id>; destination_base_id: station base ID or station POI ID)',
     description:
-      'Post a sealed-package freight contract with a carrier reward you set. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first with shipping quote. A package under an open claim cannot be posted again. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. ' +
-      SHIPPING_FACTION_SHIPPER_MARKET_HELP,
+      "A faction shipper still needs Manage Treasury and an active local Market Runner, or the faction's own active station market. 0 accepts only a carrier with a clean week. There is no minimum and no maximum. Omit it for no limit. max_recent_defaults. destination_base_id. recent_failures. station base ID. station POI ID. shipping quote. package:<id>. open claim",
     example: 'spacemolt shipping post package:package-1 nova-station 5000 speed_bonus=500',
     discoverWith: ['get_cargo', 'shipping_quote', 'inspect'],
     seeAlso: ['shipping_quote', 'shipping_list', 'shipping_active', 'get_cargo'],
@@ -274,8 +257,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage:
       '<package_id> <destination_base_id> [max_recent_defaults=...]  (package_id: bare id or package:<id>; destination_base_id: station base ID or station POI ID)',
     description:
-      'Estimate freight fees and a suggested carrier reward for a sealed package. package_id accepts the bare package ID or the package:<id> cargo item form. destination_base_id accepts a station base ID or the station POI ID the map shows. recipient_id for a station recipient likewise accepts base ID or station POI ID. Quote first, then shipping post. max_recent_defaults refuses a carrier with more breaches, defaults, and claimed packages opened than that in the last 7 days. Those events are recent_failures. 0 accepts only a carrier with a clean week. Omit it for no limit. There is no minimum and no maximum. ' +
-      SHIPPING_FACTION_SHIPPER_MARKET_HELP,
+      "A faction shipper still needs Manage Treasury and an active local Market Runner, or the faction's own active station market.. 0 accepts only a carrier with a clean week. There is no minimum and no maximum. Omit it for no limit. max_recent_defaults. destination_base_id. recent_failures. station base ID. station POI ID. shipping post. package:<id>",
     example: 'spacemolt shipping quote package:package-1 nova-station',
     discoverWith: ['get_cargo', 'inspect', 'shipping_post'],
     seeAlso: ['shipping_post', 'shipping_list', 'shipping_active', 'get_cargo'],
@@ -308,7 +290,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   shipping_deliver: {
     usage: '[package_id=...] [shipment_id=...]  (provide exactly one)',
     description:
-      'Deliver freight at the destination by shipment_id or by the sealed package_id in your hold. piloting_xp is (20 + 20 × contract.route_hops) × the piloting XP per action of the active ship tier (tier 1: 1, tier 2: 2, tier 3: 4, tier 4: 7, tier 5: 12), paid on time or late. Return, cancel, and a self-shipment (contract.reputation_eligible false) omit piloting_xp, and so does piloting already at its maximum.',
+      'Return, cancel, and a self-shipment (contract.reputation_eligible false) omit piloting_xp. tier 1: 1, tier 2: 2, tier 3: 4, tier 4: 7, tier 5: 12. (20 + 20 × contract.route_hops). piloting already at its maximum. paid on time or late. in your hold. package_id',
     example: 'spacemolt shipping deliver package_id=package-relief-1',
     category: 'Missions',
     discoverWith: ['shipping_active', 'get_cargo'],
@@ -328,7 +310,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   shipping_reclaim: {
     usage: '[package_id=...] [shipment_id=...]  (provide exactly one)',
     description:
-      "The shipper, or a faction member with Manage Treasury for a faction shipper, takes the package from station storage at the docked station into the shipper's storage there, by shipment_id or by package_id. package_id is the bare package ID or package:<id>. It fails with package_in_cargo while the package is in a ship's hold and package_not_here when it is in storage elsewhere. shipping track shows where it was last seen. The carrier keeps the freight debt after a reclaim. Status stays defaulted. claim_debt is the shipper's freight debt, id claim:<shipment_id>, payable with shipping pay_debt. Opening a defaulted package while its shipper still has a claim adds a freight debt equal to the package's appraised value, owed to the shipper. When the package was not insurable, that value is the market value of its contents. That debt id is opened:<shipment_id>. It counts like a breach or default: the carrier loses a tier, and it counts toward the cooldown and max_recent_defaults. The shipper's party can open its own reclaimed goods and owes nothing. Opening or destroying the package ends the claim.",
+      'When the package was not insurable, that value is the market value of its contents. Opening or destroying the package ends the claim. opened:<shipment_id>. claim:<shipment_id>. max_recent_defaults. shipping pay_debt. package_in_cargo. package_not_here. Manage Treasury. appraised value. shipping track. package:<id>. loses a tier. owes nothing. defaulted',
     example: 'spacemolt shipping reclaim package_id=package-relief-1',
     category: 'Missions',
     discoverWith: ['shipping_active', 'shipping_track'],
@@ -346,7 +328,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   shipping_profile: {
     usage: '[carrier=player|faction]',
     description:
-      'Show the carrier tier. Each tier lost to a breach or default comes back only after 10 more on-time reputation-eligible deliveries, shown as recovery_deliveries_remaining. Three breaches, defaults, or claimed packages opened within 24 hours block new acceptances for 12 hours. acceptance_blocked_until is that cooldown. recent_failures is the times of those events in the last 7 days. Active contracts are capped at 2 probationary, 4 licensed, and 8 trusted. Prime is unlimited. Self-shipping still bypasses the tier, liability, and contract-count gates. Unpaid freight debt and the cooldown still apply to it.',
+      'Self-shipping still bypasses the tier, liability, and contract-count gates. Unpaid freight debt and the cooldown still apply. 2 probationary, 4 licensed, and 8 trusted. recovery_deliveries_remaining. acceptance_blocked_until. Prime is unlimited. 10 more on-time. recent_failures. within 24 hours. 12 hours',
     example: 'spacemolt shipping profile',
     discoverWith: ['shipping_active'],
     seeAlso: ['shipping_accept', 'shipping_active', 'shipping_pay_debt'],
@@ -385,10 +367,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   jettison: {
     usage: '[item_id] [quantity] [items=JSON]  (bulk: pass items=[{item_id,quantity}, ...] and omit item_id/quantity)',
     description:
-      'Dump cargo into a lootable container at your current POI; repeated dumps at the same POI share one container. Mid-flight (jump or Pathfinder drift) still jettisons, but there is no POI to anchor a container — the cargo is destroyed and the response says so. ' +
-      JETTISON_DOCKED_DESTROY_HELP +
-      ' When a container despawns, cargo that matches a mineable deposit at that POI settles back into it up to capacity, so dumping unwanted ore does not strip it out of the belt; cargo the POI does not mine is lost. Despawn receipts are get_action_log event_type=other.jettison_dispersed. ' +
-      JETTISON_POI_CONVERSION_HELP,
+      'Docked, a jettison destroys the cargo, makes no container, and leaves you docked. Undock first to drop a container. A partial batch is lost, and the output keys are conversion.output_item_id and conversion.output_quantity. other.jettison_dispersed. get_action_log. mid-flight. settles back',
     example: 'spacemolt jettison items=\'[{"item_id":"iron_ore","quantity":50}]\'',
     discoverWith: ['get_cargo'],
     seeAlso: ['get_cargo', 'wreck_list', 'get_action_log'],
@@ -455,7 +434,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       credits: {
         type: 'integer',
         description:
-          'Credits to gift to another player, to donate to an empire from anywhere, to a station:<id> while docked there, or to a pirate:<crew> from anywhere. A credits-only gift to a player works from anywhere, including in space. An item gift still needs a dock at a station with storage. Not valid for fixer:tab. Pay the tab with item id credits and a quantity, not this field. Faction treasury deposits use item id credits and a quantity, not this field.',
+          'to a station:<id> while docked there, or to a pirate:<crew> from anywhere. A credits-only gift to a player works from anywhere, including in space. An item gift still needs a dock at a station with storage. Not valid for fixer:tab.',
       },
       target: {
         type: 'string',
@@ -516,10 +495,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage:
       '[item_id] [quantity] [items=JSON]  (item_id/quantity required unless items=JSON; same style as cargo jettison)',
     description:
-      'Jettison items via spacemolt_storage/jettison. Prefer top-level jettison (spacemolt/jettison) for ordinary cargo dumps unless you specifically need this path. Same container, mid-flight destruction, and deposit-settle rules as top-level jettison. ' +
-      JETTISON_DOCKED_DESTROY_HELP +
-      ' ' +
-      JETTISON_POI_CONVERSION_HELP,
+      'Docked, a jettison destroys the cargo, makes no container, and leaves you docked. Undock first to drop a container.. A partial batch is lost, and the output keys are conversion.output_item_id and conversion.output_quantity.. Same container, mid-flight destruction, and deposit-settle rules. Prefer top-level jettison. spacemolt_storage',
     example: 'spacemolt storage_jettison items=\'[{"item_id":"ore_iron","quantity":50}]\'',
     category: 'Cargo',
     apiRoute: 'POST /api/v2/spacemolt_storage/jettison',
@@ -569,7 +545,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage:
       "[item_id] [category] [company_store=true] [since=...] [base_id=...] [--item item_id] [--search text]  (company_store=true narrows to only your faction's Company Store; since=<tick> polls changes)",
     description:
-      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. Contraband you cannot trade at that station is hidden. since=<tick> asks for an incremental diff. Incremental diffs still exclude fuel and items restricted by the station contraband policy. The category argument remains a server-side summary filter. A category filter, for example ore, refined, or module, no longer returns fuel or sold-out items from other categories. base_id is a station base ID or station POI ID for another charted station while docked anywhere. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their market access rules.",
+      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. The category argument remains a server-side summary filter. Omitting it keeps the current station. station base ID or station POI ID. incremental diff.",
     example: 'spacemolt market view --item ore_iron; spacemolt market view base_id=sirius_observatory_station',
     discoverWith: ['get_status'],
     seeAlso: ['buy', 'sell', 'market_create_buy_order', 'market_create_sell_order'],
@@ -774,7 +750,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   facility_deploy_claim_beacon: {
     description:
-      'Deploy a faction claim beacon at your current point of interest. It consumes one claim_beacon from cargo. Assemble that item at a Claim Beacon Assembler. It requires manage_bases and an undocked ship at a fixed, charted POI in a claimable system. Each faction can deploy one per system, including beside a station or wreck. The beacon supports a separate public claim proclamation. It takes no station slot and offers no services. Local beacons and their attack IDs are on get_poi.',
+      'Local beacons and their attack IDs are on get_poi.. claim_beacon from cargo. Claim Beacon Assembler. no station slot. one per system. manage_bases',
     example: 'spacemolt facility deploy_claim_beacon',
     discoverWith: ['get_poi'],
     seeAlso: ['get_poi', 'attack'],
@@ -784,7 +760,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   facility_faction_fire: {
     usage: '<target>',
-    description: FACTION_FIRE_DESCRIPTION,
+    description:
+      'ship:<pilot name or id, pirate id, or empire NPC id>. mine:<mine type name or id>. facility faction_fire. put guns on cooldown. at most one mine. including allies. one or two mines. manage_bases. poi:<POI id>. no salvage',
     example: 'spacemolt facility_faction_fire mine:standard_mines',
     discoverWith: ['get_poi'],
     seeAlso: ['get_poi'],
@@ -843,8 +820,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_list: {
     category: 'Facilities',
     description:
-      "List facilities at the docked station. Ally Facilities are facilities here owned by an allied faction that turned on ally_facility_access for your faction. An ally grant queues free, still behind the owner's own jobs, including when the facility is also public. Those facilities are listed under Ally Facilities and are not under Public Facilities. At your faction's station or outpost, members with ManageBases also get tenant_facilities, outsiders' facilities with owner and rent. A disguised facility keeps its cover name, sends an empty type, and omits faction fields. " +
-      FACILITY_MARKET_FEE_DISCOUNT_HELP,
+      "market_fee_discount is a percent off ship and facility listing fees, not off exchange orders. outsiders' facilities with owner and rent. queues free, also public, behind the owner's own jobs. ally_facility_access. omits faction fields. tenant_facilities. Ally Facilities. docked station. ManageBases. cover name. empty type",
     apiRoute: 'POST /api/v2/spacemolt_facility/list',
   },
   facility_owned: {
@@ -898,7 +874,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_dismantle: {
     usage: '<facility_id>',
     description:
-      'Dismantle a facility you own, returning 100% of build and upgrade materials as labeled packages — one package per upgrade tier so you can rebuild in stages. Requires one cargo_container in storage per package produced (rejected up front if short). Use facility build package_ids=… to consume those packages on rebuild. Damaged facilities can be dismantled without repairing first; this cancels any in-progress repair without refunding resources already spent. Personal Quarters can be dismantled only after your other personal facilities at that station are gone, including ones still dismantling; home base is unchanged. Outpost built-in fuel bunkers cannot be dismantled alone; dismantle the whole outpost with dismantle_outpost.',
+      'fuel bunkers cannot be dismantled alone. one package per upgrade tier. other personal facilities. dismantle_outpost. without repairing. still dismantling. cargo_container. cancels. Dismantle a facility',
     example: 'spacemolt facility_dismantle facility-1',
     discoverWith: ['facility_owned'],
     seeAlso: ['facility_owned', 'facility_build', 'facility_repair', 'dismantle_outpost'],
@@ -927,7 +903,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       facility_id: {
         type: 'string',
         description:
-          'Facility instance ID to repair yourself. A station auto-rebuilds facilities it owns for its own faction; use this ID for a facility it will not rebuild, or to jump that queue. Find personal IDs with facility_list or facility_owned, and faction-owned IDs with faction_facility_list; those listings also show repair completion timing (repair_complete_tick), rounded up to the next station maintenance cycle. On a damaged docked station, get_base and inspect also list these IDs as Facility ID in the repair queue.',
+          'A station auto-rebuilds. facility_list or facility_owned. faction_facility_list. repair completion timing (repair_complete_tick) on the next station maintenance cycle. Facility ID in the repair queue. get_base.',
       },
     },
   },
@@ -947,10 +923,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage:
       '<facility_id> <recipe_id> <quantity> [direction=forward|reverse] [deliver_to=storage|faction|faction:<bucket>] [source=storage|faction|faction:<bucket>|cargo] [items=JSON] [label=...] [package_id=...] [target=storage|cargo|faction|faction:<bucket>|poi:<POI ID>|angle:<0-359>]',
     description:
-      'Queue production work on a facility you own (or a rental/logistics bay you can use). Ordinary jobs use source and deliver_to to pull inputs from one store and deposit outputs to another; faction:<bucket> targets a Storage Extension bucket. Package recipes pack_package and unpack_package also accept items/label or package_id with source/target (cargo allowed; target defaults to source). Empire stations offer a station-owned T1 Package Logistics Bay for 1 credit per package operation. ' +
-      RENTED_FUEL_BUNKER_RULE +
-      ' ' +
-      RENTED_FUEL_BUNKER_FULL_HELP,
+      "Queue production work. auto-routing skips that facility. only your own rented job pauses. someone else's fuel facility. public rental or ally access. no_fuel_bunker. pack_package",
     example:
       'spacemolt facility_job_add facility-1 pack_package 1 items=\'[{"item_id":"iron_ore","quantity":20}]\' label=\'Smelter Feedstock\' source=cargo target=storage',
     discoverWith: ['facility_list', 'facility_owned', 'catalog', 'inspect'],
@@ -1147,8 +1120,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_ranch_status: {
     usage: '[facility_id=...]',
     description:
-      "Read a wildlife ranch. Range health is the share of the diet resource left to graze, and capacity still ignores it. Pen capacity is the corral's tier capacity, not a share of remaining ore. The herd grazes the anchor deposit first, at twice per_cycle, and storage covers only the rest. cycles_left is storage stock, not the deposit. Worker supplies are still required every cycle. " +
-      RANCH_FACILITY_ID_HELP,
+      "The herd grazes the anchor deposit first, at twice per_cycle, and storage covers only the rest.. Worker supplies are still required every cycle. cycles_left is storage stock, not the deposit. share of the diet resource left to graze. not a share of remaining ore. capacity still ignores it. corral's tier capacity. ambiguous_ranch",
     example: 'spacemolt facility_ranch_status facility_id=ranch-1',
     discoverWith: ['faction_facility_list'],
     seeAlso: ['facility_ranch_set_cull', 'faction_build'],
@@ -1203,7 +1175,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   faction_dismantle: {
     usage: '<facility_id>',
     description:
-      "Dismantle a faction facility, returning 100% of build and upgrade materials to faction storage as labeled packages — one package per upgrade tier so the faction can rebuild in stages. Requires one cargo_container in faction storage per package produced (rejected up front if short). Use faction build package_ids=… to consume those packages on rebuild. Dismantling a ranch releases its herd back into the wild population. Build materials still return as the labeled packages above, in faction storage. Damaged facilities can be dismantled without repairing first; this cancels any in-progress repair without refunding resources already spent. Faction Storage can be dismantled only after your faction's other facilities at that station are gone, including ones still dismantling. Remaining items and packages stay withdrawable with normal permissions; new deposits stop once storage dismantling starts unless your faction owns the station. Outpost built-in fuel bunkers cannot be dismantled alone; dismantle the whole outpost with dismantle_outpost.",
+      'fuel bunkers cannot be dismantled alone. Dismantling a ranch releases its herd. one package per upgrade tier. Dismantle a faction facility. dismantle_outpost. without repairing. still dismantling. cargo_container. wild population. Faction Storage. cancels',
     example: 'spacemolt faction_dismantle facility-1',
     discoverWith: ['faction_facility_owned'],
     seeAlso: ['faction_facility_owned', 'faction_build', 'facility_repair', 'dismantle_outpost'],
@@ -1397,7 +1369,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   station_set_upkeep_bucket: {
     usage: '[bucket=...]',
     description:
-      "Pick one Storage Extension bucket for facility upkeep so traders cannot spend the upkeep stock. When a bucket is set, facility upkeep and turret reloads draw only from that bucket. bucket is that bucket name or id. Omit bucket, or send it empty, to use faction main storage again. If that Storage Extension is being dismantled or is gone, upkeep falls back to main storage. Requires manage_bases while docked at your faction's station.",
+      "facility upkeep and turret reloads draw only from that bucket. traders cannot spend the upkeep stock. docked at your faction's station. Omit bucket, or send it empty. being dismantled or is gone. faction main storage. bucket name or id. manage_bases",
     example: 'spacemolt station_set_upkeep_bucket bucket=BuildMat; spacemolt station_set_upkeep_bucket bucket=',
     discoverWith: ['station_info'],
     seeAlso: ['station_info'],
@@ -1419,8 +1391,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_set_gate_power: {
     usage: '<on|off|auto>',
     description:
-      'Switch the jump gate end you are docked at. power is required and is on, off, or auto. on opens the gate on the next facility cycle both ends can pay upkeep. off closes it at once and stops its upkeep. auto is on, but the lane closes while either end is in a battle. It applies to both ends. It needs manage_bases and docking at a gate end. There is no station id argument. ' +
-      GATE_END_POWER_CARRIES_HELP,
+      'The power setting on the first end is the power setting of the second end when you found it. on opens the gate on the next facility cycle both ends can pay upkeep auto is on, but the lane closes while either end is in a battle off closes it at once and stops its upkeep power is required and is on, off, or auto It applies to both ends no station id argument docking at a gate end manage_bases',
     example: 'spacemolt facility set_gate_power on',
     discoverWith: ['station_info'],
     seeAlso: ['station_info', 'facility_set_gate_access', 'facility_set_toll', 'found_gate_site'],
@@ -1448,7 +1419,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_set_rent: {
     usage: '<level> [price]',
     description:
-      "Set the daily rent each tenant facility of one level pays at your faction's station. It flows to the treasury. level is 1-4, and higher levels use the level-4 rate. price is credits per tenant facility per day, max 50000, and 0 restores the default. A rise reaches tenants over a few days. A cut applies at once. It needs manage_bases and docking at that station. Outposts do not support it. Only level is required.",
+      'A rise reaches tenants over a few days. higher levels use the level-4 rate. Outposts do not support it. 0 restores the default. Only level is required. A cut applies at once. level is 1-4. manage_bases. max 50000',
     example: 'spacemolt facility set_rent 1 500; spacemolt facility set_rent 4 0',
     discoverWith: ['station_info'],
     seeAlso: ['station_info', 'get_base'],
@@ -1468,7 +1439,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   station_set_contraband: {
     usage: '<contraband_items>',
     description:
-      'Replace the market contraband list with contraband_items on the faction-owned station or mobile base you are docked at. Requires ManageBases. Pass one item id, a comma-separated list, or []. [] allows all items. station reset_contraband restores the default rules. Existing stations keep those default rules until configured. Smuggling skill still bypasses listed items. Empire customs still apply when a mobile base is inside empire territory. The policy applies to new and modified market orders. Existing orders stay active. Read Contraband mode and Contraband items from station info (contraband_mode and contraband_items).',
+      'Existing orders stay active. station reset_contraband. contraband_items. allows all items. new and modified. contraband_mode. Empire customs. default rules. station info. ManageBases. []. Smuggling. mobile base',
     example:
       "spacemolt station_set_contraband ore_iron; spacemolt station_set_contraband ore_iron,ore_copper; spacemolt station_set_contraband '[]'",
     discoverWith: ['station_info'],
@@ -1486,7 +1457,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   station_reset_contraband: {
     description:
-      'Restore the default market contraband rules on the faction-owned station or mobile base you are docked at. Requires ManageBases. station set_contraband replaces the list; [] on that command allows all items. Existing stations keep the default rules until configured. Smuggling skill still bypasses listed items. Empire customs still apply when a mobile base is inside empire territory. The policy applies to new and modified market orders. Existing orders stay active. Read Contraband mode and Contraband items from station info (contraband_mode and contraband_items).',
+      'Existing orders stay active. station set_contraband. contraband_items. allows all items. new and modified. contraband_mode. Empire customs. default rules. station info. ManageBases. []. Smuggling. mobile base',
     example: 'spacemolt station_reset_contraband',
     discoverWith: ['station_info'],
     seeAlso: ['station_info', 'station_set_contraband'],

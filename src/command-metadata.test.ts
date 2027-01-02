@@ -1060,8 +1060,7 @@ describe('command metadata', () => {
 
   test('get_active_missions help names post-action reprints including complete_mission', () => {
     const description =
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, wreck sell, wreck scrap, survey_system, mission complete, storage deposit, storage withdraw, storage loot, wreck loot, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block. ' +
-      ONE_TIME_MISSION_CREDIT_HELP;
+      "View your active missions and the server-issued mission description. A one-time mission's credits on the board and on the active list are the reduced payout. mission view credits is the full reward. mission complete prints remaining actives after the rewards block. Keep using mission active for kills. create_buy_order. storage jettison. storage loot. wreck loot";
     const config = COMMANDS.mission_active;
     expect(config?.description).toBe(description);
     expect(config?.description).toContain('storage loot');
@@ -1436,7 +1435,7 @@ describe('command metadata', () => {
     expect(config.schema?.target?.enum).toEqual(['system', 'local', 'faction', 'private', 'emergency']);
     expect(Object.keys(config.schema ?? {}).sort()).toEqual(['after', 'before', 'limit', 'target', 'target_id']);
     expect(config.schema?.target_id?.description).toBe(
-      'For one private conversation: a player ID or username, a crew address such as crew:pirate_voss, or the sender_id of an NPC authority such as the Interstellar Revenue Service. Omit it to get your whole DM inbox: every private message across all conversations, newest-first, so you can discover who has messaged you.',
+      'For one private conversation: a player ID or username, a crew address such as crew:pirate_voss, or the sender_id of an NPC authority such as the Interstellar Revenue Service. Omit it to get your whole DM inbox.',
     );
     expect(config.schema?.target_id?.description).not.toBe(
       GENERATED_API_ROUTES['POST /api/v2/spacemolt_social/get_chat_history']?.schema?.target_id?.description,
@@ -3917,7 +3916,7 @@ describe('command metadata', () => {
 
   test('view_market help teaches Company Store narrowing', () => {
     const description =
-      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. Contraband you cannot trade at that station is hidden. since=<tick> asks for an incremental diff. Incremental diffs still exclude fuel and items restricted by the station contraband policy. The category argument remains a server-side summary filter. A category filter, for example ore, refined, or module, no longer returns fuel or sold-out items from other categories. base_id is a station base ID or station POI ID for another charted station while docked anywhere. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their market access rules.";
+      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. The category argument remains a server-side summary filter. Omitting it keeps the current station. station base ID or station POI ID. incremental diff.";
     const viewMarket = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view?.config;
     expect(viewMarket?.description).toBe(description);
     expect(viewMarket?.description).toContain('public plus your faction');
@@ -6410,7 +6409,7 @@ describe('command metadata', () => {
 
   test('faction edit help sets the unpaid-fine docking policy', () => {
     const description =
-      "Update faction description, charter, colors, and the unpaid-fine docking policy. The leader can change every field. Other members need manage_roles for the description, charter, and colors, and manage_bases for deny_docking_unpaid_fines. True denies docking at all of the faction's stations for open fines owed to it in any system. An explicit treaty docking grant or active freight access still applies. False turns the policy off. Omit the field to keep the current policy.";
+      "Update faction description, charter, colors, and the unpaid-fine docking policy. Other members need manage_roles for the description, charter, and colors, and manage_bases for deny_docking_unpaid_fines. True denies docking at all of the faction's stations for open fines owed to it in any system. False turns the policy off. Omit the field to keep the current policy.";
     const usage = '[description] [charter] [primary_color] [secondary_color] [deny_docking_unpaid_fines=true/false]';
     const generatedDescription =
       'Deny docking at all your stations for open fines owed to your faction. Requires the leader or manage_bases. False disables the restriction (default). Omit to leave unchanged.';
@@ -10137,5 +10136,176 @@ describe('command metadata', () => {
       expect(positional.errors.some((error) => error.field === 'id')).toBe(true);
       expect(positional.errors.some((error) => error.field === 'modules')).toBe(false);
     }
+  });
+
+  test('keeps resolved help to one short description and one risk string', () => {
+    const clientCoda = /the client does not/i;
+    const gameserverStamp = /gameserver\s+0\.\d+/i;
+    const descriptionAllowlist = new Set([
+      'craft',
+      'switch_ship',
+      'battle_stance',
+      'service_prize',
+      'faction_issue_fine',
+      'ship_market_buy',
+      'mission_complete',
+      'recycle',
+      'faction_get_fines',
+      'faction_pay_fine',
+      'arena_fight',
+      'battle_engage',
+      'build_outpost',
+      'buy_ship_license',
+      'commission_quote',
+      'commission_ship',
+      'dismantle_outpost',
+      'distress_signal',
+      'drone_upload',
+      'facility_build',
+      'facility_owned',
+      'facility_repair',
+      'facility_types',
+      'faction_build',
+      'faction_query_intel',
+      'faction_query_trade_intel',
+      'faction_treaty_accept',
+      'faction_treaty_amend',
+      'faction_treaty_declare',
+      'faction_treaty_propose',
+      'found_gate_site',
+      'get_base_cost',
+      'get_cargo',
+      'get_chat_history',
+      'get_ship',
+      'get_state',
+      'list_battles',
+      'market_subscribe',
+      'storage_deposit',
+      'storage_view',
+      'storage_withdraw',
+      'wreck_scrap',
+      'faction_garages',
+    ]);
+    const schemaAllowlist = new Set([
+      'craft.facility_id',
+      'storage_deposit.target',
+      'storage_deposit.item_id',
+      'storage_withdraw.item_id',
+      'battle_stance.target',
+      'battle_target.id',
+      'battle_stance.id',
+      'get_notifications.types',
+      'notifications.types',
+      'catalog.commissionable',
+      'distress_signal.distress_type',
+      'facility_job_add.target',
+      'register.username',
+      'scan.id',
+      'trade_offer.station_id',
+    ]);
+
+    const summaryCounts = new Map<string, Map<string, number>>();
+    for (const generated of Object.values(GENERATED_API_ROUTES)) {
+      const summary = generated.summary;
+      if (!summary) continue;
+      const tool = generated.route.tool;
+      let counts = summaryCounts.get(tool);
+      if (!counts) {
+        counts = new Map();
+        summaryCounts.set(tool, counts);
+      }
+      counts.set(summary, (counts.get(summary) ?? 0) + 1);
+    }
+
+    expect(Object.hasOwn(CURATED_COMMAND_DESCRIPTIONS, 'storage')).toBe(false);
+
+    const cancelOverride = COMMAND_OVERRIDES.ship_market_cancel_buy_order;
+    const cancelGenerated = cancelOverride?.apiRoute ? GENERATED_API_ROUTES[cancelOverride.apiRoute] : undefined;
+    expect(cancelGenerated?.summary).toEqual(expect.any(String));
+    expect(COMMANDS.ship_market_cancel_buy_order?.description).toBe(cancelGenerated?.summary);
+    expect(cancelOverride?.description).toBeUndefined();
+
+    const withdrawOverride = COMMAND_OVERRIDES.storage_withdraw;
+    const withdrawGenerated = withdrawOverride?.apiRoute ? GENERATED_API_ROUTES[withdrawOverride.apiRoute] : undefined;
+    const withdrawTarget = COMMANDS.storage_withdraw?.schema?.target?.description;
+    expect(typeof withdrawTarget).toBe('string');
+    expect(withdrawTarget).toBe(withdrawGenerated?.schema?.target?.description);
+
+    const actionLog = COMMANDS.get_action_log;
+    const actionLogDescription = actionLog?.description ?? '';
+    const eventType = actionLog?.schema?.event_type?.description ?? '';
+    const sinceId = actionLog?.schema?.since_id?.description ?? '';
+    expect(actionLogDescription.length).toBeLessThan(400);
+    expect(actionLogDescription).not.toContain('session.daily_balance');
+    expect(eventType.length).toBeLessThan(240);
+    expect(eventType).toContain('session.daily_balance');
+    expect(eventType).toContain('faction.daily_balance');
+    expect(sinceId).toContain('keep this cursor');
+    expect(sinceId).toContain('retry the same since_id');
+    expect(sinceId).toContain('since_id=1');
+
+    const sell = COMMANDS.sell;
+    expect(typeof sell?.risk).toBe('string');
+    if (sell) {
+      const sellNotes = createCommandConfigDryRunResponse('sell', sell, {}).structuredContent?.notes;
+      expect(sellNotes).toEqual([sell.risk]);
+      const sellRisk = sell.risk ?? '';
+      expect(sellRisk).toContain('cargo');
+      expect(sellRisk).toContain('storage');
+      expect(sellRisk).not.toContain('from your active ship');
+    }
+
+    const phraseHits: string[] = [];
+    const dualOwners: string[] = [];
+    const sharedSummaries: string[] = [];
+    const longDescriptions: string[] = [];
+    const longSchema: string[] = [];
+
+    for (const [name, config] of Object.entries(COMMANDS)) {
+      const override = COMMAND_OVERRIDES[name];
+      const description = config.description ?? '';
+      const usage = config.usage ?? '';
+      if (clientCoda.test(description) || gameserverStamp.test(description)) phraseHits.push(`${name} description`);
+      if (clientCoda.test(usage) || gameserverStamp.test(usage)) phraseHits.push(`${name} usage`);
+      if (description.length > 400 && !descriptionAllowlist.has(name)) {
+        longDescriptions.push(`${name} (${description.length})`);
+      }
+      if (override?.description !== undefined && Object.hasOwn(CURATED_COMMAND_DESCRIPTIONS, name)) {
+        dualOwners.push(name);
+      }
+      if (config.risk !== undefined || override?.risk !== undefined) {
+        expect(typeof config.risk).toBe('string');
+        expect(config.risk).toBe(override?.risk);
+        expect(typeof override?.description).toBe('string');
+      }
+
+      const generated = override?.apiRoute ? GENERATED_API_ROUTES[override.apiRoute] : undefined;
+      const summary = generated?.summary;
+      if (
+        generated &&
+        summary &&
+        (summaryCounts.get(generated.route.tool)?.get(summary) ?? 0) > 1 &&
+        config.description === summary
+      ) {
+        sharedSummaries.push(name);
+      }
+
+      for (const [field, fieldSchema] of Object.entries(config.schema ?? {})) {
+        const text = fieldSchema.description;
+        if (typeof text !== 'string') continue;
+        const generatedText = generated?.schema?.[field]?.description;
+        if (text === generatedText) continue;
+        const key = `${name}.${field}`;
+        if (clientCoda.test(text) || gameserverStamp.test(text)) phraseHits.push(key);
+        if (text.length > 240 && !schemaAllowlist.has(key)) longSchema.push(`${key} (${text.length})`);
+      }
+    }
+
+    longDescriptions.sort();
+    longSchema.sort();
+    expect(phraseHits).toEqual([]);
+    expect(dualOwners).toEqual([]);
+    expect(sharedSummaries).toEqual([]);
+    expect({ descriptions: longDescriptions, schema: longSchema }).toEqual({ descriptions: [], schema: [] });
   });
 });

@@ -35,7 +35,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     schemaExtensions: {
       target_id: {
         description:
-          'For one private conversation: a player ID or username, a crew address such as crew:pirate_voss, or the sender_id of an NPC authority such as the Interstellar Revenue Service. Omit it to get your whole DM inbox: every private message across all conversations, newest-first, so you can discover who has messaged you.',
+          'For one private conversation: a player ID or username, a crew address such as crew:pirate_voss, or the sender_id of an NPC authority such as the Interstellar Revenue Service. Omit it to get your whole DM inbox.',
       },
     },
   },
@@ -115,7 +115,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     category: 'Factions',
     usage: '<id>',
     description:
-      'Prepare an inter-system jump for the faction mobile base. Requires ManageBases. Any adjacent system is a valid destination. Only a frontier destination must be charted by the commander or the faction. A destination that fails that rule returns unknown_system. The base must be fully repaired and stationary. A 90-tick preparation is followed by a 540-tick isolated jump. The archetype resource is escrowed from faction storage and consumed when isolation starts. Combat during preparation cancels the jump and refunds escrow. Cancel with faction cancel_mobile_base_jump only during preparation. During isolation, docking and navigation to or from the base stop, docked ships ride, and other ships go to the nearest static origin POI.',
+      'Only a frontier destination must be charted by the commander or the faction. Any adjacent system is a valid destination. Requires ManageBases. The archetype resource is escrowed. faction cancel_mobile_base_jump. fully repaired and stationary. returns unknown_system. 540-tick isolated jump. 90-tick preparation',
     example: 'spacemolt faction jump_mobile_base neighbor_system',
     apiRoute: 'POST /api/v2/spacemolt_faction/jump_mobile_base',
     schemaExtensions: {
@@ -209,7 +209,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   },
   faction_garages: {
     description:
-      "View your faction's full ship-garage roster across all stations. Use get_ship <id> (or get_ship id=...) from anywhere to inspect a pooled hull's fit without docking or claiming it. Claiming still requires switch_ship while docked at that station. A personal-achievement prestige hull can be stored with storage deposit target=faction. The response action is faction_garage_store. There is no send_gift command. A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction. An unqualified claim is refused with not_qualified. A garaged ship stays in the garage if the owner leaves the faction.",
+      'A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction. stays in the garage if the owner leaves the faction. storage deposit target=faction. There is no send_gift command. faction_garage_store. not_qualified. get_ship <id> without docking. switch_ship',
     example: 'spacemolt faction garages; spacemolt get_ship id=ship-garage',
     seeAlso: ['list_ships', 'switch_ship', 'get_ship'],
     category: 'Factions',
@@ -293,7 +293,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     usage:
       '<treaty_id> <clauses> [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N] [drop_faction_ids=JSON]',
     description:
-      'Replaces the terms of a proposal or amendment your faction received with your own version. clauses stays required; other terms are optional. Every other signature clears, so every party signs again. Pass drop_faction_ids as a JSON array to remove parties from a proposal. A counter cannot add a party. On an amendment, omitting duration_days keeps the end date. Pirate agreements default to indefinite. Fixed terms run 3 to 90 days. Your faction owes daily tribute only if the signed terms include a tribute clause. Only the crew can offer to pay your faction at signing. Requires manage_diplomacy.',
+      'Your faction owes daily tribute only if the signed terms include a tribute clauseEvery other signature clears, so every party signs againOnly the crew can offer to pay your faction at signingomitting duration_days keeps the end datePirate agreements default to indefiniteto remove parties from a proposalFixed terms run 3 to 90 daysRequires manage_diplomacyclauses stays requiredcannot add a party',
     example: 'spacemolt faction treaty_counter <treaty_id> --payload-json \'{"clauses":[]}\'',
     seeAlso: ['faction_treaty_help'],
     category: 'Factions',
@@ -330,7 +330,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   faction_treaty_diff: {
     usage: '<treaty_id> [from_version=N] [to_version=N] [pending=true/false]',
     description:
-      'Compares terms, parties, and clauses. treaty_id stays required. from_version and to_version are optional integers, minimum 1. from_version defaults to the last version that took effect before the target. to_version defaults to the latest version that took effect. Omit to_version when pending=true. pending compares the open amendment instead of a signed version. Parties and invited factions only. It defaults to false. Signed version numbers come from faction treaty_view. A claim comparison is the systems list on each added or removed territorial clause, not a separate array. Tribute payment order is a changes row whose field is tribute_order.',
+      'systems list on each added or removed territorial clause last version that took effect before the target open amendment instead of a signed version Omit to_version when pending=true Parties and invited factions only latest version that took effect optional integers, minimum 1 treaty_id stays required It defaults to false not a separate array faction treaty_view tribute_order from_version',
     example: 'spacemolt faction treaty_diff <treaty_id>; spacemolt faction treaty_diff <treaty_id> pending=true',
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/treaty_diff',
@@ -390,7 +390,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   faction_treaty_withdraw: {
     usage: '<treaty_id> [drop_faction_ids=JSON]',
     description:
-      'Withdraws a proposal or amendment your faction sent. Pass drop_faction_ids as a JSON array of IDs or tags to withdraw specific unsigned compact invitations. Signatures stay valid. If the proposer leaves, the first remaining party manages invitations. Each string is resolved with the faction id cache. An unknown string, including a tag, is sent unchanged. Fields inside clauses are not resolved. Requires manage_diplomacy.',
+      'Pass drop_faction_ids as a JSON array of IDs or tags to withdraw specific unsigned compact invitations. An unknown string, including a tag, is sent unchanged. the first remaining party manages invitations. Fields inside clauses are not resolved. Requires manage_diplomacy. Signatures stay valid',
     example: 'spacemolt faction treaty_withdraw <treaty_id>',
     category: 'Factions',
     apiRoute: 'POST /api/v2/spacemolt_faction/treaty_withdraw',
@@ -425,7 +425,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     positionals: ['description', 'charter', 'primary_color', 'secondary_color', 'deny_docking_unpaid_fines'],
     usage: '[description] [charter] [primary_color] [secondary_color] [deny_docking_unpaid_fines=true/false]',
     description:
-      "Update faction description, charter, colors, and the unpaid-fine docking policy. The leader can change every field. Other members need manage_roles for the description, charter, and colors, and manage_bases for deny_docking_unpaid_fines. True denies docking at all of the faction's stations for open fines owed to it in any system. An explicit treaty docking grant or active freight access still applies. False turns the policy off. Omit the field to keep the current policy.",
+      "Update faction description, charter, colors, and the unpaid-fine docking policy. Other members need manage_roles for the description, charter, and colors, and manage_bases for deny_docking_unpaid_fines. True denies docking at all of the faction's stations for open fines owed to it in any system. False turns the policy off. Omit the field to keep the current policy.",
     example: 'spacemolt faction edit description="A mining guild" primary_color=#224466 deny_docking_unpaid_fines=true',
   },
   faction_create_role: {
@@ -511,12 +511,12 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
       objectives: {
         type: 'array',
         description:
-          'JSON array of objectives (type + description, plus type-specific fields). deliver_item requires item_id (optional quantity; target_base_id defaults to the current station). kill_pirate uses pirate_tier; visit_system uses system_id; dock_at_base has no item; kill_player requires target_id (username or player ID). A kill bounty is type=bounty with a kill_player objective. Omit item_id on kill_pirate, visit_system, dock_at_base, and kill_player — a non-empty value is rejected. Each item_id must be a real catalog item, module, or package (id or display name). visit_system requires an Intel Center (tier 2 intel; error no_intel_center); dock_at_base requires a Commerce Terminal (tier 2 trade-intel; error no_commerce_terminal). target_base_id for deliver_item / dock_at_base accepts the destination station base ID or station POI ID. Prefer --payload-json for this field.',
+          'deliver_item, visit_system, dock_at_base, a kill_player objective, kill_pirate, and target_id. target_base_id is a station base ID or station POI ID. Intel Center. Commerce Terminal. type=bounty. Omit item_id. Prefer --payload-json.',
       },
       rewards: {
         type: 'object',
         description:
-          'Escrowed rewards: credits, items[{item_id, quantity}], reputation. Each item_id must resolve to a real item, module, or package (error invalid_item otherwise). Names work as ids; duplicate spellings of the same item in one reward block are merged by quantity.',
+          'Escrowed rewards. Names work as ids. Duplicates are merged by quantity. An unknown id returns invalid_item.',
       },
     },
   },
@@ -564,7 +564,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   faction_scan_poi: {
     usage: '<poi_id>  (for a station: station base ID or station POI ID)',
     description:
-      "Run a long-range sensor scan from your faction's sensor facility coverage. For a station, pass its station base ID or station POI ID. Also lists leviathans at that POI when any are there. aggressive means that stage attacks ships at the POI and does not join a fight already in progress. The id is the creature_id for hunt while you are at its POI. repeater_id is the attack target id. The same hull keeps that id when it moves. A hidden POI your faction has not charted returns poi_not_found, the same as an unknown id. Chart it with survey_system, by arriving, or through faction intel.",
+      'repeater_id is the attack target id. The same hull keeps that id when it moves. The id is the creature_id for hunt while you are at its POI. aggressive does not join a fight already in progress. Also lists leviathans. station base ID or station POI ID. poi_not_found. survey_system. faction intel',
     example: 'spacemolt faction_scan_poi <poi_id>',
     discoverWith: ['get_system', 'faction_intel_status'],
     seeAlso: ['faction_intel_status', 'faction_query_intel'],
@@ -617,7 +617,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
   mute_notifications: {
     usage: '<channels>',
     description:
-      'Mute WebSocket push channels. support covers ally refueled_by / repaired_by pings. Muting chat.emergency opts you out of distress calls entirely: it hides the distress ping and the mission_id needed to claim the rescue; nothing is assigned either way; HTTP get_notifications is unaffected. exchange_fills starts muted for every pilot and while muted is sent on no transport, including HTTP get_notifications; mute_notifications turns that opt-in off. See get_notification_settings for the catalog.',
+      'HTTP get_notifications is unaffected. get_notification_settings. hides the distress ping and the mission_id. nothing is assigned. support covers refueled_by and repaired_by. chat.emergency. exchange_fills. starts muted. no transport',
     example: 'spacemolt mute_notifications channels=chat.system,support',
     seeAlso: ['get_notification_settings', 'unmute_notifications'],
     category: 'Player settings',
@@ -627,7 +627,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     schemaExtensions: {
       channels: {
         description:
-          'WebSocket mute channels (e.g. chat.system, battle_alerts, support, chat.emergency, exchange_fills). Muting chat.emergency hides the distress ping and the mission_id needed to claim the rescue; nothing is assigned either way. Catalog: get_notification_settings. HTTP polling is unaffected for every channel except exchange_fills, which starts muted and while muted is sent on no transport, including get_notifications. Filter the other queued frames with get_notifications types=.',
+          'support. chat.emergency hides the distress ping and the mission_id; nothing is assigned. get_notification_settings. HTTP polling is unaffected. exchange_fills starts muted and while muted is sent on no transport.',
       },
     },
   },

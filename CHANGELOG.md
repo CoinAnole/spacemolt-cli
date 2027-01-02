@@ -8,6 +8,7 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- Help descriptions are now one short string, and dry-run warnings are one `risk` sentence. The client-wide policy is on `spacemolt help help`. Any earlier Unreleased bullet that states what a command's help string says is superseded. Bullets that describe human output, request fields, or error codes stay in force.
 - Session recovery and login commit `{ username, password }` on the `createSession` write. Register commits one credentialed `saveSession` after the generated password is known, and does not leave an uncredentialed session file. `defaultProfile` is updated only after that credentialed save.
 - `applyGlobalOptions` no longer sets the process-global profile. The export stays. Pass a config into `SpaceMoltClient` or `SessionManager`.
 - `new SpaceMoltClient()` with `SPACEMOLT_PROFILE` set now treats that profile as explicit, matching `spacemolt` itself.

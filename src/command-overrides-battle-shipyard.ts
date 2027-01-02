@@ -81,7 +81,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     schemaExtensions: {
       side_id: {
         description:
-          "Numeric side. Passing side_id chooses that side and is not re-picked. A side that opposes your faction's station returns own_faction_station. Omit side_id to join your station's side when your faction's station is in the battle. Omitted side_id does not change at random: pirates join the lowest-numbered NPC side, and if your faction is at war with a faction in a battle with three or more sides, you join the lowest-numbered side that is not the enemy's.",
+          "Numeric side. Passing side_id chooses that side and is not re-picked. A side that opposes your faction's station returns own_faction_station. Omit side_id to join your station's side. Omitted side_id does not change at random.",
       },
     },
   },
@@ -176,7 +176,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   battle_subscribe: {
     usage: '[categories=pvp,pirate,police,wildlife,pve,npc,arena]',
     description:
-      'Subscribe to live updates on the battles of every pilot on your website account, the members and stations of their factions, and the drones of all of them. Login required. POST /api/v2/spacemolt_battle/subscribe. One subscribe covers that whole set. Do not poll each pilot. Arena matches and wildlife hunts are included unless categories is set. categories is an array of pvp, pirate, police, wildlife, pve, npc, and arena. Pass categories=pvp,pirate so the body is a JSON array of those strings. Omit categories when you omit it. Do not send category. That string stays on battle list only. The feed ends when you unsubscribe, go offline, or the server restarts. Subscribe again after you reconnect. Add --follow to poll get_notifications with types combat every 10 seconds until stopped. On stop, the client calls battle unsubscribe. --follow does not keep only battle_feed_update, because those updates arrive with other combat notices. A subscribe without --follow still returns the active baseline.',
+      'without --follow still returns the active baseline. POST /api/v2/spacemolt_battle/subscribe. members and stations of their factions. Subscribe again after you reconnect. unless categories is set. Do not poll each pilot. drones of all of them. categories=pvp,pirate sends a JSON array. Do not send category. battle unsubscribe. battle_feed_update. battle list only. types combat',
     example:
       'spacemolt battle subscribe; spacemolt battle subscribe categories=pvp,pirate; spacemolt battle subscribe --follow',
     seeAlso: ['battle_unsubscribe', 'battle_list', 'get_notifications'],
@@ -204,7 +204,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     usage:
       '[status=all|active|completed] [category=pvp|pirate|police|wildlife|pve|npc|arena] [search=name] [system=id-or-name] [station=true/false] [captured=true/false] [limit=N] [offset=N]',
     description:
-      "List battles across the galaxy, active and completed. Login required. POST /api/v2/spacemolt_battle/list. This is not list_battles. list_battles stays the public history feed on GET /api/battles: no login, its own limit of 1-100, no status, no station, and the public API budget. This command sends only the fields you pass. status is all, active, or completed. Omit it for the server default all. Do not send all unless you passed it. category is one of pvp, pirate, police, wildlife, pve, npc, or arena. Omitting category leaves arena matches and wildlife hunts out. That is not the public list's default feed. search is participant-name text, sent as given. system is a system id or name, sent as given, including letter case. station is a boolean. true means only battles a station fought in. It is not a station id. captured is a boolean, sent as given, including false. limit and offset are integers, sent as given. The spec default page is 20 and the max is 200. Attacks on lone, undefended claim beacons are not listed. This is a query. No tick cost.",
+      'Do not send all unless you passed it. POST /api/v2/spacemolt_battle/list. This is not list_battles. It is not a station id. no status, no station. GET /api/battles. including false. Login required. sent as given',
     example:
       'spacemolt battle list; spacemolt battle list status=active category=pvp; spacemolt battle list captured=false station=true; spacemolt battle list system=Sol limit=200 offset=20; spacemolt battle list search=Probe category=wildlife',
     seeAlso: ['list_battles', 'get_battle_summary', 'get_battle_log'],
@@ -302,7 +302,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     usage:
       '[weapon_instance_id] [ammo_item_id] [weapons=JSON]  (bulk: pass weapons=[{weapon_instance_id, ammo_item_id?}, ...] and omit weapon_instance_id and ammo_item_id; max 50; one tick)',
     description:
-      'Reload one weapon or mining gun magazine from ammo in cargo, or pass weapons=JSON to reload up to 50 weapons or mining guns in one action. Each entry is {weapon_instance_id, ammo_item_id?}; an entry may omit ammo_item_id for ammo_from_cargo weapons (junk auto-select). Entries are independent — each succeeds or fails on its own. Omit weapon_instance_id and ammo_item_id when using weapons (those are the single-weapon arguments, sent as id and target). Inside the array the keys stay weapon_instance_id and ammo_item_id. ammo_item_id accepts an item id or a cached display name, same as the top-level ammo argument. weapon_instance_id is a fitted weapon or mining gun and is not resolved. This is the only battle command that costs a tick — one tick for a single reload or for the whole batch; advance, retreat, stance, target, and engage do not.',
+      'weapon_instance_id is a fitted weapon or mining gun. only battle command that costs a tick. weapon or mining gun magazine. ammo_item_id. weapons=JSON',
     example:
       'spacemolt reload weapon-1 ammo_kinetic_small; bulk: spacemolt reload weapons=\'[{"weapon_instance_id":"weapon-1","ammo_item_id":"ammo_kinetic_small"},{"weapon_instance_id":"weapon-2"}]\'',
     discoverWith: ['get_ship', 'get_cargo'],
@@ -317,8 +317,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   wreck_tow: {
     usage: '<wreck_id>  (use wreck list to see wrecks)',
     description:
-      'Attach a tow line to a wreck (tow rig required). You can tow only one thing at a time — a wreck or one of your own ships of equal or smaller class scale, never both. To tow an owned ship instead, use storage deposit <ship_id> target=self while docked at the same station. The wreck must be at your POI; a wreck elsewhere returns wreck_not_found. wreck_not_found is only this miss. A stale tow on wreck sell, wreck scrap, or a mission complete wreck turn-in is wreck_not_here, not this code. ' +
-      REPEATER_WRECK_SCRAP_TOW_HELP,
+      'You cannot scrap a Repeater wreck, and you cannot tow one. Use wreck loot for their cargo. Attach a tow line to a wreck at your POI. equal or smaller class scale. mission complete. storage deposit. wreck_not_found. wreck_not_here. same station. while docked',
     example: 'spacemolt wreck tow wreck-1',
     discoverWith: ['wreck_list', 'get_status'],
     seeAlso: ['wreck_release', 'storage_deposit', 'storage_withdraw', 'wreck_list', 'get_status'],
@@ -398,7 +397,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   },
   wreck_sell: {
     description:
-      "Sell a towed wreck to an NPC salvage yard for credits. The yard pays a fraction of the hull materials and remaining cargo at local market value from the station manager's credits. A broke manager may pay less than the offer (the message says so). Player-owned yards refuse; use wreck scrap there instead. Modules still aboard the wreck are deposited to your storage at this station. A stale tow returns wreck_not_here. Run wreck release, then wreck tow the wreck again where it lies. Do not retry wreck sell until then.",
+      'Modules still aboard the wreck are deposited to your storage at this station. NPC salvage yard. wreck_not_here. wreck release. Player-owned. Do not retry. wreck scrap',
     example: 'spacemolt wreck sell',
     discoverWith: ['wreck_list', 'get_status'],
     seeAlso: ['wreck_scrap', 'wreck_tow', 'wreck_list', 'storage_view', 'market_view'],
@@ -437,7 +436,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   commission_cancel: {
     usage: '<commission_id>',
     description:
-      "Cancel a pending or in-progress ship commission. A ManageBases member of the bound faction can cancel a capital mobile-base order. The refund still goes to the player who placed it. refunded_to names that player, or, for a faction-funded commission, the faction name whose treasury received the refund. credits_total is the caller's own wallet after the cancel. It includes the refund only when refunded_to is the caller. A finished mobile base returns not_cancellable. Other players get not_yours.",
+      "faction name whose treasury received the refund. refund still goes to the player who placed it. credits_total is the caller's own wallet. ManageBases member of the bound faction. only when refunded_to is the caller. refunded_to names that player. not_cancellable. not_yours",
     category: 'Shipyard',
     apiRoute: 'POST /api/v2/spacemolt_ship/cancel_commission',
     positionals: ['commission_id'],
