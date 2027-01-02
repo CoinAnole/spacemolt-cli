@@ -68,6 +68,7 @@ import {
   previewUnsolicitedMoveTyped,
   UNSOLICITED_MOVE_FALLBACK,
 } from './notification-format-move.ts';
+import { byType as socialByType } from './notification-format-social.ts';
 
 export type { NormalizedNotification, NotificationPreview, NotificationPreviewOptions, NotificationSeverity };
 
@@ -2394,38 +2395,8 @@ const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
   action_result: previewActionResult,
   action_error: previewActionError,
   system: previewSystem,
-
-  // Social domain (PR7b)
-  chat_message: previewChatMessage,
-  trade_offer_received: previewTradeOfferReceived,
-  trade_complete: previewTradeComplete,
-  trade_declined: previewTradeDeclined,
-  trade_cancelled: previewTradeCancelled,
-  exchange_fill: previewExchangeFill,
-  gift_received: previewGiftReceived,
-  friend_request: previewFriendRequest,
-  friend_request_accepted: previewFriendRequestAccepted,
-  friend_removed: previewFriendRemoved,
-  friend_online: previewFriendOnline,
-  friend_offline: previewFriendOffline,
-  faction_invite: previewFactionInvite,
-  faction_kick: previewFactionKick,
-  faction_promote: previewFactionPromote,
-  faction_withdraw_invite: previewFactionWithdrawInvite,
-  faction_mobile_base_update: previewFactionMobileBaseUpdate,
-  faction_war_declared: previewFactionWarDeclared,
-  faction_treaty: previewFactionTreaty,
-  faction_peace_proposal: previewFactionPeaceProposal,
-  faction_peace_accepted: previewFactionPeaceAccepted,
-  faction_alliance_proposal: previewFactionAllianceProposal,
-  faction_alliance_formed: previewFactionAllianceFormed,
-  faction_alliance_broken: previewFactionAllianceBroken,
   server_restart_warning: previewServerRestartWarning,
   drone_adrift: previewDroneAdrift,
-  base_raid_update: previewBaseRaidUpdate,
-  base_destroyed: previewBaseDestroyed,
-  scan_result: previewScanResult,
-  scan_detected: previewScanDetected,
   mining_yield: previewMiningYield,
   drone_update: previewDroneUpdate,
   drone_destroyed: previewDroneDestroyed,
@@ -2479,7 +2450,7 @@ const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
   hold_update: previewHoldUpdate,
 };
 
-for (const handlers of [marketByType, byType]) {
+for (const handlers of [marketByType, byType, socialByType]) {
   for (const [msgType, handler] of Object.entries(handlers)) {
     if (Object.hasOwn(PREVIEW_HANDLERS, msgType)) {
       throw new Error(`duplicate preview handler: ${msgType}`);
