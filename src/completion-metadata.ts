@@ -1,4 +1,5 @@
 import { type CommandArg, type CommandConfig, type LocalCommandConfig, schemaFieldForKey } from './commands.ts';
+import { ID_KINDS } from './id-cache.ts';
 import { schemaAllowsType } from './openapi-metadata.ts';
 
 export interface CompletionOption {
@@ -82,7 +83,7 @@ export const LOCAL_COMPLETION_COMMANDS: Record<string, { description: string }> 
 export const SPECIAL_COMPLETIONS: Record<string, { values: string[]; description: string }> = {
   config: { values: ['user-agent', 'fuzzy-ids'], description: 'Configuration action' },
   completion: { values: ['bash', 'zsh', 'fish'], description: 'Generate shell completion' },
-  ids: { values: ['poi', 'system', 'item', 'player'], description: 'Cached ID kind' },
+  ids: { values: [...ID_KINDS], description: 'Cached ID kind' },
   profile: { values: ['list', 'default'], description: 'Profile action' },
 };
 
