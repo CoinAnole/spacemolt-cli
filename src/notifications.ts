@@ -7,48 +7,11 @@ import {
 import { colorsForPlain } from './output-style.ts';
 import type { APIResponse } from './types.ts';
 
-type NotificationData = Record<string, unknown>;
 type Notification = NonNullable<APIResponse['notifications']>[number];
 type NotificationColors = ReturnType<typeof colorsForPlain>;
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
-}
-
-function hasDiagnosticToken(lines: string[]): boolean {
-  return lines.some(
-    (line) =>
-      line.includes('NaN') ||
-      line.includes('Infinity') ||
-      line.includes('[object Object]') ||
-      line.includes('undefined'),
-  );
-}
-
-function normalizedNotification(notification: unknown): {
-  type: string;
-  msgType: string;
-  timestamp: unknown;
-  data: NotificationData;
-} {
-  const record = asRecord(notification);
-  if (!record) {
-    return {
-      type: 'notification',
-      msgType: 'notification',
-      timestamp: undefined,
-      data: { value: notification },
-    };
-  }
-
-  const type = typeof record.type === 'string' && record.type.trim() ? record.type : 'notification';
-  const msgType = typeof record.msg_type === 'string' && record.msg_type.trim() ? record.msg_type : type;
-  return {
-    type,
-    msgType,
-    timestamp: record.timestamp,
-    data: asRecord(record.data) ?? (record.data === undefined ? {} : { value: record.data }),
-  };
 }
 
 function formatTime(value: unknown): string {
@@ -153,30 +116,6 @@ function renderPreviewInline(
   }
 }
 
-/**
- * Layout-only fallback: Policy 5 ladder via shared pure preview.
- * Never dumps nested JSON of ship/location/nearby payloads.
- */
-function formatGenericNotification(
-  notification: ReturnType<typeof normalizedNotification>,
-  time: string,
-  c: NotificationColors,
-  writeLine: (message?: string) => void,
-  verbose = false,
-  noTimestamp = false,
-): void {
-  const preview = formatNotificationPreview(
-    {
-      type: notification.type,
-      msg_type: notification.msgType,
-      timestamp: notification.timestamp,
-      data: notification.data,
-    },
-    { verbose },
-  );
-  renderPreviewInline(preview, time, c, writeLine, verbose, noTimestamp);
-}
-
 export const NOTIFICATION_TYPES = [...PREVIEW_HANDLER_TYPES];
 
 export function formatNotification(
@@ -184,30 +123,18 @@ export function formatNotification(
   options?: { plain?: boolean; verbose?: boolean; noTimestamp?: boolean },
 ): string[] {
   const lines: string[] = [];
-  const writeLine = (message = '') => lines.push(message);
-  const normalized = normalizedNotification(notification);
-  const time = formatTime(normalized.timestamp);
+  const record = asRecord(notification);
+  const time = formatTime(record?.timestamp);
   const c = colorsForPlain(Boolean(options?.plain));
-
-  try {
-    const verbose = Boolean(options?.verbose);
-    const preview = formatNotificationPreview(
-      {
-        type: normalized.type,
-        msg_type: normalized.msgType,
-        timestamp: normalized.timestamp,
-        data: normalized.data,
-      },
-      { verbose },
-    );
-    renderPreviewInline(preview, time, c, writeLine, verbose, Boolean(options?.noTimestamp));
-    if (lines.length > 0 && !hasDiagnosticToken(lines)) return lines;
-  } catch {
-    // Malformed pure preview should not make rendering fail.
-  }
-
-  lines.length = 0;
-  formatGenericNotification(normalized, time, c, writeLine, Boolean(options?.verbose), Boolean(options?.noTimestamp));
+  const preview = formatNotificationPreview(notification, { verbose: Boolean(options?.verbose) });
+  renderPreviewInline(
+    preview,
+    time,
+    c,
+    (message = '') => lines.push(message),
+    Boolean(options?.verbose),
+    Boolean(options?.noTimestamp),
+  );
   return lines;
 }
 
