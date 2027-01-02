@@ -8,6 +8,7 @@ https://github.com/CoinAnole/spacemolt-cli/releases.
 
 ## Unreleased
 
+- Session recovery and login commit `{ username, password }` on the `createSession` write. Register commits one credentialed `saveSession` after the generated password is known, and does not leave an uncredentialed session file. `defaultProfile` is updated only after that credentialed save.
 - `applyGlobalOptions` no longer sets the process-global profile. The export stays. Pass a config into `SpaceMoltClient` or `SessionManager`.
 - `new SpaceMoltClient()` with `SPACEMOLT_PROFILE` set now treats that profile as explicit, matching `spacemolt` itself.
 - `spacemolt doctor` prints `Default profile` when the selected profile is not explicit, and `Active profile` when it is.

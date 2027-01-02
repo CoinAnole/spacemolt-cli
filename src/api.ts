@@ -92,6 +92,18 @@ function isMissingDefaultProfileError(error: unknown): boolean {
   return error instanceof Error && error.message.startsWith('No default profile set.');
 }
 
+function knownCredentials(
+  payload: Record<string, unknown> | undefined,
+): Pick<Session, 'username' | 'password'> | undefined {
+  if (typeof payload?.username !== 'string' || payload.username.length === 0) return undefined;
+  if (typeof payload?.password !== 'string' || payload.password.length === 0) return undefined;
+  return { username: payload.username, password: payload.password };
+}
+
+function hasTextPassword(password: string | undefined): password is string {
+  return typeof password === 'string' && password.length > 0;
+}
+
 interface CommandSession {
   session: Session;
   transient: boolean;
@@ -109,7 +121,7 @@ export interface SpaceMoltClientOptions {
     getSession(profile?: string): Promise<Session>;
     loadSession(profile?: string): Promise<Session | null>;
     saveSession(session: Session, profile?: string): Promise<void>;
-    createSession(profile?: string): Promise<Session>;
+    createSession(profile?: string, savedCredentials?: Pick<Session, 'username' | 'password'>): Promise<Session>;
     createTransientSession?(): Promise<Session>;
     authenticateProfileSession(session: Session): Promise<APIResponse | null>;
     ensureDefaultProfile?(profile?: string): void;
@@ -243,7 +255,7 @@ export class SpaceMoltClient {
       const sessionProfile = this.sessionProfileForCommand(command, payload);
       const commandSession = fullyUnauth
         ? { session: { id: '', created_at: '', expires_at: '' } as Session, transient: true }
-        : await this.getSessionForCommand(command, sessionProfile);
+        : await this.getSessionForCommand(command, sessionProfile, payload);
       let session = commandSession.session;
       let transientSession = commandSession.transient;
       let sessionRecoveryAttempts = 0;
@@ -285,7 +297,14 @@ export class SpaceMoltClient {
             sessionRecoveryAttempts < this.maxSessionRecoveryAttempts
           ) {
             sessionRecoveryAttempts += 1;
-            session = await this.sessionStore.createSession(sessionProfile);
+            const savedCredentials = command === 'login' ? knownCredentials(payload) : undefined;
+            if (savedCredentials) {
+              session = await this.sessionStore.createSession(sessionProfile, savedCredentials);
+              transientSession = false;
+            } else {
+              session = await this.requireTransientSession();
+              transientSession = true;
+            }
             continue;
           }
           if (
@@ -316,7 +335,7 @@ export class SpaceMoltClient {
         }
 
         if (command === 'login' || command === 'register') {
-          await this.persistSuccessfulCredentials(command, payload, data);
+          await this.persistSuccessfulCredentials(command, payload, data, session);
         }
 
         return data;
@@ -420,52 +439,54 @@ export class SpaceMoltClient {
     command: string,
     payload: Record<string, unknown>,
     response: APIResponse,
+    currentSession: Session,
   ): Promise<void> {
     if (response.error) return;
 
     const profileForDefault = this.sessionProfileForCommand(command, payload);
+
+    if (command === 'register') {
+      const session = currentSession;
+      if (typeof response.session?.expires_at === 'string') session.expires_at = response.session.expires_at;
+      if (typeof response.session?.player_id === 'string') session.player_id = response.session.player_id;
+      if (typeof payload.username === 'string') session.username = payload.username;
+      const resultRecord = getStructuredResult(response) || getObjectResult(response);
+      const password = typeof resultRecord?.password === 'string' ? resultRecord.password : undefined;
+      if (password) session.password = password;
+      const playerId = this.extractPlayerId(response);
+      if (playerId) session.player_id = playerId;
+      if (!hasTextPassword(session.password)) return;
+      await this.sessionStore.saveSession(session, profileForDefault);
+      if (this.debug) this.logger.debug(`Saved ${command} credentials to session`);
+      if (!this.config.profileIsExplicit && hasTextPassword(session.password)) {
+        this.sessionStore.ensureDefaultProfile?.(profileForDefault);
+      }
+      return;
+    }
+
+    if (command !== 'login') return;
+
     const session = await this.sessionStore.loadSession(profileForDefault);
     if (!session) return;
 
     let changed = false;
-
-    if (command === 'login') {
-      if (typeof payload.username === 'string' && typeof payload.password === 'string') {
-        session.username = payload.username;
-        session.password = payload.password;
-        changed = true;
-      }
-      const playerId = this.extractPlayerId(response);
-      if (playerId) {
-        session.player_id = playerId;
-        changed = true;
-      }
+    if (typeof payload.username === 'string' && typeof payload.password === 'string') {
+      session.username = payload.username;
+      session.password = payload.password;
+      changed = true;
     }
-
-    if (command === 'register') {
-      if (typeof payload.username === 'string') {
-        session.username = payload.username;
-        changed = true;
-      }
-      const resultRecord = getStructuredResult(response) || getObjectResult(response);
-      const password = typeof resultRecord?.password === 'string' ? resultRecord.password : undefined;
-      if (password) {
-        session.password = password;
-        changed = true;
-      }
-      const playerId = this.extractPlayerId(response);
-      if (playerId) {
-        session.player_id = playerId;
-        changed = true;
-      }
+    const playerId = this.extractPlayerId(response);
+    if (playerId) {
+      session.player_id = playerId;
+      changed = true;
     }
 
     if (changed) {
-      if (!this.config.profileIsExplicit) {
-        this.sessionStore.ensureDefaultProfile?.(profileForDefault);
-      }
       await this.sessionStore.saveSession(session, profileForDefault);
       if (this.debug) this.logger.debug(`Saved ${command} credentials to session`);
+      if (!this.config.profileIsExplicit && hasTextPassword(session.password)) {
+        this.sessionStore.ensureDefaultProfile?.(profileForDefault);
+      }
     }
   }
 
@@ -487,10 +508,10 @@ export class SpaceMoltClient {
       return null;
     }
 
-    const newSession = await this.sessionStore.createSession();
-    newSession.username = oldSession.username;
-    newSession.password = oldSession.password;
-    await this.sessionStore.saveSession(newSession);
+    const newSession = await this.sessionStore.createSession(undefined, {
+      username: oldSession.username,
+      password: oldSession.password,
+    });
     if (this.debug) this.logger.debug(`Re-authenticating as ${oldSession.username}...`);
     const loginResp = await this.loginWithSession(newSession, oldSession.username, oldSession.password);
     if (loginResp.error?.code === 'service_unavailable') {
@@ -519,9 +540,30 @@ export class SpaceMoltClient {
     return newSession;
   }
 
-  private async getSessionForCommand(command: string, sessionProfile?: string): Promise<CommandSession> {
-    if (command === 'login' || command === 'register') {
-      return { session: await this.sessionStore.createSession(sessionProfile), transient: false };
+  private async requireTransientSession(): Promise<Session> {
+    if (!this.sessionStore.createTransientSession) {
+      throw new Error('Session store cannot create a transient session.');
+    }
+    return this.sessionStore.createTransientSession();
+  }
+
+  private async getSessionForCommand(
+    command: string,
+    sessionProfile?: string,
+    payload?: Record<string, unknown>,
+  ): Promise<CommandSession> {
+    if (command === 'login') {
+      const savedCredentials = knownCredentials(payload);
+      if (savedCredentials) {
+        return {
+          session: await this.sessionStore.createSession(sessionProfile, savedCredentials),
+          transient: false,
+        };
+      }
+      return { session: await this.requireTransientSession(), transient: true };
+    }
+    if (command === 'register') {
+      return { session: await this.requireTransientSession(), transient: true };
     }
 
     try {
