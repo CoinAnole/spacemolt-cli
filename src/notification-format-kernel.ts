@@ -153,6 +153,15 @@ export type PreviewHandler = (
   options: ResolvedPreviewOptions,
 ) => NotificationPreview | null;
 
+export interface PairLeaf {
+  msgType: string;
+  /** Which payload field this leaf reads. Not a second map key. */
+  field: 'action' | 'command' | 'type' | 'event';
+  /** Lookup calls only this. Exact-value leaves compare with that field's normalizer. */
+  when: (data: Record<string, unknown>) => boolean;
+  handler: PreviewHandler;
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
