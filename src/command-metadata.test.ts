@@ -4737,7 +4737,6 @@ describe('command metadata', () => {
     expect(CORE_COMMAND_OVERRIDES.self_destruct?.usage).toBe(selfDestructUsage);
     expect(COMMANDS.self_destruct?.usage).toBe(selfDestructUsage);
     expect(COMMANDS.self_destruct?.description).toBe(`Destroy your own ship. ${LAWLESS_RESPAWN_BOUNTY_HELP}`);
-    expect(CURATED_COMMAND_DESCRIPTIONS.self_destruct).toBe(`Destroy your own ship. ${LAWLESS_RESPAWN_BOUNTY_HELP}`);
     expect(CURATED_COMMAND_DESCRIPTIONS.set_home_base).toBe(setHomeDescription);
     expect(COMMANDS.set_home_base?.description).toBe(setHomeDescription);
     expect(COMMANDS.set_home_base?.usage).toBe('<base_id>  (set respawn point, requires cloning service)');
@@ -7377,9 +7376,8 @@ describe('command metadata', () => {
     expect(claim.seeAlso).toEqual(['service_prize', 'recruit_personnel', 'get_status', 'get_guide']);
     expect(claim.category).toBe('Salvage & Tow');
     expect(claim.description).toBe(
-      'Assign prize crew and begin recovery of an intact captured ship. The prize sits at the battle origin POI, which can differ from your current POI; travel there, then claim.',
+      'Assign prize crew and begin recovery of an intact captured ship. The prize sits at the battle origin POI, which can differ from your current POI; travel there, then claim. Assigning crew leaves at least one fit crew on the active ship.',
     );
-    expect(CURATED_COMMAND_DESCRIPTIONS.claim_prize).toBe(claim.description);
     expect(claim.args).toEqual(['prize_id', 'destination_base_id']);
     expect(claim.aliases).toEqual({ prize_id: 'id', destination_base_id: 'target' });
     expect(claim.aliases?.target).toBeUndefined();
@@ -7412,9 +7410,7 @@ describe('command metadata', () => {
     expect(service.description).toContain('pass item_id=<id> to choose one');
     expect(service.description).not.toContain('repair kit');
     expect(service.description).not.toContain('or to spend one repair item');
-    expect(service.schema?.service_action?.description).toBe(
-      'Physical recovery action. stop, resume, and redirect are claimant-only; refuel and repair also accept a faction-mate of the claimant once that faction runs an operational Prize Recovery Yard at any station. A yard under construction or damaged does not unlock it.',
-    );
+    expect(service.schema?.service_action?.description).toBe('stop, resume, redirect, refuel, or repair.');
     expect(service.schema?.service_action?.enum).toEqual(['stop', 'resume', 'redirect', 'refuel', 'repair']);
     expect(service.args).toEqual(['prize_id', 'service_action']);
     expect(service.required).toEqual(['prize_id', 'service_action']);
@@ -7459,17 +7455,23 @@ describe('command metadata', () => {
       id: 'prize-1',
       target: 'earth_station',
     });
-    expect(claimDryRun.result).toContain('Assigns minimum crew from the active ship');
+    expect(claimDryRun.result).toContain(
+      'Assigns minimum crew from the active ship, which must keep one fit crew, and starts recovery.',
+    );
+    expect(claimDryRun.structuredContent?.notes).toEqual([
+      'Assigns minimum crew from the active ship, which must keep one fit crew, and starts recovery.',
+    ]);
+    const serviceRisk =
+      'Refuel spends fuel from your own ship. Omit quantity or pass 0 for the safe maximum. Repair spends any repair item from cargo. Omit item_id for the cheapest, or omit quantity for one item. Stop, resume, and redirect do not rewind transit.';
     const serviceDryRun = createCommandConfigDryRunResponse('service_prize', service, {
       id: 'prize-1',
       service_action: 'refuel',
     });
-    expect(serviceDryRun.result).toContain(
-      'refuel spends fuel from your own ship (omit quantity or 0 = safe maximum); repair spends any repair item from your cargo (omit item_id = cheapest; omit quantity or 0 = one item); redirect changes destination; stop/resume do not rewind transit.',
-    );
-    expect(serviceDryRun.result).toContain('claimant-only');
-    expect(serviceDryRun.result).toContain('Prize Recovery Yard');
-    expect(serviceDryRun.result).toContain('under construction or damaged');
+    expect(serviceDryRun.result).toContain(serviceRisk);
+    expect(serviceDryRun.structuredContent?.notes).toEqual([serviceRisk]);
+    expect(serviceDryRun.result).not.toContain('claimant-only');
+    expect(serviceDryRun.result).not.toContain('Prize Recovery Yard');
+    expect(serviceDryRun.result).not.toContain('under construction or damaged');
   });
 
   test('facility repair help documents auto-rebuild, faction permissions, accounting, and completion discovery', () => {

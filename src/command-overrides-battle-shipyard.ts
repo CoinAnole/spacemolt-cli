@@ -361,7 +361,8 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   },
   claim_prize: {
     description:
-      'Assign prize crew and begin recovery of an intact captured ship. The prize sits at the battle origin POI, which can differ from your current POI; travel there, then claim.',
+      'Assign prize crew and begin recovery of an intact captured ship. The prize sits at the battle origin POI, which can differ from your current POI; travel there, then claim. Assigning crew leaves at least one fit crew on the active ship.',
+    risk: 'Assigns minimum crew from the active ship, which must keep one fit crew, and starts recovery.',
     usage: '<prize_id> <destination_base_id> [crew_disposition=aboard|faction_reserve]',
     example: 'spacemolt claim_prize prize-1 earth_station',
     discoverWith: ['get_notifications', 'get_system', 'get_status', 'get_guide'],
@@ -377,6 +378,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
   service_prize: {
     description:
       'Stop, resume, redirect, refuel, or repair a claimed intact prize. Both ships must be out of combat at the same POI. Stop, resume, and redirect are claimant-only. Refuel and repair also accept a faction-mate of the claimant once that faction runs an operational Prize Recovery Yard at any station; a yard under construction or damaged does not unlock it. Refuel spends fuel from your own ship. Repair spends any repair item from your cargo. Omit item_id to use the cheapest repair item in your cargo; pass item_id=<id> to choose one. On refuel, omit quantity or pass 0 to transfer the safe maximum fuel. On repair, omit quantity or pass 0 to spend one repair item.',
+    risk: 'Refuel spends fuel from your own ship. Omit quantity or pass 0 for the safe maximum. Repair spends any repair item from cargo. Omit item_id for the cheapest, or omit quantity for one item. Stop, resume, and redirect do not rewind transit.',
     usage:
       '<prize_id> <service_action> [quantity=N] [item_id=...] [destination_base_id=...] (stop|resume|redirect|refuel|repair)',
     example: 'spacemolt service_prize prize-1 refuel',
@@ -393,8 +395,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     },
     schemaExtensions: {
       service_action: {
-        description:
-          'Physical recovery action. stop, resume, and redirect are claimant-only; refuel and repair also accept a faction-mate of the claimant once that faction runs an operational Prize Recovery Yard at any station. A yard under construction or damaged does not unlock it.',
+        description: 'stop, resume, redirect, refuel, or repair.',
       },
     },
   },

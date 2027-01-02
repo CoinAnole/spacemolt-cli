@@ -12,7 +12,6 @@ import {
   validatePayloadAgainstSchema,
   validateRequiredArgs,
 } from './client';
-import { REFUSED_HOME_BASE_RESPAWN_HELP } from './command-descriptions.ts';
 import { NOTIFICATION_TYPE_ENUM } from './command-overrides-query-reference';
 import { BUNDLED_COMMAND_REGISTRY, type CommandRegistrySnapshot } from './command-registry';
 import { COMMANDS } from './commands';
@@ -715,14 +714,12 @@ describe('dry-run previews', () => {
     const sellNotes = sell.structuredContent?.notes;
     const buyNotes = buy.structuredContent?.notes;
     expect(sellNotes).toEqual([
-      'Sells cargo from your active ship.',
-      'auto_list=true may create a player sell order for unsold quantity at the average fill price and pays no listing fee.',
+      'Sells cargo first, then station storage at the docked station. auto_list may list the unsold quantity at the average fill price and pays no listing fee.',
     ]);
     expect(buyNotes).toEqual([
-      'Buys from the current market.',
-      'auto_list=true may create a buy order for unfilled quantity. It pays no listing fee and escrows sales tax or the station market fee.',
-      'Use a quantity to allow server-side market estimate_purchase preview.',
+      'Buys into station storage unless delivery=cargo. auto_list pays no listing fee and escrows sales tax or the station market fee.',
     ]);
+    expect(String(buy.result)).not.toContain('Use a quantity to allow server-side market estimate_purchase preview.');
   });
 
   test('dry-run payload line keeps integers above 2^53', () => {
@@ -843,7 +840,9 @@ describe('dry-run previews', () => {
     const response = createDryRunResponse('facility_build', { facility_type: 'faction_lockbox' });
 
     expect(response.structuredContent?.url).toContain('/api/v2/spacemolt_facility/build');
-    expect(response.result).toContain('faction facility types are accepted');
+    expect(response.result).toContain(
+      'Spends the build cost at the current station. Faction facility types are accepted.',
+    );
     expect(response.result).not.toContain('player facility');
   });
 
@@ -858,23 +857,26 @@ describe('dry-run previews', () => {
   test('refuel dry-run notes explain station top-off quantity semantics', () => {
     const response = createDryRunResponse('refuel', { quantity: 3 });
 
-    expect(response.result).toContain('Station credit refueling ignores quantity and fills the tank to full.');
-    expect(response.result).toContain('quantity applies only to fuel cells or ship-to-ship transfers.');
+    expect(response.structuredContent?.notes).toEqual([
+      'Station credit refueling ignores quantity and fills the tank. quantity applies only to fuel cells or ship-to-ship transfers.',
+    ]);
+    expect(response.result).toContain(
+      'Station credit refueling ignores quantity and fills the tank. quantity applies only to fuel cells or ship-to-ship transfers.',
+    );
   });
 
-  test('self_destruct dry-run notes name home base or empire home and a refused home base', () => {
+  test('self_destruct dry-run notes name a refused home base', () => {
     const response = createDryRunResponse('self_destruct', {});
-    const note = `Destroys your active ship, creates a wreck, and respawns you at your home base (or empire home). ${REFUSED_HOME_BASE_RESPAWN_HELP}`;
+    const note = 'Destroys your active ship. A refused home base respawns you at your empire home.';
 
     expect(response.error).toBeUndefined();
     expect(response.structuredContent?.server_request_sent).toBe(false);
     expect(response.structuredContent?.notes).toEqual([note]);
     expect(response.result).toContain(note);
-    expect(response.result).toContain('home base (or empire home)');
-    expect(response.result).toContain('an embargo, a ban, or a private station you no longer have access to');
-    expect(response.result).toContain("your empire's home station");
-    expect(response.result).toContain('Emergency Warp Stabilizer jump home');
-    expect(response.result).toContain('does not choose the station and does not refuse the call');
+    expect(response.result).toContain('No request was sent.');
+    expect(response.result).not.toContain('an embargo, a ban, or a private station you no longer have access to');
+    expect(response.result).not.toContain('Emergency Warp Stabilizer jump home');
+    expect(response.result).not.toContain('does not choose the station and does not refuse the call');
     expect(response.result).not.toContain('respawns you at your home base.');
     expect(response.result).not.toContain('respawn at home station');
     expect(response.result).not.toContain('emergency_warp_stabilizer');

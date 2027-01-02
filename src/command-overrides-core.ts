@@ -249,6 +249,8 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   },
   self_destruct: {
     usage: `(destroy ship, create wreck, respawn at your home base (or empire home). ${REFUSED_HOME_BASE_RESPAWN_HELP})`,
+    description: `Destroy your own ship. ${LAWLESS_RESPAWN_BOUNTY_HELP}`,
+    risk: 'Destroys your active ship. A refused home base respawns you at your empire home.',
     category: 'Combat',
     apiRoute: 'POST /api/v2/spacemolt/self_destruct',
   },
@@ -257,6 +259,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       '<item_id_or_cached_name> <quantity> [auto_list=true]  (cargo first, then docked-station storage; use get_cargo or storage view to cache items)',
     description:
       'Sell items from cargo first, then from your station storage at the docked station. A short cargo hold is not a stop when that storage has the rest. Gameserver 0.640.0 no longer returns insufficient_items for that cargo-short case, so a script that used the error as a cargo-short stop will sell storage stock too. Use get_cargo or storage view for item IDs, cached names, and quantities. Instant fills pay no fee. auto_list lists unsold items at the average fill price and pays no listing fee. A pilot can hold at most 1000 open personal orders at one station, buy and sell together. At the limit a new order fails with order_limit, and existing orders stay. SellResponse has no tax field, and no tax line is printed.',
+    risk: 'Sells cargo first, then station storage at the docked station. auto_list may list the unsold quantity at the average fill price and pays no listing fee.',
     example: 'spacemolt sell iron 50',
     discoverWith: ['get_cargo', 'storage_view', 'market_view'],
     seeAlso: ['get_cargo', 'storage_view', 'market_view'],
@@ -269,6 +272,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       '<item_id_or_cached_name> [quantity] [auto_list=true] [delivery=cargo|storage]  (defaults to station storage; use market view to cache items)',
     description:
       "Buy an item from the current market. Purchases deliver to station storage by default; pass delivery=cargo to use ship cargo. An instant fill pays the empire's sales tax on each unit, except at a pirate stronghold or a player station, where the buyer pays the station market fee instead. Pirate strongholds charge 5%. A player station charges the owner's set_market_fee rate, and 1% is the default. Members of the station's owning faction pay none. auto_list escrows that same charge. A pilot can hold at most 1000 open personal orders at one station, buy and sell together. At the limit a new order fails with order_limit, and existing orders stay. The client does not compute 5% or 1%, does not add a market_fee field, does not count open orders, and does not refuse the call. The server message prints as sent. The spent amount prints from total_cost. BuyResponse has no sales_tax. A hazardous instant fill goes to station storage when the ship has no hazmat cargo module.",
+    risk: 'Buys into station storage unless delivery=cargo. auto_list pays no listing fee and escrows sales tax or the station market fee.',
     example: 'spacemolt buy fuel 10 delivery=cargo',
     discoverWith: ['market_view', 'get_status'],
     seeAlso: ['market_view', 'storage', 'get_cargo'],
@@ -383,6 +387,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
     usage: '[crew=N] [marines=N]  (docked; at least one count must be positive)',
     description:
       'Hire from station pools; at least one of crew/marines must be positive (server-enforced). See get_guide boarding.',
+    risk: 'Spends credits and draws from the station crew and marine pools.',
     example: 'spacemolt recruit_personnel crew=4 marines=2',
     discoverWith: ['get_status', 'get_ship', 'get_base'],
     seeAlso: ['treat_personnel', 'transfer_personnel', 'faction_personnel', 'get_guide'],
@@ -394,6 +399,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       '[target] [crew=N] [marines=N] [provider=station|field|faction] [reserve=true/false]  (omit target for self/reserve; allied at same POI for remote field; field is out of combat)',
     description:
       "Treat injured crew and marines through a station medical service, a faction hospital, or an onboard medical module. provider=field is active and out of combat: omit target to treat this ship, or name a target for an allied ship at the same location; it consumes medical_supplies. Automatic fleet triage during battle is a separate passive benefit and does not run treat_personnel. Omit counts to treat as many as possible. Omit target to treat your active ship, or the local faction reserve with provider=faction reserve=true (ManageTreasury). Remote field treatment means same POI, out of combat; pass id/target. Field Hospital and Fleet Hospital can treat an allied ship at the same location; Shipboard Sickbay can treat an ally only when the hull has remote medical treatment. Module names are not CLI grammar: inspect the fitted module type from get_ship's Type column (Remote medical on the module), and for Sickbay inspect the ship class (Capabilities: remote_medical_treatment). Station treatment draws from the shared medical pool at the station and charges the current crew and marine rates (at least 25 credits per crew and 50 per marine, rising to cover supply costs; facility list shows the current rates); provider=faction uses the faction hospital pool at the station with no personal charge. Field treatment consumes 1 medical_supplies per 5 patients, with throughput set by the medical module and hull.",
+    risk: 'Spends credits or medical supplies. reserve=true mutates the faction reserve and requires ManageTreasury.',
     example:
       'spacemolt treat_personnel provider=station; spacemolt treat_personnel provider=field; spacemolt treat_personnel ally provider=field; spacemolt treat_personnel provider=faction reserve=true',
     discoverWith: ['get_status', 'get_ship', 'get_base'],
@@ -422,6 +428,9 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   transfer_personnel: {
     usage:
       '<target> [fit_crew=N] [fit_marines=N] [injured_crew=N] [injured_marines=N]  (allied player at same POI; out of combat)',
+    description:
+      'Transfer fit or injured crew and marines to an allied ship at the same POI. The donor must keep one fit crew.',
+    risk: 'Moves personnel off your ship. The donor must keep one fit crew.',
     example: 'spacemolt transfer_personnel ally fit_crew=2',
     discoverWith: ['get_nearby', 'get_ship'],
     seeAlso: ['recruit_personnel', 'treat_personnel', 'faction_personnel', 'get_guide'],
@@ -468,6 +477,9 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
   },
   scrap_ship: {
     usage: '<ship_id>  (permanently destroy a stored ship)',
+    description:
+      'Permanently destroy a stored ship you no longer want. A ship with queued field workshop jobs is refused with field_jobs_queued: cancel them first.',
+    risk: 'Permanently destroys a stored ship.',
     category: 'Ship management',
     apiRoute: 'POST /api/v2/spacemolt_ship/scrap_ship',
     positionals: ['ship_id'],
@@ -480,6 +492,7 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
       '[fuel_cell_id [cell_count] | target=player|fleet quantity=units]  (station credit refuel fills to full; quantity applies only to fuel cells and transfers)',
     description:
       'Refuel from a station, fuel cell, or tanker ship. A station credit refuel fills to full and ignores quantity. piloting_xp on a ship-to-ship refuel is 25 × the piloting XP per action of your active ship tier (tier 1: 1 / tier 2: 2 / tier 3: 4 / tier 4: 7 / tier 5: 12). Each target pays once per UTC day. A station refuel and a same-day repeat target omit piloting_xp. An omitted key is not a sent 0. With no target and no fuel cell, a station with no refuel service, or a player-station Refueling Dock whose upkeep is unpaid, fails with the server message. That dock is offline. It is not a hidden service that still works. The client does not read the service list, does not check upkeep, and does not refuse the call. The server message prints as sent. The all-in quote is one unit before treaty discounts and the subsidy, and market_cost and cost already include any subsidy.',
+    risk: 'Station credit refueling ignores quantity and fills the tank. quantity applies only to fuel cells or ship-to-ship transfers.',
     example: 'spacemolt refuel',
     discoverWith: ['get_status', 'get_cargo'],
     seeAlso: ['dock', 'get_status'],
