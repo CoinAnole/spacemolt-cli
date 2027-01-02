@@ -13,13 +13,14 @@ import {
   byType as actionByType,
   actionPairLeaves,
   actionResultEventHeadline,
+  tagColors as actionTagColors,
   formatActionResultDetails,
   systemPairLeaves,
 } from './notification-format-action.ts';
-import { byType } from './notification-format-combat.ts';
-import { byType as droneByType } from './notification-format-drone.ts';
-import { byType as facilityByType } from './notification-format-facility.ts';
-import { byType as hazardByType } from './notification-format-hazard.ts';
+import { byType, tagColors as combatTagColors } from './notification-format-combat.ts';
+import { byType as droneByType, tagColors as droneTagColors } from './notification-format-drone.ts';
+import { byType as facilityByType, tagColors as facilityTagColors } from './notification-format-facility.ts';
+import { byType as hazardByType, tagColors as hazardTagColors } from './notification-format-hazard.ts';
 import {
   appendFact,
   applyVerboseExtras,
@@ -67,15 +68,25 @@ import {
   sentPreviewLine,
   stringList,
   TABLE_DETAIL_FOLD_LIMIT,
+  type TagColor,
   truncate,
   truncateToBudget,
 } from './notification-format-kernel.ts';
-import { byType as marketByType } from './notification-format-market.ts';
+import { byType as marketByType, tagColors as marketTagColors } from './notification-format-market.ts';
 import { fleetDockIdentity, MOVE_STATUS_HINT, UNSOLICITED_MOVE_FALLBACK } from './notification-format-move.ts';
-import { byType as observationByType } from './notification-format-observation.ts';
-import { fleetPairLeaves, byType as okByType, okPairLeaves } from './notification-format-ok.ts';
-import { byType as remainderByType } from './notification-format-remainder.ts';
-import { byType as socialByType } from './notification-format-social.ts';
+import { byType as observationByType, tagColors as observationTagColors } from './notification-format-observation.ts';
+import {
+  fleetPairLeaves,
+  byType as okByType,
+  okPairLeaves,
+  tagColors as okTagColors,
+} from './notification-format-ok.ts';
+import { byType as remainderByType, tagColors as remainderTagColors } from './notification-format-remainder.ts';
+import {
+  byType as socialByType,
+  tagColors as socialTagColors,
+  tagPrefixes as socialTagPrefixes,
+} from './notification-format-social.ts';
 
 export type { NormalizedNotification, NotificationPreview, NotificationPreviewOptions, NotificationSeverity };
 
@@ -2082,14 +2093,32 @@ for (const handlers of [
   }
 }
 
-function pairCommandLeaf(command: string, flags: ActionResultLeafFlags): PairLeaf {
-  return {
-    msgType: 'action_result',
-    field: 'command',
-    when: (data) => normalizeActionResultCommand(data.command) === command,
-    handler: (data, notification, options) => previewActionResult(data, notification, options, flags),
-  };
+// Same tag with the same color is kept. A disagreement throws at load.
+const tagColors: Record<string, TagColor> = {};
+for (const map of [
+  marketTagColors,
+  combatTagColors,
+  socialTagColors,
+  okTagColors,
+  actionTagColors,
+  observationTagColors,
+  facilityTagColors,
+  droneTagColors,
+  hazardTagColors,
+  remainderTagColors,
+]) {
+  for (const [tag, color] of Object.entries(map)) {
+    const existing = tagColors[tag];
+    if (existing !== undefined && existing !== color) {
+      throw new Error(`conflicting tag color: ${tag}`);
+    }
+    tagColors[tag] = color;
+  }
 }
+
+export const TAG_COLORS: Readonly<Record<string, TagColor>> = tagColors;
+
+export const TAG_PREFIXES: readonly { prefix: string; color: TagColor }[] = socialTagPrefixes;
 
 const PAIR_LEAVES: Readonly<Record<string, readonly PairLeaf[]>> = {
   // type=artillery_hit wins before any action, including fleet_dock.
