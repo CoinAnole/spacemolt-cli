@@ -57,7 +57,7 @@ function locationScalarDetails(bag: Record<string, unknown>, limit = 4): string[
   return bits;
 }
 
-export function previewUnsolicitedMoveTyped(
+function previewUnsolicitedMoveTyped(
   tag: string,
   command: keyof typeof UNSOLICITED_MOVE_FALLBACK,
   data: Record<string, unknown>,
