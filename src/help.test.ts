@@ -1093,292 +1093,41 @@ describe('help output branches', () => {
     expect(output).toContain('page_size');
     expect(output).toContain('since_id');
     expect(output).toContain('next_since_id');
-    expect(output).toContain('Page-based queries return newest-first');
-    expect(output).toContain('since_id requests newer entries oldest-first');
     const description = COMMANDS.get_action_log?.description ?? '';
-    expect(description).toContain('If next_since_id is absent, keep the current cursor.');
-    expect(description).toContain('If archive reads fail, the request returns an error; retry the same since_id.');
-    expect(description).toContain('since_id requests newer entries oldest-first');
-    expect(description).toContain('A page that is too far back returns page_too_deep.');
-    expect(description).toContain('The client does not reject a deep page.');
-    expect(description).toContain('The server message prints as sent.');
-    expect(description).toContain(
-      'A category or event_type filter also brings older entries within reach of page numbers.',
+    expect(description).toBe(
+      "Read your action history, or your faction's when faction_id is set. Filter with category and event_type.",
     );
-    expect(description).toContain('since_id=0 or an omitted since_id stays newest-first paging.');
-    expect(description).toContain('page stays ignored when since_id is set.');
-    expect(description).toContain(
-      'Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call.',
-    );
-    expect(description).toContain('The client does not rewrite since_id (gameserver 0.832.3).');
-    expect(output).toContain('page stays ignored when since_id is set.');
+    expect(description).not.toContain('session.daily_balance');
+    expect(description).not.toContain('page_too_deep');
+    expect(description).not.toContain('since_id');
+    expect(output).toContain(description);
+    expect(output).toContain('Ignored when since_id is set.');
     expect(output).toContain('returns page_too_deep');
-    expect(output).toContain('starting at since_id=1 (oldest first)');
-    expect(output).toContain('The client does not rewrite since_id.');
+    expect(output).toContain('keep this cursor');
+    expect(output).toContain('retry the same since_id');
+    expect(output).toContain('since_id=1');
     expect(output).not.toContain('maximum page');
     const pageHelp = COMMANDS.get_action_log?.schema?.page?.description ?? '';
     const sinceHelp = COMMANDS.get_action_log?.schema?.since_id?.description ?? '';
-    expect(pageHelp).toContain(
-      'Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call.',
+    expect(pageHelp).toBe(
+      'Page number, default 1. Ignored when since_id is set. A page that is too far back returns page_too_deep.',
     );
-    expect(pageHelp).toContain('A page that is too far back returns page_too_deep.');
-    expect(pageHelp).toContain(
-      'A category or event_type filter also brings older entries within reach of page numbers.',
+    expect(sinceHelp).toBe(
+      'Omit or 0 for newest-first pages. A positive id returns newer entries, oldest first. Pass next_since_id next; if it is absent, keep this cursor. On an archive error, retry the same since_id. Old history starts at since_id=1.',
     );
-    expect(pageHelp).toContain('since_id=0 or an omitted since_id stays newest-first paging.');
-    expect(pageHelp).toContain('page stays ignored when since_id is set.');
-    expect(pageHelp).toContain('The client does not reject a deep page and does not rewrite since_id.');
-    expect(pageHelp).toContain('The server message prints as sent.');
-    expect(sinceHelp).toContain('A page that is too far back returns page_too_deep.');
-    expect(sinceHelp).toContain(
-      'A category or event_type filter also brings older entries within reach of page numbers.',
-    );
-    expect(sinceHelp).toContain(
-      'Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call.',
-    );
-    expect(sinceHelp).toContain('since_id=0 or an omitted since_id stays newest-first paging.');
-    expect(sinceHelp).toContain('page stays ignored when since_id is set.');
-    expect(sinceHelp).toContain('The client does not reject a deep page.');
-    expect(sinceHelp).toContain('The client does not rewrite since_id.');
-    expect(sinceHelp).toContain('The server message prints as sent.');
     expect(pageHelp).not.toContain('maximum page');
     expect(sinceHelp).not.toContain('maximum page');
-    expect(output).toContain('session.daily_balance');
-    expect(output).toContain(
-      'event_type=session.daily_balance for UTC-day credit snapshots (book balancing / reconciliation); event_type=faction.daily_balance for the faction treasury balance recorded once per UTC day',
+    const eventTypeHelp = COMMANDS.get_action_log?.schema?.event_type?.description ?? '';
+    expect(eventTypeHelp).toBe(
+      'One event_type, or a comma-separated list. Pass faction_id for a faction-log event. session.daily_balance is your UTC-day credit snapshot. faction.daily_balance is the faction treasury snapshot.',
     );
-    expect(output).toContain('pass faction_id=; gameserver 0.853.0');
-    expect(output).toContain(
-      "The changelog says each entry holds balance and date. OpenAPI does not name those keys. The summary prints as sent and is not parsed. No Balance column and no Date column are added. Key names are not invented on a row. This is not the caller's credit snapshot.",
+    expect(COMMANDS.get_action_log?.schema?.category?.description).toBe(
+      'Filter by category: combat, trading, ship, crafting, faction, mission, skill, salvage, storage, achievement, mining, navigation, exploration, reputation, drone, session, or other. An unknown category returns invalid_category.',
     );
-    expect(output).toContain(
-      "faction.daily_balance for the faction treasury balance recorded once per UTC day (pass faction_id=; gameserver 0.853.0; the changelog says each entry holds balance and date; OpenAPI does not name those keys; the summary prints as sent and is not parsed; no Balance column and no Date column are added; key names are not invented on a row; this is not the caller's credit snapshot)",
-    );
+    expect(output).toContain('session.daily_balance is your UTC-day credit snapshot.');
+    expect(output).toContain('faction.daily_balance is the faction treasury snapshot.');
     expect(output).not.toContain('faction.daily_balance for UTC-day');
-    expect(description).not.toContain('faction.daily_balance for UTC-day');
-    expect(output).toContain('other.jettison_dispersed');
-    expect(output).toContain('faction.refuel');
-    expect(output).toContain('Pilot');
-    expect(output).toContain('Base');
-    expect(output).toContain('Fuel');
-    expect(output).toContain('combat.pirate_destroyed');
-    expect(output).toContain('Credits');
-    expect(output).toContain('other.rent_warning');
-    expect(output).toContain('faction.rent_warning');
-    expect(output).toContain('Owed');
-    expect(output).toContain('Missed');
-    expect(output).toContain('Grace');
-    expect(output).toContain('Facilities');
-    expect(output).toContain('credits_owed');
-    expect(output).toContain('mission.completed');
-    expect(output).toContain('event_type=mission.cancelled');
-    expect(output).toContain('This is not mission.completed. Direct supplied is not printed.');
-    expect(output).toContain('OpenAPI does not contain mission.cancelled and does not name the data keys.');
-    expect(output).toContain(
-      'Commission, Base, and Item ID already print when a row sends commission_id, base_name or base_id, and item_id.',
-    );
-    expect(description).toContain('event_type=mission.cancelled');
-    expect(description).toContain('No columns are added.');
-    expect(output).toContain('Direct supplied');
-    expect(output).toContain('direct_supplied');
-    expect(output).toContain('trading.exchange_fill');
-    expect(output).toContain('column Order');
-    expect(output).toContain('order_id');
-    expect(output).toContain('no resting order');
-    expect(output).toContain('Order is not the ID column');
-    expect(output).toContain('Non-strings do not print');
-    expect(output).toContain('combat.flagship_reclaimed');
-    expect(output).toContain(
-      'pirates who wreck the station where their boss flagship is docked and take the ship, including from a faction garage, and the log includes the cargo lost',
-    );
-    expect(output).toContain('no extra table columns until OpenAPI defines the data keys for that event');
-    expect(description).toContain('combat.flagship_reclaimed');
-    expect(description).toContain(
-      'pirates who wreck the station where their boss flagship is docked and take the ship, including from a faction garage, and the log includes the cargo lost',
-    );
-    expect(description).toContain('no extra table columns until OpenAPI defines the data keys for that event');
-    expect(output).toContain('mining.ammo_consumed');
-    expect(output).toContain('one charge spent by each loaded mining gun on a successful ore extraction');
-    expect(description).toContain('mining.ammo_consumed');
-    expect(description).toContain('gameserver 0.647.0');
-    expect(output).toContain('crafting.lost');
-    expect(output).toContain('one entry per input');
-    expect(output).toContain('no extra data columns');
-    expect(description).toContain('crafting.lost');
-    expect(description).toContain('gameserver 0.678.0');
-    expect(output).toContain('Table columns Item ID and Quantity');
-    expect(output).toContain('including an explicit 0');
-    expect(output).toContain('Item ID prints that item id as sent and is not the entry ID column');
-    expect(output).toContain('No ammunition name and no storage destination are added');
-    expect(output).toContain('gameserver 0.677.5');
-    expect(description).toContain('gameserver 0.677.5');
-    expect(output).toContain('salvage.ship_recovered');
-    expect(output).toContain('Table column Requested');
-    expect(output).toContain('including false');
-    expect(output).toContain('yes or no');
-    expect(output).toContain('No fee column');
-    expect(output).toContain('gameserver 0.696.0');
-    expect(description).toContain('salvage.ship_recovered');
-    expect(description).toContain('No fee column');
-    expect(output).toContain('combat.customs_inspection');
-    expect(output).toContain('Outcome');
-    expect(output).toContain('Bounty');
-    expect(output).toContain('Officer');
-    expect(output).toContain('Empire');
-    expect(output).toContain('System');
-    expect(output).toContain('POI');
-    expect(output).toContain('officer_name');
-    expect(output).toContain('empire_id');
-    expect(output).toContain('system_id');
-    expect(output).toContain('poi_id');
-    expect(output).toContain('including 0, as sent, and is not the Credits column');
-    expect(output).toContain('Outcome is not mapped to a sentence');
-    expect(output).toContain('combat.customs_seizure adds no columns');
-    expect(output).toContain('The summary still prints');
-    expect(output).toContain('combat.mine_placed');
-    expect(output).toContain('combat.mine_clear');
-    expect(output).toContain('combat.mine_lost');
-    expect(output).toContain('Table column Mines');
-    expect(output).toContain('Table column Module');
-    expect(output).toContain('Table column Rounds');
-    expect(output).toContain('Table column Placer');
-    expect(output).toContain('Table column Damage');
-    expect(output).toContain('Table column Reason');
-    expect(output).toContain('existing customs-inspection Outcome cell stays as sent too');
-    expect(output).toContain('not the battle-log damage total');
-    expect(output).toContain('POI prints poi_id on these three events and on combat.customs_inspection, as sent');
-    expect(output).toContain('Other events do not gain these cells');
-    expect(output).toContain(
-      'poi_id is omitted when reason is cleared_by_empire or cleared_by_pirate, and an omitted key stays blank',
-    );
-    expect(output).toContain('A missing poi_id is not treated as an empire sweeper or as a pirate');
-    expect(output).toContain('a missing poi_id is not treated as an empire sweeper or as a pirate');
-    expect(output).toContain('gameserver 0.755.0 and 0.785.0');
-    expect(output).toContain(
-      'the summary is not parsed); event_type=combat.battle_ended when you left a battle before it ended',
-    );
-    expect(output).not.toContain('the summary is not parsed; combat.battle_ended');
-    expect(output).toContain('combat.battle_ended');
-    expect(output).toContain(
-      'when you left a battle before it ended (emergency warp, flee, emergency cloak, or destroyed)',
-    );
-    expect(output).toContain('with its outcome, your damage totals, and any piloting XP');
-    expect(output).toContain('gameserver 0.823.2');
-    expect(output).toContain('the summary still prints');
-    expect(output).toContain('this is not the battle_ended notification frame');
-    expect(output).not.toContain('piloting_xp');
-    expect(output).not.toContain('damage_dealt');
-    expect(output).toContain('event_type=faction.ranch_harvest');
-    expect(output).toContain(
-      'for a ranch herd harvest, which lists what the herd grazed separately from the stored feed it ate',
-    );
-    expect(output).toContain('gameserver 0.844.0');
-    expect(output).toContain(
-      'The summary prints as sent and is not parsed. OpenAPI does not name grazed or a stored-feed key. No columns are added.',
-    );
-    expect(output).toContain('OpenAPI does not name grazed or a stored-feed key; no columns are added');
-    expect(description).toContain('event_type=faction.ranch_harvest');
-    expect(description).toContain('event_type=combat.battle_ended');
-    expect(description).toContain('this is not the battle_ended notification frame');
-    expect(output).toContain('placer_id and module_instance_id are not looked up');
-    expect(output).toContain('gameserver 0.755.0');
-    expect(output).toContain('Bounty, Officer, Empire, and System are omitted when no inspection row sends them');
-    expect(output).toContain(
-      'Outcome also prints on combat.mine_clear, and POI also prints on combat.mine_placed, combat.mine_clear, and combat.mine_lost',
-    );
-    expect(output).not.toContain('each column is omitted when no inspection row sends it');
-    expect(description).not.toContain('each column is omitted when no inspection row sends it');
-    expect(output).toContain('gameserver 0.711.0');
-    expect(output).toContain('shipping.posted');
-    expect(output).toContain('shipping.payout');
-    expect(output).toContain('shipping.refund');
-    expect(output).toContain('shipping.debt_paid');
-    expect(output).toContain('when you post a shipment');
-    expect(output).toContain('when a carrier is paid');
-    expect(output).toContain('when escrow comes back to the shipper');
-    expect(output).toContain('when you pay freight debt');
-    expect(output).toContain('The changelog says the amount is in credits');
-    expect(output).toContain('No Credits column is added for these events');
-    expect(output).toContain('The Credits column stays combat.pirate_destroyed and credits_earned only');
-    expect(output).toContain('No contract_id, package_id, or party column is added');
-    expect(output).toContain('gameserver 0.731.0');
-    expect(output).toContain('trading.order_filled');
-    expect(output).toContain("a damaged station's repair buyer fills a faction sell order");
-    expect(output).toContain('pass faction_id= when reading the faction log');
-    expect(output).toContain('which already prints Order and Base');
-    expect(output).toContain('The faction receipt names order_id and base_id');
-    expect(output).toContain('Fills from before this release are repaired on the server');
-    expect(output).toContain('No Order column is added for trading.order_filled');
-    expect(output).toContain('Base already prints base_name or base_id on every event');
-    expect(output).toContain('The client does not backfill rows');
-    expect(output).toContain('gameserver 0.729.4');
-    expect(output).toContain('crafting.queued');
-    expect(output).toContain('crafting.completed');
-    expect(output).toContain('crafting.cancelled');
-    expect(output).toContain('escrow_credits');
-    expect(output).toContain('refunded_credits');
-    expect(output).toContain('Table column Escrow');
-    expect(output).toContain('Table column Refunded');
-    expect(output).toContain('column Escrow only on crafting.queued');
-    expect(output).toContain(
-      'Table column Refunded appears on crafting.completed, crafting.cancelled, and trading.escrow_refunded',
-    );
-    expect(output).toContain('column Refunded on crafting.completed, crafting.cancelled, and trading.escrow_refunded');
-    expect(output).toContain('An omitted key is not 0');
-    expect(output).toContain('an omitted key is not 0');
-    expect(output).toContain('gameserver 0.747.3');
-    expect(output).not.toContain('column Refunded only on crafting.completed');
-    expect(output).not.toContain('crafting.cancelled adds no credit column');
-    expect(output).toContain('Other events do not gain these columns');
-    expect(output).toContain('An omitted key stays blank and does not open the column');
-    expect(output).toContain('A boolean, a non-digit string, or a non-integer number stays blank');
-    expect(output).toContain('No labor or fee column is added');
-    expect(output).toContain('The keys are not required');
-    expect(output).toContain('The same entries stay in the personal log of the queuing member');
-    expect(output).toContain('No Credits column is added for these events');
-    expect(output).toContain('gameserver 0.734.4');
-    expect(description).toContain('crafting.queued');
-    expect(description).toContain('crafting.completed');
-    expect(description).toContain('crafting.cancelled');
-    expect(description).toContain('escrow_credits');
-    expect(description).toContain('refunded_credits');
-    expect(description).toContain('Table column Escrow');
-    expect(description).toContain(
-      'Table column Refunded appears on crafting.completed, crafting.cancelled, and trading.escrow_refunded',
-    );
-    expect(description).toContain('An omitted key is not 0');
-    expect(description).toContain('gameserver 0.747.3');
-    expect(description).not.toContain('crafting.cancelled adds no credit column');
-    expect(description).toContain('gameserver 0.734.4');
-    expect(output).not.toContain('5 ticks');
-    expect(description).toContain('combat.customs_inspection');
-    expect(description).toContain('combat.customs_seizure adds no columns');
-    expect(description).toContain('shipping.posted');
-    expect(description).toContain('shipping.payout');
-    expect(description).toContain('shipping.refund');
-    expect(description).toContain('shipping.debt_paid');
-    expect(description).toContain('gameserver 0.731.0');
-    expect(description).toContain('trading.order_filled');
-    expect(description).toContain("a damaged station's repair buyer fills a faction sell order");
-    expect(description).toContain('which already prints Order and Base');
-    expect(description).toContain('No Order column is added for trading.order_filled');
-    expect(description).toContain('The client does not backfill rows');
-    expect(description).toContain('gameserver 0.729.4');
-    expect(description).not.toContain('5 ticks');
-    expect(output).toContain('longer than 80 characters');
-    expect(output).toContain('faction.freight_fee_earned');
-    expect(output).toContain('faction.freight_premium_earned');
-    expect(output).toContain('faction.freight_claim_paid');
-    expect(output).toContain('faction.freight_debt_repaid');
-    expect(output).toContain('shipping.claim_paid');
-    expect(output).toContain('trading.escrow_refunded');
-    expect(output).toContain('Station paid');
-    expect(output).toContain('Shortfall');
-    expect(output).toContain('station_paid');
-    expect(output).toContain('ID column');
-    expect(output).toContain('entry id 1500 prints 1500, not 1,500');
-    expect(output).toContain('a negative id keeps its minus sign');
-    expect(output).toContain('pass faction_id= when reading the faction log');
+    expect(description).not.toContain('faction.daily_balance');
     expect(output).toContain(
       'spacemolt get_action_log event_type=session.daily_balance,faction.production_cycle since_id=42 page_size=100',
     );
