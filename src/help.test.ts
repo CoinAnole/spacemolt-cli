@@ -891,7 +891,7 @@ describe('help output branches', () => {
     expect(storageJettisonLine).toBeDefined();
     expect(storageJettisonLine).toContain('Prefer top-level jettison');
     expect(storageJettisonLine).toContain('Same container, mid-flight destruction, and deposit-settle rules');
-    expect(storageJettisonLine).toContain('4 input to 3');
+    expect(storageJettisonLine).toContain('partial batch is lost');
     expect(storageJettisonLine).toContain('conversion.output_quantity');
     expect(storageJettisonLine).not.toContain('other.jettison_dispersed');
     expect(storageJettisonLine).not.toContain('settles back');
@@ -899,7 +899,7 @@ describe('help output branches', () => {
     const jettisonLine = output.split('\n').find((line) => /^\s+jettison /.test(line));
     expect(jettisonLine).toBeDefined();
     expect(jettisonLine).toContain('settles back');
-    expect(jettisonLine).toContain('4 input to 3');
+    expect(jettisonLine).toContain('conversion.output_item_id');
     expect(jettisonLine).toContain('partial batch is lost');
     expect(jettisonLine).toContain('other.jettison_dispersed');
     expect(jettisonLine).toContain('leaves you docked');
@@ -1267,7 +1267,7 @@ describe('help output branches', () => {
     expect(output).toContain('empire alias target, including an empire: prefix');
     expect(output).toContain('no empire ship uses');
     expect(output).toContain("sold on that station's market");
-    expect(output).toContain('gameserver 0.621.0');
+    expect(output).not.toContain('gameserver 0.621.0');
     expect(output).toContain('Only those unused materials are sold.');
     expect(output).toContain('This sale does not apply to a station material gift');
     expect(output).not.toContain('donate to an empire treasury');
@@ -1276,28 +1276,28 @@ describe('help output branches', () => {
     expect(output).not.toContain('while a player holds his own');
     expect(output).not.toContain('scraps it at once');
     expect(output).toContain('voids its insurance');
-    expect(output).toContain('An omitted flagship_bounty is not zero.');
+    expect(output).not.toContain('An omitted flagship_bounty is not zero.');
     expect(output).toContain('joined_fleet');
     expect(output).toContain('boss_ship');
     expect(output).toContain('empire_gift_ship');
     expect(output).toContain('faction_garage_store');
-    expect(output).toContain('cannot_gift, printed as the server sent it');
-    expect(output).toContain('not_qualified, printed as the server sent it');
+    expect(output).toContain('cannot_gift');
+    expect(output).toContain('refused with not_qualified');
     expect(output).toContain('the faction holds its faction achievement');
     expect(output).toContain('for a leader-only hull, the member leads the faction');
     expect(output).not.toContain('Only a member who has earned the achievement');
     expect(output).toContain('cannot_garage no longer occurs');
     expect(output).toContain('The pilots do not need to be in the same faction.');
     expect(output).toContain(
-      "Drones racked in a gifted ship's drone bay stay with that ship. gift_ship hands them to the new owner (gameserver 0.803.1).",
+      "Drones racked in a gifted ship's drone bay stay with that ship. gift_ship hands them to the new owner.",
     );
     expect(output).not.toContain('drone_in_other_ship');
     expect(output).toContain('An empire station does not take ships.');
     expect(output).toContain('A starter ship is scrapped, earns no goodwill, and omits fleet and petition fields.');
     expect(output).toContain('does not detect a starter hull');
     expect(output).toContain('never on nested results');
-    expect(output).toContain('does not add a goodwill column');
-    expect(output).toContain('prints situation as sent');
+    expect(output).not.toContain('does not add a goodwill column');
+    expect(output).not.toContain('prints situation as sent');
     expect(output).toContain(
       "A gift to a pirate crew, its note, and the reply also appear in that crew's private thread (crew: plus the crew ID).",
     );
@@ -1860,10 +1860,9 @@ describe('help output branches', () => {
     expect(output).toContain('docked at a station with a mission service');
     expect(output).toContain('filter_origin limits that board');
     expect(output).toContain('flying to its origin');
-    expect(output).toContain('does not check the mission service');
-    expect(output).toContain('does not decide which stations are charted');
-    expect(output).toContain('does not filter rows');
-    expect(output).toContain('does not travel');
+    expect(output).not.toContain('does not check the mission service');
+    expect(output).not.toContain('does not decide which stations are charted');
+    expect(output).not.toContain('does not filter rows');
     expect(output).toContain(
       'spacemolt shipping list_all [eligible_as=player|faction] [filter_destination=...] [filter_origin=...] [filter_service_level=standard|priority] [filter_shipper=...] [include_ineligible=true/false] [sort=reward|distance|age] [page=...] [per_page=...]',
     );
@@ -1893,7 +1892,8 @@ describe('help output branches', () => {
     expect(output).toContain('posted or in-transit');
     expect(output).toContain('defaulted contract you shipped');
     expect(output).toContain('sealed package you can still reclaim');
-    expect(output).toContain('last_known_location');
+    expect(output).toContain('lost track of it');
+    expect(output).not.toContain('last_known_location');
     expect(output).not.toContain('live freight contract');
     expect(output).toContain('spacemolt shipping active');
     expect(output).not.toContain('Server help:');
@@ -1918,8 +1918,8 @@ describe('help output branches', () => {
     for (const output of [got.stdout.join('\n'), tracked.stdout.join('\n')]) {
       expect(output).toContain('including a closed one');
       expect(output).toContain('package:<id>');
-      expect(output).toContain('does not store contracts');
-      expect(output).toContain('does not apply a 500-row cap');
+      expect(output).not.toContain('does not store contracts');
+      expect(output).not.toContain('does not apply a 500-row cap');
       expect(output).not.toContain('in your hold');
       expect(output).not.toContain('restart');
     }
@@ -1951,13 +1951,13 @@ describe('help output branches', () => {
     expect(output).toContain('POI');
     expect(output).toContain('spacemolt shipping post package:package-1');
     expect(output).toContain('open claim');
-    expect(output).toContain('does not refuse the call');
-    expect(output).toContain('does not add an error-registry entry');
-    expect(output).toContain('prints as sent');
+    expect(output).not.toContain('does not refuse the call');
+    expect(output).not.toContain('does not add an error-registry entry');
     expect(output).toContain('[max_recent_defaults=...]');
     expect(output).toContain('0 accepts only a carrier with a clean week');
     expect(output).toContain('Omit it for no limit');
-    expect(output).toContain('does not read recent_failures');
+    expect(output).toContain('recent_failures');
+    expect(output).not.toContain('does not read recent_failures');
     expect(output).toContain('package_id, destination_base_id, base_reward');
     expect(output).not.toContain('base_reward, max_recent_defaults');
     expect(output).not.toContain('<max_recent_defaults>');
@@ -1982,8 +1982,9 @@ describe('help output branches', () => {
     expect(output).toContain('0 accepts only a carrier with a clean week');
     expect(output).toContain('Omit it for no limit');
     expect(output).toContain('There is no minimum and no maximum');
-    expect(output).toContain('does not read recent_failures');
-    expect(output).toContain('does not refuse the call');
+    expect(output).toContain('recent_failures');
+    expect(output).not.toContain('does not read recent_failures');
+    expect(output).not.toContain('does not refuse the call');
     expect(output).toContain('package_id, destination_base_id');
     expect(output).not.toContain('destination_base_id, max_recent_defaults');
     expect(output).not.toContain('<max_recent_defaults>');
@@ -2039,13 +2040,13 @@ describe('help output branches', () => {
     expect(output).toContain('Prime is unlimited');
     expect(output).toContain('Self-shipping still bypasses the tier, liability, and contract-count gates');
     expect(output).toContain('Unpaid freight debt and the cooldown still apply');
-    expect(output).toContain('does not count contracts');
-    expect(output).toContain('does not count failures');
-    expect(output).toContain('does not refuse an accept');
+    expect(output).not.toContain('does not count contracts');
+    expect(output).not.toContain('does not count failures');
+    expect(output).not.toContain('does not refuse an accept');
     expect(output).not.toContain('Accept stays the generated command');
     expect(output).not.toContain('does not refuse shipping_accept');
-    expect(output).toContain('No error-registry entry is added');
-    expect(output).toContain('The server message prints as sent');
+    expect(output).not.toContain('No error-registry entry is added');
+    expect(output).not.toContain('The server message prints as sent');
     expect(output).toContain('spacemolt shipping profile [carrier=player|faction]');
     expect(output).toContain('spacemolt shipping profile');
     expect(output).toContain('carrier (player|faction)');
@@ -2094,15 +2095,16 @@ describe('help output branches', () => {
       const output = command.stdout.join('\n');
       expect(output).toContain(usage);
       expect(output).toContain(example);
-      expect(output).toContain('invited ones included');
-      expect(output).toContain('hauling as themselves');
-      expect(output).toContain('Manage Diplomacy');
-      expect(output).toContain('does not use Manage Treasury');
-      expect(output).toContain('does not resolve a username');
-      expect(output).toContain('does not refuse the call');
-      expect(output).toContain('does not add an error-registry entry');
-      expect(output).toContain('The server message prints as sent');
-      expect(output).toContain('does not expand a faction into member rows');
+      expect(output).toContain(
+        "block_carrier, unblock_carrier, and list_blocked keep carriers off a shipper's freight",
+      );
+      expect(output).toContain(
+        'shipper=faction edits the faction list and needs the leader or Manage Diplomacy, not Manage Treasury',
+      );
+      expect(output).not.toContain('invited ones included');
+      expect(output).not.toContain('does not resolve a username');
+      expect(output).not.toContain('does not refuse the call');
+      expect(output).not.toContain('does not expand a faction into member rows');
       expect(output).not.toContain('Server help:');
       expect(output).not.toContain('spacemolt server-help');
       expect(explanation.stdout.join('\n')).toContain('Category: Missions');
@@ -2150,12 +2152,9 @@ describe('help output branches', () => {
     expect(reclaimOutput).toContain('max_recent_defaults');
     expect(reclaimOutput).toContain('owes nothing');
     expect(reclaimOutput).toContain('Opening or destroying the package ends the claim');
-    expect(reclaimOutput).toContain('does not appraise the package');
-    expect(reclaimOutput).toContain('does not read the market');
-    expect(reclaimOutput).toContain('does not open it');
-    expect(reclaimOutput).toContain('does not build the debt id');
-    expect(reclaimOutput).toContain('does not check docking');
-    expect(reclaimOutput).toContain('does not add an error-registry entry');
+    expect(reclaimOutput).not.toContain('does not appraise the package');
+    expect(reclaimOutput).not.toContain('does not build the debt id');
+    expect(reclaimOutput).not.toContain('does not check docking');
     expect(reclaimOutput).toContain(
       'spacemolt shipping reclaim [package_id=...] [shipment_id=...]  (provide exactly one)',
     );
@@ -2171,7 +2170,7 @@ describe('help output branches', () => {
     expect(returnOutput).toContain('tier loss');
     expect(returnOutput).toContain('same way as reclaim');
     expect(returnOutput).toContain('Opening or destroying the package ends the claim');
-    expect(returnOutput).toContain('does not decide who holds the package');
+    expect(returnOutput).not.toContain('does not decide who holds the package');
 
     const misc = captureWriter();
     expect(showCommandGroup('misc', misc.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
@@ -2818,8 +2817,7 @@ describe('help output branches', () => {
     expect(acceptOutput).toContain('You can accept without a local Market Runner');
     expect(acceptOutput).toContain("The package goes into that carrier's storage at the origin");
     expect(acceptOutput).toContain('Check shipping get for the route_customs preview before accepting');
-    expect(acceptOutput).toContain('does not check the permission or the facility');
-    expect(acceptOutput).toContain('does not refuse the call');
+    expect(acceptOutput).not.toContain('does not check the permission or the facility');
     expect(acceptOutput).toContain('spacemolt shipping accept <shipment_id> [carrier=player|faction]');
     expect(acceptOutput).toContain('spacemolt shipping accept shipment-1 carrier=faction');
     expect(acceptOutput).not.toContain('Server help:');
@@ -2838,8 +2836,7 @@ describe('help output branches', () => {
       "Paying faction debt needs Manage Treasury and an active local Market Runner, or the faction's own active station market.",
     );
     expect(debtOutput).toContain('Reads and settlement escape paths do not require a Market Runner.');
-    expect(debtOutput).toContain('does not check the facility or the permission');
-    expect(debtOutput).toContain('does not refuse the call');
+    expect(debtOutput).not.toContain('does not check the facility or the permission');
     expect(debtOutput).toContain('spacemolt shipping pay_debt [amount=...] [carrier=player|faction]');
     expect(debtOutput).not.toContain('shipping list');
     expect(debtOutput).not.toContain('shipping get');
