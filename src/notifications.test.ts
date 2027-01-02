@@ -22,6 +22,8 @@ import {
   formatOfflineCollapsedText,
   formatShipCountsLine,
   hasPreviewHandler,
+  TAG_COLORS,
+  TAG_PREFIXES,
   tableMessageFromPreview,
 } from './notification-format-shared';
 import { displayNotifications, formatNotification, NOTIFICATION_TYPES } from './notifications';
@@ -16817,5 +16819,134 @@ describe('shared offline collapsed and ship count lines', () => {
     expect(formatShipCountsLine({ sol_earth: null, sol_belt: { n: 1 } })).toBeUndefined();
     expect(formatShipCountsLine({ '  ': 4 })).toBeUndefined();
     expect(formatShipCountsLine({ sol_earth: 4, bad: 'x', nan: Number.NaN, '  ': 9 })).toBe('Ship counts: sol_earth=4');
+  });
+});
+
+describe('notification tag colors', () => {
+  test('family maps merge into the static color table', () => {
+    expect(TAG_COLORS).toEqual({
+      MARKET: 'green',
+      CRAFTING: 'green',
+      'ACTION RESULT': 'green',
+      'ACTION RESULTS': 'green',
+      PEACE: 'green',
+      FRIEND: 'green',
+      MINED: 'green',
+      MISSION: 'green',
+      OK: 'green',
+      RECONNECTED: 'green',
+      ARRIVAL: 'green',
+      TRANSIT: 'green',
+      STATION: 'green',
+      'SHIP READY': 'green-bright',
+      KILL: 'green-bright',
+      CAPTURE: 'green-bright',
+      'LEVEL UP': 'green-bright',
+      ACHIEVEMENT: 'green-bright',
+      'BASE DESTROYED': 'red-bright',
+      WAR: 'red-bright',
+      DEATH: 'red-bright',
+      STRANDED: 'red-bright',
+      'ACTION FAILED': 'red-bright',
+      ERROR: 'red-bright',
+      FACILITY: 'red-bright',
+      COMBAT: 'red',
+      POLICE: 'red',
+      PIRATES: 'red',
+      'PIRATE RADIO': 'red',
+      BATTLE: 'red',
+      ARENA: 'red',
+      RAID: 'red',
+      SYSTEM: 'magenta',
+      LOCATION: 'magenta',
+      FACTION: 'magenta',
+      TREATY: 'magenta',
+      FLEET: 'magenta',
+      GIFT: 'magenta',
+      'MOBILE BASE': 'magenta',
+      'FREIGHT OVERDUE': 'magenta',
+      OBSERVATION: 'magenta',
+      TRADE: 'yellow',
+      FILL: 'yellow',
+      HAZARD: 'yellow',
+      HOLD: 'yellow',
+      STORM: 'yellow',
+      SCANNED: 'yellow',
+      PILOTLESS: 'yellow',
+      QUEUE: 'yellow',
+      DEPARTURE: 'yellow',
+      PRIZE: 'yellow',
+      WARP: 'yellow',
+      CLOAK: 'yellow',
+      RENT: 'yellow',
+      RANCH: 'yellow',
+      TIP: 'yellow',
+      SCAN: 'cyan',
+      VERSION: 'cyan',
+      XP: 'cyan',
+      PERSONNEL: 'cyan',
+      REFUEL: 'cyan',
+      REPAIR: 'cyan',
+      DRONE: 'blue',
+    });
+    expect(TAG_PREFIXES).toEqual([{ prefix: 'CHAT', color: 'cyan' }]);
+    expect(TAG_COLORS.NOTIFICATION).toBeUndefined();
+  });
+
+  test('renderer paints the merged map and leaves unknown tags magenta', () => {
+    const at = '2026-05-18T12:00:00.000Z';
+    const lines = (notification: { type: string; msg_type: string; timestamp: string; data: unknown }) =>
+      formatNotification(notification).join('\n');
+
+    expect(
+      lines({
+        type: 'chat',
+        msg_type: 'chat_message',
+        timestamp: at,
+        data: { channel: 'local', sender: 'M', content: 'hi' },
+      }),
+    ).toContain('\x1b[36m[CHAT:local]');
+    expect(
+      lines({
+        type: 'chat',
+        msg_type: 'chat_message',
+        timestamp: at,
+        data: { channel: 'Emergency', sender: 'M', content: 'hi' },
+      }),
+    ).toContain('\x1b[36m[CHAT:Emergency]');
+    expect(lines({ type: 'system', msg_type: 'gift_received', timestamp: at, data: {} })).toContain('\x1b[35m[GIFT]');
+    expect(lines({ type: 'system', msg_type: 'faction_mobile_base_update', timestamp: at, data: {} })).toContain(
+      '\x1b[35m[MOBILE BASE]',
+    );
+    expect(lines({ type: 'system', msg_type: 'shipment_overdue', timestamp: at, data: {} })).toContain(
+      '\x1b[35m[FREIGHT OVERDUE]',
+    );
+    expect(lines({ type: 'system', msg_type: 'observation_update', timestamp: at, data: {} })).toContain(
+      '\x1b[35m[OBSERVATION]',
+    );
+    expect(lines({ type: 'system', msg_type: 'error', timestamp: at, data: {} })).toContain('\x1b[31m\x1b[1m[ERROR]');
+    expect(lines({ type: 'system', msg_type: 'drone_update', timestamp: at, data: {} })).toContain('\x1b[34m[DRONE]');
+    expect(
+      lines({
+        type: 'system',
+        msg_type: 'ship_commission_complete',
+        timestamp: at,
+        data: {
+          tick: 901400,
+          commission_id: 'commission-1',
+          ship_id: 'ship-42',
+          ship_class: 'prospector',
+          ship_name: 'Prospector',
+          base_id: 'earth_station',
+          base_name: 'Earth Station',
+        },
+      }),
+    ).toContain('\x1b[32m\x1b[1m[SHIP READY]');
+    expect(lines({ type: 'system', msg_type: 'mystery_beacon', timestamp: at, data: { message: 'ping' } })).toContain(
+      '\x1b[35m[MYSTERY_BEACON]',
+    );
+    expect(
+      lines({ type: 'notification', msg_type: 'notification', timestamp: at, data: { message: 'ping' } }),
+    ).toContain('\x1b[35m[NOTIFICATION]');
   });
 });

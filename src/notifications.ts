@@ -1,8 +1,11 @@
 import type { CliWriter } from './cli-context.ts';
+import type { TagColor } from './notification-format-kernel.ts';
 import {
   formatNotificationPreview,
   type NotificationPreview,
   PREVIEW_HANDLER_TYPES,
+  TAG_COLORS,
+  TAG_PREFIXES,
 } from './notification-format-shared.ts';
 import { colorsForPlain } from './output-style.ts';
 import type { APIResponse } from './types.ts';
@@ -20,81 +23,21 @@ function formatTime(value: unknown): string {
   return Number.isFinite(date.getTime()) ? date.toLocaleTimeString() : 'unknown time';
 }
 
+function paint(color: TagColor, c: NotificationColors): string {
+  if (color === 'green-bright') return `${c.green}${c.bright}`;
+  if (color === 'red-bright') return `${c.red}${c.bright}`;
+  return c[color];
+}
+
 function previewTagColor(tag: string, c: NotificationColors): string {
   const upper = tag.toUpperCase();
-  if (upper.startsWith('CHAT')) return c.cyan;
-  switch (tag) {
-    case 'MARKET':
-    case 'CRAFTING':
-    case 'ACTION RESULT':
-    case 'ACTION RESULTS':
-    case 'PEACE':
-    case 'FRIEND':
-    case 'MINED':
-    case 'MISSION':
-    case 'OK':
-    case 'RECONNECTED':
-    case 'ARRIVAL':
-    case 'TRANSIT':
-    case 'STATION':
-      return c.green;
-    case 'SHIP READY':
-    case 'KILL':
-    case 'CAPTURE':
-    case 'LEVEL UP':
-    case 'ACHIEVEMENT':
-      return `${c.green}${c.bright}`;
-    case 'BASE DESTROYED':
-    case 'WAR':
-    case 'DEATH':
-    case 'STRANDED':
-    case 'ACTION FAILED':
-    case 'ERROR':
-    case 'FACILITY':
-      return `${c.red}${c.bright}`;
-    case 'SYSTEM':
-    case 'LOCATION':
-    case 'FACTION':
-    case 'TREATY':
-    case 'FLEET':
-      return c.magenta;
-    case 'COMBAT':
-    case 'POLICE':
-    case 'PIRATES':
-    case 'PIRATE RADIO':
-    case 'BATTLE':
-    case 'ARENA':
-    case 'RAID':
-      return c.red;
-    case 'TRADE':
-    case 'FILL':
-    case 'HAZARD':
-    case 'HOLD':
-    case 'STORM':
-    case 'SCANNED':
-    case 'PILOTLESS':
-    case 'QUEUE':
-    case 'DEPARTURE':
-    case 'PRIZE':
-    case 'WARP':
-    case 'CLOAK':
-    case 'RENT':
-    case 'RANCH':
-      return c.yellow;
-    case 'SCAN':
-    case 'VERSION':
-    case 'XP':
-    case 'PERSONNEL':
-    case 'REFUEL':
-    case 'REPAIR':
-      return c.cyan;
-    case 'DRONE':
-      return c.blue;
-    case 'TIP':
-      return c.yellow;
-    default:
-      return c.magenta;
+  for (const entry of TAG_PREFIXES) {
+    if (upper.startsWith(entry.prefix)) return paint(entry.color, c);
   }
+  const named = TAG_COLORS[tag];
+  if (named !== undefined) return paint(named, c);
+  // Unknown tags and the NOTIFICATION catch stay magenta.
+  return c.magenta;
 }
 
 function renderPreviewInline(
