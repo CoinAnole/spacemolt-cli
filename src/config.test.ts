@@ -40,6 +40,7 @@ describe('Explicit Runtime Configuration', () => {
       debug: true,
       format: 'json',
       profile: 'env-pilot',
+      profileIsExplicit: true,
       userAgent: 'ENDL-TradeBot/1.0',
     });
     expect(Object.isFrozen(config)).toBe(true);
@@ -117,7 +118,93 @@ describe('Explicit Runtime Configuration', () => {
     expect(config.compact).toBe(true);
     expect(config.debug).toBe(true);
     expect(config.profile).toBe('my-custom-profile');
+    expect(config.profileIsExplicit).toBe(true);
     expect(config.userAgent).toBe('ConfigBot/1.0');
+    fs.rmSync(configHome, { recursive: true, force: true });
+  });
+
+  test('getRuntimeConfig treats a saved default as non-explicit', () => {
+    const configHome = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-runtime-default-profile-'));
+    const env = { XDG_CONFIG_HOME: configHome };
+    saveCliConfig({ defaultProfile: 'marlowe' }, undefined, undefined, env);
+    const config = getRuntimeConfig(
+      {
+        json: false,
+        quiet: false,
+        plain: false,
+        allowUnknown: false,
+        dryRun: false,
+        noTimestamp: false,
+        compact: false,
+        debug: false,
+        args: [],
+      },
+      env,
+    );
+
+    expect(config.profile).toBe('marlowe');
+    expect(config.profileIsExplicit).toBe(false);
+    fs.rmSync(configHome, { recursive: true, force: true });
+  });
+
+  test('getRuntimeConfig prefers SPACEMOLT_PROFILE over the saved default', () => {
+    const configHome = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-runtime-env-profile-'));
+    const env = { XDG_CONFIG_HOME: configHome, SPACEMOLT_PROFILE: 'pilot' };
+    saveCliConfig({ defaultProfile: 'marlowe' }, undefined, undefined, env);
+    const config = getRuntimeConfig(
+      {
+        json: false,
+        quiet: false,
+        plain: false,
+        allowUnknown: false,
+        dryRun: false,
+        noTimestamp: false,
+        compact: false,
+        debug: false,
+        args: [],
+      },
+      env,
+    );
+
+    expect(config.profile).toBe('pilot');
+    expect(config.profileIsExplicit).toBe(true);
+    fs.rmSync(configHome, { recursive: true, force: true });
+  });
+
+  test('getRuntimeConfig prefers --profile over the env profile and the saved default', () => {
+    const configHome = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-runtime-flag-profile-'));
+    const env = { XDG_CONFIG_HOME: configHome, SPACEMOLT_PROFILE: 'marlowe' };
+    saveCliConfig({ defaultProfile: 'other' }, undefined, undefined, env);
+    const config = getRuntimeConfig(
+      {
+        json: false,
+        quiet: false,
+        plain: false,
+        allowUnknown: false,
+        dryRun: false,
+        noTimestamp: false,
+        compact: false,
+        debug: false,
+        args: [],
+        profile: 'pilot',
+      },
+      env,
+    );
+
+    expect(config.profile).toBe('pilot');
+    expect(config.profileIsExplicit).toBe(true);
+    fs.rmSync(configHome, { recursive: true, force: true });
+  });
+
+  test('createDefaultConfig leaves a saved default off the snapshot', () => {
+    const configHome = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-default-config-saved-profile-'));
+    const env = { XDG_CONFIG_HOME: configHome };
+    saveCliConfig({ defaultProfile: 'marlowe', userAgent: 'SavedBot/1.0' }, undefined, undefined, env);
+    const config = createDefaultConfig({}, env);
+
+    expect(config.profile).toBeUndefined();
+    expect(config.profileIsExplicit).toBe(false);
+    expect(config.userAgent).toBe('SavedBot/1.0');
     fs.rmSync(configHome, { recursive: true, force: true });
   });
 

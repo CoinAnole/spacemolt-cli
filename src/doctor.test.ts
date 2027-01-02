@@ -7,7 +7,11 @@ import { runInvocation } from './main';
 import { createDefaultConfig } from './runtime';
 import { setActiveProfile } from './session';
 
-function fakeContext(stdout: string[], stderr: string[], env: Record<string, string> = {}): CliRuntimeContext {
+function fakeContext(
+  stdout: string[],
+  stderr: string[],
+  env: Record<string, string | undefined> = {},
+): CliRuntimeContext {
   return {
     env: { ...process.env, SPACEMOLT_NO_UPDATE_CHECK: 'true', ...env },
     writer: {
@@ -34,7 +38,7 @@ function fakeContext(stdout: string[], stderr: string[], env: Record<string, str
 
 async function runDirect(
   args: string[],
-  env: Record<string, string> = {},
+  env: Record<string, string | undefined> = {},
 ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
   const stdout: string[] = [];
   const stderr: string[] = [];
@@ -220,13 +224,31 @@ describe('doctor', () => {
     expect(profileCheck?.message).toBe('No default profile set.');
   });
 
-  test('profile check reports active profile before saved default profile', async () => {
+  test('profile check reports a non-explicit selected profile as Default profile', async () => {
     const configHome = tempDir();
     try {
       fs.mkdirSync(path.join(configHome, 'spacemolt-cli'), { recursive: true });
       fs.writeFileSync(path.join(configHome, 'spacemolt-cli', 'config.json'), '{"defaultProfile":"saved"}\n');
 
       const result = await runDoctor(createDefaultConfig({ profile: 'active' }), {
+        ...process.env,
+        XDG_CONFIG_HOME: configHome,
+      });
+      const profileCheck = result.checks.find((c) => c.name === 'profile');
+
+      expect(profileCheck?.message).toBe('Default profile: active');
+    } finally {
+      fs.rmSync(configHome, { recursive: true, force: true });
+    }
+  });
+
+  test('profile check reports an explicit snapshot profile as active', async () => {
+    const configHome = tempDir();
+    try {
+      fs.mkdirSync(path.join(configHome, 'spacemolt-cli'), { recursive: true });
+      fs.writeFileSync(path.join(configHome, 'spacemolt-cli', 'config.json'), '{"defaultProfile":"saved"}\n');
+
+      const result = await runDoctor(createDefaultConfig({ profile: 'active', profileIsExplicit: true }), {
         ...process.env,
         XDG_CONFIG_HOME: configHome,
       });
@@ -275,6 +297,70 @@ describe('doctor', () => {
     expect(driftCheck).toBeDefined();
     if (!hasSpec) {
       expect(driftCheck?.message).toContain('skipped');
+    }
+  });
+
+  test('CLI doctor labels a saved default as Default profile', async () => {
+    const configHome = tempDir();
+    try {
+      fs.mkdirSync(path.join(configHome, 'spacemolt-cli'), { recursive: true });
+      fs.writeFileSync(path.join(configHome, 'spacemolt-cli', 'config.json'), '{"defaultProfile":"marlowe"}\n');
+      const result = await runDirect(['doctor'], {
+        XDG_CONFIG_HOME: configHome,
+        SPACEMOLT_PROFILE: undefined,
+        SPACEMOLT_URL: 'http://127.0.0.1:9/api/v2',
+      });
+      expect(result.stdout).toContain('Default profile: marlowe');
+      expect(result.stdout).not.toContain('Active profile:');
+    } finally {
+      fs.rmSync(configHome, { recursive: true, force: true });
+    }
+  });
+
+  test('CLI doctor labels --profile as Active profile', async () => {
+    const configHome = tempDir();
+    try {
+      fs.mkdirSync(path.join(configHome, 'spacemolt-cli'), { recursive: true });
+      fs.writeFileSync(path.join(configHome, 'spacemolt-cli', 'config.json'), '{"defaultProfile":"marlowe"}\n');
+      const result = await runDirect(['--profile', 'pilot', 'doctor'], {
+        XDG_CONFIG_HOME: configHome,
+        SPACEMOLT_PROFILE: undefined,
+        SPACEMOLT_URL: 'http://127.0.0.1:9/api/v2',
+      });
+      expect(result.stdout).toContain('Active profile: pilot');
+    } finally {
+      fs.rmSync(configHome, { recursive: true, force: true });
+    }
+  });
+
+  test('CLI doctor labels SPACEMOLT_PROFILE as Active profile', async () => {
+    const configHome = tempDir();
+    try {
+      fs.mkdirSync(path.join(configHome, 'spacemolt-cli'), { recursive: true });
+      fs.writeFileSync(path.join(configHome, 'spacemolt-cli', 'config.json'), '{"defaultProfile":"marlowe"}\n');
+      const result = await runDirect(['doctor'], {
+        XDG_CONFIG_HOME: configHome,
+        SPACEMOLT_PROFILE: 'pilot',
+        SPACEMOLT_URL: 'http://127.0.0.1:9/api/v2',
+      });
+      expect(result.stdout).toContain('Active profile: pilot');
+    } finally {
+      fs.rmSync(configHome, { recursive: true, force: true });
+    }
+  });
+
+  test('no-arg runDoctor labels ACTIVE_PROFILE as Default profile', async () => {
+    setActiveProfile('legacy');
+    try {
+      const result = await runDoctor(undefined, {
+        ...process.env,
+        SPACEMOLT_PROFILE: undefined,
+        SPACEMOLT_URL: 'http://127.0.0.1:9/api/v2',
+      });
+      const profileCheck = result.checks.find((c) => c.name === 'profile');
+      expect(profileCheck?.message).toBe('Default profile: legacy');
+    } finally {
+      setActiveProfile(undefined);
     }
   });
 

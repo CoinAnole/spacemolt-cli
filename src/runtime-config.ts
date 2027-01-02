@@ -1,5 +1,12 @@
 import type { CliEnv } from './cli-context.ts';
-import { DEFAULT_USER_AGENT, DEFAULT_V2_API_BASE, type SpaceMoltConfig } from './runtime.ts';
+import {
+  DEFAULT_USER_AGENT,
+  DEFAULT_V2_API_BASE,
+  profileIsExplicitFromSource,
+  type ResolvedProfile,
+  resolveProfileSelection,
+  type SpaceMoltConfig,
+} from './runtime.ts';
 import { type CliConfig, loadCliConfig } from './session.ts';
 import type { GlobalOptions } from './types.ts';
 
@@ -16,9 +23,11 @@ export function resolveFuzzyIdsEnabled(
   return false;
 }
 
-export function getRuntimeConfig(options: GlobalOptions, env: CliEnv = process.env): SpaceMoltConfig {
-  const envProfile = env.SPACEMOLT_PROFILE;
-  const cliConfig = loadCliConfig(undefined, undefined, env);
+export function getRuntimeConfig(
+  options: GlobalOptions,
+  env: CliEnv = process.env,
+  resolved: ResolvedProfile = resolveProfileSelection(options, env),
+): SpaceMoltConfig {
   return {
     apiBase: env.SPACEMOLT_URL || DEFAULT_V2_API_BASE,
     jsonOutput: options.json || options.format === 'json' || env.SPACEMOLT_OUTPUT === 'json',
@@ -27,8 +36,8 @@ export function getRuntimeConfig(options: GlobalOptions, env: CliEnv = process.e
     quiet: options.quiet,
     format: options.format || 'table',
     compact: options.compact,
-    profile: options.profile || envProfile,
-    profileIsExplicit: Boolean(options.profile || envProfile),
-    userAgent: cliConfig.userAgent ?? DEFAULT_USER_AGENT,
+    profile: resolved.profile,
+    profileIsExplicit: profileIsExplicitFromSource(resolved.source),
+    userAgent: resolved.cliConfig.userAgent ?? DEFAULT_USER_AGENT,
   };
 }

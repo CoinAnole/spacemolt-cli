@@ -1,7 +1,6 @@
 import type { CliEnv } from './cli-context.ts';
 import type { GlobalOptionParseError } from './global-options.ts';
-import { DEFAULT_USER_AGENT, DEFAULT_V2_API_BASE, type SpaceMoltConfig } from './runtime.ts';
-import { loadCliConfig } from './session.ts';
+import type { SpaceMoltConfig } from './runtime.ts';
 import type { GlobalOptions, OutputFormat } from './types.ts';
 
 export type ImmutableSpaceMoltConfig = Readonly<SpaceMoltConfig>;
@@ -47,24 +46,4 @@ export function outputStateFromGlobalOptionError(
     format: jsonOutput ? 'json' : 'table',
     compact: false,
   };
-}
-
-export function createDefaultConfig(
-  overrides: Partial<SpaceMoltConfig> = {},
-  env: CliEnv = process.env,
-): ImmutableSpaceMoltConfig {
-  const jsonOutput = overrides.jsonOutput ?? env.SPACEMOLT_OUTPUT === 'json';
-  const cliConfig = loadCliConfig(undefined, undefined, env);
-  return Object.freeze({
-    apiBase: overrides.apiBase ?? env.SPACEMOLT_URL ?? DEFAULT_V2_API_BASE,
-    jsonOutput,
-    debug: overrides.debug ?? env.DEBUG === 'true',
-    plain: overrides.plain ?? false,
-    quiet: overrides.quiet ?? false,
-    format: overrides.format ?? (jsonOutput ? 'json' : 'table'),
-    compact: overrides.compact ?? false,
-    profile: overrides.profile ?? env.SPACEMOLT_PROFILE,
-    profileIsExplicit: overrides.profileIsExplicit ?? false,
-    userAgent: overrides.userAgent ?? cliConfig.userAgent ?? DEFAULT_USER_AGENT,
-  });
 }

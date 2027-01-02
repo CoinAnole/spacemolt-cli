@@ -1,5 +1,5 @@
 import type { CliEnv } from './cli-context.ts';
-import { setActiveProfile, validateProfileName } from './session.ts';
+import { validateProfileName } from './session.ts';
 import type { GlobalOptions, OutputFormat } from './types.ts';
 
 const VALID_FORMATS = new Set(['table', 'json', 'yaml', 'text']);
@@ -317,6 +317,4 @@ export function parseGlobalOptions(args: string[]): GlobalOptionParseResult {
   };
 }
 
-export function applyGlobalOptions(options: GlobalOptions, env: CliEnv = process.env): void {
-  setActiveProfile(options.profile || env.SPACEMOLT_PROFILE);
-}
+export function applyGlobalOptions(_options: GlobalOptions, _env: CliEnv = process.env): void {}

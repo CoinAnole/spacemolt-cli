@@ -51,6 +51,7 @@ export async function runDoctor(
 
   const apiBase = config?.apiBase || API_BASE;
   const profile = config ? config.profile : ACTIVE_PROFILE;
+  const explicit = Boolean(config?.profileIsExplicit);
   const defaultProfile = getDefaultProfile(undefined, undefined, env);
   const sessionPath = tryGetSessionPath(config, env);
 
@@ -103,7 +104,9 @@ export async function runDoctor(
   }
 
   const profileMessage = profile
-    ? `Active profile: ${profile}`
+    ? explicit
+      ? `Active profile: ${profile}`
+      : `Default profile: ${profile}`
     : defaultProfile
       ? `Default profile: ${defaultProfile}`
       : 'No default profile set.';

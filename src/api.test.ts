@@ -66,10 +66,13 @@ function createStore(initial = session()): NonNullable<SpaceMoltClientOptions['s
       this.current = { ...nextSession };
       this.saved.push({ ...nextSession });
     },
-    async createSession() {
-      this.current = session({ id: 'sess_new' });
+    async createSession(_profile?: string, savedCredentials?: Pick<Session, 'username' | 'password'>) {
+      this.current = session({ id: 'sess_new', ...savedCredentials });
       this.saved.push({ ...this.current });
       return this.current;
+    },
+    async createTransientSession() {
+      return session({ id: 'sess_new' });
     },
     async authenticateProfileSession() {
       return this.authError;
@@ -254,6 +257,11 @@ function createSessionTrace() {
     profileIsExplicit: true,
     env,
     clock,
+    transport: async <T>() => ({
+      status: 200,
+      ok: true,
+      data: response({ structuredContent: { player: { id: 'player_1' } } }) as T,
+    }),
   });
   const loginClient = new SpaceMoltClient({
     config: traceClientConfig(apiBase),
@@ -1464,15 +1472,23 @@ describe('SpaceMoltClient', () => {
     }
   });
 
-  test('does not persist failed login credentials', async () => {
-    const { client, store } = createClient([
-      response({ error: { code: 'invalid_credentials', message: 'bad login' } }),
-    ]);
+  test('failed login keeps the attempted password and does not set a default profile', async () => {
+    const store = createStore();
+    let ensured = 0;
+    store.ensureDefaultProfile = () => {
+      ensured += 1;
+    };
+    const { client } = createClient(
+      [response({ error: { code: 'invalid_credentials', message: 'bad login' } })],
+      store,
+    );
 
     await client.execute('login', { username: 'Pilot', password: 'wrong' });
 
-    expect(store.current?.username).toBeUndefined();
-    expect(store.current?.password).toBeUndefined();
+    expect(store.current?.username).toBe('Pilot');
+    expect(store.current?.password).toBe('wrong');
+    expect(store.defaultProfile).toBeUndefined();
+    expect(ensured).toBe(0);
   });
 
   test('persists generated register password after success', async () => {
@@ -1491,6 +1507,8 @@ describe('SpaceMoltClient', () => {
     expect(store.current?.username).toBe('NewPilot');
     expect(store.current?.password).toBe('generated');
     expect(store.current?.player_id).toBe('player_register');
+    expect(store.saved).toHaveLength(1);
+    expect(store.saved[0]).toMatchObject({ id: 'sess_new', username: 'NewPilot', password: 'generated' });
   });
 
   test('successful register initializes the default profile from username', async () => {
@@ -1504,12 +1522,21 @@ describe('SpaceMoltClient', () => {
       store,
     );
 
+    const originalEnsure = store.ensureDefaultProfile?.bind(store);
+    if (!originalEnsure) throw new Error('expected ensureDefaultProfile');
+    store.ensureDefaultProfile = (profile?: string) => {
+      expect(store.saved.at(-1)?.password).toBe('generated');
+      originalEnsure(profile);
+    };
+
     await client.execute('register', {
       username: 'NewPilot',
       empire: 'solarian',
       registration_code: 'code',
     });
 
+    expect(store.saved).toHaveLength(1);
+    expect(store.saved[0]?.password).toBe('generated');
     expect(store.defaultProfile).toBe('newpilot');
   });
 
@@ -1788,6 +1815,8 @@ describe('SpaceMoltClient', () => {
     expect(store.current?.username).toBe('NewPilot');
     expect(store.current?.password).toBe('generated');
     expect(store.current?.player_id).toBe('player_register');
+    expect(store.saved).toHaveLength(1);
+    expect(store.saved[0]?.password).toBe('generated');
   });
 
   test('register skips profile auto-auth', async () => {
@@ -2775,5 +2804,440 @@ describe('SpaceMoltClient', () => {
     } finally {
       fs.rmSync(configRoot, { recursive: true, force: true });
     }
+  });
+
+  test('recoverSession passes credentials into one createSession and does not save again', async () => {
+    const calls: string[] = [];
+    const seeded = session({ username: 'Pilot', password: 'secret', player_id: 'player_1' });
+    const client = new SpaceMoltClient({
+      config: {
+        apiBase: 'https://game.test/api/v2',
+        jsonOutput: true,
+        debug: false,
+        plain: true,
+        quiet: true,
+        format: 'table',
+        compact: false,
+      },
+      sessionStore: {
+        async getSession() {
+          return { ...seeded };
+        },
+        async loadSession() {
+          return { ...seeded };
+        },
+        async saveSession() {
+          calls.push('save');
+        },
+        async createSession(profile, credentials) {
+          calls.push(`create:${String(profile)}:${credentials?.username}:${credentials?.password}`);
+          expect(credentials).toEqual({ username: 'Pilot', password: 'secret' });
+          return session({ id: 'sess_new', ...credentials });
+        },
+        async authenticateProfileSession() {
+          return null;
+        },
+      },
+      transport: {
+        async requestJson<T>() {
+          const next = queue.shift();
+          return { status: 200, data: next as T };
+        },
+      },
+    });
+    const queue = [
+      response({ error: { code: 'session_expired', message: 'expired' } }),
+      response({ error: { code: 'invalid_credentials', message: 'bad' } }),
+    ];
+
+    const result = await client.execute('mine');
+
+    expect(result.error?.code).toBe('session_expired');
+    expect(calls).toEqual(['create:undefined:Pilot:secret']);
+  });
+
+  test('failed recovery keeps the password on the new id and drops player_id', async () => {
+    const configRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-api-recover-credentialed-'));
+    const env = { XDG_CONFIG_HOME: configRoot };
+    const apiBase = 'https://game.test/api/v2';
+    const manager = new SessionManager({
+      apiBase,
+      profile: 'pilot',
+      profileIsExplicit: true,
+      env,
+      transport: async <T>() => ({
+        status: 200,
+        ok: true,
+        data: response({
+          session: {
+            id: 'sess_new',
+            created_at: '2026-01-01T00:00:00.000Z',
+            expires_at: '2026-06-01T00:00:00.000Z',
+          },
+        }) as T,
+      }),
+    });
+    await manager.saveSession(
+      session({
+        username: 'Pilot',
+        password: 'secret',
+        player_id: 'player_1',
+        expires_at: '2099-01-01T00:00:00.000Z',
+      }),
+    );
+    const originalSave = SessionManager.prototype.saveSession;
+    let saveCalls = 0;
+    SessionManager.prototype.saveSession = async function (next: Session, profileOverride?: string) {
+      saveCalls += 1;
+      return originalSave.call(this, next, profileOverride);
+    };
+    const client = new SpaceMoltClient({
+      config: {
+        apiBase,
+        jsonOutput: true,
+        debug: false,
+        plain: true,
+        quiet: true,
+        format: 'table',
+        compact: false,
+        profile: 'pilot',
+        profileIsExplicit: true,
+      },
+      sessionStore: manager,
+      transport: {
+        async requestJson<T>() {
+          const next = queue.shift();
+          return { status: 200, data: next as T };
+        },
+      },
+    });
+    const queue = [
+      response({ error: { code: 'session_expired', message: 'expired' } }),
+      response({ error: { code: 'invalid_credentials', message: 'bad' } }),
+    ];
+
+    try {
+      const result = await client.execute('mine');
+      expect(result.error?.code).toBe('session_expired');
+      expect(saveCalls).toBe(1);
+      const saved = JSON.parse(
+        fs.readFileSync(path.join(configRoot, 'spacemolt-cli', 'sessions', 'pilot.json'), 'utf8'),
+      ) as Session;
+      expect(saved.id).toBe('sess_new');
+      expect(saved.password).toBe('secret');
+      expect(saved.username).toBe('Pilot');
+      expect(saved.expires_at).toBe('2099-01-01T00:00:00.000Z');
+      expect(saved.player_id).toBeUndefined();
+    } finally {
+      SessionManager.prototype.saveSession = originalSave;
+      fs.rmSync(configRoot, { recursive: true, force: true });
+    }
+  });
+
+  test('ensureDefaultProfile runs only after the username file has a password', async () => {
+    const configRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-api-default-after-password-'));
+    process.env.XDG_CONFIG_HOME = configRoot;
+    const apiBase = 'https://game.test/api/v2';
+    class GuardingManager extends SessionManager {
+      override ensureDefaultProfile(profile?: string): void {
+        const saved = JSON.parse(
+          fs.readFileSync(path.join(configRoot, 'spacemolt-cli', 'sessions', `${profile}.json`), 'utf8'),
+        ) as Session;
+        expect(saved.password).toBe('secret');
+        throw new Error('config write failed');
+      }
+    }
+    const manager = new GuardingManager({
+      apiBase,
+      transport: async <T>() => ({
+        status: 200,
+        ok: true,
+        data: response({
+          session: {
+            id: 'sess_bootstrap',
+            created_at: '2026-01-01T00:00:00.000Z',
+            expires_at: '2099-01-01T00:00:00.000Z',
+          },
+        }) as T,
+      }),
+    });
+    const client = new SpaceMoltClient({
+      config: {
+        apiBase,
+        jsonOutput: true,
+        debug: false,
+        plain: false,
+        quiet: true,
+        format: 'table',
+        compact: false,
+      },
+      sessionStore: manager,
+      transport: {
+        async requestJson<T>() {
+          return {
+            status: 200,
+            data: response({ structuredContent: { player: { id: 'player_login' } } }) as T,
+          };
+        },
+      },
+    });
+
+    try {
+      await expect(client.execute('login', { username: 'Pilot', password: 'secret' })).rejects.toThrow(
+        'config write failed',
+      );
+      expect(getDefaultProfile()).toBeUndefined();
+      expect(
+        JSON.parse(fs.readFileSync(path.join(configRoot, 'spacemolt-cli', 'sessions', 'pilot.json'), 'utf8')),
+      ).toMatchObject({ username: 'Pilot', password: 'secret' });
+    } finally {
+      fs.rmSync(configRoot, { recursive: true, force: true });
+    }
+  });
+
+  test('a session save failure does not set the default profile', async () => {
+    const configRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-api-save-before-default-'));
+    process.env.XDG_CONFIG_HOME = configRoot;
+    const apiBase = 'https://game.test/api/v2';
+    class ThrowingSaveManager extends SessionManager {
+      ensureCalls = 0;
+
+      override async saveSession(): Promise<void> {
+        throw new Error('session write failed');
+      }
+
+      override ensureDefaultProfile(profile?: string): void {
+        this.ensureCalls += 1;
+        super.ensureDefaultProfile(profile);
+      }
+    }
+    const manager = new ThrowingSaveManager({
+      apiBase,
+      transport: async <T>() => ({
+        status: 200,
+        ok: true,
+        data: response({
+          session: {
+            id: 'sess_bootstrap',
+            created_at: '2026-01-01T00:00:00.000Z',
+            expires_at: '2099-01-01T00:00:00.000Z',
+          },
+        }) as T,
+      }),
+    });
+    const client = new SpaceMoltClient({
+      config: {
+        apiBase,
+        jsonOutput: true,
+        debug: false,
+        plain: false,
+        quiet: true,
+        format: 'table',
+        compact: false,
+      },
+      sessionStore: manager,
+      transport: {
+        async requestJson<T>() {
+          return { status: 200, data: response() as T };
+        },
+      },
+    });
+
+    try {
+      await expect(client.execute('login', { username: 'Pilot', password: 'secret' })).rejects.toThrow(
+        'session write failed',
+      );
+      expect(manager.ensureCalls).toBe(0);
+      expect(getDefaultProfile()).toBeUndefined();
+    } finally {
+      fs.rmSync(configRoot, { recursive: true, force: true });
+    }
+  });
+
+  test('register does not commit a session when the password is still unknown', async () => {
+    const bodies = [
+      response({ error: { code: 'invalid_credentials', message: 'bad register' } }),
+      response({ structuredContent: { username: 'NewPilot', player_id: 'player_register' } }),
+    ];
+    for (const body of bodies) {
+      const configRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-api-register-uncredentialed-'));
+      process.env.XDG_CONFIG_HOME = configRoot;
+      const sessionsDir = path.join(configRoot, 'spacemolt-cli', 'sessions');
+      fs.mkdirSync(sessionsDir, { recursive: true });
+      const previous = session({ id: 'sess_previous', username: 'NewPilot', password: 'old-secret' });
+      const sessionPath = path.join(sessionsDir, 'newpilot.json');
+      fs.writeFileSync(sessionPath, `${JSON.stringify(previous)}\n`);
+      const manager = new SessionManager({
+        apiBase: 'https://game.test/api/v2',
+        transport: async <T>() => ({
+          status: 200,
+          ok: true,
+          data: response({
+            session: {
+              id: 'sess_transient',
+              created_at: '2026-01-01T00:00:00.000Z',
+              expires_at: '2099-01-01T00:00:00.000Z',
+            },
+          }) as T,
+        }),
+      });
+      const client = new SpaceMoltClient({
+        config: {
+          apiBase: 'https://game.test/api/v2',
+          jsonOutput: true,
+          debug: false,
+          plain: false,
+          quiet: true,
+          format: 'table',
+          compact: false,
+        },
+        sessionStore: manager,
+        transport: {
+          async requestJson<T>() {
+            return { status: 200, data: body as T };
+          },
+        },
+      });
+
+      try {
+        await client.execute('register', {
+          username: 'NewPilot',
+          empire: 'solarian',
+          registration_code: 'code',
+        });
+        expect(JSON.parse(fs.readFileSync(sessionPath, 'utf8'))).toEqual(previous);
+        expect(getDefaultProfile()).toBeUndefined();
+        expect(fs.readdirSync(sessionsDir)).toEqual(['newpilot.json']);
+      } finally {
+        fs.rmSync(configRoot, { recursive: true, force: true });
+      }
+    }
+  });
+
+  test('login bootstrap retry creates a credentialed session', async () => {
+    const calls: string[] = [];
+    let created: Session | null = null;
+    const queue = [
+      response({ error: { code: 'session_expired', message: 'stale' } }),
+      response({ structuredContent: { player: { id: 'player_login' } } }),
+    ];
+    const client = new SpaceMoltClient({
+      config: {
+        apiBase: 'https://game.test/api/v2',
+        jsonOutput: true,
+        debug: false,
+        plain: true,
+        quiet: true,
+        format: 'table',
+        compact: false,
+      },
+      sessionStore: {
+        async getSession() {
+          throw new Error('unused');
+        },
+        async loadSession() {
+          return created;
+        },
+        async saveSession(next) {
+          calls.push(`save:${next.password ?? ''}`);
+        },
+        async createSession(profile, credentials) {
+          calls.push(`create:${String(profile)}:${credentials?.username}:${credentials?.password}`);
+          created = session({ id: 'sess_retry', ...credentials });
+          return created;
+        },
+        async createTransientSession() {
+          calls.push('transient');
+          return session({ id: 'sess_transient' });
+        },
+        async authenticateProfileSession() {
+          return null;
+        },
+        ensureDefaultProfile(profile) {
+          calls.push(`default:${profile ?? ''}`);
+        },
+      },
+      transport: {
+        async requestJson<T>() {
+          return { status: 200, data: queue.shift() as T };
+        },
+      },
+    });
+
+    const result = await client.execute('login', { username: 'Pilot', password: 'secret' });
+
+    expect(result.error).toBeUndefined();
+    expect(calls).toEqual(['create:pilot:Pilot:secret', 'create:pilot:Pilot:secret', 'save:secret', 'default:pilot']);
+  });
+
+  test('register bootstrap retry stays transient until the generated password is saved', async () => {
+    const calls: string[] = [];
+    const queue = [
+      response({ error: { code: 'session_invalid', message: 'stale' } }),
+      response({
+        structuredContent: { password: 'generated', player_id: 'player_register' },
+        session: {
+          id: 'sess_should_not_replace',
+          created_at: '2026-01-01T00:00:00.000Z',
+          expires_at: '2099-02-01T00:00:00.000Z',
+          player_id: 'player_from_session',
+        },
+      }),
+    ];
+    const client = new SpaceMoltClient({
+      config: {
+        apiBase: 'https://game.test/api/v2',
+        jsonOutput: true,
+        debug: false,
+        plain: true,
+        quiet: true,
+        format: 'table',
+        compact: false,
+      },
+      sessionStore: {
+        async getSession() {
+          throw new Error('unused');
+        },
+        async loadSession() {
+          return null;
+        },
+        async saveSession(next) {
+          calls.push(`save:${next.id}:${next.password}:${next.expires_at}:${next.player_id}`);
+        },
+        async createSession() {
+          calls.push('create');
+          return session({ id: 'sess_should_not_create' });
+        },
+        async createTransientSession() {
+          calls.push('transient');
+          return session({ id: 'sess_transient' });
+        },
+        async authenticateProfileSession() {
+          return null;
+        },
+        ensureDefaultProfile(profile) {
+          calls.push(`default:${profile ?? ''}`);
+        },
+      },
+      transport: {
+        async requestJson<T>() {
+          return { status: 200, data: queue.shift() as T };
+        },
+      },
+    });
+
+    const result = await client.execute('register', {
+      username: 'NewPilot',
+      empire: 'solarian',
+      registration_code: 'code',
+    });
+
+    expect(result.error).toBeUndefined();
+    expect(calls).toEqual([
+      'transient',
+      'transient',
+      'save:sess_transient:generated:2099-02-01T00:00:00.000Z:player_register',
+      'default:newpilot',
+    ]);
   });
 });

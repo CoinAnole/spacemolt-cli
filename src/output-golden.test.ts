@@ -188,9 +188,6 @@ async function renderCliCase(testCase: CliGoldenCase): Promise<GoldenOutput> {
         return path.join(tempDir, 'openapi-cache');
       },
       async checkForUpdates() {},
-      getDefaultProfile() {
-        return undefined;
-      },
       onSigint(listener) {
         sigintListener = listener;
         return () => {

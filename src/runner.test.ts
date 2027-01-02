@@ -1689,75 +1689,102 @@ describe('runInvocation option isolation', () => {
     });
   });
 
-  test('repeated direct invocations do not leak --profile', async () => {
-    await captureInvocation(['--profile', 'pilot', '--help', 'travel']);
-    expect(ACTIVE_PROFILE).toBe('pilot');
+  test('resolves one profile without writing ACTIVE_PROFILE', async () => {
+    const configHome = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-runner-resolved-profile-'));
+    const emptyHome = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-runner-resolved-profile-empty-'));
+    const env = { XDG_CONFIG_HOME: configHome, SPACEMOLT_NO_UPDATE_CHECK: 'true' };
+    setDefaultProfile('marlowe', undefined, undefined, env);
+    setActiveProfile('sentinel');
+    try {
+      const flagged = await captureInvocation(['--profile', 'pilot', '--help', 'travel'], env);
+      expect(flagged.exitCode).toBe(0);
+      expect(flagged.config?.profile).toBe('pilot');
+      expect(flagged.config?.profileIsExplicit).toBe(true);
+      expect(ACTIVE_PROFILE).toBe('sentinel');
 
-    await captureInvocation(['--help', 'travel'], {}, { getDefaultProfile: () => undefined });
-    expect(ACTIVE_PROFILE).toBeUndefined();
+      const fromEnv = await captureInvocation(['--help', 'travel'], { ...env, SPACEMOLT_PROFILE: 'pilot' });
+      expect(fromEnv.exitCode).toBe(0);
+      expect(fromEnv.config?.profile).toBe('pilot');
+      expect(fromEnv.config?.profileIsExplicit).toBe(true);
+      expect(ACTIVE_PROFILE).toBe('sentinel');
+
+      const fromDefault = await captureInvocation(['--help', 'travel'], env);
+      expect(fromDefault.exitCode).toBe(0);
+      expect(fromDefault.config?.profile).toBe('marlowe');
+      expect(fromDefault.config?.profileIsExplicit).toBe(false);
+      expect(ACTIVE_PROFILE).toBe('sentinel');
+
+      const none = await captureInvocation(['--help', 'travel'], {
+        XDG_CONFIG_HOME: emptyHome,
+        SPACEMOLT_NO_UPDATE_CHECK: 'true',
+      });
+      expect(none.exitCode).toBe(0);
+      expect(none.config?.profile).toBeUndefined();
+      expect(none.config?.profileIsExplicit).toBe(false);
+      expect(ACTIVE_PROFILE).toBe('sentinel');
+
+      await captureInvocation(['--help'], env);
+      expect(ACTIVE_PROFILE).toBe('sentinel');
+
+      const parseError = await captureInvocation(['--profile'], env);
+      expect(parseError.exitCode).toBe(1);
+      expect(ACTIVE_PROFILE).toBe('sentinel');
+
+      await captureInvocation(['__complete', 'bash', '--', 'spa'], env);
+      expect(ACTIVE_PROFILE).toBe('sentinel');
+
+      const failed = await captureInvocation(['trvel'], env);
+      expect(failed.exitCode).not.toBe(0);
+      expect(ACTIVE_PROFILE).toBe('sentinel');
+    } finally {
+      setActiveProfile(undefined);
+      fs.rmSync(configHome, { recursive: true, force: true });
+      fs.rmSync(emptyHome, { recursive: true, force: true });
+    }
   });
 
-  test('SPACEMOLT_PROFILE supplies the active profile when --profile is omitted', async () => {
-    const stdout: string[] = [];
-    const stderr: string[] = [];
-
-    const exitCode = await runInvocation(
-      ['--help', 'travel'],
-      undefined,
-      fakeContext(stdout, stderr, { SPACEMOLT_PROFILE: 'marlowe' }),
+  test('progressive help with --profile loads that session and ignores ACTIVE_PROFILE', async () => {
+    const configHome = fs.mkdtempSync(path.join(os.tmpdir(), 'spacemolt-runner-bare-help-'));
+    const env = { XDG_CONFIG_HOME: configHome, SPACEMOLT_NO_UPDATE_CHECK: 'true' };
+    const sessionsDir = path.join(configHome, 'spacemolt-cli', 'sessions');
+    fs.mkdirSync(sessionsDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(sessionsDir, 'pilot.json'),
+      `${JSON.stringify({
+        id: 'sess_pilot',
+        created_at: '2026-01-01T00:00:00.000Z',
+        expires_at: '2099-01-01T00:00:00.000Z',
+        player_id: 'player_pilot',
+      })}\n`,
     );
-
-    expect(exitCode).toBe(0);
-    expect(ACTIVE_PROFILE).toBe('marlowe');
-  });
-
-  test('--profile overrides SPACEMOLT_PROFILE', async () => {
-    const stdout: string[] = [];
-    const stderr: string[] = [];
-
-    const exitCode = await runInvocation(
-      ['--profile', 'pilot', '--help', 'travel'],
-      undefined,
-      fakeContext(stdout, stderr, { SPACEMOLT_PROFILE: 'marlowe' }),
+    fs.writeFileSync(
+      path.join(sessionsDir, 'marlowe.json'),
+      `${JSON.stringify({
+        id: 'sess_marlowe',
+        created_at: '2026-01-01T00:00:00.000Z',
+        expires_at: '2099-01-01T00:00:00.000Z',
+      })}\n`,
     );
-
-    expect(exitCode).toBe(0);
-    expect(ACTIVE_PROFILE).toBe('pilot');
-  });
-
-  test('saved default profile is used when --profile and SPACEMOLT_PROFILE are absent', async () => {
-    const invocation = await captureInvocation(['--help', 'travel'], {}, { getDefaultProfile: () => 'marlowe' });
-
-    expect(invocation.exitCode).toBe(0);
-    expect(invocation.config?.profile).toBe('marlowe');
-    expect(invocation.config?.profileIsExplicit).toBe(false);
-    expect(ACTIVE_PROFILE).toBe('marlowe');
-  });
-
-  test('--profile overrides saved default profile', async () => {
-    const invocation = await captureInvocation(
-      ['--profile', 'pilot', '--help', 'travel'],
-      {},
-      { getDefaultProfile: () => 'marlowe' },
-    );
-
-    expect(invocation.exitCode).toBe(0);
-    expect(invocation.config?.profile).toBe('pilot');
-    expect(invocation.config?.profileIsExplicit).toBe(true);
-    expect(ACTIVE_PROFILE).toBe('pilot');
-  });
-
-  test('SPACEMOLT_PROFILE overrides saved default profile', async () => {
-    const invocation = await captureInvocation(
-      ['--help', 'travel'],
-      { SPACEMOLT_PROFILE: 'pilot' },
-      { getDefaultProfile: () => 'marlowe' },
-    );
-
-    expect(invocation.exitCode).toBe(0);
-    expect(invocation.config?.profile).toBe('pilot');
-    expect(invocation.config?.profileIsExplicit).toBe(true);
-    expect(ACTIVE_PROFILE).toBe('pilot');
+    setActiveProfile('sentinel');
+    const originalFetch = globalThis.fetch;
+    const requestedSessions: string[] = [];
+    globalThis.fetch = (async (_input: string | URL | Request, init?: RequestInit) => {
+      const sessionId = new Headers(init?.headers).get('X-Session-Id');
+      if (sessionId) requestedSessions.push(sessionId);
+      return new Response('unavailable', { status: 503, headers: { 'Retry-After': '30' } });
+    }) as typeof fetch;
+    try {
+      const result = await captureInvocation(['--profile', 'pilot', 'help'], env);
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).toContain('Suggested Next Steps');
+      expect(result.stdout).not.toContain('Get a registration code');
+      expect(requestedSessions).toEqual(['sess_pilot']);
+      expect(ACTIVE_PROFILE).toBe('sentinel');
+    } finally {
+      globalThis.fetch = originalFetch;
+      setActiveProfile(undefined);
+      fs.rmSync(configHome, { recursive: true, force: true });
+    }
   });
 
   test('non-login command with missing explicit profile does not create a session file', async () => {

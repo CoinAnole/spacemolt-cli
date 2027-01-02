@@ -963,7 +963,8 @@ function createLocalHelpHandler(
         if (options.watch) {
           showHelp(context?.writer, localOutputOptions(options, context));
         } else {
-          await showProgressiveHelp(context?.writer, localOutputOptions(options, context));
+          const sessionSource = context?.config ? { profile: context.config.profile, env: context.env } : undefined;
+          await showProgressiveHelp(context?.writer, localOutputOptions(options, context), sessionSource);
         }
         return 0;
       }
