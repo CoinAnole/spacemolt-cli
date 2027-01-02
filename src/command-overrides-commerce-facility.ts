@@ -917,6 +917,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     positionals: ['facility_type', 'name', 'level', 'category', 'page', 'per_page'],
   },
   facility_upgrades: {
+    description: 'Show upgrade paths for facilities you own at your current station.',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/upgrades',
   },
@@ -1147,18 +1148,22 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   personal_facility_build: {
     usage: '<facility_type>',
+    description:
+      'Build personal quarters or a personal service at your current station. Quarters must exist before a service.',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/personal_build',
     positionals: ['facility_type'],
   },
   personal_facility_decorate: {
     usage: '<description> [access=private/public]',
+    description: 'Set the interior description, at most 4000 characters, and access, public or private.',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/personal_decorate',
     positionals: ['description', 'access'],
   },
   personal_facility_visit: {
     usage: '[username]',
+    description: 'Visit public personal quarters. Omit username to view your own.',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/personal_visit',
     positionals: ['username'],
@@ -1281,6 +1286,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   facility_browse_for_sale: {
     usage: '[facility_type] [max_price]  (browse listed facilities)',
+    description: 'Browse facility listings for sale at your current station.',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/browse_for_sale',
     positionals: ['facility_type', 'max_price'],
