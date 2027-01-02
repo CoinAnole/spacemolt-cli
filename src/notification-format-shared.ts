@@ -42,6 +42,7 @@ import {
   normalizeNotification,
   omittedBulkyHint,
   optionalCount,
+  type PairLeaf,
   type PreviewHandler,
   positiveFinite,
   positiveNumber,
@@ -61,6 +62,13 @@ import {
   truncateToBudget,
 } from './notification-format-kernel.ts';
 import { byType as marketByType } from './notification-format-market.ts';
+import {
+  fleetDockIdentity,
+  MOVE_STATUS_HINT,
+  previewFleetDock,
+  previewUnsolicitedMoveTyped,
+  UNSOLICITED_MOVE_FALLBACK,
+} from './notification-format-move.ts';
 
 export type { NormalizedNotification, NotificationPreview, NotificationPreviewOptions, NotificationSeverity };
 
@@ -101,27 +109,14 @@ export function formatActionResultDetails(details: Record<string, unknown>): str
   return bits.length ? bits.join(' ') : undefined;
 }
 
-const FLEET_DOCK_NAME_KEYS = ['base', 'base_name', 'station_name', 'name', 'poi_name'] as const;
-const FLEET_DOCK_ID_KEYS = ['base_id', 'docked_at', 'station_id'] as const;
-const ACTION_RESULT_STATUS_HINT_COMMANDS = new Set(['passenger_stranded', 'fleet_kicked', 'fleet_disbanded']);
 const MISSION_PROGRESS_LINE_LIMIT = 8;
 
-function firstBagString(bags: Record<string, unknown>[], keys: readonly string[]): string | undefined {
-  for (const bag of bags) {
-    for (const key of keys) {
-      const value = nonEmptyString(bag[key]);
-      if (value !== undefined) return value;
-    }
-  }
-  return undefined;
-}
-
-function fleetDockIdentity(data: Record<string, unknown>): string | undefined {
-  const bags: Record<string, unknown>[] = [data];
-  const result = isRecord(data.result) ? data.result : undefined;
-  if (result && isRecord(result.location)) bags.push(result.location);
-  if (result) bags.push(result);
-  return formatNameId(firstBagString(bags, FLEET_DOCK_NAME_KEYS), firstBagString(bags, FLEET_DOCK_ID_KEYS));
+interface ActionResultLeafFlags {
+  stringResult?: boolean;
+  appendJumpLaws?: boolean;
+  suppressDockWhenIdentity?: boolean;
+  useGetStatus?: boolean;
+  missionEnvelope?: boolean;
 }
 
 /** Event copy for an action_result command. Default is `{command} (tick N)`. */
@@ -141,15 +136,11 @@ export function actionResultEventHeadline(command: string, tick: unknown, data?:
       return `You were captured (tick ${tickLabel})`;
     }
     case 'emergency_warp_stabilizer':
-      return `Emergency Warp Stabilizer fired (tick ${tickLabel})`;
     case 'passenger_stranded':
-      return `Carrier lost — you were stranded (tick ${tickLabel})`;
     case 'fleet_kicked':
-      return `You were kicked from the fleet (tick ${tickLabel})`;
     case 'fleet_disbanded':
-      return `Fleet disbanded (tick ${tickLabel})`;
     case 'mobile_capital_transit':
-      return `Mobile Capital jumped (tick ${tickLabel})`;
+      return `${UNSOLICITED_MOVE_FALLBACK[command]} (tick ${tickLabel})`;
     case 'fleet_dock': {
       const identity = data ? fleetDockIdentity(data) : undefined;
       return identity ? `Fleet docked at ${identity} (tick ${tickLabel})` : `Fleet docked (tick ${tickLabel})`;
@@ -167,6 +158,7 @@ function previewActionResult(
   data: Record<string, unknown>,
   _notification: NormalizedNotification,
   options: ResolvedPreviewOptions,
+  flags: ActionResultLeafFlags = {},
 ): NotificationPreview {
   const command = normalizeActionResultCommand(data.command);
   const tick = safeScalar(data.tick);
@@ -178,7 +170,7 @@ function previewActionResult(
       : `${command ?? 'action'} completed (tick ${tick ?? '?'})`;
 
   const details: string[] = [];
-  if (command === 'pathfinder_arrival' && typeof data.result === 'string') {
+  if (flags.stringResult && typeof data.result === 'string') {
     const messageLine = firstLine(data.result);
     if (messageLine && !headline.startsWith(messageLine)) {
       details.push(truncate(messageLine, options));
@@ -187,6 +179,7 @@ function previewActionResult(
     const resultMessage = safeScalar(result.message);
     if (resultMessage !== undefined) {
       const messageLine = firstLine(String(resultMessage));
+      // Empty first line is pushed on purpose (`"\nfoo"`). A non-empty guard would drop it.
       if (!messageLine || !headline.startsWith(messageLine)) {
         details.push(truncate(messageLine, options));
       }
@@ -200,7 +193,7 @@ function previewActionResult(
   if (data.auto_docked === true) details.push('auto-docked');
   if (data.auto_undocked === true) details.push('auto-undocked');
 
-  if (command === 'jump' && result && isRecord(result.details)) {
+  if (flags.appendJumpLaws && result && isRecord(result.details)) {
     for (const line of jumpArrivalLawLines(result.details)) {
       const text = truncate(line, options);
       if (text) details.push(text);
@@ -208,16 +201,16 @@ function previewActionResult(
   }
 
   const dockLine = formatDockStateLine(result?.location);
-  if (dockLine && !(command === 'fleet_dock' && fleetDockIdentity(data))) {
+  if (dockLine && !(flags.suppressDockWhenIdentity && fleetDockIdentity(data))) {
     details.push(truncate(dockLine, options));
   }
 
-  if (command !== undefined && ACTION_RESULT_STATUS_HINT_COMMANDS.has(command)) {
+  if (flags.useGetStatus) {
     details.push('Use: get_status');
   }
 
   let skipBulky: ReadonlySet<string> | undefined;
-  if (command === 'mission_objective_completed' && result && isV2MissionsEnvelope(result.missions)) {
+  if (flags.missionEnvelope && result && isV2MissionsEnvelope(result.missions)) {
     skipBulky = new Set(['missions']);
     const entries = activeMissionProgressEntries(result.missions);
     if (entries.length === 0) {
@@ -243,38 +236,44 @@ function previewActionResult(
   return { tag: 'ACTION RESULT', headline, details, ...(omittedHint ? { omittedHint } : {}) };
 }
 
-/**
- * Compact system / tip preview. Never stringifies nested data (clears residual safeJson paths).
- */
+function previewGameplayTip(
+  data: Record<string, unknown>,
+  _notification: NormalizedNotification,
+  options: ResolvedPreviewOptions,
+): NotificationPreview {
+  const message = safeScalar(data.message);
+  return {
+    tag: 'TIP',
+    headline: truncate(message !== undefined ? firstLine(String(message)) : 'gameplay tip', options),
+    details: [],
+  };
+}
+
+function previewSystemAction(
+  data: Record<string, unknown>,
+  _notification: NormalizedNotification,
+  options: ResolvedPreviewOptions,
+): NotificationPreview {
+  const action = safeScalar(data.action);
+  const bits = [String(action)];
+  const destination = safeScalar(data.destination);
+  if (destination !== undefined) bits.push(`→ ${destination}`);
+  const arrival = safeScalar(data.arrival_tick);
+  if (arrival !== undefined) bits.push(`(arrival tick ${arrival})`);
+  if (data.is_wormhole === true) bits.push('wormhole');
+  return {
+    tag: 'SYSTEM',
+    headline: truncate(bits.join(' '), options),
+    details: [],
+  };
+}
+
+/** Compact system preview. Never stringifies nested data. */
 function previewSystem(
   data: Record<string, unknown>,
   _notification: NormalizedNotification,
   options: ResolvedPreviewOptions,
 ): NotificationPreview {
-  if (data.type === 'gameplay_tip') {
-    const message = safeScalar(data.message);
-    return {
-      tag: 'TIP',
-      headline: truncate(message !== undefined ? firstLine(String(message)) : 'gameplay tip', options),
-      details: [],
-    };
-  }
-
-  const action = safeScalar(data.action);
-  if (action !== undefined) {
-    const bits = [String(action)];
-    const destination = safeScalar(data.destination);
-    if (destination !== undefined) bits.push(`→ ${destination}`);
-    const arrival = safeScalar(data.arrival_tick);
-    if (arrival !== undefined) bits.push(`(arrival tick ${arrival})`);
-    if (data.is_wormhole === true) bits.push('wormhole');
-    return {
-      tag: 'SYSTEM',
-      headline: truncate(bits.join(' '), options),
-      details: [],
-    };
-  }
-
   const message = safeScalar(data.message);
   if (message !== undefined) {
     return {
@@ -2294,72 +2293,6 @@ function previewObservationUpdate(
   };
 }
 
-const TYPED_MOVE_LOCATION_KEYS = ['system_name', 'poi_name', 'base_id', 'base_name', 'system_id', 'poi_id'] as const;
-
-/** Only TYPED_MOVE_LOCATION_KEYS, in order, up to limit — loc may be the whole payload. */
-function locationScalarDetails(bag: Record<string, unknown>, limit = 4): string[] {
-  const bits: string[] = [];
-  for (const key of TYPED_MOVE_LOCATION_KEYS) {
-    if (bits.length >= limit) break;
-    const scalar = safeScalar(bag[key]);
-    if (scalar === undefined) continue;
-    bits.push(`${key}=${scalar}`);
-  }
-  return bits;
-}
-
-function previewUnsolicitedMoveTyped(
-  tag: string,
-  fallbackHeadline: string,
-  data: Record<string, unknown>,
-  options: ResolvedPreviewOptions,
-  extras: { alwaysUseGetStatus?: boolean } = {},
-): NotificationPreview {
-  const message = safeScalar(data.message);
-  const headline = message !== undefined ? firstLine(String(message)) : fallbackHeadline;
-  const details: string[] = [];
-  const loc = isRecord(data.location) ? data.location : data;
-  const dockLine = formatDockStateLine(loc);
-  if (dockLine) {
-    details.push(dockLine);
-  } else {
-    details.push(...locationScalarDetails(loc));
-  }
-  if (extras.alwaysUseGetStatus) details.push('Use: get_status');
-  return details.length ? detailPreview(tag, headline, details, options) : headlinePreview(tag, headline, options);
-}
-
-function previewFleetDock(
-  data: Record<string, unknown>,
-  _notification: NormalizedNotification,
-  options: ResolvedPreviewOptions,
-): NotificationPreview {
-  const message = safeScalar(data.message);
-  const identity = fleetDockIdentity(data) ?? (isRecord(data.location) ? fleetDockIdentity(data.location) : undefined);
-  const fallback = identity ? `Fleet docked at ${identity}` : 'Fleet docked';
-  let headline: string;
-  if (message !== undefined) {
-    const messageLine = firstLine(String(message));
-    if (identity && !messageLine.includes(identity)) {
-      const lead = messageLine.replace(/\.+$/, '').trim();
-      const suffix = ` — ${identity}`;
-      const budget = options.maxLineLength - suffix.length;
-      if (budget <= 1) {
-        headline = identity;
-      } else if (lead.length <= budget) {
-        headline = `${lead}${suffix}`;
-      } else {
-        headline = `${lead.slice(0, budget - 1)}…${suffix}`;
-      }
-    } else {
-      headline = messageLine;
-    }
-  } else {
-    headline = fallback;
-  }
-  return headlinePreview('FLEET', headline, options);
-}
-
 /** True only for a strength-specific token, not a bare digit (duration ticks in message). */
 function headlineShowsCloakStrength(headline: string, strength: number): boolean {
   return new RegExp(`(?:strength\\s+|cloak_strength=)${strength}(?!\\d)`).test(headline);
@@ -2469,18 +2402,6 @@ function previewError(
     severity: 'danger',
   };
 }
-
-const FLEET_ACTION_FALLBACKS: Readonly<Record<string, (data: Record<string, unknown>) => string>> = {
-  fleet_leader_promoted: (data) => {
-    const leader = safeScalar(data.new_leader);
-    return leader !== undefined ? `Fleet leadership passed to ${leader}` : 'Fleet leadership changed';
-  },
-  fleet_disbanded: () => 'Fleet disbanded',
-  fleet_member_died: (data) => {
-    const name = safeScalar(data.player_name);
-    return name !== undefined ? `${name} was destroyed and has left the fleet` : 'A fleet member was destroyed';
-  },
-};
 
 const OK_ARRIVAL_LABELS: Readonly<Record<string, string>> = {
   arrived: 'Arrived',
@@ -2650,115 +2571,108 @@ function previewArtilleryHit(
   return headlinePreview('OK', headline, options);
 }
 
+function okMessageLine(data: Record<string, unknown>): string {
+  const message = safeScalar(data.message);
+  return message !== undefined ? firstLine(String(message)) : '';
+}
+
+function finishOkPreview(
+  tag: string,
+  headline: string,
+  details: string[],
+  options: ResolvedPreviewOptions,
+): NotificationPreview {
+  if (!headline) headline = 'OK';
+  return details.length ? detailPreview(tag, headline, details, options) : headlinePreview(tag, headline, options);
+}
+
+function previewOkFleetTransit(verb: string, withBearing: boolean): PreviewHandler {
+  return (data, _notification, options) => {
+    const details: string[] = [];
+    let headline = okMessageLine(data);
+    const arrival = safeScalar(data.arrival_tick);
+    if (!headline) {
+      const parts = [verb];
+      const destination = transitDestinationLabel(data);
+      if (destination !== undefined) parts.push(`→ ${destination}`);
+      if (arrival !== undefined) parts.push(`(arrival tick ${arrival})`);
+      headline = parts.join(' ');
+    } else {
+      const destination = transitDestinationDetail(headline, data);
+      if (destination !== undefined) details.push(destination);
+      if (arrival !== undefined && !factAlreadyShown(headline, String(arrival))) {
+        details.push(`arrival tick ${arrival}`);
+      }
+    }
+    if (withBearing) {
+      const bearing = formatFiniteNumberAsSent(data.bearing);
+      if (bearing !== undefined) details.push(`bearing ${bearing}`);
+    }
+    return finishOkPreview('FLEET', headline, details, options);
+  };
+}
+
+function previewOkFleetRedirect(
+  data: Record<string, unknown>,
+  _notification: NormalizedNotification,
+  options: ResolvedPreviewOptions,
+): NotificationPreview {
+  const headline = okMessageLine(data) || 'Fleet pathfinder redirect';
+  const details: string[] = [];
+  const bearing = formatFiniteNumberAsSent(data.bearing);
+  if (bearing !== undefined) details.push(`bearing ${bearing}`);
+  return finishOkPreview('FLEET', headline, details, options);
+}
+
+function previewOkArrivalAction(action: string, withLaws: boolean): PreviewHandler {
+  return (data, _notification, options) => {
+    const headline = arrivalOkHeadline(action, data, okMessageLine(data), options);
+    const preview = finishOkPreview('OK', headline, [], options);
+    if (!withLaws) return preview;
+    const lawLines = jumpArrivalLawLines(data)
+      .map((line) => truncate(line, options))
+      .filter((line) => line.length > 0);
+    if (lawLines.length === 0) return preview;
+    return { ...preview, details: [...preview.details, ...lawLines] };
+  };
+}
+
 function previewOk(
   data: Record<string, unknown>,
   _notification: NormalizedNotification,
   options: ResolvedPreviewOptions,
 ): NotificationPreview {
   const action = previewToken(data.action);
-  const message = safeScalar(data.message);
-  const messageLine = message !== undefined ? firstLine(String(message)) : '';
-
-  // type artillery_hit omits action. Do not read it as a fleet, arrival, or combat frame.
-  if (previewToken(data.type) === 'artillery_hit') {
-    return previewArtilleryHit(data, messageLine, options);
-  }
-
-  if (action === 'fleet_dock') {
-    return previewFleetDock(data, _notification, options);
-  }
-
-  let tag = 'OK';
-  let headline = messageLine;
+  let headline = okMessageLine(data);
   const details: string[] = [];
-
-  switch (action) {
-    case 'fleet_undock':
-      tag = 'FLEET';
-      headline = messageLine || 'Fleet undocked';
-      break;
-    case 'fleet_travel':
-    case 'fleet_jump': {
-      tag = 'FLEET';
-      const arrival = safeScalar(data.arrival_tick);
-      if (!headline) {
-        const verb = action === 'fleet_jump' ? 'Fleet jumping' : 'Fleet traveling';
-        const parts = [verb];
-        const destination = transitDestinationLabel(data);
-        if (destination !== undefined) parts.push(`→ ${destination}`);
-        if (arrival !== undefined) parts.push(`(arrival tick ${arrival})`);
-        headline = parts.join(' ');
-      } else {
-        const destination = transitDestinationDetail(headline, data);
-        if (destination !== undefined) details.push(destination);
-        if (arrival !== undefined && !factAlreadyShown(headline, String(arrival))) {
-          details.push(`arrival tick ${arrival}`);
-        }
-      }
-      if (action === 'fleet_jump') {
-        const bearing = formatFiniteNumberAsSent(data.bearing);
-        if (bearing !== undefined) details.push(`bearing ${bearing}`);
-      }
-      break;
+  if (!headline) {
+    headline = action ? String(safeScalar(data.action)) : 'OK';
+  }
+  const identity = fleetDockIdentity(data);
+  appendFact(headline, details, identity);
+  if (action === 'travel' || action === 'jump') {
+    const destination = transitDestinationDetail(headline, data);
+    if (destination !== undefined) details.push(destination);
+    if (action === 'jump') {
+      const fuel = formatFiniteNumberAsSent(data.fuel);
+      if (fuel !== undefined) appendFact(headline, details, `fuel ${fuel}`);
     }
-    case 'fleet_pathfinder_redirect': {
-      tag = 'FLEET';
-      if (!headline) headline = 'Fleet pathfinder redirect';
-      const bearing = formatFiniteNumberAsSent(data.bearing);
-      if (bearing !== undefined) details.push(`bearing ${bearing}`);
-      break;
-    }
-    case 'arrived':
-    case 'jumped':
-    case 'pathfinder_arrival':
-      headline = arrivalOkHeadline(action, data, messageLine, options);
-      break;
-    default: {
-      if (!headline) {
-        headline = action ? String(safeScalar(data.action)) : 'OK';
-      }
-      const identity = fleetDockIdentity(data);
-      appendFact(headline, details, identity);
-      if (action === 'travel' || action === 'jump') {
-        const destination = transitDestinationDetail(headline, data);
-        if (destination !== undefined) details.push(destination);
-        if (action === 'jump') {
-          const fuel = formatFiniteNumberAsSent(data.fuel);
-          if (fuel !== undefined) appendFact(headline, details, `fuel ${fuel}`);
-        }
-      } else {
-        const destination = safeScalar(data.destination);
-        if (destination !== undefined && !factAlreadyShown(headline, String(destination))) {
-          details.push(`→ ${destination}`);
-        }
-      }
-      break;
+  } else {
+    const destination = safeScalar(data.destination);
+    if (destination !== undefined && !factAlreadyShown(headline, String(destination))) {
+      details.push(`→ ${destination}`);
     }
   }
-
-  if (!headline) headline = 'OK';
-  const preview = details.length
-    ? detailPreview(tag, headline, details, options)
-    : headlinePreview(tag, headline, options);
-  if (action !== 'jumped' && action !== 'pathfinder_arrival') return preview;
-  const lawLines = jumpArrivalLawLines(data)
-    .map((line) => truncate(line, options))
-    .filter((line) => line.length > 0);
-  if (lawLines.length === 0) return preview;
-  return { ...preview, details: [...preview.details, ...lawLines] };
+  return finishOkPreview('OK', headline, details, options);
 }
 
-function previewFleet(
+function renderFleetLifecycle(
   data: Record<string, unknown>,
-  _notification: NormalizedNotification,
   options: ResolvedPreviewOptions,
+  fallback: string,
 ): NotificationPreview {
   const message = safeScalar(data.message);
   const messageLine = message !== undefined ? firstLine(String(message)) : '';
-  const action = previewToken(data.action);
-  const fallbackFn =
-    action !== undefined && Object.hasOwn(FLEET_ACTION_FALLBACKS, action) ? FLEET_ACTION_FALLBACKS[action] : undefined;
-  const fallback = fallbackFn ? fallbackFn(data) : action ? `Fleet ${action}` : 'Fleet update';
   const headline = messageLine || fallback;
 
   const details: string[] = [];
@@ -2770,6 +2684,16 @@ function previewFleet(
   return details.length
     ? detailPreview('FLEET', headline, details, options)
     : headlinePreview('FLEET', headline, options);
+}
+
+function previewFleet(
+  data: Record<string, unknown>,
+  _notification: NormalizedNotification,
+  options: ResolvedPreviewOptions,
+): NotificationPreview {
+  const action = previewToken(data.action);
+  const fallback = action ? `Fleet ${action}` : 'Fleet update';
+  return renderFleetLifecycle(data, options, fallback);
 }
 
 // OpenAPI remainder (0.598.3 fallbacks)
@@ -3516,19 +3440,14 @@ const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
   poi_departure: previewPoiDeparture,
 
   emergency_warp_stabilizer: (data, _notification, options) =>
-    previewUnsolicitedMoveTyped('WARP', 'Emergency Warp Stabilizer fired', data, options),
+    previewUnsolicitedMoveTyped('WARP', 'emergency_warp_stabilizer', data, options),
   passenger_stranded: (data, _notification, options) =>
-    previewUnsolicitedMoveTyped('STRANDED', 'Carrier lost — you were stranded', data, options, {
-      alwaysUseGetStatus: true,
-    }),
-  fleet_kicked: (data, _notification, options) =>
-    previewUnsolicitedMoveTyped('FLEET', 'You were kicked from the fleet', data, options, {
-      alwaysUseGetStatus: true,
-    }),
+    previewUnsolicitedMoveTyped('STRANDED', 'passenger_stranded', data, options),
+  fleet_kicked: (data, _notification, options) => previewUnsolicitedMoveTyped('FLEET', 'fleet_kicked', data, options),
   fleet_disbanded: (data, _notification, options) =>
-    previewUnsolicitedMoveTyped('FLEET', 'Fleet disbanded', data, options, { alwaysUseGetStatus: true }),
+    previewUnsolicitedMoveTyped('FLEET', 'fleet_disbanded', data, options),
   mobile_capital_transit: (data, _notification, options) =>
-    previewUnsolicitedMoveTyped('TRANSIT', 'Mobile Capital jumped', data, options),
+    previewUnsolicitedMoveTyped('TRANSIT', 'mobile_capital_transit', data, options),
   fleet_dock: previewFleetDock,
 
   cloak: previewCloak,
@@ -3569,11 +3488,113 @@ for (const [msgType, handler] of Object.entries(marketByType)) {
   PREVIEW_HANDLERS[msgType] = handler;
 }
 
+function pairActionLeaf(msgType: 'ok' | 'fleet', action: string, handler: PreviewHandler): PairLeaf {
+  return {
+    msgType,
+    field: 'action',
+    when: (data) => previewToken(data.action) === action,
+    handler,
+  };
+}
+
+function pairCommandLeaf(command: string, flags: ActionResultLeafFlags): PairLeaf {
+  return {
+    msgType: 'action_result',
+    field: 'command',
+    when: (data) => normalizeActionResultCommand(data.command) === command,
+    handler: (data, notification, options) => previewActionResult(data, notification, options, flags),
+  };
+}
+
+const PAIR_LEAVES: Readonly<Record<string, readonly PairLeaf[]>> = {
+  // type=artillery_hit wins before any action, including fleet_dock.
+  ok: [
+    {
+      msgType: 'ok',
+      field: 'type',
+      when: (data) => previewToken(data.type) === 'artillery_hit',
+      handler: (data, _notification, options) => previewArtilleryHit(data, okMessageLine(data), options),
+    },
+    pairActionLeaf('ok', 'fleet_dock', previewFleetDock),
+    pairActionLeaf('ok', 'fleet_undock', (data, _notification, options) =>
+      finishOkPreview('FLEET', okMessageLine(data) || 'Fleet undocked', [], options),
+    ),
+    pairActionLeaf('ok', 'fleet_travel', previewOkFleetTransit('Fleet traveling', false)),
+    pairActionLeaf('ok', 'fleet_jump', previewOkFleetTransit('Fleet jumping', true)),
+    pairActionLeaf('ok', 'fleet_pathfinder_redirect', previewOkFleetRedirect),
+    pairActionLeaf('ok', 'arrived', previewOkArrivalAction('arrived', false)),
+    pairActionLeaf('ok', 'jumped', previewOkArrivalAction('jumped', true)),
+    pairActionLeaf('ok', 'pathfinder_arrival', previewOkArrivalAction('pathfinder_arrival', true)),
+  ],
+  action_result: [
+    pairCommandLeaf('pathfinder_arrival', { stringResult: true }),
+    pairCommandLeaf('jump', { appendJumpLaws: true }),
+    pairCommandLeaf('fleet_dock', { suppressDockWhenIdentity: true }),
+    ...[...MOVE_STATUS_HINT].map((command) => pairCommandLeaf(command, { useGetStatus: true })),
+    pairCommandLeaf('mission_objective_completed', { missionEnvelope: true }),
+  ],
+  // Case-sensitive gameplay_tip wins before a travel action on the same payload.
+  system: [
+    {
+      msgType: 'system',
+      field: 'type',
+      when: (data) => data.type === 'gameplay_tip',
+      handler: previewGameplayTip,
+    },
+    {
+      msgType: 'system',
+      field: 'action',
+      when: (data) => safeScalar(data.action) !== undefined,
+      handler: previewSystemAction,
+    },
+  ],
+  fleet: [
+    pairActionLeaf('fleet', 'fleet_leader_promoted', (data, _notification, options) => {
+      const leader = safeScalar(data.new_leader);
+      const fallback = leader !== undefined ? `Fleet leadership passed to ${leader}` : 'Fleet leadership changed';
+      return renderFleetLifecycle(data, options, fallback);
+    }),
+    pairActionLeaf('fleet', 'fleet_disbanded', (data, _notification, options) =>
+      renderFleetLifecycle(data, options, 'Fleet disbanded'),
+    ),
+    pairActionLeaf('fleet', 'fleet_member_died', (data, _notification, options) => {
+      const name = safeScalar(data.player_name);
+      const fallback =
+        name !== undefined ? `${name} was destroyed and has left the fleet` : 'A fleet member was destroyed';
+      return renderFleetLifecycle(data, options, fallback);
+    }),
+  ],
+};
+
 export function hasPreviewHandler(msgType: string): boolean {
   return typeof PREVIEW_HANDLERS[msgType] === 'function';
 }
 
 export const PREVIEW_HANDLER_TYPES: readonly string[] = Object.keys(PREVIEW_HANDLERS).sort();
+
+/** First matching pair leaf wins. A null preview does not try another leaf or the msg_type handler. */
+function typedPreview(
+  normalized: NormalizedNotification,
+  resolved: ResolvedPreviewOptions,
+): NotificationPreview | null {
+  const leaves = PAIR_LEAVES[normalized.msgType];
+  let handler: PreviewHandler | undefined;
+  if (leaves) {
+    for (const leaf of leaves) {
+      if (leaf.when(normalized.data)) {
+        handler = leaf.handler;
+        break;
+      }
+    }
+  }
+  if (!handler) handler = PREVIEW_HANDLERS[normalized.msgType];
+  if (!handler) return null;
+  try {
+    return handler(normalized.data, normalized, resolved);
+  } catch {
+    return null;
+  }
+}
 
 export function tryTypedNotificationPreview(
   notification: unknown,
@@ -3582,13 +3603,7 @@ export function tryTypedNotificationPreview(
   try {
     const resolved = resolveOptions(options);
     const normalized = normalizeNotification(notification);
-    const handler = PREVIEW_HANDLERS[normalized.msgType];
-    if (!handler) return null;
-    try {
-      return handler(normalized.data, normalized, resolved);
-    } catch {
-      return null;
-    }
+    return typedPreview(normalized, resolved);
   } catch {
     return null;
   }
@@ -3601,7 +3616,7 @@ export function formatNotificationPreview(
   try {
     const resolved = resolveOptions(options);
     const normalized = normalizeNotification(notification);
-    const typed = tryTypedNotificationPreview(notification, options);
+    const typed = typedPreview(normalized, resolved);
     const preview = typed ?? previewGeneric(normalized, resolved);
     return applyVerboseExtras(preview, normalized.data, resolved);
   } catch {
