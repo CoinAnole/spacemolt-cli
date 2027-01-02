@@ -26,7 +26,7 @@ import { colorsForPlain } from './output-style.ts';
 import { extractErrorWaitSeconds, extractRateLimitMeta } from './rate-limit.ts';
 import { getStructuredResult, isRecord, trimTrailingSlash } from './response.ts';
 import { API_BASE, VERSION } from './runtime.ts';
-import { SessionManager } from './session.ts';
+import { type EnvLike, SessionManager } from './session.ts';
 import { requestJson } from './transport.ts';
 import type { APIResponse, CommandGroup, CommandSearchMatch, GlobalOptions, Session } from './types.ts';
 
@@ -743,10 +743,13 @@ export interface PlayerState {
   escapePod?: boolean;
 }
 
-async function getPlayerState(): Promise<PlayerState> {
+async function getPlayerState(sessionSource?: { profile?: string; env?: EnvLike }): Promise<PlayerState> {
+  const manager = sessionSource
+    ? new SessionManager({ profile: sessionSource.profile, env: sessionSource.env })
+    : new SessionManager();
   let session: Session | null;
   try {
-    session = await new SessionManager().loadSession();
+    session = await manager.loadSession();
   } catch (err) {
     if (err instanceof Error && err.message.startsWith('No default profile set.')) {
       return { authenticated: false };
@@ -839,8 +842,12 @@ function printStateSection(state: PlayerState, writer?: CliWriter, options?: Hel
   write(`    spacemolt get_status          # Check ship and location`);
 }
 
-export async function showProgressiveHelp(writer?: CliWriter, options?: HelpOutputOptions): Promise<void> {
-  renderProgressiveHelp(await getPlayerState(), writer, options);
+export async function showProgressiveHelp(
+  writer?: CliWriter,
+  options?: HelpOutputOptions,
+  sessionSource?: { profile?: string; env?: EnvLike },
+): Promise<void> {
+  renderProgressiveHelp(await getPlayerState(sessionSource), writer, options);
 }
 
 export function renderProgressiveHelp(state: PlayerState, writer?: CliWriter, options?: HelpOutputOptions): void {

@@ -10,7 +10,7 @@ import {
 import { buildCommandRegistrySnapshot, type CommandRegistrySnapshot } from './command-registry.ts';
 import { GENERATED_API_GAMESERVER_VERSION, GENERATED_API_ROUTES } from './generated/api-commands.ts';
 import type { GlobalOptionParseError } from './global-options.ts';
-import { applyGlobalOptions, parseGlobalOptions } from './global-options.ts';
+import { parseGlobalOptions } from './global-options.ts';
 import { displayUnknownCommand, printJsonError, removedDiplomacyHelp } from './help.ts';
 import {
   defaultOpenApiCacheDir,
@@ -20,9 +20,9 @@ import {
 } from './openapi-cache.ts';
 import { outputStateFromGlobalOptionError, wantsMachineReadableErrorOutput } from './output-state.ts';
 import { colorsForPlain } from './output-style.ts';
-import { API_BASE } from './runtime.ts';
+import { API_BASE, resolveProfileSelection } from './runtime.ts';
 import { resolveFuzzyIdsEnabled } from './runtime-config.ts';
-import { getDefaultProfile, loadCliConfig, setActiveProfile, validateProfileName } from './session.ts';
+import { validateProfileName } from './session.ts';
 import { runSubscriptionFollow, validateSubscriptionFollow } from './subscription-follow.ts';
 import type { GlobalOptions } from './types.ts';
 import { checkForUpdates } from './update.ts';
@@ -37,7 +37,6 @@ export interface RunnerDependencies {
   loadOpenApiCacheVersion?: typeof loadOpenApiCacheVersion;
   defaultOpenApiCacheDir?: typeof defaultOpenApiCacheDir;
   checkForUpdates?: typeof checkForUpdates;
-  getDefaultProfile?: typeof getDefaultProfile;
   resolveHandler?: typeof resolveHandler;
   createClient?: (config: SpaceMoltClient['config']) => SpaceMoltClient;
   onSigint?: (listener: () => void) => () => void;
@@ -49,7 +48,6 @@ const defaultRunnerDependencies: Required<RunnerDependencies> = {
   loadOpenApiCacheVersion,
   defaultOpenApiCacheDir,
   checkForUpdates,
-  getDefaultProfile,
   resolveHandler,
   createClient(config) {
     return new SpaceMoltClient({ config });
@@ -80,7 +78,6 @@ export function parseInvocation(argv: string[], context?: CliRuntimeContext): In
       compact: false,
       args: argv,
     };
-    applyGlobalOptions(options, context?.env);
     return { ok: true, invocation: { options, args: argv } };
   }
 
@@ -95,12 +92,12 @@ export function parseInvocation(argv: string[], context?: CliRuntimeContext): In
     quiet: parsed.options.quiet,
     debug: parsed.options.debug,
   };
-  const profile = parsed.options.profile ?? (envProfile ? validateEnvProfile(envProfile, outputState) : undefined);
-  if (typeof profile !== 'string' && profile) return { ok: false, error: profile };
-  const options = profile ? { ...parsed.options, profile } : parsed.options;
+  if (!parsed.options.profile && envProfile) {
+    const validated = validateEnvProfile(envProfile, outputState);
+    if (typeof validated !== 'string') return { ok: false, error: validated };
+  }
 
-  applyGlobalOptions(options, context?.env);
-  return { ok: true, invocation: { options, args: options.args } };
+  return { ok: true, invocation: { options: parsed.options, args: parsed.options.args } };
 }
 
 function validateEnvProfile(
@@ -194,8 +191,15 @@ function fallbackOutputMode(argv: string[], context: CliRuntimeContext): { machi
     return { machineReadable: output.jsonOutput };
   }
 
-  const config = getRuntimeConfig(parsed.invocation.options, context.env);
-  return { machineReadable: config.jsonOutput || parsed.invocation.options.structured === true };
+  const options = parsed.invocation.options;
+  return {
+    machineReadable: Boolean(
+      options.json ||
+        options.format === 'json' ||
+        options.structured === true ||
+        context.env.SPACEMOLT_OUTPUT === 'json',
+    ),
+  };
 }
 
 async function runInvocationWithContext(
@@ -216,27 +220,15 @@ async function runInvocationWithContext(
     return 1;
   }
   const parsedOptions = parsedInvocation.invocation.options;
-  const savedDefaultProfile =
-    parsedOptions.profile || context.env.SPACEMOLT_PROFILE
-      ? undefined
-      : deps.getDefaultProfile(undefined, undefined, context.env);
-  const cliConfig = loadCliConfig(undefined, undefined, context.env);
-  const fuzzyIds = resolveFuzzyIdsEnabled(parsedOptions, context.env, cliConfig);
-  const effectiveOptions: GlobalOptions = {
-    ...(savedDefaultProfile ? { ...parsedOptions, profile: savedDefaultProfile } : parsedOptions),
-    fuzzyIds,
-  };
-  setActiveProfile(effectiveOptions.profile);
-
-  const config = getRuntimeConfig(effectiveOptions, context.env);
-  config.profileIsExplicit = Boolean(parsedOptions.profile || context.env.SPACEMOLT_PROFILE);
+  const resolved = resolveProfileSelection(parsedOptions, context.env);
+  const fuzzyIds = resolveFuzzyIdsEnabled(parsedOptions, context.env, resolved.cliConfig);
+  const config = getRuntimeConfig(parsedOptions, context.env, resolved);
   const invocation: Invocation = {
     ...parsedInvocation.invocation,
     options: {
-      ...effectiveOptions,
+      ...parsedOptions,
       json: config.jsonOutput,
       format: config.format,
-      profile: config.profile,
       fuzzyIds,
     },
   };

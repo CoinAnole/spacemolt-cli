@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { type CliConfig, type EnvLike, loadCliConfig } from './session.ts';
 
 // =============================================================================
 // Configuration
@@ -64,6 +65,37 @@ export interface SpaceMoltConfig {
   userAgent?: string;
 }
 
+export type ProfileSource = 'cli' | 'env' | 'default' | 'none';
+
+export interface ResolvedProfile {
+  /** The selected name, or undefined when source is 'none'. Not lowercased here. */
+  profile: string | undefined;
+  source: ProfileSource;
+  cliConfig: CliConfig;
+}
+
+export function profileIsExplicitFromSource(source: ProfileSource): boolean {
+  return source === 'cli' || source === 'env';
+}
+
+export function resolveProfileSelection(
+  options: { profile?: string },
+  env: EnvLike = process.env,
+  cliConfig?: CliConfig,
+): ResolvedProfile {
+  const loaded = cliConfig ?? loadCliConfig(undefined, undefined, env);
+  if (options.profile) {
+    return { profile: options.profile, source: 'cli', cliConfig: loaded };
+  }
+  if (env.SPACEMOLT_PROFILE) {
+    return { profile: env.SPACEMOLT_PROFILE, source: 'env', cliConfig: loaded };
+  }
+  if (loaded.defaultProfile) {
+    return { profile: loaded.defaultProfile, source: 'default', cliConfig: loaded };
+  }
+  return { profile: undefined, source: 'none', cliConfig: loaded };
+}
+
 export type RuntimeState = Required<Omit<SpaceMoltConfig, 'profile' | 'profileIsExplicit' | 'userAgent'>> &
   Pick<SpaceMoltConfig, 'profile'> & { profileIsExplicit: boolean; userAgent: string };
 
@@ -82,7 +114,37 @@ export function createRuntimeState(config: SpaceMoltConfig): RuntimeState {
   };
 }
 
-export { createDefaultConfig } from './output-state.ts';
+export function createDefaultConfig(
+  overrides: Partial<SpaceMoltConfig> = {},
+  env: EnvLike = process.env,
+): Readonly<SpaceMoltConfig> {
+  const resolved = resolveProfileSelection({ profile: undefined }, env);
+  const profile =
+    overrides.profile !== undefined
+      ? overrides.profile
+      : profileIsExplicitFromSource(resolved.source)
+        ? resolved.profile
+        : undefined;
+  const profileIsExplicit =
+    overrides.profileIsExplicit !== undefined
+      ? overrides.profileIsExplicit
+      : overrides.profile !== undefined
+        ? false
+        : profileIsExplicitFromSource(resolved.source);
+  const jsonOutput = overrides.jsonOutput ?? env.SPACEMOLT_OUTPUT === 'json';
+  return Object.freeze({
+    apiBase: overrides.apiBase ?? env.SPACEMOLT_URL ?? DEFAULT_V2_API_BASE,
+    jsonOutput,
+    debug: overrides.debug ?? env.DEBUG === 'true',
+    plain: overrides.plain ?? false,
+    quiet: overrides.quiet ?? false,
+    format: overrides.format ?? (jsonOutput ? 'json' : 'table'),
+    compact: overrides.compact ?? false,
+    profile,
+    profileIsExplicit,
+    userAgent: overrides.userAgent ?? resolved.cliConfig.userAgent ?? DEFAULT_USER_AGENT,
+  });
+}
 
 // Mutations block until the server tick resolves. Travel can take 270s+, so we
 // use a generous timeout to avoid aborting mid-wait. 600s covers the longest

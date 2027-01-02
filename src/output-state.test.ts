@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  createDefaultConfig,
   type ImmutableSpaceMoltConfig,
   type OutputRuntimeState,
   outputStateFromGlobalOptionError,
   outputStateFromOptions,
 } from './output-state.ts';
+import { createDefaultConfig } from './runtime.ts';
 import type { GlobalOptions } from './types.ts';
 
 const baseOptions: GlobalOptions = {
