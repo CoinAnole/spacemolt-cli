@@ -1026,9 +1026,7 @@ export const byType: Readonly<Record<string, PreviewHandler>> = {
   prize_update: previewPrizeUpdate,
 };
 
-type TagColor = 'green' | 'green-bright' | 'red' | 'red-bright' | 'yellow' | 'cyan' | 'blue' | 'magenta';
-
-export const tagColors: Readonly<Record<string, TagColor>> = {
+export const tagColors = {
   COMBAT: 'red',
   POLICE: 'red',
   PIRATES: 'red',
@@ -1039,4 +1037,4 @@ export const tagColors: Readonly<Record<string, TagColor>> = {
   KILL: 'green-bright',
   CAPTURE: 'green-bright',
   PRIZE: 'yellow',
-};
+} as const;
