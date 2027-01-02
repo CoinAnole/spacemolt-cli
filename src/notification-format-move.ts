@@ -7,6 +7,7 @@ import {
   type NormalizedNotification,
   type NotificationPreview,
   nonEmptyString,
+  type PreviewHandler,
   type ResolvedPreviewOptions,
   safeScalar,
 } from './notification-format-kernel.ts';
@@ -56,7 +57,7 @@ function locationScalarDetails(bag: Record<string, unknown>, limit = 4): string[
   return bits;
 }
 
-export function previewUnsolicitedMoveTyped(
+function previewUnsolicitedMoveTyped(
   tag: string,
   command: keyof typeof UNSOLICITED_MOVE_FALLBACK,
   data: Record<string, unknown>,
@@ -106,3 +107,15 @@ export function previewFleetDock(
   }
   return headlinePreview('FLEET', headline, options);
 }
+
+export const typedMoveByType = {
+  emergency_warp_stabilizer: (data, _notification, options) =>
+    previewUnsolicitedMoveTyped('WARP', 'emergency_warp_stabilizer', data, options),
+  passenger_stranded: (data, _notification, options) =>
+    previewUnsolicitedMoveTyped('STRANDED', 'passenger_stranded', data, options),
+  fleet_kicked: (data, _notification, options) => previewUnsolicitedMoveTyped('FLEET', 'fleet_kicked', data, options),
+  fleet_disbanded: (data, _notification, options) =>
+    previewUnsolicitedMoveTyped('FLEET', 'fleet_disbanded', data, options),
+  mobile_capital_transit: (data, _notification, options) =>
+    previewUnsolicitedMoveTyped('TRANSIT', 'mobile_capital_transit', data, options),
+} satisfies Readonly<Record<string, PreviewHandler>>;
