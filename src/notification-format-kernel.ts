@@ -459,17 +459,10 @@ export function truncateToBudget(value: string, max: number): string {
   return `${value.slice(0, max - 1)}…`;
 }
 
-/** First-detail fold threshold for table Message. Used by tableMessageFromPreview and attachSite. */
+/** 80 is the first-detail fold budget attachSite shares. */
 export const TABLE_DETAIL_FOLD_LIMIT = 80;
 
-/**
- * Always prepend site to details when present. Foldable path: table reconstitutes
- * `${headline}; ${site}`. Non-fold path: site is already in the headline so the
- * first-detail fold no-ops. Truncate the incoming headline so `${headline}; ${site}`
- * fits maxLineLength; never truncate the combined string after attaching.
- * If site.length >= budget, the headline becomes the truncated site (full site
- * stays first in details).
- */
+/** Truncate the headline and the site separately. Do not ellipsize an already-joined `; ` string. */
 export function attachSite(
   headline: string,
   details: string[],
@@ -535,7 +528,7 @@ export function truncate(value: string, options: ResolvedPreviewOptions): string
 }
 
 /** Generic scalar bag: any object or array is skipped. Scalars are never bulky by key name alone. */
-export function isBulkyValue(_key: string, value: unknown): boolean {
+function isBulkyValue(_key: string, value: unknown): boolean {
   return value !== null && typeof value === 'object';
 }
 
