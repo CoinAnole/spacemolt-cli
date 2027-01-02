@@ -9,6 +9,13 @@ import {
   parseMissingMaterialRows,
 } from './error-details.ts';
 import { NON_COMPLETION_ACTION_RESULT_COMMANDS, normalizeActionResultCommand } from './notification-events.ts';
+import {
+  byType as actionByType,
+  actionPairLeaves,
+  actionResultEventHeadline,
+  formatActionResultDetails,
+  systemPairLeaves,
+} from './notification-format-action.ts';
 import { byType } from './notification-format-combat.ts';
 import { byType as droneByType } from './notification-format-drone.ts';
 import { byType as facilityByType } from './notification-format-facility.ts';
@@ -72,6 +79,8 @@ import { byType as socialByType } from './notification-format-social.ts';
 
 export type { NormalizedNotification, NotificationPreview, NotificationPreviewOptions, NotificationSeverity };
 
+export { actionResultEventHeadline, formatActionResultDetails };
+
 export {
   INVENTORY_NEST_KEYS,
   collectInventoryEntries,
@@ -82,11 +91,7 @@ export {
   normalizeNotification,
 };
 
-/**
- * Compact action_result details (Policy 3 field priority for details tree).
- * Prefers details.message, then selected scalars — never nested ship/location dumps.
- */
-export function formatActionResultDetails(details: Record<string, unknown>): string | undefined {
+function formatActionResultDetailsLocal(details: Record<string, unknown>): string | undefined {
   const message = safeScalar(details.message);
   if (message !== undefined) return String(message);
 
@@ -119,8 +124,7 @@ interface ActionResultLeafFlags {
   missionEnvelope?: boolean;
 }
 
-/** Event copy for an action_result command. Default is `{command} (tick N)`. */
-export function actionResultEventHeadline(command: string, tick: unknown, data?: Record<string, unknown>): string {
+function actionResultEventHeadlineLocal(command: string, tick: unknown, data?: Record<string, unknown>): string {
   const tickLabel = tick ?? '?';
   switch (command) {
     case 'player_died':
@@ -2056,15 +2060,7 @@ function previewRepairedBy(
  * PR7c: remainder (mining, drones, skills, queue, version, poi, reconnected, pilotless, action_error).
  */
 
-const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
-  action_result: previewActionResult,
-  action_error: previewActionError,
-  system: previewSystem,
-  server_restart_warning: previewServerRestartWarning,
-
-  complete_mission: previewCompleteMission,
-  error: previewError,
-};
+const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {};
 
 for (const handlers of [
   marketByType,
@@ -2076,6 +2072,7 @@ for (const handlers of [
   hazardByType,
   remainderByType,
   okByType,
+  actionByType,
 ]) {
   for (const [msgType, handler] of Object.entries(handlers)) {
     if (Object.hasOwn(PREVIEW_HANDLERS, msgType)) {
@@ -2097,28 +2094,9 @@ function pairCommandLeaf(command: string, flags: ActionResultLeafFlags): PairLea
 const PAIR_LEAVES: Readonly<Record<string, readonly PairLeaf[]>> = {
   // type=artillery_hit wins before any action, including fleet_dock.
   ok: okPairLeaves,
-  action_result: [
-    pairCommandLeaf('pathfinder_arrival', { stringResult: true }),
-    pairCommandLeaf('jump', { appendJumpLaws: true }),
-    pairCommandLeaf('fleet_dock', { suppressDockWhenIdentity: true }),
-    ...[...MOVE_STATUS_HINT].map((command) => pairCommandLeaf(command, { useGetStatus: true })),
-    pairCommandLeaf('mission_objective_completed', { missionEnvelope: true }),
-  ],
+  action_result: actionPairLeaves,
   // Case-sensitive gameplay_tip wins before a travel action on the same payload.
-  system: [
-    {
-      msgType: 'system',
-      field: 'type',
-      when: (data) => data.type === 'gameplay_tip',
-      handler: previewGameplayTip,
-    },
-    {
-      msgType: 'system',
-      field: 'action',
-      when: (data) => safeScalar(data.action) !== undefined,
-      handler: previewSystemAction,
-    },
-  ],
+  system: systemPairLeaves,
   fleet: fleetPairLeaves,
 };
 
