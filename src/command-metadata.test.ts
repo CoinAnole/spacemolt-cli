@@ -552,21 +552,19 @@ describe('command metadata', () => {
     expect(log?.usage).toBe(
       '[category=...] [event_type=type[,type...]] [faction_id=...] [page=...] [page_size=...] [since_id=...]',
     );
-    expect(log?.description).toContain(
-      'Categories are combat, trading, ship, crafting, faction, mission, skill, salvage, storage, achievement, mining, navigation, exploration, reputation, drone, session, and other.',
+    expect(log?.description).toBe(
+      "Read your action history, or your faction's when faction_id is set. Filter with category and event_type.",
     );
-    expect(log?.description).toContain('An unknown category returns invalid_category instead of an empty page.');
-    expect(log?.description).toContain('The client does not validate the category and does not refuse the call.');
-    expect(log?.description).toContain('event_type=session.daily_balance');
+    expect(log?.description).not.toContain('session.daily_balance');
     expect(log?.schema?.category?.skipEnumValidation).toBe(true);
-    expect(log?.schema?.category?.description).toContain('invalid_category instead of an empty page');
+    expect(log?.schema?.category?.description).toBe(
+      'Filter by category: combat, trading, ship, crafting, faction, mission, skill, salvage, storage, achievement, mining, navigation, exploration, reputation, drone, session, or other. An unknown category returns invalid_category.',
+    );
     expect(log?.schema?.page?.type).toBe('integer');
     expect(log?.schema?.page_size?.type).toBe('integer');
     const logHelp = captureHelp('get_action_log');
-    expect(logHelp).toContain('invalid_category instead of an empty page');
-    expect(logHelp).toContain('does not validate the category and does not refuse the call');
-    expect(logHelp).toContain('cleared_by_empire');
-    expect(logHelp).toContain('cleared_by_pirate');
+    expect(logHelp).toContain('An unknown category returns invalid_category.');
+    expect(logHelp).not.toContain('does not validate the category and does not refuse the call');
     const logParsed = parseArgs(['get_action_log', 'category=nope', 'page=1', 'page_size=10'], {
       registry: internalCommandRegistry,
     });
@@ -4573,52 +4571,18 @@ describe('command metadata', () => {
     expect(COMMANDS.wreck_list?.description).toContain('jettison containers');
 
     const actionLogHelp = captureHelp('get_action_log');
-    expect(actionLogHelp).toContain('session.daily_balance');
     expect(actionLogHelp).toContain(
-      'event_type=faction.daily_balance for the faction treasury balance recorded once per UTC day',
+      "Read your action history, or your faction's when faction_id is set. Filter with category and event_type.",
     );
-    expect(actionLogHelp).toContain('pass faction_id=; gameserver 0.853.0');
-    expect(actionLogHelp).toContain(
-      "The changelog says each entry holds balance and date. OpenAPI does not name those keys. The summary prints as sent and is not parsed. No Balance column and no Date column are added. Key names are not invented on a row. This is not the caller's credit snapshot.",
-    );
-    expect(actionLogHelp).not.toContain('faction.daily_balance for UTC-day');
-    expect(actionLogHelp).toContain('next_since_id');
+    expect(actionLogHelp).toContain('session.daily_balance is your UTC-day credit snapshot.');
+    expect(actionLogHelp).toContain('faction.daily_balance is the faction treasury snapshot.');
+    expect(actionLogHelp).toContain('keep this cursor');
+    expect(actionLogHelp).toContain('retry the same since_id');
+    expect(actionLogHelp).toContain('since_id=1');
+    expect(actionLogHelp).not.toContain('session.daily_balance for UTC-day');
     expect(actionLogHelp).toContain(
       'spacemolt get_action_log event_type=session.daily_balance,faction.production_cycle since_id=42 page_size=100',
     );
-    expect(actionLogHelp).toContain('other.jettison_dispersed');
-    expect(actionLogHelp).toContain('faction.refuel');
-    expect(actionLogHelp).toContain('Pilot');
-    expect(actionLogHelp).toContain('Base');
-    expect(actionLogHelp).toContain('Fuel');
-    expect(actionLogHelp).toContain('combat.pirate_destroyed');
-    expect(actionLogHelp).toContain('Credits');
-    expect(actionLogHelp).toContain('other.rent_warning');
-    expect(actionLogHelp).toContain('faction.rent_warning');
-    expect(actionLogHelp).toContain('Owed');
-    expect(actionLogHelp).toContain('mission.completed');
-    expect(actionLogHelp).toContain('event_type=mission.cancelled');
-    expect(actionLogHelp).toContain('This is not mission.completed. Direct supplied is not printed.');
-    expect(actionLogHelp).toContain('OpenAPI does not contain mission.cancelled and does not name the data keys.');
-    expect(actionLogHelp).toContain(
-      'Commission, Base, and Item ID already print when a row sends commission_id, base_name or base_id, and item_id.',
-    );
-    expect(actionLogHelp).toContain('Direct supplied');
-    expect(actionLogHelp).toContain('direct_supplied');
-    expect(actionLogHelp).toContain('trading.exchange_fill');
-    expect(actionLogHelp).toContain('column Order');
-    expect(actionLogHelp).toContain('combat.flagship_reclaimed');
-    expect(actionLogHelp).toContain(
-      'pirates who wreck the station where their boss flagship is docked and take the ship, including from a faction garage, and the log includes the cargo lost',
-    );
-    expect(actionLogHelp).toContain('no extra table columns until OpenAPI defines the data keys for that event');
-    expect(actionLogHelp).toContain('mining.ammo_consumed');
-    expect(actionLogHelp).toContain('one charge spent by each loaded mining gun on a successful ore extraction');
-    expect(actionLogHelp).toContain('combat.battle_ended');
-    expect(actionLogHelp).toContain(
-      'when you left a battle before it ended (emergency warp, flee, emergency cloak, or destroyed)',
-    );
-    expect(actionLogHelp).toContain('this is not the battle_ended notification frame');
   });
 
   test('get_wrecks help documents age-death carrion', () => {
@@ -10717,9 +10681,15 @@ describe('command metadata', () => {
 
   test('get_action_log advertises explicit event arrays and polling cursors', () => {
     const description =
-      "Retrieve your or your faction's persistent action history; use event_type=session.daily_balance for UTC-day credit snapshots (book balancing / reconciliation); event_type=faction.daily_balance for the faction treasury balance recorded once per UTC day (pass faction_id=; gameserver 0.853.0). The changelog says each entry holds balance and date. OpenAPI does not name those keys. The summary prints as sent and is not parsed. No Balance column and no Date column are added. Key names are not invented on a row. This is not the caller's credit snapshot. event_type=other.jettison_dispersed for jettison-container despawn receipts (what settled back vs what was lost); event_type=faction.refuel with faction_id= for faction bunker fuel withdrawals by members and allies (pilot, station, amount — table columns Pilot, Base, Fuel when data carries them). event_type=faction.freight_fee_earned, faction.freight_premium_earned, faction.freight_claim_paid, and faction.freight_debt_repaid for origin-station freight wallet movements (service fee, insurance premium kept after an accepted contract ends, claim paid from that wallet, and freight debt repaid — station manager, or the owning faction treasury at a player station; pass faction_id= when reading the faction log, the same way as faction.refuel); event_type=shipping.claim_paid for the shipper insurance claim (table columns Station paid and Shortfall when data carries station_paid and shortfall; the shipper still receives the full covered value; not ShipmentContract.claim_paid and not a deliver/return/cancel field); event_type=trading.escrow_refunded for the difference plus extra sales tax returned when modify_order raises a buy over a cheaper sell (that amount is not on the modify_order response). event_type=combat.pirate_destroyed for a pirate kill whose logged bounty includes the bounty-skill bonus (table column Credits only on that event when data carries credits_earned; 0 prints 0cr; the summary is not parsed). event_type=other.rent_warning and event_type=faction.rent_warning for missed-rent warnings (gameserver 0.620.1; personal facilities log other.rent_warning, faction-owned facilities log faction.rent_warning; pass faction_id= when reading the faction log). Table columns Owed, Missed, and Facilities appear only on those two events when data carries credits_owed, missed_cycles, and facilities_behind. Grace prints only when that row sends grace_cycles. Current warnings omit it. An omitted key is not 0. Owed uses the same credit formatting as the Credits column, and 0 prints 0cr. Missed, Grace, and Facilities print grouped integers, and 0 prints 0. Base stays the existing column filled from base_name or base_id. The summary sentence is not parsed. event_type=mission.completed for a shipyard procurement mission payout when the commission owner supplies the material directly (gameserver 0.628.3). Table column Direct supplied appears only on that event when data carries direct_supplied set to true; the cell prints yes. The summary sentence is not parsed. event_type=mission.cancelled when an accepted shipyard supply mission ends because the shipyard got all of those materials another way (gameserver 0.836.1). You keep the cargo. There is no penalty and no reward. A partial delivery leaves the mission and its reward unchanged. The summary prints as sent and is not parsed. This is not mission.completed. Direct supplied is not printed. OpenAPI does not contain mission.cancelled and does not name the data keys. Commission, Base, and Item ID already print when a row sends commission_id, base_name or base_id, and item_id. No columns are added. event_type=trading.exchange_fill for an exchange fill (gameserver 0.630.0). Table column Order appears only on that event when order_id is a non-empty string; the cell prints that string with surrounding whitespace removed, first line only. A value longer than 80 characters is cut to 77 characters followed by '...'. order_id is omitted on a spot buy or sell where you had no resting order, and the column is omitted when no row qualifies. Base stays the existing column filled from base_name or base_id. Order is not the ID column; ID is the action-log entry id. Non-strings do not print. The summary sentence is not parsed. event_type=combat.flagship_reclaimed for pirates who wreck the station where their boss flagship is docked and take the ship, including from a faction garage, and the log includes the cargo lost (gameserver 0.643.0; no extra table columns until OpenAPI defines the data keys for that event; the summary is not parsed). event_type=mining.ammo_consumed for one charge spent by each loaded mining gun on a successful ore extraction (gameserver 0.647.0; no extra table columns until OpenAPI defines the data keys for that event; the summary is not parsed). event_type=crafting.lost for one entry per input when a boarding plunder ends a field-workshop job and returns the inputs to the hold before the boarders take cargo, or when a customs seizure ends the jobs that hold contraband (gameserver 0.678.0; no extra data columns; the Event column already prints event_type). Table columns Item ID and Quantity appear when an entry or its data sends item_id or quantity, including an explicit 0. An omitted key stays blank, and each column is omitted when no row sends it. Item ID prints that item id as sent and is not the entry ID column. No ammunition name and no storage destination are added. The summary is not parsed (gameserver 0.677.5). event_type=salvage.ship_recovered for a tow (gameserver 0.696.0). Table column Requested appears only on that event when requested on the entry or its data is a boolean, including false. The cell prints yes or no. The column is omitted when no such row sends a boolean. Other event types do not gain this column. No fee column. The summary sentence is not parsed. event_type=combat.customs_inspection for every customs inspection of the inspected pilot (gameserver 0.711.0). Table columns Outcome, Bounty, Officer, Empire, System, and POI print for that event. Outcome prints outcome as sent. Officer prints officer_name as sent. Bounty prints when bounty is a finite number or bigint, including 0, as sent, and is not the Credits column. Empire prints empire_id and System prints system_id, as sent. An omitted key stays blank. Bounty, Officer, Empire, and System are omitted when no inspection row sends them. Outcome also prints on combat.mine_clear, and POI also prints on combat.mine_placed, combat.mine_clear, and combat.mine_lost, so those two columns are omitted only when no qualifying row sends them. Bounty, Officer, Empire, and System are not added to other events. Outcome is not mapped to a sentence. event_type=combat.customs_seizure adds no columns. The summary still prints. event_type=shipping.posted when you post a shipment, event_type=shipping.payout when a carrier is paid, event_type=shipping.refund when escrow comes back to the shipper, and event_type=shipping.debt_paid when you pay freight debt (gameserver 0.731.0). The changelog says the amount is in credits. No Credits column is added for these events. The Credits column stays combat.pirate_destroyed and credits_earned only. The summary is not parsed. No contract_id, package_id, or party column is added. The summary still prints. event_type=trading.order_filled for the faction-log receipt when a damaged station's repair buyer fills a faction sell order (gameserver 0.729.4; pass faction_id= when reading the faction log). The member who placed the order gets trading.exchange_fill with order_id and base_id, which already prints Order and Base. The faction receipt names order_id and base_id. Fills from before this release are repaired on the server. No Order column is added for trading.order_filled. Base already prints base_name or base_id on every event. The summary is not parsed. The client does not backfill rows. event_type=crafting.queued, event_type=crafting.completed, and event_type=crafting.cancelled for crafts and recycling jobs paid from faction storage and the faction treasury (gameserver 0.734.4; pass faction_id= when reading the faction log). The same entries stay in the personal log of the queuing member. Table column Escrow appears only on crafting.queued when escrow_credits on the entry or its data is a safe integer, a bigint, or a digit string, including 0. It uses the same credit formatting as the Credits column, and 0 prints 0cr. Table column Refunded appears on crafting.completed, crafting.cancelled, and trading.escrow_refunded when refunded_credits on the entry or its data is a safe integer, a bigint, or a digit string, including 0, with that same formatting (gameserver 0.747.3). An omitted key is not 0. Other events do not gain these columns. An omitted key stays blank and does not open the column. A boolean, a non-digit string, or a non-integer number stays blank. The summary is not parsed. No labor or fee column is added. The keys are not required. No Credits column is added for these events. The Credits column stays combat.pirate_destroyed and credits_earned only. event_type=combat.mine_placed, event_type=combat.mine_clear, and event_type=combat.mine_lost for minefield events (gameserver 0.755.0 and 0.785.0). Table column Mines prints mines on combat.mine_placed and combat.mine_lost when it is a finite integer or bigint, including 0. Table column Module prints module_instance_id on combat.mine_placed when it is a non-blank string. Table column Rounds prints rounds_remaining on combat.mine_placed when it is a finite integer or bigint, including 0. Outcome prints outcome on combat.mine_clear as sent, and the existing customs-inspection Outcome cell stays as sent too. Table column Placer prints placer_id on combat.mine_clear when it is a non-blank string. Table column Damage prints damage on combat.mine_clear when it is a finite integer or bigint, including 0. That Damage cell is not the Credits column and not the battle-log damage total. Table column Reason prints reason on combat.mine_lost as sent. POI prints poi_id on these three events and on combat.customs_inspection, as sent. Other events do not gain these cells. An omitted key stays blank. A column is omitted when no qualifying row sends a printable value. Outcome and reason are not mapped to a sentence. On combat.mine_lost, poi_id is omitted when reason is cleared_by_empire or cleared_by_pirate, and an omitted key stays blank. A missing poi_id is not treated as an empire sweeper or as a pirate. placer_id and module_instance_id are not looked up. The summary is not parsed. Item ID and Quantity stay the existing columns. event_type=combat.battle_ended when you left a battle before it ended (emergency warp, flee, emergency cloak, or destroyed), with its outcome, your damage totals, and any piloting XP (gameserver 0.823.2; no extra table columns until OpenAPI defines the data keys for that event; the summary is not parsed; the summary still prints; this is not the battle_ended notification frame). event_type=faction.ranch_harvest for a ranch herd harvest, which lists what the herd grazed separately from the stored feed it ate (gameserver 0.844.0). The summary prints as sent and is not parsed. OpenAPI does not name grazed or a stored-feed key. No columns are added. Page-based queries return newest-first; since_id requests newer entries oldest-first. Use the returned next_since_id for the next poll. If next_since_id is absent, keep the current cursor. If archive reads fail, the request returns an error; retry the same since_id. A page that is too far back returns page_too_deep. The client does not reject a deep page. The server message prints as sent. A category or event_type filter also brings older entries within reach of page numbers. since_id=0 or an omitted since_id stays newest-first paging. page stays ignored when since_id is set. Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call. The client does not rewrite since_id (gameserver 0.832.3). Table output prints an ID column for each entry id: entry id 1500 prints 1500, not 1,500; 0 prints 0; a negative id keeps its minus sign. A missing or non-integer id is left blank, and the column is omitted when no entry has an integer id. Categories are combat, trading, ship, crafting, faction, mission, skill, salvage, storage, achievement, mining, navigation, exploration, reputation, drone, session, and other. An unknown category returns invalid_category instead of an empty page. The client does not validate the category and does not refuse the call.";
+      "Read your action history, or your faction's when faction_id is set. Filter with category and event_type.";
+    const categoryDescription =
+      'Filter by category: combat, trading, ship, crafting, faction, mission, skill, salvage, storage, achievement, mining, navigation, exploration, reputation, drone, session, or other. An unknown category returns invalid_category.';
     const eventTypeDescription =
-      "Exact event_type or array of types (e.g. session.daily_balance for UTC-day credit balance snapshots; faction.daily_balance for the faction treasury balance recorded once per UTC day (pass faction_id=; gameserver 0.853.0; the changelog says each entry holds balance and date; OpenAPI does not name those keys; the summary prints as sent and is not parsed; no Balance column and no Date column are added; key names are not invented on a row; this is not the caller's credit snapshot); faction.production_cycle for production history; faction.refuel for faction bunker fuel withdrawals — pass faction_id=; other.jettison_dispersed for jettison-container despawn receipts; faction.freight_fee_earned, faction.freight_premium_earned, faction.freight_claim_paid, and faction.freight_debt_repaid for origin-station freight wallet receipts — pass faction_id= when reading the faction log; shipping.claim_paid for a shipper insurance claim (columns Station paid and Shortfall); trading.escrow_refunded for a modify_order buy-cross refund; combat.pirate_destroyed for a pirate-kill bounty (column Credits only on that event); other.rent_warning and faction.rent_warning for missed-rent warnings (columns Owed, Missed, and Facilities only on those two events; Grace prints only when that row sends grace_cycles; current warnings omit it; an omitted key is not 0); mission.completed for a shipyard procurement payout when the commission owner supplies the material directly (column Direct supplied only on that event when direct_supplied is true); mission.cancelled when an accepted shipyard supply mission ends because the shipyard got all of those materials another way (gameserver 0.836.1; you keep the cargo; there is no penalty and no reward; a partial delivery leaves the mission and its reward unchanged; the summary prints as sent and is not parsed; this is not mission.completed; Direct supplied is not printed; OpenAPI does not contain mission.cancelled and does not name the data keys; Commission, Base, and Item ID already print when a row sends commission_id, base_name or base_id, and item_id; no columns are added); trading.exchange_fill for an exchange fill (column Order only on that event when order_id is a non-empty string; order_id is omitted on a spot buy or sell with no resting order; Order is not the ID column); combat.flagship_reclaimed for pirates who wreck the station where their boss flagship is docked and take the ship, including from a faction garage, and the log includes the cargo lost (no extra table columns until OpenAPI defines the data keys for that event); mining.ammo_consumed for one charge spent by each loaded mining gun on a successful ore extraction (no extra table columns until OpenAPI defines the data keys for that event); crafting.lost for one entry per input when a boarding plunder ends a field-workshop job and returns the inputs to the hold before the boarders take cargo, or when a customs seizure ends the jobs that hold contraband (no extra data columns; the Event column already prints event_type); Item ID and Quantity columns appear when an entry or its data sends item_id or quantity, including an explicit 0; an omitted key stays blank and each column is omitted when no row sends it (gameserver 0.677.5); salvage.ship_recovered for a tow (column Requested only on that event when requested on the entry or its data is a boolean, including false; the cell prints yes or no; the column is omitted when no such row sends a boolean; other event types do not gain this column; no fee column) (gameserver 0.696.0); combat.customs_inspection for every customs inspection of the inspected pilot (columns Outcome, Bounty, Officer, Empire, System, and POI when the entry or its data sends outcome, officer_name, empire_id, system_id, poi_id, or a bounty that is a finite number or bigint, including 0; Outcome and Officer print as sent; Bounty prints as sent and is not the Credits column; Empire and System print as sent; an omitted key stays blank; Bounty, Officer, Empire, and System are omitted when no inspection row sends them; Outcome also prints on combat.mine_clear, and POI also prints on combat.mine_placed, combat.mine_clear, and combat.mine_lost, so those two columns are omitted only when no qualifying row sends them; Bounty, Officer, Empire, and System are not added to other events; outcome is not mapped to a sentence); combat.customs_seizure adds no columns (gameserver 0.711.0); shipping.posted when you post a shipment, shipping.payout when a carrier is paid, shipping.refund when escrow comes back to the shipper, and shipping.debt_paid when you pay freight debt (no Credits column; the Credits column stays combat.pirate_destroyed and credits_earned only; the summary is not parsed; no contract_id, package_id, or party column; the summary still prints) (gameserver 0.731.0); trading.order_filled for the faction-log receipt when the repair buyer of a damaged station fills a faction sell order (pass faction_id= when reading the faction log; the member who placed the order gets trading.exchange_fill with order_id and base_id, which already prints Order and Base; the receipt names order_id and base_id; fills from before this release are repaired on the server; no Order column is added for trading.order_filled; Base already prints base_name or base_id on every event; the summary is not parsed; the client does not backfill rows) (gameserver 0.729.4); crafting.queued, crafting.completed, and crafting.cancelled for crafts and recycling jobs paid from faction storage and the faction treasury (pass faction_id= when reading the faction log; the same entries stay in the personal log of the queuing member; column Escrow only on crafting.queued when escrow_credits on the entry or its data is a safe integer, a bigint, or a digit string, including 0; column Refunded on crafting.completed, crafting.cancelled, and trading.escrow_refunded when refunded_credits on the entry or its data is a safe integer, a bigint, or a digit string, including 0 (gameserver 0.747.3); both use the same credit formatting as Credits, and 0 prints 0cr; an omitted key is not 0; other events do not gain these columns; an omitted key stays blank and does not open the column; a boolean, a non-digit string, or a non-integer number stays blank; the summary is not parsed; no labor or fee column; the keys are not required; no Credits column is added for these events; the Credits column stays combat.pirate_destroyed and credits_earned only) (gameserver 0.734.4); combat.mine_placed, combat.mine_clear, and combat.mine_lost for minefield events (gameserver 0.755.0 and 0.785.0; column Mines prints mines on combat.mine_placed and combat.mine_lost when mines is a finite integer or bigint, including 0; column Module prints module_instance_id on combat.mine_placed when it is a non-blank string; column Rounds prints rounds_remaining on combat.mine_placed when rounds_remaining is a finite integer or bigint, including 0; Outcome prints outcome on combat.mine_clear as sent, and the existing customs-inspection Outcome cell stays as sent too; column Placer prints placer_id on combat.mine_clear when it is a non-blank string; column Damage prints damage on combat.mine_clear when damage is a finite integer or bigint, including 0; that Damage cell is not the Credits column and not the battle-log damage total; column Reason prints reason on combat.mine_lost as sent; POI prints poi_id on these three events and on combat.customs_inspection, as sent; other events do not gain these cells; an omitted key stays blank; a column is omitted when no qualifying row sends a printable value; outcome and reason are not mapped to a sentence; on combat.mine_lost, poi_id is omitted when reason is cleared_by_empire or cleared_by_pirate, and an omitted key stays blank; a missing poi_id is not treated as an empire sweeper or as a pirate; placer_id and module_instance_id are not looked up; the summary is not parsed); event_type=combat.battle_ended when you left a battle before it ended (emergency warp, flee, emergency cloak, or destroyed), with its outcome, your damage totals, and any piloting XP (gameserver 0.823.2; no extra table columns until OpenAPI defines the data keys for that event; the summary is not parsed; the summary still prints; this is not the battle_ended notification frame); event_type=faction.ranch_harvest for a ranch herd harvest, which lists what the herd grazed separately from the stored feed it ate (gameserver 0.844.0; the summary prints as sent and is not parsed; OpenAPI does not name grazed or a stored-feed key; no columns are added)). Comma-separated on the CLI or --payload-json.";
+      'One event_type, or a comma-separated list. Pass faction_id for a faction-log event. session.daily_balance is your UTC-day credit snapshot. faction.daily_balance is the faction treasury snapshot.';
+    const pageDescription =
+      'Page number, default 1. Ignored when since_id is set. A page that is too far back returns page_too_deep.';
+    const sinceIdDescription =
+      'Omit or 0 for newest-first pages. A positive id returns newer entries, oldest first. Pass next_since_id next; if it is absent, keep this cursor. On an archive error, retry the same since_id. Old history starts at since_id=1.';
     expect(COMMANDS.get_action_log).toMatchObject({
       usage: '[category=...] [event_type=type[,type...]] [faction_id=...] [page=...] [page_size=...] [since_id=...]',
       example:
@@ -10728,237 +10698,15 @@ describe('command metadata', () => {
     });
     expect(COMMANDS.get_action_log?.description).toBe(description);
     expect(COMMANDS.get_action_log?.description).toBe(QUERY_REFERENCE_COMMAND_OVERRIDES.get_action_log?.description);
-    expect(COMMANDS.get_action_log?.description).toContain('event_type=mission.cancelled');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'This is not mission.completed. Direct supplied is not printed.',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'OpenAPI does not contain mission.cancelled and does not name the data keys.',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'Commission, Base, and Item ID already print when a row sends commission_id, base_name or base_id, and item_id. No columns are added.',
-    );
-    expect(COMMANDS.get_action_log?.schema?.event_type?.description).toContain(
-      'mission.cancelled when an accepted shipyard supply mission ends because the shipyard got all of those materials another way',
-    );
-    expect(COMMANDS.get_action_log?.schema?.event_type?.description).toContain('Direct supplied is not printed');
-    expect(COMMANDS.get_action_log?.schema?.event_type?.description).toContain('no columns are added');
-    expect(COMMANDS.get_action_log?.description).toContain('session.daily_balance');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'event_type=session.daily_balance for UTC-day credit snapshots (book balancing / reconciliation); event_type=faction.daily_balance for the faction treasury balance recorded once per UTC day',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('pass faction_id=; gameserver 0.853.0');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      "The changelog says each entry holds balance and date. OpenAPI does not name those keys. The summary prints as sent and is not parsed. No Balance column and no Date column are added. Key names are not invented on a row. This is not the caller's credit snapshot.",
-    );
-    expect(COMMANDS.get_action_log?.description).not.toContain('faction.daily_balance for UTC-day');
-    expect(COMMANDS.get_action_log?.description).toContain('other.jettison_dispersed');
-    expect(COMMANDS.get_action_log?.description).toContain('faction.refuel');
-    expect(COMMANDS.get_action_log?.description).toContain('faction_id');
-    expect(COMMANDS.get_action_log?.description).toContain('Pilot');
-    expect(COMMANDS.get_action_log?.description).toContain('Base');
-    expect(COMMANDS.get_action_log?.description).toContain('Fuel');
-    expect(COMMANDS.get_action_log?.description).toContain('combat.pirate_destroyed');
-    expect(COMMANDS.get_action_log?.description).toContain('Credits');
-    expect(COMMANDS.get_action_log?.description).toContain('other.rent_warning');
-    expect(COMMANDS.get_action_log?.description).toContain('faction.rent_warning');
-    expect(COMMANDS.get_action_log?.description).toContain('Owed');
-    expect(COMMANDS.get_action_log?.description).toContain('Missed');
-    expect(COMMANDS.get_action_log?.description).toContain('Grace');
-    expect(COMMANDS.get_action_log?.description).toContain('Facilities');
-    expect(COMMANDS.get_action_log?.description).toContain('credits_owed');
-    expect(COMMANDS.get_action_log?.description).toContain('missed_cycles');
-    expect(COMMANDS.get_action_log?.description).toContain('grace_cycles');
-    expect(COMMANDS.get_action_log?.description).toContain('facilities_behind');
-    expect(COMMANDS.get_action_log?.description).toContain('0 prints 0cr');
-    expect(COMMANDS.get_action_log?.description).toContain('trading.exchange_fill');
-    expect(COMMANDS.get_action_log?.description).toContain('column Order');
-    expect(COMMANDS.get_action_log?.description).toContain('Order is not the ID column');
-    expect(COMMANDS.get_action_log?.description).toContain('combat.flagship_reclaimed');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'pirates who wreck the station where their boss flagship is docked and take the ship, including from a faction garage, and the log includes the cargo lost',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'no extra table columns until OpenAPI defines the data keys for that event',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.643.0');
-    expect(COMMANDS.get_action_log?.description).toContain('mining.ammo_consumed');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'one charge spent by each loaded mining gun on a successful ore extraction',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.647.0');
-    expect(COMMANDS.get_action_log?.description).toContain('crafting.lost');
-    expect(COMMANDS.get_action_log?.description).toContain('one entry per input');
-    expect(COMMANDS.get_action_log?.description).toContain('when a boarding plunder ends a field-workshop job');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'or when a customs seizure ends the jobs that hold contraband',
-    );
-    expect(COMMANDS.get_action_log?.description).not.toContain('ship is destroyed');
-    expect(COMMANDS.get_action_log?.description).toContain('no extra data columns');
-    expect(COMMANDS.get_action_log?.description).toContain('the Event column already prints event_type');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.678.0');
-    expect(COMMANDS.get_action_log?.description).toContain('Table columns Item ID and Quantity');
-    expect(COMMANDS.get_action_log?.description).toContain('including an explicit 0');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'Item ID prints that item id as sent and is not the entry ID column',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('No ammunition name and no storage destination are added');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.677.5');
-    expect(COMMANDS.get_action_log?.description).toContain('salvage.ship_recovered');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.696.0');
-    expect(COMMANDS.get_action_log?.description).toContain('Table column Requested');
-    expect(COMMANDS.get_action_log?.description).toContain('including false');
-    expect(COMMANDS.get_action_log?.description).toContain('yes or no');
-    expect(COMMANDS.get_action_log?.description).toContain('Other event types do not gain this column');
-    expect(COMMANDS.get_action_log?.description).toContain('No fee column');
-    expect(COMMANDS.get_action_log?.description).toContain('combat.customs_inspection');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.711.0');
-    expect(COMMANDS.get_action_log?.description).toContain('Outcome');
-    expect(COMMANDS.get_action_log?.description).toContain('Bounty');
-    expect(COMMANDS.get_action_log?.description).toContain('Officer');
-    expect(COMMANDS.get_action_log?.description).toContain('Empire');
-    expect(COMMANDS.get_action_log?.description).toContain('System');
-    expect(COMMANDS.get_action_log?.description).toContain('POI');
-    expect(COMMANDS.get_action_log?.description).toContain('officer_name');
-    expect(COMMANDS.get_action_log?.description).toContain('empire_id');
-    expect(COMMANDS.get_action_log?.description).toContain('system_id');
-    expect(COMMANDS.get_action_log?.description).toContain('poi_id');
-    expect(COMMANDS.get_action_log?.description).toContain('including 0, as sent, and is not the Credits column');
-    expect(COMMANDS.get_action_log?.description).toContain('Outcome is not mapped to a sentence');
-    expect(COMMANDS.get_action_log?.description).toContain('combat.customs_seizure adds no columns');
-    expect(COMMANDS.get_action_log?.description).toContain('The summary still prints');
-    expect(COMMANDS.get_action_log?.description).toContain('combat.mine_placed');
-    expect(COMMANDS.get_action_log?.description).toContain('combat.mine_clear');
-    expect(COMMANDS.get_action_log?.description).toContain('combat.mine_lost');
-    expect(COMMANDS.get_action_log?.description).toContain('Table column Mines');
-    expect(COMMANDS.get_action_log?.description).toContain('Table column Module');
-    expect(COMMANDS.get_action_log?.description).toContain('Table column Rounds');
-    expect(COMMANDS.get_action_log?.description).toContain('Table column Placer');
-    expect(COMMANDS.get_action_log?.description).toContain('Table column Damage');
-    expect(COMMANDS.get_action_log?.description).toContain('Table column Reason');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'existing customs-inspection Outcome cell stays as sent too',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('not the battle-log damage total');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'POI prints poi_id on these three events and on combat.customs_inspection, as sent',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('Other events do not gain these cells');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'poi_id is omitted when reason is cleared_by_empire or cleared_by_pirate, and an omitted key stays blank',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'A missing poi_id is not treated as an empire sweeper or as a pirate',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.755.0 and 0.785.0');
-    expect(COMMANDS.get_action_log?.description).toContain('event_type=faction.ranch_harvest');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'for a ranch herd harvest, which lists what the herd grazed separately from the stored feed it ate',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.844.0');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'The summary prints as sent and is not parsed. OpenAPI does not name grazed or a stored-feed key. No columns are added.',
-    );
-    expect(COMMANDS.get_action_log?.description).not.toContain('deposit-covers');
-    expect(COMMANDS.get_action_log?.schema?.event_type?.description).toContain('event_type=faction.ranch_harvest');
-    expect(COMMANDS.get_action_log?.schema?.event_type?.description).toContain(
-      'OpenAPI does not name grazed or a stored-feed key; no columns are added',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('event_type=combat.battle_ended');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'when you left a battle before it ended (emergency warp, flee, emergency cloak, or destroyed)',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('with its outcome, your damage totals, and any piloting XP');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.823.2');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'no extra table columns until OpenAPI defines the data keys for that event',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('the summary still prints');
-    expect(COMMANDS.get_action_log?.description).toContain('this is not the battle_ended notification frame');
-    expect(COMMANDS.get_action_log?.description).not.toContain('piloting_xp');
-    expect(COMMANDS.get_action_log?.description).not.toContain('damage_dealt');
-    expect(COMMANDS.get_action_log?.description).toContain('placer_id and module_instance_id are not looked up');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.755.0');
-    expect(COMMANDS.get_action_log?.description).not.toContain(
-      'each column is omitted when no inspection row sends it',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'Bounty, Officer, Empire, and System are omitted when no inspection row sends them',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('shipping.posted');
-    expect(COMMANDS.get_action_log?.description).toContain('shipping.payout');
-    expect(COMMANDS.get_action_log?.description).toContain('shipping.refund');
-    expect(COMMANDS.get_action_log?.description).toContain('shipping.debt_paid');
-    expect(COMMANDS.get_action_log?.description).toContain('when you post a shipment');
-    expect(COMMANDS.get_action_log?.description).toContain('when a carrier is paid');
-    expect(COMMANDS.get_action_log?.description).toContain('when escrow comes back to the shipper');
-    expect(COMMANDS.get_action_log?.description).toContain('when you pay freight debt');
-    expect(COMMANDS.get_action_log?.description).toContain('The changelog says the amount is in credits');
-    expect(COMMANDS.get_action_log?.description).toContain('No Credits column is added for these events');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'The Credits column stays combat.pirate_destroyed and credits_earned only',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('The summary is not parsed');
-    expect(COMMANDS.get_action_log?.description).toContain('No contract_id, package_id, or party column is added');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.731.0');
-    expect(COMMANDS.get_action_log?.description).toContain('trading.order_filled');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      "a damaged station's repair buyer fills a faction sell order",
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('pass faction_id= when reading the faction log');
-    expect(COMMANDS.get_action_log?.description).toContain('which already prints Order and Base');
-    expect(COMMANDS.get_action_log?.description).toContain('The faction receipt names order_id and base_id');
-    expect(COMMANDS.get_action_log?.description).toContain('Fills from before this release are repaired on the server');
-    expect(COMMANDS.get_action_log?.description).toContain('No Order column is added for trading.order_filled');
-    expect(COMMANDS.get_action_log?.description).toContain('Base already prints base_name or base_id on every event');
-    expect(COMMANDS.get_action_log?.description).toContain('The client does not backfill rows');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.729.4');
-    expect(COMMANDS.get_action_log?.description).toContain('crafting.queued');
-    expect(COMMANDS.get_action_log?.description).toContain('crafting.completed');
-    expect(COMMANDS.get_action_log?.description).toContain('crafting.cancelled');
-    expect(COMMANDS.get_action_log?.description).toContain('escrow_credits');
-    expect(COMMANDS.get_action_log?.description).toContain('refunded_credits');
-    expect(COMMANDS.get_action_log?.description).toContain('Table column Escrow');
-    expect(COMMANDS.get_action_log?.description).toContain('Table column Refunded');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'Table column Refunded appears on crafting.completed, crafting.cancelled, and trading.escrow_refunded',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('An omitted key is not 0');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.747.3');
-    expect(COMMANDS.get_action_log?.description).not.toContain('crafting.cancelled adds no credit column');
-    expect(COMMANDS.get_action_log?.description).toContain('Other events do not gain these columns');
-    expect(COMMANDS.get_action_log?.description).toContain('An omitted key stays blank and does not open the column');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'A boolean, a non-digit string, or a non-integer number stays blank',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('No labor or fee column is added');
-    expect(COMMANDS.get_action_log?.description).toContain('The keys are not required');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'The same entries stay in the personal log of the queuing member',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('No Credits column is added for these events');
-    expect(COMMANDS.get_action_log?.description).toContain('gameserver 0.734.4');
-    expect(COMMANDS.get_action_log?.description).not.toContain('5 ticks');
-    expect(COMMANDS.get_action_log?.description).not.toContain('`');
+    expect(description).not.toContain('session.daily_balance');
+    expect(description).not.toContain('page_too_deep');
+    expect(description).not.toContain('since_id');
     expect(COMMANDS.get_action_log?.schema).toHaveProperty('page_size');
     expect(COMMANDS.get_action_log?.schema).toHaveProperty('since_id');
-    expect(COMMANDS.get_action_log?.description).toContain('A page that is too far back returns page_too_deep.');
-    expect(COMMANDS.get_action_log?.description).toContain('The client does not reject a deep page.');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call.',
+    expect(COMMANDS.get_action_log?.schema?.category?.description).toBe(categoryDescription);
+    expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_action_log?.schemaExtensions?.category?.description).toBe(
+      categoryDescription,
     );
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'since_id=0 or an omitted since_id stays newest-first paging.',
-    );
-    expect(COMMANDS.get_action_log?.description).toContain('page stays ignored when since_id is set.');
-    expect(COMMANDS.get_action_log?.description).toContain(
-      'The client does not rewrite since_id (gameserver 0.832.3).',
-    );
-    expect(COMMANDS.get_action_log?.description).not.toContain('maximum page');
-    const pageDescription =
-      'Page number (default 1). page stays ignored when since_id is set. A page that is too far back returns page_too_deep. A category or event_type filter also brings older entries within reach of page numbers. since_id=0 or an omitted since_id stays newest-first paging. Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call. The client does not reject a deep page and does not rewrite since_id. The server message prints as sent.';
-    const sinceIdDescription =
-      'Positive cursor: return entries with greater IDs in ascending ID order, up to page_size. Pass 0 or omit for newest-first paging. since_id=0 or an omitted since_id stays newest-first paging. Pass next_since_id on the next poll; keep the current cursor if it is absent. If archive reads fail, the request returns an error; retry the same since_id. Concurrent writes can appear later with lower IDs, so use recent page-based history to reconcile missed entries. Read old history by starting at since_id=1 (oldest first), then pass the returned next_since_id on each call. page stays ignored when since_id is set. The client does not rewrite since_id. A page that is too far back returns page_too_deep. A category or event_type filter also brings older entries within reach of page numbers. The client does not reject a deep page. The server message prints as sent.';
     expect(COMMANDS.get_action_log?.schema?.page?.description).toBe(pageDescription);
     expect(COMMANDS.get_action_log?.schema?.since_id?.description).toBe(sinceIdDescription);
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.get_action_log?.schemaExtensions?.page?.description).toBe(pageDescription);
@@ -10967,153 +10715,18 @@ describe('command metadata', () => {
     );
     expect(pageDescription).not.toContain('`');
     expect(sinceIdDescription).not.toContain('`');
+    expect(sinceIdDescription).toContain('keep this cursor');
+    expect(sinceIdDescription).toContain('retry the same since_id');
+    expect(sinceIdDescription).toContain('since_id=1');
     const eventTypeSchema = COMMANDS.get_action_log?.schema?.event_type as { description?: string } | undefined;
     expect(eventTypeSchema?.description).toBe(eventTypeDescription);
     expect(eventTypeSchema?.description).toBe(
       QUERY_REFERENCE_COMMAND_OVERRIDES.get_action_log?.schemaExtensions?.event_type?.description,
     );
-    expect(eventTypeSchema?.description).toContain('; faction.freight_fee_earned');
     expect(eventTypeSchema?.description).toContain('session.daily_balance');
-    expect(eventTypeSchema?.description).toContain(
-      "faction.daily_balance for the faction treasury balance recorded once per UTC day (pass faction_id=; gameserver 0.853.0; the changelog says each entry holds balance and date; OpenAPI does not name those keys; the summary prints as sent and is not parsed; no Balance column and no Date column are added; key names are not invented on a row; this is not the caller's credit snapshot)",
-    );
-    expect(eventTypeSchema?.description).not.toContain('faction.daily_balance for UTC-day');
-    expect(eventTypeSchema?.description).toContain('other.jettison_dispersed');
-    expect(eventTypeSchema?.description).toContain('faction.refuel');
-    expect(eventTypeSchema?.description).toContain('combat.pirate_destroyed');
-    expect(eventTypeSchema?.description).toContain('Credits');
-    expect(eventTypeSchema?.description).toContain('other.rent_warning');
-    expect(eventTypeSchema?.description).toContain('faction.rent_warning');
-    expect(eventTypeSchema?.description).toContain('Owed');
-    expect(eventTypeSchema?.description).toContain('Missed');
-    expect(eventTypeSchema?.description).toContain('Grace');
-    expect(eventTypeSchema?.description).toContain('Facilities');
-    expect(eventTypeSchema?.description).toContain('trading.exchange_fill');
-    expect(eventTypeSchema?.description).toContain('column Order');
-    expect(eventTypeSchema?.description).toContain('Order is not the ID column');
-    expect(eventTypeSchema?.description).toContain('order_id is omitted on a spot buy or sell');
-    expect(eventTypeSchema?.description).toContain('combat.flagship_reclaimed');
-    expect(eventTypeSchema?.description).toContain(
-      'pirates who wreck the station where their boss flagship is docked and take the ship, including from a faction garage, and the log includes the cargo lost',
-    );
-    expect(eventTypeSchema?.description).toContain(
-      'no extra table columns until OpenAPI defines the data keys for that event',
-    );
-    expect(eventTypeSchema?.description).toContain('mining.ammo_consumed');
-    expect(eventTypeSchema?.description).toContain(
-      'one charge spent by each loaded mining gun on a successful ore extraction',
-    );
-    expect(eventTypeSchema?.description).toContain('crafting.lost');
-    expect(eventTypeSchema?.description).toContain('one entry per input');
-    expect(eventTypeSchema?.description).toContain('when a boarding plunder ends a field-workshop job');
-    expect(eventTypeSchema?.description).not.toContain('ship is destroyed');
-    expect(eventTypeSchema?.description).toContain('no extra data columns');
-    expect(eventTypeSchema?.description).toContain('Item ID and Quantity columns appear');
-    expect(eventTypeSchema?.description).toContain('including an explicit 0');
-    expect(eventTypeSchema?.description).toContain('gameserver 0.677.5');
-    expect(eventTypeSchema?.description).toContain('salvage.ship_recovered');
-    expect(eventTypeSchema?.description).toContain('column Requested');
-    expect(eventTypeSchema?.description).toContain('including false');
-    expect(eventTypeSchema?.description).toContain('no fee column');
-    expect(eventTypeSchema?.description).toContain('gameserver 0.696.0');
-    expect(eventTypeSchema?.description).toContain('combat.customs_inspection');
-    expect(eventTypeSchema?.description).toContain('columns Outcome, Bounty, Officer, Empire, System, and POI');
-    expect(eventTypeSchema?.description).toContain('Bounty prints as sent and is not the Credits column');
-    expect(eventTypeSchema?.description).toContain('outcome is not mapped to a sentence');
-    expect(eventTypeSchema?.description).toContain('combat.customs_seizure adds no columns');
-    expect(eventTypeSchema?.description).toContain('gameserver 0.711.0');
-    expect(eventTypeSchema?.description).toContain('combat.mine_placed');
-    expect(eventTypeSchema?.description).toContain('combat.mine_clear');
-    expect(eventTypeSchema?.description).toContain('combat.mine_lost');
-    expect(eventTypeSchema?.description).toContain('column Mines');
-    expect(eventTypeSchema?.description).toContain('column Module');
-    expect(eventTypeSchema?.description).toContain('column Rounds');
-    expect(eventTypeSchema?.description).toContain('column Placer');
-    expect(eventTypeSchema?.description).toContain('column Damage');
-    expect(eventTypeSchema?.description).toContain('column Reason');
-    expect(eventTypeSchema?.description).toContain('existing customs-inspection Outcome cell stays as sent too');
-    expect(eventTypeSchema?.description).toContain('not the battle-log damage total');
-    expect(eventTypeSchema?.description).toContain(
-      'POI prints poi_id on these three events and on combat.customs_inspection, as sent',
-    );
-    expect(eventTypeSchema?.description).toContain('other events do not gain these cells');
-    expect(eventTypeSchema?.description).toContain(
-      'poi_id is omitted when reason is cleared_by_empire or cleared_by_pirate, and an omitted key stays blank',
-    );
-    expect(eventTypeSchema?.description).toContain(
-      'a missing poi_id is not treated as an empire sweeper or as a pirate',
-    );
-    expect(eventTypeSchema?.description).toContain('gameserver 0.755.0 and 0.785.0');
-    expect(eventTypeSchema?.description).toContain(
-      'the summary is not parsed); event_type=combat.battle_ended when you left a battle before it ended',
-    );
-    expect(eventTypeSchema?.description).not.toContain('the summary is not parsed; combat.battle_ended');
-    expect(eventTypeSchema?.description).toContain(
-      'when you left a battle before it ended (emergency warp, flee, emergency cloak, or destroyed)',
-    );
-    expect(eventTypeSchema?.description).toContain('with its outcome, your damage totals, and any piloting XP');
-    expect(eventTypeSchema?.description).toContain('gameserver 0.823.2');
-    expect(eventTypeSchema?.description).toContain('the summary still prints');
-    expect(eventTypeSchema?.description).toContain('this is not the battle_ended notification frame');
-    expect(eventTypeSchema?.description).not.toContain('piloting_xp');
-    expect(eventTypeSchema?.description).not.toContain('damage_dealt');
-    expect(eventTypeSchema?.description).toContain('placer_id and module_instance_id are not looked up');
-    expect(eventTypeSchema?.description).toContain('gameserver 0.755.0');
-    expect(eventTypeSchema?.description).not.toContain('each column is omitted when no inspection row sends it');
-    expect(eventTypeSchema?.description).toContain(
-      'Bounty, Officer, Empire, and System are omitted when no inspection row sends them',
-    );
-    expect(eventTypeSchema?.description).toContain('shipping.posted');
-    expect(eventTypeSchema?.description).toContain('shipping.payout');
-    expect(eventTypeSchema?.description).toContain('shipping.refund');
-    expect(eventTypeSchema?.description).toContain('shipping.debt_paid');
-    expect(eventTypeSchema?.description).toContain('when you post a shipment');
-    expect(eventTypeSchema?.description).toContain('when a carrier is paid');
-    expect(eventTypeSchema?.description).toContain('when escrow comes back to the shipper');
-    expect(eventTypeSchema?.description).toContain('when you pay freight debt');
-    expect(eventTypeSchema?.description).toContain('no Credits column');
-    expect(eventTypeSchema?.description).toContain(
-      'the Credits column stays combat.pirate_destroyed and credits_earned only',
-    );
-    expect(eventTypeSchema?.description).toContain('the summary is not parsed');
-    expect(eventTypeSchema?.description).toContain('no contract_id, package_id, or party column');
-    expect(eventTypeSchema?.description).toContain('the summary still prints');
-    expect(eventTypeSchema?.description).toContain('gameserver 0.731.0');
-    expect(eventTypeSchema?.description).toContain('trading.order_filled');
-    expect(eventTypeSchema?.description).toContain('the repair buyer of a damaged station fills a faction sell order');
-    expect(eventTypeSchema?.description).toContain('pass faction_id= when reading the faction log');
-    expect(eventTypeSchema?.description).toContain('which already prints Order and Base');
-    expect(eventTypeSchema?.description).toContain('the receipt names order_id and base_id');
-    expect(eventTypeSchema?.description).toContain('fills from before this release are repaired on the server');
-    expect(eventTypeSchema?.description).toContain('no Order column is added for trading.order_filled');
-    expect(eventTypeSchema?.description).toContain('Base already prints base_name or base_id on every event');
-    expect(eventTypeSchema?.description).toContain('the client does not backfill rows');
-    expect(eventTypeSchema?.description).toContain('gameserver 0.729.4');
-    expect(eventTypeSchema?.description).toContain('crafting.queued');
-    expect(eventTypeSchema?.description).toContain('crafting.completed');
-    expect(eventTypeSchema?.description).toContain('crafting.cancelled');
-    expect(eventTypeSchema?.description).toContain('escrow_credits');
-    expect(eventTypeSchema?.description).toContain('refunded_credits');
-    expect(eventTypeSchema?.description).toContain('column Escrow only on crafting.queued');
-    expect(eventTypeSchema?.description).toContain(
-      'column Refunded on crafting.completed, crafting.cancelled, and trading.escrow_refunded',
-    );
-    expect(eventTypeSchema?.description).toContain('an omitted key is not 0');
-    expect(eventTypeSchema?.description).toContain('gameserver 0.747.3');
-    expect(eventTypeSchema?.description).not.toContain('column Refunded only on crafting.completed');
-    expect(eventTypeSchema?.description).not.toContain('crafting.cancelled adds no credit column');
-    expect(eventTypeSchema?.description).toContain('other events do not gain these columns');
-    expect(eventTypeSchema?.description).toContain('an omitted key stays blank and does not open the column');
-    expect(eventTypeSchema?.description).toContain(
-      'a boolean, a non-digit string, or a non-integer number stays blank',
-    );
-    expect(eventTypeSchema?.description).toContain('no labor or fee column');
-    expect(eventTypeSchema?.description).toContain('the keys are not required');
-    expect(eventTypeSchema?.description).toContain('the same entries stay in the personal log of the queuing member');
-    expect(eventTypeSchema?.description).toContain('no Credits column is added for these events');
-    expect(eventTypeSchema?.description).toContain('gameserver 0.734.4');
-    expect(eventTypeSchema?.description).not.toContain('5 ticks');
+    expect(eventTypeSchema?.description).toContain('faction.daily_balance');
     expect(eventTypeSchema?.description).not.toContain('`');
+    expect(description).not.toContain('`');
   });
 
   test('bundled generated fallbacks retain route safety suppressions', () => {
