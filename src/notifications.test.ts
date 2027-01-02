@@ -4380,7 +4380,7 @@ describe('notification formatting', () => {
         expect(preview.details).toEqual(['→ Sol']);
       });
 
-      test('an id already inside a longer token still suppresses the id-only detail', () => {
+      test('a longer word that starts with the id does not count as already containing it', () => {
         const preview = formatNotificationPreview(
           note('ok', {
             action: 'fleet_travel',
@@ -4389,7 +4389,7 @@ describe('notification formatting', () => {
           }),
         );
         expect(preview.headline).toBe('Heading to AlfirkStation.');
-        expect(preview.details).toEqual([]);
+        expect(preview.details).toEqual(['→ Alfirk']);
       });
 
       test('travel and jump ok pushes show the name and keep a different id', () => {
