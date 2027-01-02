@@ -13,8 +13,6 @@ import {
 } from './notification-format-kernel.ts';
 import { formatShipCommissionReceipt } from './ship-commission-receipt.ts';
 
-type TagColor = 'green' | 'green-bright' | 'red' | 'red-bright' | 'yellow' | 'cyan' | 'blue' | 'magenta';
-
 function formatDepth(label: string, value: unknown): string | undefined {
   const levels = records(value);
   if (!levels.length) return undefined;
@@ -170,4 +168,4 @@ export const tagColors = {
   'ACTION RESULTS': 'green',
   SYSTEM: 'magenta',
   'SHIP READY': 'green-bright',
-} as const satisfies Readonly<Record<string, TagColor>>;
+} as const;
