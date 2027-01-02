@@ -13,7 +13,7 @@ import {
 import type { CommandHandler } from './command-types';
 import { GENERATED_API_GAMESERVER_VERSION, GENERATED_API_ROUTES } from './generated/api-commands';
 import { GroupedApiCommandHandler } from './grouped-api-command-handler';
-import { type IdHint, saveIdCache } from './id-cache';
+import { ID_KINDS, type IdHint, saveIdCache } from './id-cache';
 import { resolveHandler } from './local-command-handlers';
 import { runInvocation } from './main';
 import type { GeneratedApiRoute } from './openapi-metadata';
@@ -1302,7 +1302,7 @@ describe('local command handlers', () => {
     const expectedSubcommands = {
       config: ['user-agent', 'fuzzy-ids'],
       completion: ['bash', 'zsh', 'fish'],
-      ids: ['poi', 'system', 'item', 'player'],
+      ids: [...ID_KINDS],
       profile: ['list', 'default'],
     };
 

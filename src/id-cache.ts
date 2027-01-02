@@ -8,18 +8,21 @@ import { getObjectResult, getStructuredResult, isRecord } from './response.ts';
 import { getSessionPath, hardenPermissions, tryGetSessionPath } from './session.ts';
 import type { APIResponse } from './types.ts';
 
-export type IdKind =
-  | 'poi'
-  | 'system'
-  | 'item'
-  | 'player'
-  | 'ship'
-  | 'faction'
-  | 'drone'
-  | 'wreck'
-  | 'facility'
-  | 'listing'
-  | 'package';
+export const ID_KINDS = [
+  'poi',
+  'system',
+  'item',
+  'player',
+  'ship',
+  'faction',
+  'drone',
+  'wreck',
+  'facility',
+  'listing',
+  'package',
+] as const;
+export type IdKind = (typeof ID_KINDS)[number];
+const ID_KIND_SET: ReadonlySet<IdKind> = new Set(ID_KINDS);
 
 export interface IdHint {
   kind: IdKind;
@@ -61,19 +64,6 @@ interface IdCacheFile {
   hints: IdHint[];
 }
 
-const ID_KINDS = new Set<IdKind>([
-  'poi',
-  'system',
-  'item',
-  'player',
-  'ship',
-  'faction',
-  'drone',
-  'wreck',
-  'facility',
-  'listing',
-  'package',
-]);
 const CACHE_FILE_MODE = 0o600;
 const CACHE_DIR_MODE = 0o700;
 const MAX_HINTS = 500;
@@ -181,7 +171,7 @@ interface Clock {
 }
 
 export function isIdKind(value: string): value is IdKind {
-  return ID_KINDS.has(value as IdKind);
+  return ID_KIND_SET.has(value as IdKind);
 }
 
 export function commandResolverFields(command: string): Record<string, string[]> | undefined {

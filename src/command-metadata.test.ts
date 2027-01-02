@@ -66,6 +66,7 @@ import { completionArgsForCommand } from './completion-metadata';
 import { buildGeneratedCommandConfig } from './dynamic-commands';
 import { GENERATED_API_ROUTES, type GeneratedApiRoute } from './generated/api-commands';
 import { showCommandExplanation, showCommandGroup, showCommandHelp, showFullHelp } from './help';
+import { ID_KINDS } from './id-cache';
 import { schemaRequiredScalarType } from './openapi-metadata';
 import { createCommandConfigDryRunResponse } from './preview';
 
@@ -11797,7 +11798,7 @@ describe('command metadata', () => {
     const expectedValues = {
       config: ['user-agent', 'fuzzy-ids'],
       completion: ['bash', 'zsh', 'fish'],
-      ids: ['poi', 'system', 'item', 'player'],
+      ids: [...ID_KINDS],
       profile: ['list', 'default'],
     };
 
