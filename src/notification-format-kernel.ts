@@ -153,6 +153,8 @@ export type PreviewHandler = (
   options: ResolvedPreviewOptions,
 ) => NotificationPreview | null;
 
+export type TagColor = 'green' | 'green-bright' | 'red' | 'red-bright' | 'yellow' | 'cyan' | 'blue' | 'magenta';
+
 export interface PairLeaf {
   msgType: string;
   /** Which payload field this leaf reads. Not a second map key. */
