@@ -60,6 +60,8 @@ export interface CommandConfig {
   arrayFields?: string[];
   /** Payload fields accepted by the CLI for local rendering/filtering but not sent to the API */
   clientOnlyFields?: string[];
+  /** One dry-run warning. Omit when the default "no request was sent" note is enough. */
+  risk?: string;
 }
 
 export type LocalCommandConfig = Omit<CommandConfig, 'route' | 'schema'>;
@@ -101,6 +103,8 @@ export type CommandOverride = {
   clientOnlyFields?: string[];
   /** Override required fields when an endpoint has conditional requirements not expressible in its generated schema. */
   required?: string[];
+  /** One dry-run warning. Omit when the default "no request was sent" note is enough. */
+  risk?: string;
 };
 
 export const ALLOWED_COMMAND_OVERRIDE_FIELDS = [
@@ -119,6 +123,7 @@ export const ALLOWED_COMMAND_OVERRIDE_FIELDS = [
   'arrayFields',
   'clientOnlyFields',
   'required', // standalone/public overrides or conditional requirements missing from generated OpenAPI metadata
+  'risk',
 ] as const;
 
 import { COMMAND_OVERRIDES } from './command-overrides.ts';

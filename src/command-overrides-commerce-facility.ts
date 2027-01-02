@@ -927,6 +927,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       FACILITY_COPY_LIMIT_HELP +
       ' ' +
       OUTSIDER_STATION_RENT_HELP,
+    risk: 'Spends the build cost at the current station. Faction facility types are accepted.',
     example: 'spacemolt facility_build ore_refinery package_ids=pkg-tier1,pkg-tier2',
     discoverWith: ['facility_types', 'facility_list'],
     seeAlso: ['facility_types', 'facility_list', 'facility_dismantle'],
@@ -976,6 +977,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     description:
       'Upgrade a facility you own. Optionally source materials from sealed packages with package_ids (each package must contain exactly what is still needed of an item; storage/cargo still backfill any shortfall). ' +
       DAMAGED_FACILITY_UPGRADE_HELP,
+    risk: 'Spends the upgrade cost.',
     example: 'spacemolt facility_upgrade ore_refinery facility-1 package_ids=pkg-tier2',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/upgrade',
@@ -1224,6 +1226,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       FACTION_BUILD_RANCH_HELP +
       ' At an outpost, only ranches and upgrades of its vault and fuel bunker can be built (outpost_ranch_only). The client does not check the base type and does not refuse the call. Gameserver 0.812.0.' +
       ' A faction can build one role facility here and upgrade it through tiers 1 to 3 with faction_upgrade, using the facility_id from get_base. The client does not check the one-facility limit, the tier, the role, or the dock, and does not refuse the call.',
+    risk: 'Spends faction resources and credits.',
     example: 'spacemolt faction_build ore_refinery bucket=BuildMat package_ids=pkg-tier1',
     discoverWith: ['facility_types', 'faction_facility_list'],
     seeAlso: ['facility_types', 'faction_facility_list', 'faction_dismantle'],
@@ -1254,6 +1257,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     description:
       'Upgrade a faction facility. Pass bucket to source materials from a Storage Extension bucket. Optionally source materials from sealed packages with package_ids (each package must contain exactly what is still needed of an item; storage/cargo still backfill any shortfall). ' +
       DAMAGED_FACILITY_UPGRADE_HELP,
+    risk: 'Spends faction resources and credits.',
     example: 'spacemolt faction_facility_upgrade ore_refinery facility-1 package_ids=pkg-tier2',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/faction_upgrade',
@@ -1270,6 +1274,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '<facility_id> <price>  (list a facility for sale)',
     description:
       'List a facility for sale. A facility that owes rent cannot be listed. The server message prints as sent. The client does not refuse the call. A listing fee (1% of price by default) is paid from the wallet to the local station and is free for a member of the owning faction. A docked market_fee_discount reduces the fee an outsider pays. The response field is fee. The client does not compute it.',
+    risk: 'Lists a facility and pays the listing fee from your wallet. Members of the owning faction pay none.',
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/list_for_sale',
     positionals: ['facility_id', 'price'],
@@ -1283,6 +1288,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   facility_buy_listing: {
     usage: '<listing_id>',
     description: 'Buy a player-listed facility.',
+    risk: 'Spends credits to buy the listed facility.',
     example: 'spacemolt facility_buy_listing <listing_id>',
     discoverWith: ['facility_browse_for_sale'],
     seeAlso: ['facility_browse_for_sale', 'facility_cancel_listing'],
@@ -1292,6 +1298,8 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   },
   facility_cancel_listing: {
     usage: '<listing_id>',
+    description: "Cancel your own or your faction's facility sale listing. The listing fee is not refunded.",
+    risk: "Cancel your own or your faction's facility sale listing. The listing fee is not refunded.",
     category: 'Facilities',
     apiRoute: 'POST /api/v2/spacemolt_facility/cancel_listing',
     positionals: ['listing_id'],
