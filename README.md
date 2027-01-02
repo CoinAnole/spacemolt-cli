@@ -139,6 +139,8 @@ bun run src/client.ts sell ore_iron 50
 
 Local help is generated from bundled command metadata and, when present, an accepted same/newer OpenAPI cache:
 
+This CLI does not enforce server rules. It sends the call and prints the server message as sent.
+
 ```bash
 bun run src/client.ts help
 bun run src/client.ts help travel

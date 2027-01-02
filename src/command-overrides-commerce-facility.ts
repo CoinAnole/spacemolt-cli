@@ -5,13 +5,10 @@ import {
   LOST_DOCKING_HOME_RESET_HELP,
   ONE_TIME_MISSION_CREDIT_HELP,
   READ_REPEAT_LIMITED_HELP,
-  SCOUT_DRONE_SUBSCRIBE_HELP,
   SHIPYARD_SUPPLY_MISSION_END_HELP,
-  STARTER_SHIP_DRONE_HELP,
 } from './command-descriptions.ts';
 import {
   EMPIRE_STATION_DOCK_BOUNTY_HELP,
-  GATE_END_WRECK_UNTIL_REPAIR_HELP,
   RENTED_FUEL_BUNKER_FULL_HELP,
   RENTED_FUEL_BUNKER_RULE,
 } from './command-overrides-core';
@@ -749,10 +746,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
   drone_upload: {
     usage: '<drone_id> <script>',
     description:
-      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner. MINE collects gas, ice, or radioactive ore from the deposits at the drone\'s POI. gas_harvester_drone takes only gas, ice_harvester_drone takes only ice, and rad_harvester_drone takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload. ' +
-      STARTER_SHIP_DRONE_HELP +
-      ' ' +
-      SCOUT_DRONE_SUBSCRIBE_HELP,
+      'Upload a DroneLang script to a drone. MOVE and at() accept a POI ID or that station\'s base ID (same system only). At MOVE time, an uncharted hidden POI acts like an id that does not exist. That failure is often silent, and this upload does not report it. enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates. The client does not evaluate the script and does not decide who is a partner. MINE collects gas, ice, or radioactive ore from the deposits at the drone\'s POI. gas_harvester_drone takes only gas, ice_harvester_drone takes only ice, and rad_harvester_drone takes only radioactive ore. A mining drone still takes ore only. The client does not check the drone type, does not rewrite the script, and does not refuse the upload.',
     example: 'spacemolt drone upload <drone_id> "IF enemy_nearby() THEN MOVE"',
     discoverWith: ['drone_list', 'drone_get'],
     seeAlso: ['drone_get', 'drone_deploy'],
@@ -838,8 +832,6 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
     usage: '<name> <far_system>',
     description:
       'Found one end of a jump gate at the current point of interest in lawless space. The site is a members-only faction base. Gate ends do not count toward the eight-outpost cap. It requires the gate method, membership with ManageBases, and an undocked ship at a point of interest that can host a station and has no base. Both ends must be lawless, far_system must be charted, no lane may already join the two systems, and they must be at most 1235 GU apart. The founding fee is 2,500,000 credits per end, taken from the faction treasury first, then the wallet. The faction may have one unfinished pair. Removal is dismantle_outpost at either end: both ends come down, and each fully built end returns its lane_anchor. ' +
-      GATE_END_WRECK_UNTIL_REPAIR_HELP +
-      ' ' +
       CONSTRUCTION_RESTRICTED_FOUNDING_HELP +
       ' ' +
       GATE_END_NO_REFUEL_HELP +

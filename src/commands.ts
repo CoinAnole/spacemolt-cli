@@ -1,4 +1,4 @@
-import { CURATED_COMMAND_DESCRIPTIONS } from './command-descriptions.ts';
+import { CLIENT_SERVER_RULES_POLICY, CURATED_COMMAND_DESCRIPTIONS } from './command-descriptions.ts';
 import { GENERATED_API_ROUTES } from './generated/api-commands.ts';
 import { type GeneratedApiRoute, type OpenApiFieldType, schemaAllowsType } from './openapi-metadata.ts';
 import { trimTrailingSlash } from './response.ts';
@@ -132,7 +132,7 @@ export { COMMAND_OVERRIDES };
 export const LOCAL_COMMANDS: Record<string, LocalCommandConfig> = {
   help: {
     usage: '[command|group|all|command=<name>|search terms...]',
-    description: 'Local command help, usage details, command groups, and command search.',
+    description: `Local command help, usage details, command groups, and command search. ${CLIENT_SERVER_RULES_POLICY}`,
     example: 'spacemolt help travel',
     category: 'Reference & Help',
     args: [],
