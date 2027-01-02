@@ -5,7 +5,12 @@ import type { CliRuntimeContext } from './cli-context.ts';
 import { buildRequestUrl, type CommandConfig, sanitizeListBattlesPayload } from './commands.ts';
 import { displayResult } from './display/index.ts';
 import { displayError, printJsonResponse } from './help.ts';
-import { cacheIdsFromResponse, idKindForCommandField, loadIdCacheSync, printCachedIdSuggestions } from './id-cache.ts';
+import {
+  cacheIdsFromResponse,
+  commandResolvesCachedIds,
+  loadIdCacheSync,
+  printCachedIdSuggestions,
+} from './id-cache.ts';
 import { stringifyApiJson } from './json-number.ts';
 import { presentResponseNotifications } from './notification-summary.ts';
 import { displayNotifications } from './notifications.ts';
@@ -538,7 +543,7 @@ function parsePositiveInteger(value: unknown): number | undefined {
 }
 
 function shouldShowCachedIdSuggestions(command: string, error: { code: string; message: string }): boolean {
-  if (!idKindForCommandField(command)) return false;
+  if (!commandResolvesCachedIds(command)) return false;
   const text = `${error.code} ${error.message}`.toLowerCase();
   return /invalid|unknown|not_found|not found|missing/.test(text);
 }
