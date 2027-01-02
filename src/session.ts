@@ -451,7 +451,6 @@ export class SessionManager {
   }
 
   private effectiveProfile(profileOverride?: string): string | undefined {
-    // Invocation passes an already resolved profile. ACTIVE_PROFILE is read only when options is undefined.
     const selectedProfile = this.profile;
     return this._profileIsExplicit
       ? (selectedProfile ?? profileOverride ?? getDefaultProfile(undefined, undefined, this._env))
