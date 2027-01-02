@@ -2354,7 +2354,7 @@ describe('cached ID payload resolver', () => {
     expect(stderr).toEqual([]);
   });
 
-  test('array string elements apply reserved values and soft policy per element', () => {
+  test('unlisted commands keep typed array values under strict and fuzzy', () => {
     const sessionPath = useTempSession();
     fs.writeFileSync(
       getIdCachePath(sessionPath),
@@ -2379,7 +2379,6 @@ describe('cached ID payload resolver', () => {
       })}\n`,
     );
 
-    // Synthetic command not in COMMAND_ID_RESOLVER_RULES → field-name heuristic (item_* → item).
     const syntheticRegistry = {
       commands: {
         batch_probe: {
@@ -2389,28 +2388,26 @@ describe('cached ID payload resolver', () => {
         },
       },
     };
-    const stderr: string[] = [];
-    const prepared = preparePayload(
-      'batch_probe',
-      { item_ids: ['iron', 'fuel', 'tank_fuel', 'cell'] },
-      options({ fuzzyIds: true, plain: true }),
-      sessionPath,
-      writer([], stderr),
-      syntheticRegistry,
-    );
+    for (const fuzzyIds of [false, true]) {
+      const stderr: string[] = [];
+      const prepared = preparePayload(
+        'batch_probe',
+        { item_ids: ['iron', 'fuel', 'tank_fuel', 'cell'] },
+        options(fuzzyIds ? { fuzzyIds: true, plain: true } : {}),
+        sessionPath,
+        writer([], stderr),
+        syntheticRegistry,
+      );
 
-    expect(prepared).toEqual({
-      type: 'payload',
-      payload: { item_ids: ['ore_iron', 'fuel', 'fuel', 'fuel_cell'] },
-    });
-    // Reserved fuel tokens never soft-rewrite or notice; soft rewrites notice once each.
-    expect(stderr.filter((line) => line.includes('resolved'))).toHaveLength(2);
-    expect(stderr.join('\n')).toContain('resolved batch_probe.item_ids "iron" → "ore_iron" (prefix)');
-    expect(stderr.join('\n')).toContain('resolved batch_probe.item_ids "cell" → "fuel_cell" (substring)');
-    expect(stderr.join('\n')).not.toContain('"fuel"');
+      expect(prepared).toEqual({
+        type: 'payload',
+        payload: { item_ids: ['iron', 'fuel', 'tank_fuel', 'cell'] },
+      });
+      expect(stderr.filter((line) => line.includes('resolved'))).toHaveLength(0);
+    }
   });
 
-  test('heuristic id fields on unmapped commands use the same strict/soft policies', () => {
+  test('unlisted commands keep typed id fields under strict and fuzzy', () => {
     const sessionPath = useTempSession();
     fs.writeFileSync(
       getIdCachePath(sessionPath),
@@ -2447,35 +2444,178 @@ describe('cached ID payload resolver', () => {
       },
     };
 
-    // Strict: no soft rewrite.
-    expect(
-      preparePayload(
-        'unknown_probe',
-        { target_system_id: 'haven', ship_id: 'dust' },
-        options(),
-        sessionPath,
-        undefined,
-        syntheticRegistry,
-      ),
-    ).toEqual({
-      type: 'payload',
-      payload: { target_system_id: 'haven', ship_id: 'dust' },
-    });
+    for (const fuzzyIds of [false, true]) {
+      expect(
+        preparePayload(
+          'unknown_probe',
+          { target_system_id: 'haven', ship_id: 'dust' },
+          options(fuzzyIds ? { fuzzyIds: true } : {}),
+          sessionPath,
+          undefined,
+          syntheticRegistry,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { target_system_id: 'haven', ship_id: 'dust' },
+      });
+    }
+  });
 
-    // Soft: system substring still blocked; ship prefix allowed.
-    expect(
-      preparePayload(
-        'unknown_probe',
-        { target_system_id: 'haven', ship_id: 'dust' },
-        options({ fuzzyIds: true }),
-        sessionPath,
-        undefined,
-        syntheticRegistry,
-      ),
-    ).toEqual({
-      type: 'payload',
-      payload: { target_system_id: 'haven', ship_id: 'ship-1' },
-    });
+  test('treaty accept and list keep a shared SMC tag while propose still resolves it', () => {
+    const sessionPath = useTempSession();
+    fs.writeFileSync(
+      getIdCachePath(sessionPath),
+      `${JSON.stringify({
+        version: 1,
+        hints: [
+          {
+            kind: 'player',
+            id: 'player-smc',
+            name: 'SMC',
+            sourceCommand: 'get_nearby',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+          {
+            kind: 'faction',
+            id: 'faction-smc',
+            name: 'SMC',
+            sourceCommand: 'faction_list',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+        ],
+      })}\n`,
+    );
+
+    for (const fuzzyIds of [false, true]) {
+      const policy = options(fuzzyIds ? { fuzzyIds: true } : {});
+      expect(
+        prepareInternalPayload(
+          'faction_treaty_accept',
+          { treaty_id: 'treaty-1', target_faction_ids: ['SMC'] },
+          policy,
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { treaty_id: 'treaty-1', target_faction_ids: ['SMC'] },
+      });
+      expect(
+        prepareInternalPayload(
+          'faction_treaty_list',
+          { target_faction_ids: ['SMC'], drop_faction_ids: ['SMC'], co_signer_ids: ['SMC'] },
+          policy,
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { target_faction_ids: ['SMC'], drop_faction_ids: ['SMC'], co_signer_ids: ['SMC'] },
+      });
+      expect(
+        prepareInternalPayload(
+          'faction_treaty_propose',
+          { target_faction_id: 'SMC', clauses: [], target_faction_ids: ['SMC'] },
+          policy,
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { target_faction_id: 'faction-smc', clauses: [], target_faction_ids: ['faction-smc'] },
+      });
+    }
+  });
+
+  test('arena challenge and fleet board keep typed player names under strict and fuzzy', () => {
+    const sessionPath = useTempSession();
+    fs.writeFileSync(
+      getIdCachePath(sessionPath),
+      `${JSON.stringify({
+        version: 1,
+        hints: [
+          {
+            kind: 'player',
+            id: 'player-kestrel',
+            name: 'Kestrel',
+            sourceCommand: 'get_nearby',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+          {
+            kind: 'player',
+            id: 'player-boarded',
+            name: 'player123',
+            sourceCommand: 'get_nearby',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+        ],
+      })}\n`,
+    );
+
+    for (const fuzzyIds of [false, true]) {
+      const policy = options(fuzzyIds ? { fuzzyIds: true } : {});
+      expect(prepareInternalPayload('arena_challenge', { id: 'Kestrel' }, policy, sessionPath)).toEqual({
+        type: 'payload',
+        payload: { id: 'Kestrel' },
+      });
+      expect(prepareInternalPayload('fleet_board', { id: 'player123' }, policy, sessionPath)).toEqual({
+        type: 'payload',
+        payload: { id: 'player123' },
+      });
+    }
+  });
+
+  test('shipping sends package: ids unchanged while craft and facility jobs still strip the prefix', () => {
+    const sessionPath = useTempSession();
+    fs.writeFileSync(
+      getIdCachePath(sessionPath),
+      `${JSON.stringify({
+        version: 1,
+        hints: [
+          {
+            kind: 'package',
+            id: 'package-1',
+            name: 'Sealed Crate',
+            sourceCommand: 'get_cargo',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+          {
+            kind: 'package',
+            id: 'pkg_abc',
+            name: 'Feedstock',
+            sourceCommand: 'get_cargo',
+            seenAt: '2026-05-18T00:00:00.000Z',
+          },
+        ],
+      })}\n`,
+    );
+
+    for (const fuzzyIds of [false, true]) {
+      const policy = options(fuzzyIds ? { fuzzyIds: true } : {});
+      expect(
+        prepareInternalPayload(
+          'shipping_post',
+          { package_id: 'package:package-1', destination_base_id: 'nova-station', base_reward: '5000' },
+          policy,
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { package_id: 'package:package-1', destination_base_id: 'nova-station', base_reward: 5000 },
+      });
+      expect(prepareInternalPayload('craft', { package_id: 'package:pkg_abc' }, policy, sessionPath)).toEqual({
+        type: 'payload',
+        payload: { package_id: 'pkg_abc' },
+      });
+      expect(
+        prepareInternalPayload(
+          'facility_job_add',
+          { facility_id: 'facility-1', recipe_id: 'unpack_package', package_id: 'package:pkg_abc' },
+          policy,
+          sessionPath,
+        ),
+      ).toEqual({
+        type: 'payload',
+        payload: { facility_id: 'facility-1', recipe_id: 'unpack_package', package_id: 'pkg_abc' },
+      });
+    }
   });
 
   test('list_battles system is not looked up or lowercased', () => {

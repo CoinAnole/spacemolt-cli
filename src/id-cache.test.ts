@@ -3,10 +3,12 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { BUNDLED_COMMAND_REGISTRY } from './command-registry';
 import { cargoFixture, nearbyFixture, systemInfoFixture, viewMarketFixture } from './display/formatter-fixtures';
 import {
   cacheIdsFromResponse,
   commandResolverFields,
+  commandResolvesCachedIds,
   extractIdHints,
   formatCachedIdAmbiguity,
   formatCachedIdResolution,
@@ -14,6 +16,7 @@ import {
   hintsForKind,
   idKindForCommandField,
   loadIdCacheSync,
+  primaryResolverKind,
   printCachedIdSuggestions,
   printIds,
   printWhereCanI,
@@ -1238,7 +1241,7 @@ describe('id cache', () => {
     expect(stdout.join('\n')).not.toContain('\x1b[');
   });
 
-  test('idKindForCommandField uses explicit command resolver rules before heuristics', () => {
+  test('idKindForCommandField resolves only listed command fields', () => {
     expect(idKindForCommandField('travel', 'id')).toBe('poi');
     expect(idKindForCommandField('jump', 'id')).toBe('system');
     expect(idKindForCommandField('sell', 'id')).toBe('item');
@@ -1250,9 +1253,10 @@ describe('id cache', () => {
     expect(idKindForCommandField('facility_job_add', 'package_id')).toBe('package');
     expect(idKindForCommandField('facility_ranch_set_cull', 'facility_id')).toBe('facility');
     expect(idKindForCommandField('facility_ranch_set_cull', 'cull_target')).toBeUndefined();
-    expect(idKindForCommandField('unknown_command', 'target_system_id')).toBe('system');
-    expect(idKindForCommandField('unknown_command', 'ship_id')).toBe('ship');
-    expect(idKindForCommandField('unknown_command', 'package_id')).toBe('package');
+    expect(idKindForCommandField('unknown_command', 'target_system_id')).toBeUndefined();
+    expect(idKindForCommandField('unknown_command', 'ship_id')).toBeUndefined();
+    expect(idKindForCommandField('unknown_command', 'package_id')).toBeUndefined();
+    expect(idKindForCommandField('unknown_command', 'target-system-id')).toBeUndefined();
     expect(idKindForCommandField('travel', 'target_system_id')).toBeUndefined();
     expect(idKindForCommandField('wreck_tow', 'wreck_id')).toBe('wreck');
     expect(idKindForCommandField('wreck_tow', 'id')).toBe('wreck');
@@ -1268,16 +1272,31 @@ describe('id cache', () => {
     expect(idKindForCommandField('shipping_unblock_carrier', 'blocked_carrier_id')).toBeUndefined();
     expect(idKindForCommandField('shipping_block_carrier', 'shipper')).toBeUndefined();
     expect(idKindForCommandField('shipping_list_blocked', 'shipper')).toBeUndefined();
-    expect(commandResolverFields('list_battles')).toEqual({});
+    for (const command of [
+      'note_write',
+      'note_read',
+      'note_delete',
+      'forum_get_thread',
+      'forum_delete_thread',
+      'forum_reply',
+      'forum_upvote',
+      'forum_delete_reply',
+      'forum_edit_thread',
+      'forum_edit_reply',
+      'citizenship_apply',
+      'citizenship_renounce',
+      'citizenship_withdraw',
+      'petition',
+      'list_battles',
+      'battle_list',
+    ]) {
+      expect(commandResolverFields(command)).toBeUndefined();
+    }
     expect(idKindForCommandField('list_battles', 'system')).toBeUndefined();
     expect(idKindForCommandField('list_battles', 'search')).toBeUndefined();
-    expect(commandResolverFields('battle_list')).toEqual({});
     expect(idKindForCommandField('battle_list', 'system')).toBeUndefined();
     expect(idKindForCommandField('battle_list', 'search')).toBeUndefined();
     expect(idKindForCommandField('battle_list', 'station')).toBeUndefined();
-    expect(commandResolverFields('note_write')).toEqual({});
-    expect(commandResolverFields('note_read')).toEqual({});
-    expect(commandResolverFields('note_delete')).toEqual({});
     expect(commandResolverFields('write_note')).toBeUndefined();
     expect(commandResolverFields('read_note')).toBeUndefined();
     expect(commandResolverFields('delete_note')).toBeUndefined();
@@ -1325,12 +1344,12 @@ describe('id cache', () => {
     expect(idKindForCommandField('faction_treaty_public', 'co_signer_ids')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_public', 'add_faction_ids')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_public', 'drop_faction_ids')).toBeUndefined();
-    expect(idKindForCommandField('faction_treaty_accept', 'target_faction_ids')).not.toBe('faction');
-    expect(idKindForCommandField('faction_treaty_accept', 'add_faction_ids')).not.toBe('faction');
-    expect(idKindForCommandField('faction_treaty_accept', 'co_signer_ids')).not.toBe('faction');
-    expect(idKindForCommandField('faction_treaty_list', 'target_faction_ids')).not.toBe('faction');
-    expect(idKindForCommandField('faction_treaty_list', 'drop_faction_ids')).not.toBe('faction');
-    expect(idKindForCommandField('faction_treaty_list', 'co_signer_ids')).not.toBe('faction');
+    expect(idKindForCommandField('faction_treaty_accept', 'target_faction_ids')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_accept', 'add_faction_ids')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_accept', 'co_signer_ids')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_list', 'target_faction_ids')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_list', 'drop_faction_ids')).toBeUndefined();
+    expect(idKindForCommandField('faction_treaty_list', 'co_signer_ids')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_propose', 'clauses')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_propose', 'grantor')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_propose', 'recipients')).toBeUndefined();
@@ -1348,6 +1367,55 @@ describe('id cache', () => {
     expect(idKindForCommandField('faction_treaty_withdraw', 'grantor')).toBeUndefined();
     expect(idKindForCommandField('faction_treaty_withdraw', 'recipients')).toBeUndefined();
     expect(commandResolverFields('faction_treaty_public')?.faction).toEqual(['target_faction_id']);
+  });
+
+  test('allow-listed fields resolve and unlisted wire keys do not', () => {
+    for (const [command, field, kind] of KEPT_HEURISTIC_ROWS) {
+      expect(idKindForCommandField(command, field)).toBe(kind);
+    }
+    expect(idKindForCommandField('trade_offer', 'target-id')).toBe('player');
+    expect(idKindForCommandField('trade_offer', 'offer_items')).toBeUndefined();
+    expect(idKindForCommandField('trade_offer', 'request_items')).toBeUndefined();
+    expect(idKindForCommandField('faction_issue_fine', 'system_id')).toBeUndefined();
+    expect(idKindForCommandField('battle_stance', 'id')).toBeUndefined();
+    expect(idKindForCommandField('uninstall_mod', 'id')).toBeUndefined();
+    expect(idKindForCommandField('refuel', 'id')).toBeUndefined();
+    expect(idKindForCommandField('ship_market_sell_to_order', 'id')).toBeUndefined();
+    expect(idKindForCommandField('arena_challenge', 'id')).toBeUndefined();
+    expect(idKindForCommandField('fleet_board', 'id')).toBeUndefined();
+    expect(idKindForCommandField('travel')).toBeUndefined();
+    expect(idKindForCommandField('travel', '')).toBeUndefined();
+    expect(commandResolvesCachedIds('travel')).toBe(true);
+    expect(commandResolvesCachedIds('faction_treaty_accept')).toBe(false);
+    expect(commandResolvesCachedIds('list_battles')).toBe(false);
+    expect(primaryResolverKind('travel')).toBe('poi');
+    expect(primaryResolverKind('storage_deposit')).toBe('item');
+  });
+
+  test('bundled heuristic id fields are allow-listed or left unresolved', () => {
+    const kept = new Map(KEPT_HEURISTIC_ROWS.map(([command, field, kind]) => [`${command}.${field}`, kind]));
+    const hits: string[] = [];
+    const mismatches: string[] = [];
+    for (const [command, config] of bundledApiCommands()) {
+      if (OLD_RESOLVER_COMMANDS.has(command)) continue;
+      for (const field of heuristicCommandFields(config)) {
+        const legacyKind = legacyHeuristicKind(field);
+        if (!legacyKind) continue;
+        const key = `${command}.${field}`;
+        hits.push(key);
+        const resolved = idKindForCommandField(command, field);
+        const keptKind = kept.get(key);
+        if (keptKind) {
+          if (resolved !== keptKind) mismatches.push(`${key}: expected ${keptKind}, got ${String(resolved)}`);
+        } else if (DROPPED_HEURISTIC_FIELDS.has(key)) {
+          if (resolved !== undefined) mismatches.push(`${key}: expected undefined, got ${String(resolved)}`);
+        } else {
+          mismatches.push(`${key}: unclassified heuristic kind ${legacyKind}`);
+        }
+      }
+    }
+    expect(mismatches).toEqual([]);
+    expect(hits.sort()).toEqual([...kept.keys(), ...DROPPED_HEURISTIC_FIELDS].sort());
   });
 
   test('hintsForKind returns only cached IDs for the inferred command field kind', () => {
@@ -1508,3 +1576,197 @@ describe('id cache', () => {
     expect(cachedIdKeys(sessionPath)).toEqual([...OVERLAPPING_SAVE_KEYS].sort());
   });
 });
+
+const OLD_RESOLVER_COMMANDS = new Set([
+  'travel',
+  'jump',
+  'find_route',
+  'attack',
+  'scan',
+  'battle_target',
+  'chat',
+  'get_chat_history',
+  'fleet_invite',
+  'fleet_kick',
+  'faction_invite',
+  'faction_withdraw_invite',
+  'faction_kick',
+  'faction_promote',
+  'note_write',
+  'note_read',
+  'note_delete',
+  'forum_get_thread',
+  'forum_delete_thread',
+  'forum_reply',
+  'forum_upvote',
+  'forum_delete_reply',
+  'forum_edit_thread',
+  'forum_edit_reply',
+  'citizenship_apply',
+  'citizenship_renounce',
+  'citizenship_withdraw',
+  'petition',
+  'list_battles',
+  'battle_list',
+  'faction_info',
+  'faction_join',
+  'faction_accept_invite',
+  'faction_decline_invite',
+  'faction_treaty_amend',
+  'faction_treaty_counter',
+  'faction_treaty_declare',
+  'faction_treaty_propose',
+  'faction_treaty_public',
+  'faction_treaty_withdraw',
+  'sell',
+  'buy',
+  'storage_view',
+  'storage_deposit',
+  'storage_withdraw',
+  'storage_loot',
+  'storage_jettison',
+  'jettison',
+  'use_item',
+  'market_create_sell_order',
+  'market_create_buy_order',
+  'drone_load',
+  'drone_deploy',
+  'drone_recall',
+  'drone_unload',
+  'drone_upload',
+  'drone_get',
+  'drone_name',
+  'reload',
+  'wreck_tow',
+  'claim_prize',
+  'service_prize',
+  'wreck_loot',
+  'facility_upgrade',
+  'facility_repair',
+  'facility_dismantle',
+  'faction_dismantle',
+  'facility_job_add',
+  'facility_job_list',
+  'facility_job_reorder',
+  'facility_set_output_price',
+  'facility_set_access',
+  'facility_set_description',
+  'facility_set_name',
+  'facility_transfer',
+  'facility_ranch_status',
+  'facility_ranch_set_cull',
+  'facility_list_for_sale',
+  'facility_buy_listing',
+  'facility_cancel_listing',
+  'faction_facility_upgrade',
+  'ship_market_buy',
+  'ship_market_cancel_listing',
+  'switch_ship',
+  'treat_personnel',
+  'transfer_personnel',
+  'scrap_ship',
+  'ship_market_list_for_sale',
+  'get_ship',
+  'craft',
+]);
+
+const KEPT_HEURISTIC_ROWS = [
+  ['faction_create_sell_order', 'item_id', 'item'],
+  ['faction_create_buy_order', 'item_id', 'item'],
+  ['faction_deposit_credits', 'item_id', 'item'],
+  ['faction_deposit_credits', 'items', 'item'],
+  ['faction_deposit_credits', 'target', 'player'],
+  ['faction_withdraw_credits', 'item_id', 'item'],
+  ['faction_withdraw_credits', 'items', 'item'],
+  ['faction_withdraw_credits', 'target', 'player'],
+  ['repair', 'target', 'player'],
+  ['refuel', 'target', 'player'],
+  ['trade_offer', 'target', 'player'],
+  ['trade_offer', 'target_id', 'player'],
+  ['battle_stance', 'target', 'player'],
+  ['battle_stance', 'target_id', 'player'],
+  ['station_allow_player', 'player', 'player'],
+  ['station_remove_player', 'player', 'player'],
+  ['station_ban', 'player', 'player'],
+  ['station_unban', 'player', 'player'],
+  ['faction_issue_fine', 'player_id', 'player'],
+  ['uninstall_mod', 'ship_id', 'ship'],
+  ['ship_market_sell_to_order', 'ship_id', 'ship'],
+  ['faction_scan_poi', 'poi_id', 'poi'],
+] as const;
+
+const DROPPED_HEURISTIC_FIELDS = new Set([
+  'arena_challenge.player',
+  'arena_challenge.player_id',
+  'commission_supply.item_id',
+  'facility_faction_fire.target',
+  'faction_issue_fine.system_id',
+  'faction_query_intel.poi_type',
+  'faction_query_intel.system_id',
+  'faction_query_intel.system_name',
+  'faction_query_trade_intel.item_id',
+  'faction_submit_intel.systems',
+  'fleet_board.player_id',
+  'found_gate_site.far_system',
+  'get_cargo.items',
+  'get_local_laws.system_id',
+  'get_map.system_id',
+  'market_estimate_purchase.item_id',
+  'market_orders.item',
+  'market_orders.item_id',
+  'market_view.item',
+  'market_view.item_id',
+  'passenger_unload.target',
+  'report_message.target',
+  'report_post.target',
+  'shipping_deliver.package_id',
+  'shipping_get.package_id',
+  'shipping_post.package_id',
+  'shipping_quote.package_id',
+  'shipping_reclaim.package_id',
+  'shipping_return.package_id',
+  'shipping_track.package_id',
+  'station_set_contraband.contraband_items',
+  'trade_offer.offer_items',
+  'trade_offer.request_items',
+]);
+
+function legacyHeuristicKind(field: string): string | undefined {
+  const normalizedField = field.toLowerCase().replace(/-/g, '_');
+  if (!normalizedField) return undefined;
+  if (normalizedField.includes('poi')) return 'poi';
+  if (normalizedField.includes('system')) return 'system';
+  if (normalizedField.includes('player') || normalizedField.includes('target')) return 'player';
+  if (normalizedField === 'ship_id' || normalizedField.endsWith('_ship_id')) return 'ship';
+  if (normalizedField === 'package_id' || normalizedField.endsWith('_package_id')) return 'package';
+  if (normalizedField.includes('item')) return 'item';
+  return undefined;
+}
+
+function heuristicCommandFields(config: {
+  schema?: Record<string, unknown>;
+  args?: Array<string | { rest: string }>;
+  aliases?: Record<string, string>;
+}): Set<string> {
+  const fields = new Set<string>();
+  const add = (field: string | undefined) => {
+    if (!field) return;
+    fields.add(field.toLowerCase().replace(/-/g, '_'));
+  };
+  for (const key of Object.keys(config.schema ?? {})) add(key);
+  for (const arg of config.args ?? []) add(typeof arg === 'string' ? arg : arg.rest);
+  for (const [source, target] of Object.entries(config.aliases ?? {})) {
+    add(source);
+    add(target);
+  }
+  return fields;
+}
+
+function bundledApiCommands() {
+  const entries = Object.entries(BUNDLED_COMMAND_REGISTRY.commands);
+  for (const group of Object.values(BUNDLED_COMMAND_REGISTRY.commandGroups)) {
+    if (!group) continue;
+    for (const action of Object.values(group.actions)) entries.push([action.command, action.config]);
+  }
+  return entries;
+}
