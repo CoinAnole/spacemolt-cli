@@ -10,6 +10,9 @@ import {
 } from './error-details.ts';
 import { NON_COMPLETION_ACTION_RESULT_COMMANDS, normalizeActionResultCommand } from './notification-events.ts';
 import { byType } from './notification-format-combat.ts';
+import { byType as droneByType } from './notification-format-drone.ts';
+import { byType as facilityByType } from './notification-format-facility.ts';
+import { byType as hazardByType } from './notification-format-hazard.ts';
 import {
   appendFact,
   applyVerboseExtras,
@@ -68,6 +71,8 @@ import {
   previewUnsolicitedMoveTyped,
   UNSOLICITED_MOVE_FALLBACK,
 } from './notification-format-move.ts';
+import { byType as observationByType } from './notification-format-observation.ts';
+import { byType as remainderByType } from './notification-format-remainder.ts';
 import { byType as socialByType } from './notification-format-social.ts';
 
 export type { NormalizedNotification, NotificationPreview, NotificationPreviewOptions, NotificationSeverity };
@@ -2388,26 +2393,10 @@ function previewRepairedBy(
  */
 
 const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
-  // Freight deadline passed (0.549+); always typed — never null to Policy 5
-  shipment_overdue: previewShipmentOverdue,
-  observation_update: previewObservationUpdate,
-
   action_result: previewActionResult,
   action_error: previewActionError,
   system: previewSystem,
   server_restart_warning: previewServerRestartWarning,
-  drone_adrift: previewDroneAdrift,
-  mining_yield: previewMiningYield,
-  drone_update: previewDroneUpdate,
-  drone_destroyed: previewDroneDestroyed,
-  skill_level_up: previewSkillLevelUp,
-  skill_xp_gain: previewSkillXpGain,
-  pilotless_ship: previewPilotlessShip,
-  reconnected: previewReconnected,
-  version_info: previewVersionInfo,
-  queue_cleared: previewQueueCleared,
-  poi_arrival: previewPoiArrival,
-  poi_departure: previewPoiDeparture,
 
   emergency_warp_stabilizer: (data, _notification, options) =>
     previewUnsolicitedMoveTyped('WARP', 'emergency_warp_stabilizer', data, options),
@@ -2427,30 +2416,18 @@ const PREVIEW_HANDLERS: Record<string, PreviewHandler> = {
   // msg_type=ok action=fleet_dock is not msg_type=fleet_dock. Keep all four keys distinct.
   fleet: previewFleet,
   ok: previewOk,
-
-  // OpenAPI remainder (0.598.3 fallbacks)
-  facility_rent_warning: previewFacilityRentWarning,
-  facility_reclaimed: previewFacilityReclaimed,
-  station_repaired: previewStationRepaired,
-  ranch_poached: previewRanchPoached,
-  drone_scan: previewDroneScan,
-  drone_survey: previewDroneSurvey,
-  personnel_update: previewPersonnelUpdate,
-  achievement_unlocked: previewAchievementUnlocked,
-  // 0.599.0 support channel; coarse type is system
-  refueled_by: previewRefueledBy,
-  repaired_by: previewRepairedBy,
-  // OpenAPI Notification_hazard_warning. message, poi name, hazard, hull, and dose print as sent.
-  hazard_warning: previewHazardWarning,
-  // OpenAPI Notification_location_update. First line of message, or Location updated.
-  // Details are poi_name, poi_id, and system_id as sent. Coarse type stays system.
-  location_update: previewLocationUpdate,
-  pathfinder_storm: previewPathfinderStorm,
-  // OpenAPI Notification_hold_update. source and reason print as sent, including scan and scan_over.
-  hold_update: previewHoldUpdate,
 };
 
-for (const handlers of [marketByType, byType, socialByType]) {
+for (const handlers of [
+  marketByType,
+  byType,
+  socialByType,
+  observationByType,
+  facilityByType,
+  droneByType,
+  hazardByType,
+  remainderByType,
+]) {
   for (const [msgType, handler] of Object.entries(handlers)) {
     if (Object.hasOwn(PREVIEW_HANDLERS, msgType)) {
       throw new Error(`duplicate preview handler: ${msgType}`);
