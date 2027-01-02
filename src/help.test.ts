@@ -838,10 +838,10 @@ describe('help output branches', () => {
     expect(fightHelp).toContain('A boarding party already aboard finishes its assault first.');
     expect(fightHelp).toContain('knocked out on the first tick');
     expect(fightHelp).toContain('The ship and crew are still restored when you leave the fight.');
-    expect(fightHelp).toContain('does not count crew');
-    expect(fightHelp).toContain('does not refuse the fight');
-    expect(fightHelp).toContain('does not invent a crew field');
-    expect(fightHelp).toContain('The server message prints as sent. Gameserver 0.837.4.');
+    expect(fightHelp).not.toContain('does not count crew');
+    expect(fightHelp).not.toContain('does not refuse the fight');
+    expect(fightHelp).not.toContain('does not invent a crew field');
+    expect(fightHelp).not.toContain('The server message prints as sent. Gameserver 0.837.4.');
     expect(fightHelp).not.toContain('fit_crew');
   });
 
@@ -1544,7 +1544,8 @@ describe('help output branches', () => {
     expect(publicOutput).toContain('Frontier');
     expect(publicOutput).toContain('wheres-mobile-base');
     expect(factionOutput).toContain('member');
-    expect(factionOutput).toContain('escrow');
+    expect(factionOutput).toContain('This is not get_mobile_base');
+    expect(factionOutput).not.toContain('escrow');
     expect(factionOutput).not.toContain('Frontier capital');
     expect(factionOutput).toContain('POST /api/v2/spacemolt_faction/get_mobile_base');
   });
@@ -2436,10 +2437,11 @@ describe('help output branches', () => {
     expect(buyHelp).toContain('Use insurance quote first.');
     expect(buyHelp).toContain('The policy stays with the pilot who bought it.');
     expect(buyHelp).toContain('A ship that is bought or received does not bring that policy along.');
-    expect(buyHelp).toContain(
+    expect(buyHelp).not.toContain(
       'The client does not look up the buyer, does not cancel a policy, and does not refuse the call.',
     );
-    expect(buyHelp).toContain('The server message prints as sent (gameserver 0.820.5).');
+    expect(buyHelp).not.toContain('The server message prints as sent (gameserver 0.820.5).');
+    expect(buyHelp).toContain('Use insurance quote first.');
     expect(buyHelp).toContain('See also: insurance quote, insurance view');
     expect(buyHelp).not.toContain('get_insurance_quote');
     expect(buyHelp).not.toContain('insurance_buy');
@@ -2932,7 +2934,7 @@ describe('help output branches', () => {
 
   test('analyze_market and faction query_trade_intel help state 0.618.0 book limits', () => {
     const queryDescription =
-      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (the full view hides contraband you cannot trade; incremental diffs still exclude fuel and items restricted by the station contraband policy) and not the market subscribe feed. Trade intel sharing ends at the treaty deadline, including for a faction that joined late. The client does not decide that the clause has expired and does not refuse the call.";
+      "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (the full view hides contraband you cannot trade; incremental diffs still exclude fuel and items restricted by the station contraband policy) and not the market subscribe feed. Trade intel sharing ends at the treaty deadline, including for a faction that joined late.";
 
     const analyze = captureWriter();
     expect(showCommandHelp('market analyze', analyze.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
@@ -3089,10 +3091,11 @@ describe('help output branches', () => {
     expect(description).toContain('existing 503 policy');
     expect(description).toContain('participant names only');
     expect(description).toContain('any letter case');
-    expect(description).toContain('does not look up a system id');
-    expect(description).toContain('does not change case');
+    expect(description).not.toContain('does not look up a system id');
+    expect(description).not.toContain('does not change case');
     expect(description).toContain('invalid system');
-    expect(description).toContain('The server message prints as sent');
+    expect(description).not.toContain('The server message prints as sent');
+    expect(description).toContain('sent as given');
     expect(description).toContain('search stays a participant name, not a system');
     expect(description).not.toContain('status');
     expect(description).not.toContain('station');
@@ -3148,11 +3151,11 @@ describe('help output branches', () => {
     expect(output).toContain('POST /api/v2/spacemolt_battle/list');
     expect(output).toContain('Do not send all unless you passed it');
     expect(output).toContain('including false');
-    expect(output).toContain('past 10000');
-    expect(output).toContain('from 100000');
+    expect(output).not.toContain('past 10000');
+    expect(output).not.toContain('from 100000');
     expect(output).toContain('spacemolt battle list');
-    expect(output).toContain('does not print spacemolt list_battles');
-    expect(output).toContain('unknown system');
+    expect(output).not.toContain('does not print spacemolt list_battles');
+    expect(output).not.toContain('unknown system');
     expect(output).toContain('status (all|active|completed)');
     expect(output).toContain('category (pvp|pirate|police|wildlife|pve|npc|arena)');
     expect(output).toContain('It is not a station id');
@@ -3170,7 +3173,7 @@ describe('help output branches', () => {
     expect(output).toContain('Do not poll each pilot');
     expect(output).toContain('categories=pvp,pirate');
     expect(output).toContain('Do not send category');
-    expect(output).toContain('does not open a WebSocket');
+    expect(output).not.toContain('does not open a WebSocket');
     expect(output).toContain('--follow');
     expect(output).toContain('types combat');
     expect(output).not.toContain('`');
@@ -3180,7 +3183,7 @@ describe('help output branches', () => {
     const unsub = stop.stdout.join('\n');
     expect(unsub).toContain('POST /api/v2/spacemolt_battle/unsubscribe');
     expect(unsub).toContain('body stays empty');
-    expect(unsub).toContain('does not open a WebSocket');
+    expect(unsub).not.toContain('does not open a WebSocket');
     expect(unsub).not.toContain('`');
   });
 
@@ -4760,8 +4763,8 @@ describe('help output branches', () => {
     expect(declare?.description).toContain('A new war declaration without a name is refused');
     expect(declare?.description).not.toContain('A war declaration without a name is refused');
     expect(declare?.description).not.toContain('A declaration_type=war costs 50,000');
-    expect(declare?.description).toContain('does not read the payload to hide the 50,000-credit sentence');
-    expect(declare?.description).toContain('does not decide which factions leave the war');
+    expect(declare?.description).not.toContain('does not read the payload to hide the 50,000-credit sentence');
+    expect(declare?.description).not.toContain('does not decide which factions leave the war');
     expect(declare?.schema?.name?.description).toBe(
       'Treaty name. For a new war, the name your faction gives the war, required, max 250 characters. Optional when war_id is set.',
     );
@@ -4770,7 +4773,7 @@ describe('help output branches', () => {
     expect(declare?.description).toContain('optional for grant, embargo, and proclamation');
     expect(declare?.description).toContain('embargo: your stations and gates refuse their members.');
     expect(declare?.description).toContain(
-      "When a faction declares an embargo, the target faction's pilots docked at its stations are undocked at once (gameserver 0.785.1).",
+      "When a faction declares an embargo, the target faction's pilots docked at its stations are undocked at once.",
     );
     expect(declare?.description).not.toContain('embargoed_member');
     expect(declare?.description).not.toContain('fleet_embargo');
@@ -4822,11 +4825,11 @@ describe('help output branches', () => {
       'A proclamation with claim, object_claim, or law_code cannot invite co-signers',
     );
     expect(declare?.description).toContain('cap of 10 counts a faction as author or co-signer');
-    expect(declare?.description).toContain('does not resolve systems, grantor, recipients, or claimant');
-    expect(declare?.description).toContain('unknown string unchanged');
-    expect(declare?.description).toContain('does not check police level, empire space, or the public map');
-    expect(declare?.description).toContain('does not check the 250-character limit');
-    expect(declare?.description).toContain('does not refuse the call');
+    expect(declare?.description).not.toContain('does not resolve systems, grantor, recipients, or claimant');
+    expect(declare?.description).toContain('An unknown string is sent unchanged');
+    expect(declare?.description).not.toContain('does not check police level, empire space, or the public map');
+    expect(declare?.description).not.toContain('does not check the 250-character limit');
+    expect(declare?.description).not.toContain('does not refuse the call');
     expect(declare?.description).not.toContain('type free_text, addressed to all');
     expect(declare?.args).not.toContain('systems');
     expect(declare?.usage).not.toContain('systems');
@@ -4854,7 +4857,7 @@ describe('help output branches', () => {
     expect(propose?.description).toContain(
       'Remaining invitees can join immediately by accepting, or decline individually',
     );
-    expect(propose?.description).toContain('does not read the clauses to decide who must sign');
+    expect(propose?.description).not.toContain('does not read the clauses to decide who must sign');
     expect(propose?.description).toContain('Proposing signs it for your faction');
     expect(propose?.description).toContain('when every party has signed the same version');
     expect(propose?.description).toContain('decline (which ends the proposal)');
@@ -4897,17 +4900,17 @@ describe('help output branches', () => {
       'List species ids for a wild hunting permit, or ranch-owner factions in brands for a livestock permit',
     );
     expect(propose?.description).toContain('These grants never open a border');
-    expect(propose?.description).toContain('does not resolve right or the id lists');
-    expect(propose?.description).toContain('does not check that a token is one of those rights');
+    expect(propose?.description).not.toContain('does not resolve right or the id lists');
+    expect(propose?.description).not.toContain('does not check that a token is one of those rights');
     expect(propose?.description).not.toContain('takes effect immediately');
     expect(propose?.description).not.toContain('control score');
     expect(propose?.description).toContain('Only non-empire systems with police level 0 qualify');
     expect(propose?.description).toContain('inside the clauses JSON array');
-    expect(propose?.description).toContain('does not resolve systems, grantor, recipients, or claimant');
-    expect(propose?.description).toContain('unknown string unchanged');
-    expect(propose?.description).toContain('does not check police level, empire space, or the public map');
-    expect(propose?.description).toContain('does not count parties');
-    expect(propose?.description).toContain(
+    expect(propose?.description).not.toContain('does not resolve systems, grantor, recipients, or claimant');
+    expect(propose?.description).toContain('An unknown string is sent unchanged');
+    expect(propose?.description).not.toContain('does not check police level, empire space, or the public map');
+    expect(propose?.description).not.toContain('does not count parties');
+    expect(propose?.description).not.toContain(
       'does not check that a signing payment or tribute has exactly one recipient',
     );
     expect(propose?.description).toContain('faction treaty_help lists clause types and fields');
@@ -4937,10 +4940,10 @@ describe('help output branches', () => {
     expect(propose?.description).toContain(
       'A matching territorial_access permit exempts the crew across current and future claims',
     );
-    expect(propose?.description).toContain('does not add a crew: prefix to target_faction_id');
-    expect(propose?.description).toContain('does not invent a crew list');
-    expect(propose?.description).toContain('sends a crew ID that is not a cached faction unchanged');
-    expect(propose?.description).toContain('does not check standing');
+    expect(propose?.description).not.toContain('does not add a crew: prefix to target_faction_id');
+    expect(propose?.description).not.toContain('does not invent a crew list');
+    expect(propose?.description).toContain('A crew ID that is not a cached faction is sent unchanged');
+    expect(propose?.description).not.toContain('does not check standing');
     expect(propose?.description).not.toContain('defense_pact');
     expect(propose?.description).toContain('optional free_text');
     expect(propose?.description).not.toContain('clauses are free_text');
@@ -4957,7 +4960,7 @@ describe('help output branches', () => {
     expect(amend?.description).toContain('preserves terms, signatures, and invitations');
     expect(amend?.description).toContain('Resolve all compact invitations before a regular amendment');
     expect(amend?.description).toContain('Changing the terms or adding invitees still opens a normal amendment');
-    expect(amend?.description).toContain('does not check the signature count');
+    expect(amend?.description).not.toContain('does not check the signature count');
     expect(amend?.description).toContain('Omit clauses to keep the current list, or send the full new list');
     expect(amend?.description).toContain('must be signed by every party');
     expect(amend?.description).toContain('terms in force stay until the last signature');
@@ -4978,7 +4981,7 @@ describe('help output branches', () => {
     );
     expect(amend?.description).toContain('It does not grant entry');
     expect(amend?.description).not.toContain('suspend');
-    expect(amend?.description).toContain('does not resolve claimant with a cache');
+    expect(amend?.description).not.toContain('does not resolve claimant with a cache');
     expect(amend?.description).toContain(
       'A proclamation with claim, object_claim, or law_code cannot invite co-signers',
     );
@@ -5016,7 +5019,7 @@ describe('help output branches', () => {
       counterPirate.indexOf('Your faction owes daily tribute only if the signed terms include a tribute clause'),
     );
     expect(counterPirate.indexOf('Only the crew can offer to pay your faction at signing')).toBeLessThan(
-      counterPirate.indexOf('does not read the payload'),
+      counterPirate.indexOf('Requires manage_diplomacy'),
     );
     expect(counter?.description).not.toContain('turn passes');
 
@@ -5033,12 +5036,12 @@ describe('help output branches', () => {
       'Accepting an independent_accession invitation joins the compact immediately',
     );
     expect(accept?.description).toContain('The last signature needed still puts other terms in force');
-    expect(accept?.description).toContain('does not decide that the compact started');
+    expect(accept?.description).not.toContain('does not decide that the compact started');
     expect(accept?.description).toContain('proclamation to co-sign');
     expect(accept?.description).toContain('when the last signature puts the terms in force');
     expect(accept?.description).toContain('signing fails if a treasury cannot pay');
     expect(accept?.description).toContain('An end_war with one defender ends the war only for that faction');
-    expect(accept?.description).toContain('does not decide which factions leave the war');
+    expect(accept?.description).not.toContain('does not decide which factions leave the war');
     expect(accept?.description).not.toContain('end_war terms end the war');
     expect(accept?.usage).toBe('<treaty_id> [confirm_wars=true/false] [to_version=N]');
     expect(accept?.args).toEqual(['treaty_id', 'confirm_wars', 'to_version']);
@@ -5050,7 +5053,7 @@ describe('help output branches', () => {
     );
     expect(accept?.description).toContain('Omit to_version for any other accept');
     expect(accept?.description).toContain('treaty_id stays the only required field');
-    expect(accept?.description).toContain('does not invent the version');
+    expect(accept?.description).not.toContain('does not invent the version');
     expect(accept?.description).not.toContain(
       'Your faction owes daily tribute only if the signed terms include a tribute clause',
     );
@@ -5062,8 +5065,8 @@ describe('help output branches', () => {
     expect(decline?.description).toContain(
       'Other declines end the proposal, including a white peace, or close the amendment without changing the treaty',
     );
-    expect(decline?.description).toContain('does not decide which kind of invitation it is');
-    expect(decline?.description).toContain('does not refuse the call');
+    expect(decline?.description).not.toContain('does not decide which kind of invitation it is');
+    expect(decline?.description).not.toContain('does not refuse the call');
     expect(decline?.description).not.toContain('ends the whole proposal');
     expect(decline?.description).toContain('white peace');
 
@@ -5078,7 +5081,8 @@ describe('help output branches', () => {
     const listed = COMMANDS.faction_treaty_list;
     expect(listed?.description).toContain('active treaties, invitations, open proposals both ways');
     expect(listed?.description).toContain('declarations by and against it');
-    expect(listed?.description).toContain('parties and invited as separate blocks');
+    expect(listed?.description).not.toContain('parties and invited as separate blocks');
+    expect(listed?.description).toContain('parties are proposed parties until signing');
     expect(listed?.description).toContain('on an active treaty only members that have joined');
     expect(listed?.description).toContain(
       'invited is factions invited by an open amendment or awaiting independent_accession',
@@ -5096,7 +5100,7 @@ describe('help output branches', () => {
     expect(withdraw?.description).toContain('the first remaining party manages invitations');
     expect(withdraw?.description).toContain('An unknown string, including a tag, is sent unchanged');
     expect(withdraw?.description).toContain('Fields inside clauses are not resolved');
-    expect(withdraw?.description).toContain('does not check manage_diplomacy and does not refuse the call');
+    expect(withdraw?.description).not.toContain('does not check manage_diplomacy and does not refuse the call');
 
     const revoke = COMMANDS.faction_treaty_revoke;
     expect(revoke?.description).toContain('your faction alone makes');
@@ -5143,10 +5147,10 @@ describe('help output branches', () => {
     expect(diff?.description).toContain('systems list on each added or removed territorial clause');
     expect(diff?.description).toContain('not a separate array');
     expect(diff?.description).toContain('tribute_order');
-    expect(diff?.description).toContain('does not check party or invitee status');
-    expect(diff?.description).toContain('does not check that the versions exist');
-    expect(diff?.description).toContain('does not resolve treaty_id');
-    expect(diff?.description).toContain('does not refuse the call');
+    expect(diff?.description).not.toContain('does not check party or invitee status');
+    expect(diff?.description).not.toContain('does not check that the versions exist');
+    expect(diff?.description).not.toContain('does not resolve treaty_id');
+    expect(diff?.description).not.toContain('does not refuse the call');
     expect(diff?.description).not.toContain('manage_diplomacy');
 
     const shown = captureWriter();
@@ -5183,9 +5187,9 @@ describe('help output branches', () => {
     );
     expect(view?.description).toContain('Others see only public versions that took effect');
     expect(view?.description).toContain('Use faction treaty_diff to compare terms');
-    expect(view?.description).toContain('prints history and amendment only when the server sends them');
-    expect(view?.description).toContain('does not filter versions');
-    expect(view?.description).toContain('does not decide who is invited');
+    expect(view?.description).not.toContain('prints history and amendment only when the server sends them');
+    expect(view?.description).not.toContain('does not filter versions');
+    expect(view?.description).not.toContain('does not decide who is invited');
     expect(view?.description).not.toContain('Members of its parties');
     expect(view?.description).not.toContain('Private treaties');
     expect(view?.description).not.toContain('members of their parties');
