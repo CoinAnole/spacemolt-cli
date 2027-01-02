@@ -919,7 +919,7 @@ describe('command metadata', () => {
     if (!config) throw new Error('storage_view command is missing from COMMANDS');
 
     expect(config.description).toBe(
-      'View personal or faction station storage. Optional station_id is a station base ID or station POI ID and views personal storage at a remote station without docking (view only). Personal (target=self, default) views include a locations summary of every station where you hold items or parked ships; undocked with no station_id returns that summary instead of not_docked. This view no longer includes messages. Station notices are private DMs; read them with get_chat_history private (gameserver 0.626.0). When faction storage at this station refuses deposits, view and withdraw still work. deposits_blocked_reason is dismantling when the faction storage facility here is being dismantled, or no_storage_facility when the faction has no storage facility here and listed items are left from an earlier one (gameserver 0.686.0). ' +
+      'View personal or faction station storage. Optional station_id is a station base ID or station POI ID and views personal storage at a remote station without docking (view only). Personal (target=self, default) views include a locations summary of every station where you hold items or parked ships; undocked with no station_id returns that summary instead of not_docked. This view no longer includes messages. Station notices are private DMs; read them with get_chat_history private. When faction storage at this station refuses deposits, view and withdraw still work. deposits_blocked_reason is dismantling when the faction storage facility here is being dismantled, or no_storage_facility when the faction has no storage facility here and listed items are left from an earlier one. ' +
         READ_REPEAT_LIMITED_HELP,
     );
     expect(config.usage).toBe(
@@ -935,9 +935,8 @@ describe('command metadata', () => {
 
     const help = captureHelp('storage view');
     expect(help).toContain('This view no longer includes messages.');
-    expect(help).toContain(
-      'Station notices are private DMs; read them with get_chat_history private (gameserver 0.626.0).',
-    );
+    expect(help).toContain('Station notices are private DMs; read them with get_chat_history private.');
+    expect(help).not.toContain('gameserver 0.626.0');
     expect(help).toContain('view and withdraw still work');
     expect(help).toContain('dismantling when the faction storage facility here is being dismantled');
     expect(help).toContain(
@@ -1061,7 +1060,7 @@ describe('command metadata', () => {
 
   test('get_active_missions help names post-action reprints including complete_mission', () => {
     const description =
-      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, wreck sell, wreck scrap, survey_system, mission complete, storage deposit, storage withdraw, storage loot, wreck loot, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Cached gameserver text describes the unsolicited frame as a WebSocket v2 push. This CLI does not open a WebSocket. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block. ' +
+      'View your active missions, progress, and the server-issued mission description. jump, dock, mine, buy, sell, market create_buy_order, market create_sell_order, wreck sell, wreck scrap, survey_system, mission complete, storage deposit, storage withdraw, storage loot, wreck loot, craft, recycle, jettison, storage jettison, use_item, install_mod, and uninstall_mod re-print this table when the server includes envelope missions on that command. Partial cargo or storage progress reprints there. A kill, a crafting job that finishes on a later tick, a fill on a resting order, or a fleet or auto dock that completes an objective is an action_result whose command is mission_objective_completed. The CLI formats that frame when a notifications array already contains it. Keep using mission active for kills and whenever the last mutation omitted missions. mission complete prints remaining actives after the rewards block. ' +
       ONE_TIME_MISSION_CREDIT_HELP;
     const config = COMMANDS.mission_active;
     expect(config?.description).toBe(description);
@@ -1083,7 +1082,7 @@ describe('command metadata', () => {
     expect(help).toContain('storage jettison');
     expect(help).toContain('mission complete prints remaining actives after the rewards block');
     expect(help).toContain('Keep using mission active for kills');
-    expect(help).toContain('This CLI does not open a WebSocket.');
+    expect(help).not.toContain('This CLI does not open a WebSocket.');
     expect(help).not.toContain('deposit_items');
     expect(help).not.toContain('withdraw_items');
     expect(help).not.toContain('storage_loot');
@@ -1109,8 +1108,6 @@ describe('command metadata', () => {
   });
 
   test('cargo and storage command help names the Active Missions reprint', () => {
-    const sentence =
-      'When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.';
     for (const command of [
       'storage_deposit',
       'storage_withdraw',
@@ -1133,7 +1130,10 @@ describe('command metadata', () => {
     expect(CURATED_COMMAND_DESCRIPTIONS.uninstall_mod).toBe(COMMANDS.uninstall_mod?.description);
     expect(CURATED_COMMAND_DESCRIPTIONS.uninstall_mod).not.toMatch(/drone bay module is refused with [a-z0-9_]+/);
     expect(CORE_COMMAND_OVERRIDES.jettison).toBeUndefined();
-    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.jettison?.description).toContain(sentence);
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.jettison?.description).toContain(
+      'A partial batch is lost, and the output keys are conversion.output_item_id and conversion.output_quantity.',
+    );
+    expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.jettison?.description).not.toContain('4 input to 3');
     expect(COMMANDS.jettison?.description).toContain('conversion.output_quantity');
     expect(COMMANDS.jettison?.description).toContain('leaves you docked');
     expect(COMMANDS.storage_jettison?.description).toContain('partial batch is lost');
@@ -1156,7 +1156,8 @@ describe('command metadata', () => {
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.distress_signal?.positionals).toEqual(['type']);
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.distress_signal?.aliases).toEqual({ type: 'distress_type' });
 
-    expect(config.description).toContain('gameserver 0.608.0');
+    expect(config.description).toContain('claimable rescue');
+    expect(config.description).not.toContain('gameserver 0.608.0');
     expect(config.description).toContain('claimable');
     expect(config.description).toContain('mission_id');
     expect(config.description).toContain('mission accept');
@@ -1184,15 +1185,14 @@ describe('command metadata', () => {
     expect(config.usage).toContain('claimable rescue');
     expect(config.usage).toContain('tow: no cooldown');
     expect(config.schema?.distress_type?.enum).toEqual(['fuel', 'repair', 'combat', 'tow']);
-    expect(config.description).toContain('gameserver 0.696.0');
+    expect(config.description).not.toContain('gameserver 0.696.0');
     expect(config.description).toContain('Galactic Salvage Authority');
     expect(config.description).toContain('no broadcast and no cooldown');
     expect(config.description).toContain('does not block your other distress calls');
     expect(config.description).toContain('5 minutes');
     expect(config.description).toContain('nearest public station that sells fuel and has a route back to the lanes');
-    expect(config.description).toContain(
-      'A pocket station whose only gate is offline is not a destination (gameserver 0.799.1).',
-    );
+    expect(config.description).toContain('A pocket station whose only gate is offline is not a destination.');
+    expect(config.description).not.toContain('gameserver 0.799.1');
     expect(config.description).toContain(
       'idle-ship recovery, which also docks you at the nearest public station that sells fuel',
     );
@@ -1200,9 +1200,7 @@ describe('command metadata', () => {
       'If that station bans you or its faction embargoes yours, neither docks you there.',
     );
     expect(config.description).toContain('Each docks you at the next station that sells fuel.');
-    expect(config.description).toContain(
-      'The client does not choose the station, does not check that it sells fuel, does not check a route back to the lanes, does not check a ban or an embargo, and does not refuse the call (gameserver 0.774.1 and 0.787.1).',
-    );
+    expect(config.description).not.toContain('does not choose the station');
     expect(config.description).toContain('idle-ship recovery');
     expect(config.description).toContain(
       'A known-space tow costs 100 credits plus 100 per jump, at most 500, and is free under 1,000 credits.',
@@ -1213,10 +1211,10 @@ describe('command metadata', () => {
     );
     expect(config.description).toContain('A tow from a hazard or out of the frontier costs more.');
     expect(config.description).toContain('Those other fees do not change.');
-    expect(config.description).toContain('Gameserver 0.854.0.');
-    expect(config.description).toContain('The response has no fee field, so no fee is printed.');
-    expect(config.description).toContain('The client does not compute a fee.');
-    expect(config.description).toContain('The server message prints as sent.');
+    expect(config.description).not.toContain('Gameserver 0.854.0.');
+    expect(config.description).not.toContain('no fee is printed');
+    expect(config.description).not.toContain('does not compute a fee');
+    expect(config.description).not.toContain('The server message prints as sent.');
     expect(config.description).not.toContain('500 credits');
     expect(config.description).not.toContain('waived when you run low');
     expect(config.description).not.toContain('Pathfinder');
@@ -1224,8 +1222,8 @@ describe('command metadata', () => {
     expect(config.description).toContain('cannot call a tow while held or in a battle');
     expect(config.description).toContain('warp scrambler');
     expect(config.description).toContain('not available while held');
-    expect(config.description).toContain('tow_arrives_seconds');
-    expect(config.description).toContain('no fee is printed');
+    expect(config.description).not.toContain('tow_arrives_seconds');
+    expect(config.description).not.toContain('no fee is printed');
     expect(config.example).toBe('spacemolt distress_signal fuel');
     expect(config.discoverWith).toEqual(['get_status']);
     expect(config.seeAlso).toEqual(['mission_accept', 'mission_active']);
@@ -1236,8 +1234,8 @@ describe('command metadata', () => {
     expect(config.schema?.distress_type?.description).toContain(
       'A known-space tow costs 100 credits plus 100 per jump, at most 500, and is free under 1,000 credits.',
     );
-    expect(config.schema?.distress_type?.description).toContain('does not compute a fee');
-    expect(config.schema?.distress_type?.description).toContain('The server message prints as sent.');
+    expect(config.schema?.distress_type?.description).not.toContain('does not compute a fee');
+    expect(config.schema?.distress_type?.description).not.toContain('The server message prints as sent.');
     expect(config.schema?.distress_type?.description).not.toContain('for a fee');
     expect(config.schema?.distress_type?.description).not.toContain('Pathfinder');
     expect(config.schema?.distress_type?.description).toContain(
@@ -1249,16 +1247,14 @@ describe('command metadata', () => {
     expect(config.schema?.distress_type?.description).toContain(
       'if that station bans you or its faction embargoes yours, neither docks you there, and each docks you at the next station that sells fuel',
     );
-    expect(config.schema?.distress_type?.description).toContain(
-      'The client does not choose the station, does not check that it sells fuel, does not check a route back to the lanes, does not check a ban or an embargo, and does not refuse the call.',
-    );
+    expect(config.schema?.distress_type?.description).not.toContain('does not choose the station');
 
     for (const related of [...(config.discoverWith ?? []), ...(config.seeAlso ?? [])]) {
       expect(registryHasRelatedCommand(related), `distress_signal related command "${related}"`).toBe(true);
     }
 
     const help = captureHelp('distress_signal');
-    expect(help).toContain('gameserver 0.608.0');
+    expect(help).not.toContain('gameserver 0.608.0');
     expect(help).toContain('claimable');
     expect(help).toContain('mission_id');
     expect(help).toContain('mission accept');
@@ -1276,14 +1272,14 @@ describe('command metadata', () => {
     expect(help).toContain('claimable rescue');
     expect(help).toContain('tow: no cooldown');
     expect(help).toContain('nearest public station that sells fuel and has a route back to the lanes');
-    expect(help).toContain('A pocket station whose only gate is offline is not a destination (gameserver 0.799.1).');
+    expect(help).toContain('A pocket station whose only gate is offline is not a destination.');
     expect(help).toContain('a pocket station whose only gate is offline is not a destination');
     expect(help).toContain(
       'Salvage Authority tug docks you at the nearest public station that sells fuel and has a route back to the lanes after 5 minutes.',
     );
     expect(help).toContain('100 credits plus 100 per jump, at most 500, and is free under 1,000 credits');
     expect(help).toContain('docked for 100 credits, including a frontier station');
-    expect(help).toContain('does not compute a fee');
+    expect(help).not.toContain('does not compute a fee');
     expect(help).not.toContain('for a fee');
     expect(help).not.toContain('Pathfinder');
     expect(help).not.toContain('500 credits');
@@ -1293,13 +1289,11 @@ describe('command metadata', () => {
     expect(help).toContain(
       'if that station bans you or its faction embargoes yours, neither docks you there, and each docks you at the next station that sells fuel',
     );
-    expect(help).toContain(
-      'does not choose the station, does not check that it sells fuel, does not check a route back to the lanes, does not check a ban or an embargo, and does not refuse the call',
-    );
-    expect(help).toContain('gameserver 0.696.0');
-    expect(help).toContain('Gameserver 0.854.0.');
-    expect(help).toContain('no fee is printed');
-    expect(help).toContain('tow_arrives_seconds');
+    expect(help).not.toContain('does not choose the station');
+    expect(help).not.toContain('gameserver 0.696.0');
+    expect(help).not.toContain('Gameserver 0.854.0.');
+    expect(help).not.toContain('no fee is printed');
+    expect(help).not.toContain('tow_arrives_seconds');
     expect(help).toContain('spacemolt distress_signal fuel');
     expect(help).toContain('Fields:');
     expect(help).toContain('Omit to default to fuel');
@@ -1320,7 +1314,7 @@ describe('command metadata', () => {
     if (!config) throw new Error('distress_signal command is missing from COMMANDS');
 
     const rule =
-      'A non-leader tow fails with in_fleet (gameserver 0.738.1). Run fleet leave first if that pilot wants a tow. The Galactic Salvage Authority does not tow an offline non-leader because the fleet carries that ship, so after a fleet jump that member is not flagged as docked at the station they left. The client does not decide who leads the fleet, does not refuse the call, and does not clear a dock flag. Docked output stays the sent docked_at.';
+      'A non-leader tow fails with in_fleet. Run fleet leave first if that pilot wants a tow. The Galactic Salvage Authority does not tow an offline non-leader because the fleet carries that ship, so after a fleet jump that member is not flagged as docked at the station they left.';
     expect(config.description).toContain('cannot call a tow while held or in a battle');
     expect(config.description).toContain(rule);
     expect(config.description).not.toContain('`');
@@ -1328,7 +1322,8 @@ describe('command metadata', () => {
     const help = captureHelp('distress_signal');
     expect(help).toContain('cannot call a tow while held or in a battle');
     expect(help).toContain(rule);
-    expect(help).toContain('gameserver 0.738.1');
+    expect(help).toContain('in_fleet');
+    expect(help).not.toContain('gameserver 0.738.1');
     expect(help).not.toContain('`');
   });
 
@@ -1346,7 +1341,7 @@ describe('command metadata', () => {
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.mission_accept?.aliases).toEqual({ mission_id: 'id' });
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.mission_accept?.required).toBeUndefined();
 
-    expect(config.description).toContain('gameserver 0.608.0');
+    expect(config.description).not.toContain('gameserver 0.608.0');
     expect(config.description).toContain('issuing base');
     expect(config.description).toContain('distress');
     expect(config.description).toContain('mission_id');
@@ -1393,7 +1388,7 @@ describe('command metadata', () => {
     }
 
     const help = captureHelp('mission accept');
-    expect(help).toContain('gameserver 0.608.0');
+    expect(help).not.toContain('gameserver 0.608.0');
     expect(help).toContain('issuing base');
     expect(help).toContain('distress');
     expect(help).toContain('mission_id');
@@ -3416,13 +3411,13 @@ describe('command metadata', () => {
     expect(jettisonHelp).toMatch(/mid-flight|Pathfinder/);
     expect(jettisonHelp).toMatch(/settles back|does not strip/);
     expect(jettisonHelp).toContain('other.jettison_dispersed');
-    expect(jettisonHelp).toContain('4 input to 3');
-    expect(jettisonHelp).toContain('4 to 2');
-    expect(jettisonHelp).toContain('3 to 1');
+    expect(jettisonHelp).not.toContain('4 input to 3');
+    expect(jettisonHelp).not.toContain('4 to 2');
+    expect(jettisonHelp).not.toContain('3 to 1');
     expect(jettisonHelp).toContain('partial batch is lost');
     expect(jettisonHelp).toContain('conversion.output_item_id');
     expect(jettisonHelp).toContain('conversion.output_quantity');
-    expect(jettisonHelp).toContain('including 0');
+    expect(jettisonHelp).not.toContain('including 0');
     expect(jettisonHelp).toContain('[items=JSON]');
     expect(jettisonHelp).toContain('Bulk mode');
     expect(jettisonHelp).toContain('Docked, a jettison destroys the cargo');
@@ -3441,10 +3436,10 @@ describe('command metadata', () => {
     const storageJettisonHelp = captureHelp('storage jettison');
     expect(storageJettisonHelp).toContain('Prefer top-level jettison');
     expect(storageJettisonHelp).toContain('Same container, mid-flight destruction, and deposit-settle rules');
-    expect(storageJettisonHelp).toContain('4 input to 3');
+    expect(storageJettisonHelp).not.toContain('4 input to 3');
     expect(storageJettisonHelp).toContain('partial batch is lost');
     expect(storageJettisonHelp).toContain('conversion.output_quantity');
-    expect(storageJettisonHelp).toContain('including 0');
+    expect(storageJettisonHelp).not.toContain('including 0');
     expect(storageJettisonHelp).toContain('Docked, a jettison destroys the cargo');
     expect(storageJettisonHelp).toContain('leaves you docked');
     expect(storageJettisonHelp).toContain('Undock first to drop a container');
@@ -3594,7 +3589,7 @@ describe('command metadata', () => {
 
   test('station set_public help names unpaid-fine docking and a lost home reset', () => {
     const privateStationPassengers =
-      "While public docking is off, citizens take no new passenger trips to or from the station, and waiting trips are cancelled. The citizen pool drains to the nearest empire capital. The changelog calls that the citizens' savings. The client does not cancel trips, does not invent a savings field, a capital id, or a move, and does not refuse the call. Gameserver 0.853.4.";
+      'While public docking is off, citizens take no new passenger trips to or from the station, and waiting trips are cancelled.';
     const description =
       'Control whether any pilot may dock at your faction station. Public access and the allow list do not override deny_docking_unpaid_fines. ' +
       LOST_DOCKING_HOME_RESET_HELP +
@@ -3922,7 +3917,7 @@ describe('command metadata', () => {
 
   test('view_market help teaches Company Store narrowing', () => {
     const description =
-      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. Contraband you cannot trade at that station is hidden. since=<tick> asks for an incremental diff. Incremental diffs still exclude fuel and items restricted by the station contraband policy. Summary rows and the one-item book print each item's category. The category argument remains a server-side summary filter. A category filter, for example ore, refined, or module, no longer returns fuel or sold-out items from other categories. The client does not filter fuel, sold-out rows, or contraband. A non-blank message prints as sent, including on an empty book. An omitted or blank message stays omitted. (empty) prints only when the list is empty and the message is omitted or blank. base_id is a station base ID or station POI ID for another charted station while docked anywhere. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their market access rules. The client does not check that the caller is docked, does not decide which stations are charted, does not hide a frontier station, and does not apply faction access.";
+      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. Contraband you cannot trade at that station is hidden. since=<tick> asks for an incremental diff. Incremental diffs still exclude fuel and items restricted by the station contraband policy. The category argument remains a server-side summary filter. A category filter, for example ore, refined, or module, no longer returns fuel or sold-out items from other categories. base_id is a station base ID or station POI ID for another charted station while docked anywhere. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their market access rules.";
     const viewMarket = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view?.config;
     expect(viewMarket?.description).toBe(description);
     expect(viewMarket?.description).toContain('public plus your faction');
@@ -3931,9 +3926,8 @@ describe('command metadata', () => {
     expect(viewMarket?.description).toContain('Company Store');
     expect(viewMarket?.description).not.toContain('or pass company_store=true to show');
     expect(viewMarket?.description).not.toContain('station book');
-    expect(viewMarket?.description).toContain(
-      "Summary rows and the one-item book print each item's category. The category argument remains a server-side summary filter.",
-    );
+    expect(viewMarket?.description).toContain('The category argument remains a server-side summary filter.');
+    expect(viewMarket?.description).not.toContain('Summary rows');
     expect(viewMarket?.description).not.toContain('fuel, contraband, and Company Store excluded');
     expect(viewMarket?.description).not.toContain('Private Company Store orders are excluded');
     expect(viewMarket?.description).not.toContain('Fuel is excluded from the feed.');
@@ -3951,10 +3945,10 @@ describe('command metadata', () => {
     );
     expect(viewMarket?.description).toContain('station base ID or station POI ID');
     expect(viewMarket?.description).toContain('Omitting it keeps the current station.');
-    expect(viewMarket?.description).toContain('does not check that the caller is docked');
-    expect(viewMarket?.description).toContain('does not decide which stations are charted');
-    expect(viewMarket?.description).toContain('does not hide a frontier station');
-    expect(viewMarket?.description).toContain('does not apply faction access');
+    expect(viewMarket?.description).not.toContain('does not check that the caller is docked');
+    expect(viewMarket?.description).not.toContain('does not decide which stations are charted');
+    expect(viewMarket?.description).not.toContain('does not hide a frontier station');
+    expect(viewMarket?.description).not.toContain('does not apply faction access');
     expect(parseArgs(['market_view', 'sirius_observatory_station'], { registry: internalCommandRegistry })).toEqual({
       ok: true,
       command: 'market_view',
@@ -3977,9 +3971,7 @@ describe('command metadata', () => {
     expect(viewMarketHelp).not.toContain('station book');
     expect(viewMarketHelp).toContain('public plus your faction');
     expect(viewMarketHelp).toContain('narrows to only those private listings');
-    expect(viewMarketHelp).toContain(
-      "Summary rows and the one-item book print each item's category. The category argument remains a server-side summary filter.",
-    );
+    expect(viewMarketHelp).toContain('The category argument remains a server-side summary filter.');
     expect(viewMarketHelp).not.toContain('fuel, contraband, and Company Store excluded');
     expect(viewMarketHelp).not.toContain('Private Company Store orders are excluded');
     expect(viewMarketHelp).not.toContain('Fuel is excluded from the feed.');
@@ -3987,13 +3979,13 @@ describe('command metadata', () => {
 
   test('subscribe_market help teaches public liquidity', () => {
     const description =
-      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use market view company_store=true for your Company Store. Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it. Each call adds one charted station. base_id is a station base ID or station POI ID. Omit it for the current station. The access rules match market view. Subscriptions stop on undock, disconnect, or docking at a different station. The client does not check that the caller is docked, does not decide which stations are charted, does not drop subscriptions locally, and does not refuse the call.';
+      'Subscribe once and return the current public liquidity snapshot. Fuel is excluded from the feed. Contraband is excluded except at contraband-friendly stations where anyone can trade it (pirate strongholds, Outer Rim stations, Treasure Cache). Private Company Store orders are excluded. The feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Add --follow to keep polling market notifications every 10 seconds until stopped. Use market view company_store=true for your Company Store. Snapshot items and each market_update include the same category string market view returns for that item. Each call adds one charted station. base_id is a station base ID or station POI ID. Omit it for the current station. The access rules match market view. Subscriptions stop on undock, disconnect, or docking at a different station.';
     const subscribe = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.subscribe?.config;
     expect(subscribe?.description).toBe(description);
     expect(subscribe?.description).toContain('public liquidity');
     expect(subscribe?.description).not.toContain('public-liquidity');
     expect(subscribe?.description).toContain(
-      'Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.',
+      'Snapshot items and each market_update include the same category string market view returns for that item.',
     );
     expect(subscribe?.description).not.toContain('fuel, contraband, and Company Store excluded');
     expect(subscribe?.description).not.toContain('incremental diff');
@@ -4005,7 +3997,7 @@ describe('command metadata', () => {
     expect(subscribeHelp).toContain('Company Store');
     expect(subscribeHelp).toContain('market view company_store=true');
     expect(subscribeHelp).toContain(
-      'Snapshot items and each market_update include the same category string market view returns for that item; the table, the one-item book, and --follow show it, and show nothing when the server omits it.',
+      'Snapshot items and each market_update include the same category string market view returns for that item.',
     );
     expect(subscribeHelp).not.toContain('fuel, contraband, and Company Store excluded');
     expect(subscribeHelp).not.toContain('incremental diff');
@@ -4031,13 +4023,12 @@ describe('command metadata', () => {
     expect(subscribeHelp).toContain('Omit it for the current station.');
     expect(subscribeHelp).toContain('The access rules match market view.');
     expect(subscribeHelp).toContain('Subscriptions stop on undock, disconnect, or docking at a different station.');
-    expect(subscribeHelp).toContain('does not drop subscriptions locally');
-    expect(subscribeHelp).toContain('does not refuse the call');
+    expect(subscribeHelp).not.toContain('does not drop subscriptions locally');
+    expect(subscribeHelp).not.toContain('does not refuse the call');
   });
 
   test('unsubscribe_market help stops one station or all', () => {
-    const description =
-      'Cancel live market subscriptions. One base_id stops that station. Omit it to stop all. The client does not check that the caller is docked, does not decide which stations are charted, does not drop subscriptions locally, and does not refuse the call.';
+    const description = 'Cancel live market subscriptions. One base_id stops that station. Omit it to stop all.';
     const unsubscribe = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.unsubscribe?.config;
     expect(unsubscribe?.description).toBe(description);
     expect(unsubscribe?.usage).toBe('[base_id]');
@@ -4259,7 +4250,7 @@ describe('command metadata', () => {
     expect(help).toContain('package_ids');
     expect(help).toContain('one copy per station');
     expect(help).toContain('fuel tank expansions still stack');
-    expect(config?.description).toContain('Gameserver 0.648.3');
+    expect(config?.description).not.toContain('Gameserver 0.648.3');
     expect(config?.usage).toContain('[species=...]');
     expect(config?.args).not.toContain('species');
     expect(config?.schema?.species?.type).toBe('string');
@@ -4273,8 +4264,7 @@ describe('command metadata', () => {
     expect(config?.description).toContain('does not have to be in the ground');
     expect(config?.description).toContain('shrinks the wild pool');
     expect(config?.description).toContain('species stays a named field, not a positional');
-    expect(config?.description).toContain('does not check species, population, ore, or the diet resource');
-    expect(config?.description).toContain('does not refuse the call');
+    expect(config?.description).not.toContain('does not check species');
     expect(config?.description).not.toContain('ambiguous_ranch');
     expect(config?.description).not.toContain('`');
     expect(help).toContain('[species=...]');
@@ -4287,10 +4277,9 @@ describe('command metadata', () => {
     expect(config?.description).toContain(
       'At an outpost, only ranches and upgrades of its vault and fuel bunker can be built (outpost_ranch_only).',
     );
-    expect(config?.description).toContain('does not check the base type and does not refuse the call');
-    expect(config?.description).toContain(
-      'The client does not check the one-facility limit, the tier, the role, or the dock, and does not refuse the call.',
-    );
+    expect(config?.description).not.toContain('does not check the base type');
+    expect(config?.description).toContain('one role facility');
+    expect(config?.description).not.toContain('does not check the one-facility limit');
     expect(help).toContain('outpost_ranch_only');
     expect(help).toContain('only ranches and upgrades of its vault and fuel bunker');
     expect(help).toContain('one role facility');
@@ -4331,10 +4320,10 @@ describe('command metadata', () => {
       expect(config?.schema?.facility_id?.description).toContain('outpost with one ranch');
       expect(config?.schema?.facility_id?.description).toContain('more than one ranch');
       expect(config?.schema?.facility_id?.description).toContain('ambiguous_ranch');
-      expect(config?.schema?.facility_id?.description).toContain('does not count ranches');
-      expect(config?.schema?.facility_id?.description).toContain('does not refuse the call');
+      expect(config?.schema?.facility_id?.description).not.toContain('does not count ranches');
+      expect(config?.schema?.facility_id?.description).not.toContain('does not refuse the call');
       expect(config?.schema?.facility_id?.description).toContain('facility_id stays optional');
-      expect(config?.schema?.facility_id?.description).toContain('The server message prints as sent');
+      expect(config?.schema?.facility_id?.description).not.toContain('The server message prints as sent');
       expect(config?.schema?.facility_id?.description).not.toContain(generic);
       expect(config?.schema?.facility_id?.description).not.toContain('`');
       expect(config?.description).toContain('ambiguous_ranch');
@@ -4353,23 +4342,10 @@ describe('command metadata', () => {
     expect(status?.description).not.toContain('The herd eats stocked feed');
     expect(status?.description).not.toContain('deposit-covers field');
     expect(status?.description).not.toContain('does not add a deposit-covers line');
-    expect(status?.description).toContain(
-      'The feed table prints Deposit covers after Cycles Left when any row sends a boolean deposit_covers_next_cycle, including false.',
-    );
-    expect(status?.description).toContain('It prints yes or no.');
-    expect(status?.description).toContain('An omitted key or a non-boolean stays blank and does not open the column.');
-    expect(status?.description).toContain('does not require the key before printing the rest of the ranch');
-    expect(status?.description).toContain('does not read the message');
-    expect(status?.description).toContain('does not copy supplies_ok, stocked, or per_cycle into the cell');
-    expect(status?.description).toContain('does not compute the flag');
-    expect(status?.description).toContain('why taming stopped, printed as sent');
-    expect(status?.description).toContain(
-      'does not parse that message into unsupplied, unfed, reserve, pens full, or offline',
-    );
-    expect(status?.description).toContain('does not add a reason field');
-    expect(status?.description).toContain('An empty message prints nothing');
-    expect(status?.description).toContain('Gameserver 0.844.0');
-    expect(status?.description).toContain('Gameserver 0.851.0');
+    expect(status?.description).not.toContain('Deposit covers after Cycles Left');
+    expect(status?.description).not.toContain('does not parse that message');
+    expect(status?.description).not.toContain('Gameserver 0.844.0');
+    expect(status?.description).toContain('ambiguous_ranch');
     expect(cull?.description).not.toContain('unsupplied');
 
     const statusHelp = captureHelp(statusAction?.displayName || 'facility ranch_status');
@@ -4378,12 +4354,9 @@ describe('command metadata', () => {
     expect(statusHelp).toContain('share of the diet resource left to graze');
     expect(statusHelp).toContain('at twice per_cycle');
     expect(statusHelp).toContain('cycles_left is storage stock, not the deposit');
-    expect(statusHelp).toContain('Deposit covers after Cycles Left');
-    expect(statusHelp).toContain('deposit_covers_next_cycle, including false');
-    expect(statusHelp).toContain('It prints yes or no.');
-    expect(statusHelp).toContain('does not open the column');
-    expect(statusHelp).not.toContain('does not add a deposit-covers line');
-    expect(statusHelp).toContain('An empty message prints nothing');
+    expect(statusHelp).not.toContain('Deposit covers after Cycles Left');
+    expect(statusHelp).not.toContain('does not open the column');
+    expect(statusHelp).toContain('ambiguous_ranch');
     expect(statusHelp).not.toContain('The herd eats stocked feed');
     expect(statusHelp).toContain('See also: facility ranch_set_cull, faction build');
     expect(statusHelp).not.toContain(generic);
@@ -4422,13 +4395,6 @@ describe('command metadata', () => {
       'under construction',
       'dismantling',
       'existing arrears remain owed',
-      'structuredContent.details.rent_per_cycle',
-      '--structured and --format yaml print details.rent_per_cycle',
-      'poi_id and nearby_players',
-      'Arrived at',
-      'does not print Arrived at',
-      'Rent Per Cycle',
-      'explicit 0',
       'no credit price and no grace-cycle count',
       "faction's treasury",
       'quotes and rent totals for them are 0',
@@ -4438,15 +4404,12 @@ describe('command metadata', () => {
       'missed_rent_cycles above 0',
       'does not produce or provide its service',
       'storage, fuel bunkers, and ship garages',
-      'Status stays the sent enum',
       'does not build new arrears',
-      'Gameserver 0.708.0',
       'faction facility types are accepted',
       'package_ids',
       'flat on/off effect',
       'one copy per station',
       'still stack',
-      'Gameserver 0.648.3',
     ];
     const forbidden = [
       'not an OpenAPI field',
@@ -4489,30 +4452,17 @@ describe('command metadata', () => {
       expect(text).toContain("Player stations use the owner's station set_rent rate");
       expect(text).toContain('update existing rents once a day');
       expect(text).toContain('take up to a day to show on owned facilities');
-      expect(text).toContain(
-        'get_base prints the sent power_rent_per_day, life_support_rent_per_day, and rent_per_day_by_level',
-      );
-      expect(text).toContain('does not compute rent from draw, build cost, or a default credit amount');
-      expect(text).toContain('Gameserver 0.807.1');
+      expect(text).toContain('stored rent_per_cycle');
       expect(text).toContain('rent-free at once');
       expect(text).toContain('tenancies');
       expect(text).toContain('missed_rent_cycles above 0');
       expect(text).toContain('does not produce or provide its service');
       expect(text).toContain('storage, fuel bunkers, and ship garages');
-      expect(text).toContain('Status stays the sent enum');
       expect(text).toContain('does not build new arrears');
-      expect(text).toContain('Gameserver 0.708.0');
       expect(text).not.toContain('facility_reclaimed');
       expect(text).not.toContain('roughly 3 days');
       expect(text).not.toContain('repossess');
-      expect(text).toContain('explicit 0 prints 0');
-      expect(text).toContain('0cr/cycle');
-      expect(text).toContain('Ticks left');
-      expect(text).toContain('ticks_until_complete');
-      expect(text).toContain('present only while under_construction is true');
-      expect(text).toContain('including 0');
-      expect(text).toContain('An omitted key is not 0');
-      expect(text).toContain('Gameserver 0.703.0');
+      expect(text).not.toContain('Ticks left');
       expect(text).not.toContain('production facility you personally own');
       expect(text).not.toContain('not an OpenAPI field');
       expect(text).not.toContain('building (');
@@ -4535,83 +4485,23 @@ describe('command metadata', () => {
       expect(text).toContain('tenancies');
       expect(text).toContain('missed_rent_cycles above 0');
       expect(text).toContain('does not produce or provide its service');
-      expect(text).toContain('storage, fuel bunkers, and ship garages');
-      expect(text).toContain('Status stays the sent enum');
       expect(text).toContain('does not build new arrears');
-      expect(text).toContain('Gameserver 0.708.0');
-      expect(text).not.toContain('facility_reclaimed');
-      expect(text).not.toContain('roughly 3 days');
-      expect(text).not.toContain('repossess');
-      expect(text).toContain('explicit 0');
-      expect(text).toContain('Buildable as yes or no');
-      expect(text).toContain('including an explicit false');
-      expect(text).toContain('An omitted buildable key prints nothing');
+      expect(text).not.toContain('Status stays the sent enum');
+      expect(text).not.toContain('Gameserver 0.708.0');
       expect(text).toContain('flat on/off effect');
       expect(text).toContain('one copy per station');
-      expect(text).toContain('fuel tank expansions still stack');
-      expect(text).toContain('Gameserver 0.648.3');
-      expect(text).toContain('Req. stock');
-      expect(text).toContain('maintenance_per_cycle');
-      expect(text).toContain('explicit quantity 0');
-      expect(text).toContain('An empty array prints Req. stock and (None)');
-      expect(text).toContain('An omitted maintenance_per_cycle prints nothing');
-      expect(text).toContain('A fuel line is one of those items');
-      expect(text).toContain('no separate fuel field');
-      expect(text).toContain('do not add an upkeep column');
-      expect(text).toContain('trade_authenticator');
-      expect(text).toContain('trade_concourse');
-      expect(text).toContain('listed trade_authenticator quantity can include the volume charge');
-      expect(text).toContain('recent market trade volume');
-      expect(text).toContain(
-        'cycle draw is the printed maintenance_average_burn_per_cycle as sent, including 0 and a fraction',
-      );
-      expect(text).toContain('does not divide by 30');
-      expect(text).toContain('does not recompute the charge');
-      expect(text).toContain('does not split the column into stock and a charge');
-      expect(text).not.toContain('burns in full');
-      expect(text).not.toContain('in full each cycle');
-      expect(text).not.toContain('draws that authenticator quantity in full');
-      expect(text).toContain('maintenance_average_burn_per_cycle');
-      expect(text).toContain('Gameserver 0.729.5');
-      expect(text).toContain('only what it draws each cycle');
-      expect(text).toContain('dining or leisure venue');
-      expect(text).toContain('share of its menu');
       expect(text).toContain('at least one of each upkeep item');
-      expect(text).toContain('does not decide maintenance_satisfied');
-      expect(text).toContain('does not invent an offline charge');
-      expect(text).toContain('Avg burn');
-      expect(text).toContain('including 0 and a fraction');
-      expect(text).toContain('Gameserver 0.658.0');
-      expect(text).toContain('Gameserver 0.713.0');
-      expect(text).toContain('prints Bonus from bonus_type');
-      expect(text).toContain('Value from bonus_value when that value is finite, including 0');
-      expect(text).toContain('An omitted key prints nothing');
-      expect(text).toContain('The types list adds those columns when any row sends them');
-      expect(text).toContain('The discovery table does not');
+      expect(text).toContain('trade_authenticator');
+      expect(text).toContain('listed trade_authenticator quantity can include the volume charge');
+      expect(text).not.toContain('does not divide by 30');
+      expect(text).not.toContain('does not decide maintenance_satisfied');
+      expect(text).not.toContain('Buildable as yes or no');
+      expect(text).not.toContain('prints Labor');
       expect(text).toContain(
         'market_fee_discount is a percent off ship and facility listing fees, not off exchange orders',
       );
-      expect(text).toContain('does not keep a list of Ledger Desk, Trading Office, or Brokerage ids');
-      expect(text).toContain('Gameserver 0.732.0');
-      expect(text).toContain(
-        'prints Labor from labor_cost when that value is defined, including an explicit 0, as sent',
-      );
-      expect(text).toContain('An omitted key prints nothing and is not 0');
-      expect(text).toContain('When category is the string production, the line adds per run');
-      expect(text).toContain(
-        'When category is infrastructure, service, defense, or ranch, the line adds per cycle (100 ticks)',
-      );
-      expect(text).toContain('Any other category, a blank category, or a non-string prints the number alone');
-      expect(text).toContain('The types list has no labor column');
-      expect(text).toContain('does not look up a facility id');
-      expect(text).toContain('does not charge labor');
-      expect(text).toContain('does not decide who pays');
-      expect(text).toContain('Gameserver 0.732.5');
+      expect(text).not.toContain('does not keep a list of Ledger Desk');
       expect(text).not.toContain('goes offline');
-      expect(text).not.toContain('faction storage cannot cover');
-      expect(text).not.toContain('exempt');
-      expect(text).not.toContain('upkeep budget');
-      expect(text).not.toContain('not an OpenAPI field');
       expect(text).not.toContain('maintenance_fuel');
     }
   });
@@ -4634,80 +4524,22 @@ describe('command metadata', () => {
       expect(text).toContain('queues free');
       expect(text).toContain("behind the owner's own jobs");
       expect(text).toContain('also public');
-      expect(text).toContain('explicit 0');
-      expect(text).toContain('omitted rental_fee_per_run');
-      expect(text).toContain('no Rent/run column');
-      expect(text).toContain('omitted output price');
-      expect(text).toContain('Gameserver 0.630.3');
-      expect(text).toContain('Player Facilities and Faction Facilities print Missed');
-      expect(text).toContain('missing missed_rent_cycles prints 0');
-      expect(text).toContain('print Missed only when a row sends missed_rent_cycles');
-      expect(text).toContain('does not add the column');
-      expect(text).toContain('trade_authenticator');
-      expect(text).toContain('trade_concourse');
-      expect(text).toContain('listed trade_authenticator quantity can include the volume charge');
-      expect(text).toContain('recent market trade volume');
-      expect(text).toContain(
-        'cycle draw is the printed maintenance_average_burn_per_cycle as sent, including 0 and a fraction',
-      );
-      expect(text).toContain('does not divide by 30');
-      expect(text).toContain('does not recompute the charge');
-      expect(text).toContain('does not split the column into stock and a charge');
-      expect(text).not.toContain('declared stock plus a charge');
-      expect(text).not.toContain('burns in full');
-      expect(text).not.toContain('in full each cycle');
-      expect(text).not.toContain('draws that authenticator quantity in full');
-      expect(text).not.toContain('burns that whole quantity');
-      expect(text).not.toContain('burns the whole');
-      expect(text).not.toContain('player station');
-      expect(text).not.toContain('goes offline');
-      expect(text).not.toContain('faction storage cannot cover');
-      expect(text).not.toContain('exempt');
-      expect(text).not.toContain('upkeep budget');
-      expect(text).toContain('Gameserver 0.729.5');
-      expect(text).toContain('An omitted key still adds no column');
-      expect(text).toContain('maintenance_average_burn_per_cycle');
-      expect(text).toContain('only what it draws each cycle');
-      expect(text).toContain('dining or leisure venue');
-      expect(text).toContain('share of its menu');
-      expect(text).toContain('at least one of each upkeep item');
-      expect(text).toContain('does not decide maintenance_satisfied');
-      expect(text).toContain('does not invent an offline charge');
-      expect(text).toContain('Avg burn');
-      expect(text).toContain('including 0 and a fraction');
-      expect(text).toContain('Gameserver 0.658.0');
-      expect(text).toContain('Gameserver 0.713.0');
-      expect(text).toContain('Ticks left');
-      expect(text).toContain('ticks_until_complete');
-      expect(text).toContain('player and faction rows');
-      expect(text).toContain('under construction');
-      expect(text).toContain('Station, public, and ally rows omit it');
-      expect(text).toContain('including 0');
-      expect(text).toContain('An omitted key is not 0');
-      expect(text).toContain('Gameserver 0.703.0');
       expect(text).toContain('tenant_facilities');
       expect(text).toContain('ManageBases');
       expect(text).toContain("outsiders' facilities with owner and rent");
       expect(text).toContain('cover name');
       expect(text).toContain('empty type');
       expect(text).toContain('omits faction fields');
-      expect(text).toContain('does not check ManageBases');
-      expect(text).toContain('does not reveal a cover');
-      expect(text).toContain('add a Bonus column');
-      expect(text).toContain('a Value column');
-      expect(text).toContain('non-blank bonus_type string, printed as sent');
-      expect(text).toContain('finite bonus_value, including 0, as sent');
-      expect(text).toContain('does not open its column');
-      expect(text).toContain('A non-string type stays blank');
-      expect(text).toContain('A non-finite value stays blank');
-      expect(text).toContain('faction facility_owned do not add the columns');
+      expect(text).not.toContain('does not check ManageBases');
+      expect(text).not.toContain('does not reveal a cover');
       expect(text).toContain(
         'market_fee_discount is a percent off ship and facility listing fees, not off exchange orders',
       );
-      expect(text).toContain('does not keep a list of Ledger Desk, Trading Office, or Brokerage ids');
-      expect(text).toContain('Gameserver 0.732.0');
+      expect(text).not.toContain('does not keep a list of Ledger Desk');
+      expect(text).not.toContain('Ticks left');
+      expect(text).not.toContain('trade_authenticator');
+      expect(text).not.toContain('Gameserver');
       expect(text).not.toContain('maintenance_fuel');
-      expect(text).not.toContain('building (');
     }
 
     const factionEdit = captureHelp('faction edit');
@@ -4721,14 +4553,10 @@ describe('command metadata', () => {
     expect(description).toBe(COMMANDS.faction_facility_owned?.description);
     const help = captureHelp('faction facility_owned');
     for (const text of [description, help]) {
-      expect(text).toContain('Ticks left');
-      expect(text).toContain('ticks_until_complete');
-      expect(text).toContain('present only while under_construction is true');
-      expect(text).toContain('including 0');
-      expect(text).toContain('An omitted key is not 0');
-      expect(text).toContain('Gameserver 0.703.0');
+      expect(text).toContain("List your faction's facilities across all stations.");
+      expect(text).not.toContain('Ticks left');
+      expect(text).not.toContain('Gameserver 0.703.0');
       expect(text).not.toContain('building (');
-      expect(text).not.toContain('station, public, and ally');
     }
   });
 
@@ -4737,18 +4565,11 @@ describe('command metadata', () => {
     expect(description).toBe(COMMANDS.faction_facility_list?.description);
     const help = captureHelp('faction facility_list');
     for (const text of [description, help]) {
-      expect(text).toContain('missed_rent_cycles');
-      expect(text).toContain('explicit 0');
-      expect(text).toContain('Missed column is omitted');
-      expect(text).toContain('An omitted key is not 0');
-      expect(text).toContain('Grace remaining prints when the faction rent bill sends grace_cycles');
-      expect(text).toContain('finite number or bigint, including 0');
-      expect(text).toContain('An omitted grace_cycles prints nothing and is not 0');
-      expect(text).toContain('Current bills omit grace_cycles');
-      expect(text).toContain('no cycle count');
+      expect(text).toContain('including status (active, damaged, repairing, under construction, dismantling)');
+      expect(text).not.toContain('missed_rent_cycles');
+      expect(text).not.toContain('Grace remaining');
       expect(text).not.toContain('repossession');
       expect(text).not.toContain('arrears_owed');
-      expect(text).not.toMatch(/\b\d+\s+cycles?\b/);
     }
   });
 
@@ -4764,8 +4585,8 @@ describe('command metadata', () => {
       for (const text of [description, help]) {
         expect(text).toContain('A facility that owes rent');
         expect(text).toContain(phrase);
-        expect(text).toContain('The server message prints as sent');
-        expect(text).toContain('The client does not refuse the call');
+        expect(text).not.toContain('The server message prints as sent');
+        expect(text).not.toContain('The client does not refuse the call');
         expect(text).not.toContain('error code');
         expect(text).not.toContain('facility_reclaimed');
       }
@@ -4778,7 +4599,7 @@ describe('command metadata', () => {
           expect(text).toContain('free for a member of the owning faction');
           expect(text).toContain('A docked market_fee_discount reduces the fee an outsider pays');
           expect(text).toContain('The response field is fee');
-          expect(text).toContain('The client does not compute it');
+          expect(text).not.toContain('The client does not compute it');
         }
       }
     }
@@ -4838,7 +4659,10 @@ describe('command metadata', () => {
       for (const phrase of absent) expect(text).not.toContain(phrase);
     }
     expect(COMMANDS.station_info?.description).toContain(
-      'Table output prints Base ID, access, fees, dock lists, build_access, and the contraband policy.',
+      'Contraband mode and Contraband items use the same lines as get_base.',
+    );
+    expect(COMMANDS.station_info?.description).toContain(
+      'Upkeep bucket and local gate construction are not on get_base.',
     );
     expect(COMMANDS.station_info?.description).not.toContain('allow_ally_facilities');
     expect(COMMANDS.get_base?.description).not.toContain('allow_ally_facilities');
@@ -4859,7 +4683,7 @@ describe('command metadata', () => {
     expect(description).toContain('manage bases');
     expect(description).toContain('Outposts do not support it');
     expect(description).toContain('Pirate strongholds are not this command');
-    expect(description).toContain('does not check permission, docking, or outpost');
+    expect(description).not.toContain('does not check permission, docking, or outpost');
     expect(description).not.toContain('listing fee');
     const help = captureHelp('station set_market_fee');
     expect(help).toContain('outside buyers pay on top of the price');
@@ -5036,9 +4860,8 @@ describe('command metadata', () => {
     const factionHelp = captureHelp('faction facility_upgrade');
     for (const text of [personal?.description, faction?.description, personalHelp, factionHelp]) {
       expect(text).toContain('A damaged facility needs a repair before an upgrade.');
-      expect(text).toContain('The client does not check damaged and does not refuse the call.');
-      expect(text).toContain('The server message prints as sent.');
-      expect(text).toContain('Gameserver 0.823.3.');
+      expect(text).not.toContain('The client does not check damaged');
+      expect(text).not.toContain('Gameserver 0.823.3.');
       expect(text).not.toContain('`');
       expect(text).not.toMatch(/error code/i);
       expect(text).not.toContain('facility_damaged');
@@ -5115,9 +4938,7 @@ describe('command metadata', () => {
     expect(config?.description).toContain(
       'If a beacon and a station or outpost share the point of interest, undocked takes the beacon. Dock first to dismantle the station or outpost.',
     );
-    expect(config?.description).toContain(
-      'The client does not check permission, cargo, or battle, and it does not refuse the call.',
-    );
+    expect(config?.description).not.toContain('does not check permission, cargo, or battle');
     expect(config?.description?.indexOf("undocked at your faction's claim beacon")).toBeLessThan(
       config?.description?.indexOf('Dismantle the faction outpost you are docked at') ?? -1,
     );
@@ -5155,8 +4976,8 @@ describe('command metadata', () => {
     expect(help).toContain('beacon_in_battle');
     expect(help).toContain('never docks you');
     expect(help).toContain('Dock first to dismantle the station or outpost');
-    expect(help).toContain('does not check permission, cargo, or battle');
-    expect(help).toContain('does not refuse the call');
+    expect(help).not.toContain('does not check permission, cargo, or battle');
+    expect(help).not.toContain('does not refuse the call');
     expect(help).not.toContain('150');
     expect(help).not.toContain('wreck_id');
     expect(help).toContain('Outpost Kit');
@@ -5167,10 +4988,8 @@ describe('command metadata', () => {
     expect(config?.description).toContain('You are undocked afterward.');
     expect(config?.description).toContain('The ship stays at the point of interest the base was deployed beside.');
     expect(config?.description).toContain('The same is true when an outpost or station is torn down.');
-    expect(config?.description).toContain(
-      'The client does not write the location and does not send a follow-up travel.',
-    );
-    expect(config?.description).toContain('The server message prints as sent.');
+    expect(config?.description).not.toContain('does not write the location');
+    expect(config?.description).not.toContain('The server message prints as sent.');
     expect(config?.description).toContain('A station founded with found_station');
     expect(config?.description).toContain('Station Core returns to cargo');
     expect(config?.description).toContain('the founding fee is not refunded');
@@ -5180,31 +4999,31 @@ describe('command metadata', () => {
     expect(config?.description).toContain(
       "When an outpost or gate end is dismantled, destroyed, or removed, players' stored goods and open orders move to the nearest empire station.",
     );
-    expect(config?.description).toContain('The client does not move the goods.');
+    expect(config?.description).not.toContain('does not move the goods');
     expect(config?.description).not.toContain('bunker fuel is lost');
     expect(config?.description).not.toContain('home garage');
     expect(config?.description).toContain('personnel reserve does not block removal');
     expect(config?.description).toContain('crew and marines are lost');
     expect(config?.description).toContain('station_not_empty names whatever else is left');
     expect(config?.description).toContain('frees the station slot');
-    expect(config?.description).toContain('does not check ManageBases');
-    expect(config?.description).toContain('does not move visitor goods');
-    expect(config?.description).toContain('does not write the undock location');
+    expect(config?.description).not.toContain('does not check ManageBases');
+    expect(config?.description).not.toContain('does not move visitor goods');
+    expect(config?.description).not.toContain('does not write the undock location');
     expect(config?.description).not.toContain('invalid_location');
     expect(help).toContain('The ship stays at the point of interest the base was deployed beside.');
     expect(help).toContain('The same is true when an outpost or station is torn down.');
-    expect(help).toContain('does not write the location');
-    expect(help).toContain('does not send a follow-up travel');
+    expect(help).not.toContain('does not write the location');
+    expect(help).not.toContain('does not send a follow-up travel');
     expect(help).toContain('Station Core returns to cargo');
     expect(help).toContain('station_not_empty names whatever else is left');
     expect(help).toContain('personnel reserve does not block removal');
-    expect(help).toContain('does not check ManageBases');
-    expect(help).toContain('does not move visitor goods');
-    expect(help).toContain('does not write the undock location');
+    expect(help).not.toContain('does not check ManageBases');
+    expect(help).not.toContain('does not move visitor goods');
+    expect(help).not.toContain('does not write the undock location');
     expect(help).toContain(
       "When an outpost or gate end is dismantled, destroyed, or removed, players' stored goods and open orders move to the nearest empire station.",
     );
-    expect(help).toContain('The client does not move the goods.');
+    expect(help).not.toContain('The client does not move the goods.');
     expect(help).not.toContain('home garage');
     expect(help).not.toContain('invalid_location');
     const gatePath = (config?.description ?? '').split('At a jump gate end')[1] ?? '';
@@ -5239,9 +5058,9 @@ describe('command metadata', () => {
     expect(preview?.description).toContain('It excludes the Outpost Kit and the fee');
     expect(preview?.description).toContain('not permission to found a station');
     expect(preview?.description).toContain('reason is the eligible_here text');
-    expect(preview?.description).toContain('prints both booleans as yes or no');
-    expect(preview?.description).toContain('prints reason when it is a non-blank string');
-    expect(preview?.description).toContain('does not refuse build_base or build_outpost');
+    expect(preview?.description).not.toContain('prints both booleans as yes or no');
+    expect(preview?.description).toContain('reason is the eligible_here text');
+    expect(preview?.description).not.toContain('does not refuse build_base');
     expect(preview?.description).not.toContain('The other fields of this response cover stations only');
     expect(preview?.description).not.toContain('construction_permit_required');
     expect(preview?.description).not.toContain('construction_control_unavailable');
@@ -5271,20 +5090,19 @@ describe('command metadata', () => {
     expect(deploy?.description).toContain(
       'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
     );
-    expect(deploy?.description).toContain('does not check the claim and does not refuse the call');
+    expect(deploy?.description).not.toContain('does not check the claim');
     expect(deployHelp).toContain(
       'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
     );
-    expect(deployHelp).toContain('does not check the claim and does not refuse the call');
+    expect(deployHelp).not.toContain('does not check the claim');
     expect(deploy?.description).toContain('An outpost ships with faction storage and a faction fuel bunker');
     expect(deploy?.description).toContain('outpost_ranch_only');
     expect(deploy?.description).toContain('takes no freight, sells no insurance');
     expect(deploy?.description).toContain('has no hangar for switch_ship');
     expect(deploy?.description).toContain('cannot be a home base');
     expect(deploy?.description).toContain('moves to the empire capital');
-    expect(deploy?.description).toContain(
-      'does not check the base type, does not pick the capital, and does not refuse the call',
-    );
+    expect(deploy?.description).toContain('moves to the empire capital');
+    expect(deploy?.description).not.toContain('does not pick the capital');
     expect(preview?.description).not.toContain('outpost_ranch_only');
     expect(preview?.description).not.toContain('has no hangar for switch_ship');
     expect(deployHelp).toContain('outpost_ranch_only');
@@ -5325,36 +5143,33 @@ describe('command metadata', () => {
     expect(found?.description).toContain(
       'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
     );
-    expect(found?.description).toContain('does not check the claim and does not refuse the call');
+    expect(found?.description).not.toContain('does not check the claim');
     expect(found?.description).toContain('A jump gate end has no fuel bunker and does not refuel');
-    expect(found?.description).toContain('does not special-case a gate and does not invent a fuel capacity');
+    expect(found?.description).toContain('A jump gate end has no fuel bunker and does not refuel');
     expect(found?.description).toContain(
       "Each of your faction's jump gate ends holds a territory claim, like an outpost.",
     );
-    expect(found?.description).toContain('adds 10 points of claim strength');
-    expect(found?.description).toContain('Wrecked ends do not count');
-    expect(found?.description).toContain('open or closed, from the day you found it');
+    expect(found?.description).not.toContain('adds 10 points');
     expect(found?.description).toContain(
-      'If your faction already proclaimed a claim over a system where it owns a gate end, that claim and its laws are active.',
+      "Each of your faction's jump gate ends holds a territory claim, like an outpost.",
     );
-    expect(found?.description).toContain('lower the control of rival claims in the same system');
-    expect(found?.description).toContain(
-      'does not add the 10 points, does not proclaim a claim, does not invent a claim id, and does not refuse the call',
-    );
-    expect(found?.description).toContain('Gameserver 0.839.0.');
+    expect(found?.description).not.toContain('open or closed, from the day you found it');
+    expect(found?.description).not.toContain('lower the control of rival claims');
+    expect(found?.description).not.toContain('does not add the 10 points');
+    expect(found?.description).not.toContain('Gameserver 0.839.0.');
     expect(found?.description).toContain(
       'The power setting on the first end is the power setting of the second end when you found it.',
     );
     expect(found?.description).toContain(
-      'does not copy power, does not send power on found_gate_site, and does not refuse the call',
+      'The power setting on the first end is the power setting of the second end when you found it.',
     );
-    expect(found?.description).toContain('Gameserver 0.852.1.');
+    expect(found?.description).not.toContain('does not copy power');
+    expect(found?.description).not.toContain('Gameserver 0.852.1.');
     expect(found?.description).toContain("The second end takes the first end's pilot bans.");
-    expect(found?.description).toContain(
-      'does not copy the list, does not merge the two ends, and does not refuse the call',
-    );
-    expect(found?.description).toContain('The server message prints as sent');
-    expect(found?.description).toContain('Gameserver 0.853.3.');
+    expect(found?.description).toContain("The second end takes the first end's pilot bans.");
+    expect(found?.description).not.toContain('does not copy the list');
+    expect(found?.description).not.toContain('The server message prints as sent');
+    expect(found?.description).not.toContain('Gameserver 0.853.3.');
     expect(found?.description).not.toContain('banned_factions');
     expect(found?.schema?.power).toBeUndefined();
     expect(found?.description).not.toContain('bunker fuel is lost');
@@ -5375,26 +5190,22 @@ describe('command metadata', () => {
     expect(foundHelp).toContain(
       'If another claimant shows construction_restricted, your faction needs its construction_permit for this system.',
     );
-    expect(foundHelp).toContain('does not check the claim and does not refuse the call');
+    expect(foundHelp).not.toContain('does not check the claim');
     expect(foundHelp).toContain('A jump gate end has no fuel bunker and does not refuel');
-    expect(foundHelp).toContain('does not special-case a gate and does not invent a fuel capacity');
+    expect(foundHelp).toContain('A jump gate end has no fuel bunker and does not refuel');
     expect(foundHelp).toContain("Each of your faction's jump gate ends holds a territory claim, like an outpost.");
-    expect(foundHelp).toContain('adds 10 points of claim strength');
-    expect(foundHelp).toContain('Wrecked ends do not count');
-    expect(foundHelp).toContain(
-      'does not add the 10 points, does not proclaim a claim, does not invent a claim id, and does not refuse the call',
-    );
+    expect(foundHelp).not.toContain('adds 10 points');
+    expect(foundHelp).toContain("Each of your faction's jump gate ends holds a territory claim, like an outpost.");
+    expect(foundHelp).not.toContain('does not add the 10 points');
     expect(foundHelp).toContain(
       'The power setting on the first end is the power setting of the second end when you found it.',
     );
-    expect(foundHelp).toContain(
-      'does not copy power, does not send power on found_gate_site, and does not refuse the call',
-    );
-    expect(foundHelp).toContain('Gameserver 0.852.1.');
+    expect(foundHelp).not.toContain('does not copy power');
+    expect(foundHelp).not.toContain('Gameserver 0.852.1.');
     expect(foundHelp).toContain("The second end takes the first end's pilot bans.");
-    expect(foundHelp).toContain('does not copy the list, does not merge the two ends, and does not refuse the call');
-    expect(foundHelp).toContain('The server message prints as sent');
-    expect(foundHelp).toContain('Gameserver 0.853.3.');
+    expect(foundHelp).toContain("The second end takes the first end's pilot bans.");
+    expect(foundHelp).not.toContain('The server message prints as sent');
+    expect(foundHelp).not.toContain('Gameserver 0.853.3.');
     expect(foundHelp).not.toContain('banned_factions');
     expect(foundHelp).not.toContain('bunker fuel is lost');
     expect(foundHelp).not.toContain('home garage');
@@ -5418,7 +5229,7 @@ describe('command metadata', () => {
     expect(access?.description).toContain('public or faction');
     expect(access?.description).toContain('public lets any pilot cross, paying the toll');
     expect(access?.description).toContain('Open one to another faction with a treaty clause');
-    expect(access?.description).toContain('The server message prints as sent');
+    expect(access?.description).not.toContain('The server message prints as sent');
     expect(access?.description).toContain('no station id argument');
     expect(access?.description).not.toContain('allies');
     expect(access?.description).not.toContain('gate_access treaty');
@@ -5457,36 +5268,12 @@ describe('command metadata', () => {
     expect(BUNDLED_COMMAND_REGISTRY.commands.facility_set_toll).toBeUndefined();
     expect(BUNDLED_COMMAND_REGISTRY.allCommands.facility_set_toll).toBeUndefined();
 
-    expect(COMMANDS.station_info?.description).toContain('Jump gate block');
-    expect(COMMANDS.station_info?.description).toContain('Power prints when gate.power is on, off, or auto');
-    expect(COMMANDS.station_info?.description).toContain(
-      'An omitted power prints nothing and is not inferred from online',
+    expect(COMMANDS.station_info?.description).toBe(
+      "Show the current configuration for your faction's station or outpost. Contraband mode and Contraband items use the same lines as get_base. Upkeep bucket and local gate construction are not on get_base.",
     );
-    expect(COMMANDS.station_info?.description).toContain('faction only');
-    expect(COMMANDS.station_info?.description).not.toContain('allies only');
-    expect(COMMANDS.station_info?.description).toContain('Allies only is not printed');
-    expect(COMMANDS.station_info?.description).toContain('Allowed factions is not printed');
-    expect(COMMANDS.station_info?.description).toContain('including false');
-    expect(COMMANDS.station_info?.description).toContain('not treated as no');
-    expect(COMMANDS.station_info?.description).toContain('Upkeep short');
-    expect(COMMANDS.station_info?.description).toContain('in key order');
-    expect(COMMANDS.station_info?.description).toContain('Upkeep bucket');
-    expect(COMMANDS.station_info?.description).toContain('An omitted line means faction main storage');
-    expect(COMMANDS.get_base?.description).not.toContain('Upkeep short');
+    expect(COMMANDS.station_info?.description).not.toContain('Jump gate block');
     expect(COMMANDS.get_base?.description).not.toContain('Upkeep bucket');
-    expect(COMMANDS.get_base?.description).not.toContain('allies only');
     expect(COMMANDS.found_gate_site?.description).not.toContain('allies only');
-    expect(COMMANDS.station_info?.description).toContain(
-      'Closed reason prints when closed_reason is a non-blank string',
-    );
-    expect(COMMANDS.station_info?.description).toContain('including surrounding spaces');
-    expect(COMMANDS.station_info?.description).toContain('is not an open gate');
-    expect(COMMANDS.station_info?.description).toContain('Partner upkeep cycles covered');
-    expect(COMMANDS.station_info?.description).toContain('do not copy local upkeep');
-    expect(COMMANDS.get_base?.description).not.toContain('Upkeep short');
-    expect(COMMANDS.station_info?.description).toContain('Banned factions prints when banned_factions is an object');
-    expect(COMMANDS.station_info?.description).toContain('including a name that is only spaces');
-    expect(COMMANDS.station_info?.description).toContain('does not read treaties to build the list');
     expect(COMMANDS.inspect?.description).not.toContain('Closed reason');
     expect(COMMANDS.inspect?.description).not.toContain('Partner upkeep');
     expect(COMMANDS.inspect?.description).not.toContain('Banned factions');
@@ -5522,8 +5309,7 @@ describe('command metadata', () => {
     expect(config?.description).toContain('manage_bases');
     expect(config?.description).toContain('Outposts do not support it');
     expect(config?.description).toContain('Only level is required');
-    expect(config?.description).toContain('does not check permission, docking, station type, or the 50000 cap');
-    expect(config?.description).toContain('does not refuse the call');
+    expect(config?.description).not.toContain('does not check permission, docking, station type, or the 50000 cap');
     expect(config?.schema?.level?.description).toBe('Facility level 1-4. Higher levels use the level-4 rate.');
     expect(config?.schema?.price?.description).toContain('Credits per tenant facility per day');
     expect(config?.schema?.price?.description).toContain('Maximum 50000');
@@ -5536,8 +5322,10 @@ describe('command metadata', () => {
     expect(help).toContain('Credits per tenant facility per day');
     expect(help).not.toContain(sharedSummary);
     expect(help).not.toContain('set_refuel_price');
-    expect(COMMANDS.station_info?.description).toContain('rent_per_day_by_level prints one Level rent line');
-    expect(COMMANDS.station_info?.description).toContain('does not fill a default credit amount');
+    expect(COMMANDS.station_info?.description).toContain(
+      'Upkeep bucket and local gate construction are not on get_base.',
+    );
+    expect(COMMANDS.station_info?.description).not.toContain('rent_per_day_by_level prints');
   });
 
   test('facility set_gate_power help replaces the shared station summary', () => {
@@ -5566,17 +5354,17 @@ describe('command metadata', () => {
     expect(config?.description).toContain('It applies to both ends');
     expect(config?.description).toContain('manage_bases');
     expect(config?.description).toContain('docking at a gate end');
-    expect(config?.description).toContain('does not check permission or docking');
-    expect(config?.description).toContain('does not refuse the call');
-    expect(config?.description).toContain('The server message prints as sent');
+    expect(config?.description).not.toContain('does not check permission or docking');
+    expect(config?.description).not.toContain('The server message prints as sent');
     expect(config?.description).toContain('no station id argument');
     expect(config?.description).toContain(
       'The power setting on the first end is the power setting of the second end when you found it.',
     );
     expect(config?.description).toContain(
-      'does not copy power, does not send power on found_gate_site, and does not refuse the call',
+      'The power setting on the first end is the power setting of the second end when you found it.',
     );
-    expect(config?.description).toContain('Gameserver 0.852.1.');
+    expect(config?.description).not.toContain('does not copy power');
+    expect(config?.description).not.toContain('Gameserver 0.852.1.');
     expect(config?.description).not.toContain('`');
     expect(Object.keys(config?.schema ?? {})).toEqual(['power']);
     expect(BUNDLED_COMMAND_REGISTRY.commands.facility_set_gate_power).toBeUndefined();
@@ -5584,12 +5372,15 @@ describe('command metadata', () => {
     const help = captureHelp('facility set_gate_power');
     expect(help).toContain('<on|off|auto>');
     expect(help).toContain('power (on|off|auto)');
-    expect(help).toContain('does not check permission or docking');
-    expect(help).toContain('The server message prints as sent');
+    expect(help).not.toContain('does not check permission or docking');
+    expect(help).not.toContain('The server message prints as sent');
     expect(help).toContain(
       'The power setting on the first end is the power setting of the second end when you found it.',
     );
-    expect(help).toContain('does not copy power, does not send power on found_gate_site, and does not refuse the call');
+    expect(help).toContain(
+      'The power setting on the first end is the power setting of the second end when you found it.',
+    );
+    expect(help).not.toContain('does not copy power');
     expect(help).not.toContain(sharedSummary);
     expect(help).not.toContain('station_id');
     expect(help).not.toContain('`');
@@ -5631,10 +5422,6 @@ describe('command metadata', () => {
       'being dismantled or is gone',
       'manage_bases',
       "docked at your faction's station",
-      'does not resolve a name to an id',
-      'does not check the bucket, the permission, or the dock',
-      'does not refuse the call',
-      'The server message prints as sent',
     ];
     const help = captureHelp('station set_upkeep_bucket');
     for (const text of [config?.description, help]) {
@@ -5652,10 +5439,10 @@ describe('command metadata', () => {
     expect(BUNDLED_COMMAND_REGISTRY.commands.station_set_upkeep_bucket).toBeUndefined();
     expect(COMMANDS.station_set_upkeep_bucket).toBeDefined();
     const info = captureHelp('station info');
-    expect(info).toContain('Upkeep bucket');
-    expect(info).toContain('An omitted line means faction main storage');
-    expect(info).toContain('name (id)');
-    expect(info).toContain('is not the words main storage');
+    expect(info).toContain('Upkeep bucket and local gate construction are not on get_base.');
+    expect(info).toContain('Contraband mode and Contraband items use the same lines as get_base.');
+    expect(info).not.toContain('An omitted line means faction main storage');
+    expect(info).not.toContain('is not the words main storage');
     expect(COMMANDS.get_base?.description).not.toContain('Upkeep bucket');
   });
 
@@ -5670,9 +5457,6 @@ describe('command metadata', () => {
       'docked at a gate end',
       'station ban still bans one pilot from docking',
       'An embargo is a different command',
-      'does not check permission, docking, or treaties',
-      'does not refuse the call',
-      'The server message prints as sent',
     ];
     for (const [name, action] of [
       ['ban_faction', 'ban_faction'],
@@ -5721,11 +5505,9 @@ describe('command metadata', () => {
       const help = captureHelp(name.replace('_', ' '));
       expect(description).toContain('At a jump gate the pilot ban covers both ends.');
       expect(description).toContain('One unban lets the pilot cross again.');
-      expect(description).toContain(
-        'does not copy the list, does not merge the two ends, and does not refuse the call',
-      );
-      expect(description).toContain('The server message prints as sent.');
-      expect(description).toContain('Gameserver 0.853.3.');
+      expect(description).not.toContain('does not copy the list');
+      expect(description).not.toContain('The server message prints as sent.');
+      expect(description).not.toContain('Gameserver 0.853.3.');
       expect(description).not.toContain('banned_factions');
       expect(description).not.toContain("first end's pilot bans");
       expect(help).toContain('At a jump gate the pilot ban covers both ends.');
@@ -5772,9 +5554,8 @@ describe('command metadata', () => {
       expect(config?.description).toContain(
         'A fleet member whose faction is embargoed no longer docks at the station when the fleet leader docks.',
       );
-      expect(config?.description).toContain(
-        'The client does not check embargoes and does not refuse dock (gameserver 0.785.1).',
-      );
+      expect(config?.description).not.toContain('does not check embargoes');
+      expect(config?.description).not.toContain('gameserver 0.785.1');
       expect(config?.description).toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
       expect(config?.description).not.toContain('embargoed_member');
       expect(config?.description).not.toContain('fleet_embargo');
@@ -5785,7 +5566,7 @@ describe('command metadata', () => {
     expect(deposit?.description).toContain('empire alias target, including an empire: prefix');
     expect(deposit?.description).toContain('no empire ship uses');
     expect(deposit?.description).toContain("sold on that station's market");
-    expect(deposit?.description).toContain('gameserver 0.621.0');
+    expect(deposit?.description).not.toContain('gameserver 0.621.0');
     expect(deposit?.description).toContain('Only those unused materials are sold.');
     expect(deposit?.description).toContain('This sale does not apply to a station material gift');
     expect(deposit?.description).toContain('No packages or quest items');
@@ -5795,31 +5576,31 @@ describe('command metadata', () => {
     );
     expect(deposit?.description).not.toContain('while a player holds his own');
     expect(deposit?.description).not.toContain('scraps it at once');
-    expect(deposit?.description).toContain('does not detect a flagship');
+    expect(deposit?.description).not.toContain('does not detect a flagship');
     expect(deposit?.description).toContain(
       "disposition is scrapped (broken down for parts), refitted (rebuilt to the crew's own design and added to its fleet), joined_fleet (a pirate-built hull added to its fleet as it is), or boss_ship (the boss flies it in person now or as soon as the boss is free)",
     );
     expect(deposit?.description).toContain('omitted for gifts to players');
     expect(deposit?.description).toContain('A pirate crew may refit it to its own design afterwards.');
     expect(deposit?.description).toContain('Giving a ship to a pirate crew voids its insurance');
-    expect(deposit?.description).toContain('gift_ship response has no insurance field');
+    expect(deposit?.description).not.toContain('gift_ship response has no insurance field');
     expect(deposit?.description).toContain(
       "flagship_bounty is the credits the empire paid for a pirate boss's stolen flagship (a flat 1000000)",
     );
     expect(deposit?.description).toContain('was a boss flagship');
-    expect(deposit?.description).toContain('An omitted flagship_bounty is not zero.');
+    expect(deposit?.description).not.toContain('An omitted flagship_bounty is not zero.');
     expect(deposit?.description).not.toContain('sent home from any station');
     expect(deposit?.description).toContain('empire_gift_ship');
     expect(deposit?.description).toContain('An empire station does not take ships.');
     expect(deposit?.description).toContain(
       'A starter ship is scrapped, earns no goodwill, and omits fleet and petition fields.',
     );
-    expect(deposit?.description).toContain('does not detect a starter hull');
+    expect(deposit?.description).not.toContain('does not detect a starter hull');
     expect(deposit?.description).toContain(
       'BulkStorageResponse goodwill once on the parent for all successful entries and never on nested results',
     );
-    expect(deposit?.description).toContain('does not add a goodwill column');
-    expect(deposit?.description).toContain('prints situation as sent');
+    expect(deposit?.description).not.toContain('does not add a goodwill column');
+    expect(deposit?.description).not.toContain('prints situation as sent');
     expect(deposit?.description).not.toContain('stranger');
     expect(deposit?.description).not.toContain('token_items');
     expect(deposit?.description).toContain('pirate:<crew>');
@@ -5828,8 +5609,9 @@ describe('command metadata', () => {
     );
     expect(deposit?.description).toContain('The gift does not pay a treaty bill and does not guarantee protection.');
     expect(deposit?.description).toContain('The deposit target stays pirate:<crew>.');
-    expect(deposit?.description).toContain('does not rewrite it to a crew: address');
-    expect(deposit?.description).toContain('does not invent a standing amount');
+    expect(deposit?.description).toContain('The deposit target stays pirate:<crew>.');
+    expect(deposit?.description).not.toContain('does not rewrite it to a crew: address');
+    expect(deposit?.description).not.toContain('does not invent a standing amount');
     expect(deposit?.description).not.toContain('pirate_kael');
     expect(deposit?.schema?.target?.description).toContain(
       "A gift to a pirate crew, its note, and the reply also appear in that crew's private thread (crew: plus the crew ID).",
@@ -5880,7 +5662,7 @@ describe('command metadata', () => {
     expect(depositHelp).toContain(
       'A fleet member whose faction is embargoed no longer docks at the station when the fleet leader docks.',
     );
-    expect(depositHelp).toContain('does not check embargoes and does not refuse dock');
+    expect(depositHelp).not.toContain('does not check embargoes and does not refuse dock');
     expect(depositHelp).toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
     expect(depositHelp).toContain('tow');
     expect(depositHelp).toContain('ship');
@@ -5893,7 +5675,7 @@ describe('command metadata', () => {
     expect(depositHelp).toContain('empire alias target, including an empire: prefix');
     expect(depositHelp).toContain('no empire ship uses');
     expect(depositHelp).toContain("sold on that station's market");
-    expect(depositHelp).toContain('gameserver 0.621.0');
+    expect(depositHelp).not.toContain('gameserver 0.621.0');
     expect(depositHelp).toContain('Only those unused materials are sold.');
     expect(depositHelp).toContain('This sale does not apply to a station material gift');
 
@@ -5903,7 +5685,7 @@ describe('command metadata', () => {
     expect(withdrawHelp).toContain(
       'A fleet member whose faction is embargoed no longer docks at the station when the fleet leader docks.',
     );
-    expect(withdrawHelp).toContain('does not check embargoes and does not refuse dock');
+    expect(withdrawHelp).not.toContain('does not check embargoes and does not refuse dock');
     expect(withdrawHelp).toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
     expect(withdrawHelp).toContain('local withdrawal path can auto-dock first');
     expect(withdrawHelp).toContain('wreck release');
@@ -5946,7 +5728,7 @@ describe('command metadata', () => {
     expect(deposit?.usage).not.toContain('sent home from any station');
     expect(deposit?.example).toContain('fixer tab: storage deposit credits 500 target=fixer:tab');
     expect(deposit?.description).toContain(
-      'Pay shared fixer debt (gameserver 0.633.0) while docked at a public empire station with mission services: storage deposit credits 500 target=fixer:tab.',
+      'Pay shared fixer debt while docked at a public empire station with mission services: storage deposit credits 500 target=fixer:tab.',
     );
     expect(deposit?.description).toContain(
       'Do not pass credits=, items=, a ship id, or faction funds for this payment.',
@@ -5994,22 +5776,23 @@ describe('command metadata', () => {
       'target=<player_name> on a deposit gifts the ship (gift_ship). A ship that is not in a carrier bay stays parked where it is.',
     );
     expect(deposit?.description).toContain(
-      "Drones racked in a gifted ship's drone bay stay with that ship. gift_ship hands them to the new owner (gameserver 0.803.1).",
+      "Drones racked in a gifted ship's drone bay stay with that ship. gift_ship hands them to the new owner.",
     );
     expect(deposit?.description).not.toContain('drone_in_other_ship');
     expect(deposit?.description).toContain(
       'A personal-achievement prestige hull can be given to another pilot who has earned the same achievement.',
     );
     expect(deposit?.description).toContain('The pilots do not need to be in the same faction.');
-    expect(deposit?.description).toContain('cannot_gift, printed as the server sent it');
+    expect(deposit?.description).toContain('refused with cannot_gift');
+    expect(deposit?.description).not.toContain('printed as the server sent it');
     expect(deposit?.description).toContain('target=faction stores it in your faction ship garage');
     expect(deposit?.description).toContain('faction_garage_store');
-    expect(deposit?.description).toContain('not_qualified, printed as the server sent it');
+    expect(deposit?.description).toContain('refused with not_qualified');
     expect(deposit?.description).toContain(
-      'A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction (gameserver 0.713.1).',
+      'A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction.',
     );
     expect(deposit?.description).not.toContain('Only a member who has earned the achievement');
-    expect(deposit?.description).toContain('does not keep a list of hull ids or achievement ids');
+    expect(deposit?.description).not.toContain('does not keep a list of hull ids');
     expect(deposit?.schema?.item_id?.description).not.toContain('faction achievement');
     expect(deposit?.schema?.item_id?.description).not.toContain('leader-only');
     expect(deposit?.schema?.target?.description).not.toContain('faction achievement');
@@ -6018,7 +5801,7 @@ describe('command metadata', () => {
     expect(deposit?.description).toContain(
       'A prestige hull still cannot be listed on the ship exchange, sold to a ship buy order, or donated to a station or an empire.',
     );
-    expect(deposit?.description).toContain('does not parse cannot_gift or not_qualified');
+    expect(deposit?.description).not.toContain('does not parse cannot_gift');
     expect(deposit?.usage).toContain('faction garage: <ship_id> target=faction (faction_garage_store)');
     expect(deposit?.schema?.item_id?.description).toContain('faction_garage_store');
     expect(deposit?.schema?.item_id?.description).toContain('cannot_gift, printed as the server sent it');
@@ -6286,9 +6069,9 @@ describe('command metadata', () => {
     expect(description).toContain('manage_bases');
     expect(description).toContain('one per system');
     expect(description).toContain('no station slot');
-    expect(description).toContain('including hull 0');
-    expect(description).toContain('including false');
-    expect(description).toContain('does not refuse the call');
+    expect(description).toContain('Local beacons and their attack IDs are on get_poi.');
+    expect(description).not.toContain('including hull 0');
+    expect(description).not.toContain('does not refuse the call');
     expect(description).not.toContain('`');
     const help = captureHelp('facility deploy_claim_beacon');
     expect(help).toContain('claim_beacon from cargo');
@@ -6335,10 +6118,10 @@ describe('command metadata', () => {
       expect(text).not.toContain('`');
     }
     expect(description).toContain('manage_bases');
-    expect(description).toContain('including 0 only if the server sends it');
-    expect(description).toContain('does not check manage_bases, dock state, or the target prefix');
-    expect(description).toContain('does not refuse the call');
-    expect(description).toContain('hit chance');
+    expect(description).toContain('manage_bases');
+    expect(description).not.toContain('including 0 only if the server sends it');
+    expect(description).not.toContain('does not check manage_bases');
+    expect(description).not.toContain('hit chance');
     expect(description).not.toContain('reach 3');
     const help = captureHelp('facility faction_fire');
     expect(help).toContain('ship:<pilot name or id, pirate id, or empire NPC id>');
@@ -7024,7 +6807,8 @@ describe('command metadata', () => {
     expect(jobReorder?.description).toContain('as job_list shows it');
     expect(jobReorder?.description).toContain('0 runs first');
     expect(jobReorder?.description).toContain('including 0');
-    expect(jobReorder?.description).toContain('does not renumber it');
+    expect(jobReorder?.description).toContain('The integer is sent as passed, including 0.');
+    expect(jobReorder?.description).not.toContain('does not renumber');
     expect(jobReorder?.description).not.toContain('1-based');
     expect(jobReorder?.description).not.toMatch(/maximum/i);
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.facility_job_reorder?.schemaExtensions).toBeUndefined();
@@ -7039,8 +6823,8 @@ describe('command metadata', () => {
       'Move a queued facility job to a new position, as job_list shows it. 0 runs first.',
     );
     expect(jobReorderHelp).toContain("New queue position for 'job_reorder', as job_list shows it. 0 runs first.");
-    expect(jobReorderHelp).toContain('including 0');
-    expect(jobReorderHelp).toContain('does not renumber it');
+    expect(jobReorderHelp).toContain('The integer is sent as passed, including 0.');
+    expect(jobReorderHelp).not.toContain('does not renumber');
     expect(jobReorderHelp).not.toContain('1-based');
   });
 
@@ -7263,15 +7047,13 @@ describe('command metadata', () => {
     expect(help).toContain("MOVE and at() accept a POI ID or that station's base ID (same system only).");
     expect(help).toContain('At MOVE time, an uncharted hidden POI acts like an id that does not exist.');
     expect(help).toContain('enemy_nearby() and ATTACK "nearest" skip defense-pact partners and fleet mates.');
-    expect(help).toContain('The client does not evaluate the script and does not decide who is a partner.');
+    expect(help).not.toContain('The client does not evaluate the script');
     expect(help).toContain("MINE collects gas, ice, or radioactive ore from the deposits at the drone's POI.");
     expect(help).toContain(
       'gas_harvester_drone takes only gas, ice_harvester_drone takes only ice, and rad_harvester_drone takes only radioactive ore.',
     );
     expect(help).toContain('A mining drone still takes ore only.');
-    expect(help).toContain(
-      'The client does not check the drone type, does not rewrite the script, and does not refuse the upload.',
-    );
+    expect(help).not.toContain('does not rewrite the script');
     expect(help).not.toContain('faction mate');
     expect(help).not.toContain('non-aggression');
     expect(help).not.toContain('embargo');
@@ -7445,13 +7227,13 @@ describe('command metadata', () => {
       'Self-shipping still bypasses the tier, liability, and contract-count gates',
     );
     expect(shippingProfile.description).toContain('Unpaid freight debt and the cooldown still apply');
-    expect(shippingProfile.description).toContain('does not count contracts');
-    expect(shippingProfile.description).toContain('does not count failures');
-    expect(shippingProfile.description).toContain('does not refuse an accept');
+    expect(shippingProfile.description).not.toContain('does not count contracts');
+    expect(shippingProfile.description).not.toContain('does not count failures');
+    expect(shippingProfile.description).not.toContain('does not refuse an accept');
     expect(shippingProfile.description).not.toContain('Accept stays the generated command');
     expect(shippingProfile.description).not.toContain('shipping_accept');
-    expect(shippingProfile.description).toContain('No error-registry entry is added');
-    expect(shippingProfile.description).toContain('prints as sent');
+    expect(shippingProfile.description).not.toContain('No error-registry entry is added');
+    expect(shippingProfile.description).not.toContain('prints as sent');
     expect(BUNDLED_COMMAND_REGISTRY.commands.ship_fit_preview).toBeUndefined();
     expect(BUNDLED_COMMAND_REGISTRY.commands.ship_recruit_personnel).toBeUndefined();
     expect(BUNDLED_COMMAND_REGISTRY.commands.ship_treat_personnel).toBeUndefined();
@@ -7572,7 +7354,7 @@ describe('command metadata', () => {
         'sort',
       ],
       description:
-        'List posted freight contracts at charted stations. You must be docked at a station with a mission service. filter_origin limits that board to one origin station, a station base ID or station POI ID. Accepting a contract still means flying to its origin. include_ineligible=true also shows runs the eligible_as carrier cannot accept yet. The client does not check the mission service, does not decide which stations are charted, does not filter rows, and does not travel.',
+        'List posted freight contracts at charted stations. You must be docked at a station with a mission service. filter_origin limits that board to one origin station, a station base ID or station POI ID. Accepting a contract still means flying to its origin. include_ineligible=true also shows runs the eligible_as carrier cannot accept yet.',
       usage:
         '[eligible_as=player|faction] [filter_destination=...] [filter_origin=...] [filter_service_level=standard|priority] [filter_shipper=...] [include_ineligible=true/false] [sort=reward|distance|age] [page=...] [per_page=...]',
       example: 'spacemolt shipping list_all filter_origin=sirius_observatory_station include_ineligible=true',
@@ -7610,7 +7392,8 @@ describe('command metadata', () => {
     // objects — bun:test can replace matched properties with matcher instances.
     expect(shippingActive.description).toContain('posted or in-transit');
     expect(shippingActive.description).toContain('defaulted contract you shipped');
-    expect(shippingActive.description).toContain('last_known_location');
+    expect(shippingActive.description).toContain('lost track of it');
+    expect(shippingActive.description).not.toContain('last_known_location');
     expect(shippingActive.description).not.toContain('live freight');
     expect(shippingActive.example).toBe('spacemolt shipping active');
     expect(shippingActive.category).toBe('Missions');
@@ -7674,12 +7457,9 @@ describe('command metadata', () => {
     expect(shippingReclaim.description).toContain('max_recent_defaults');
     expect(shippingReclaim.description).toContain('owes nothing');
     expect(shippingReclaim.description).toContain('Opening or destroying the package ends the claim');
-    expect(shippingReclaim.description).toContain('does not appraise the package');
-    expect(shippingReclaim.description).toContain('does not read the market');
-    expect(shippingReclaim.description).toContain('does not open it');
-    expect(shippingReclaim.description).toContain('does not build the debt id');
-    expect(shippingReclaim.description).toContain('does not check docking');
-    expect(shippingReclaim.description).toContain('does not add an error-registry entry');
+    expect(shippingReclaim.description).not.toContain('does not appraise the package');
+    expect(shippingReclaim.description).not.toContain('does not build the debt id');
+    expect(shippingReclaim.description).not.toContain('does not check docking');
     expect(shippingReclaim.required ?? []).toEqual([]);
     expect(shippingReclaim.discoverWith).toEqual(['shipping_active', 'shipping_track']);
     expect(shippingReclaim.seeAlso).toEqual(['shipping_active', 'shipping_get', 'shipping_track', 'shipping_return']);
@@ -7689,7 +7469,7 @@ describe('command metadata', () => {
     expect(shippingReclaim.schema?.shipment_id?.type).toBe('string');
     expect(COMMANDS.shipping_return?.description).toContain('defaulted sealed package');
     expect(COMMANDS.shipping_return?.description).toContain('debt_cleared');
-    expect(COMMANDS.shipping_return?.description).toContain('does not decide who holds the package');
+    expect(COMMANDS.shipping_return?.description).not.toContain('does not decide who holds the package');
     expect(COMMANDS.shipping_track?.schema?.limit?.type).toBe('integer');
     const deliverHelp = COMMANDS.shipping_deliver?.description ?? '';
     expect(deliverHelp).toContain('(20 + 20 × contract.route_hops)');
@@ -7699,7 +7479,7 @@ describe('command metadata', () => {
       'Return, cancel, and a self-shipment (contract.reputation_eligible false) omit piloting_xp',
     );
     expect(deliverHelp).toContain('piloting already at its maximum');
-    expect(deliverHelp).toContain('An omitted key is not a sent 0');
+    expect(deliverHelp).not.toContain('An omitted key is not a sent 0');
     const shippingQuote = COMMANDS.shipping_quote;
     if (!shippingQuote) throw new Error('shipping_quote command missing');
     expect(shippingQuote).toMatchObject({
@@ -7717,8 +7497,9 @@ describe('command metadata', () => {
     expect(shippingQuote.description).toContain('0 accepts only a carrier with a clean week');
     expect(shippingQuote.description).toContain('Omit it for no limit');
     expect(shippingQuote.description).toContain('There is no minimum and no maximum');
-    expect(shippingQuote.description).toContain('does not read recent_failures');
-    expect(shippingQuote.description).toContain('does not refuse the call');
+    expect(shippingQuote.description).toContain('recent_failures');
+    expect(shippingQuote.description).not.toContain('does not read recent_failures');
+    expect(shippingQuote.description).not.toContain('does not refuse the call');
     expect(shippingQuote.schema?.max_recent_defaults).toMatchObject({ type: 'integer' });
     expect(shippingQuote.schema?.max_recent_defaults).not.toHaveProperty('minimum');
     expect(shippingQuote.schema?.max_recent_defaults).not.toHaveProperty('maximum');
@@ -7738,13 +7519,12 @@ describe('command metadata', () => {
     expect(shippingPost.description).toContain('package:<id>');
     expect(shippingPost.description).toContain('POI');
     expect(shippingPost.description).toContain('open claim');
-    expect(shippingPost.description).toContain('does not refuse the call');
-    expect(shippingPost.description).toContain('does not add an error-registry entry');
-    expect(shippingPost.description).toContain('prints as sent');
+    expect(shippingPost.description).not.toContain('does not refuse the call');
+    expect(shippingPost.description).not.toContain('does not add an error-registry entry');
     expect(shippingPost.description).toContain('0 accepts only a carrier with a clean week');
     expect(shippingPost.description).toContain('Omit it for no limit');
     expect(shippingPost.description).toContain('There is no minimum and no maximum');
-    expect(shippingPost.description).toContain('does not read recent_failures');
+    expect(shippingPost.description).not.toContain('does not read recent_failures');
     expect(shippingPost.args).not.toContain('max_recent_defaults');
     expect(shippingPost.schema?.max_recent_defaults).toMatchObject({ type: 'integer' });
     expect(shippingPost.schema?.max_recent_defaults).not.toHaveProperty('minimum');
@@ -7754,8 +7534,8 @@ describe('command metadata', () => {
     for (const description of [shippingGet?.description, shippingTrack?.description]) {
       expect(description).toContain('including a closed one');
       expect(description).toContain('package:<id>');
-      expect(description).toContain('does not store contracts');
-      expect(description).toContain('does not apply a 500-row cap');
+      expect(description).not.toContain('does not store contracts');
+      expect(description).not.toContain('does not apply a 500-row cap');
       expect(description).not.toContain('in your hold');
       expect(description).not.toContain('restart');
     }
@@ -7782,8 +7562,7 @@ describe('command metadata', () => {
     expect(shippingAccept.description).toContain('without a local Market Runner');
     expect(shippingAccept.description).toContain("that carrier's storage at the origin");
     expect(shippingAccept.description).toContain('Check shipping get for the route_customs preview before accepting');
-    expect(shippingAccept.description).toContain('does not check the permission or the facility');
-    expect(shippingAccept.description).toContain('does not refuse the call');
+    expect(shippingAccept.description).not.toContain('does not check the permission or the facility');
     expect(shippingAccept.route).toEqual({ tool: 'spacemolt_shipping', action: 'accept', method: 'POST' });
     const shippingPayDebt = COMMANDS.shipping_pay_debt;
     if (!shippingPayDebt) throw new Error('shipping_pay_debt command missing');
@@ -7795,8 +7574,7 @@ describe('command metadata', () => {
       "Paying faction debt needs Manage Treasury and an active local Market Runner, or the faction's own active station market.",
     );
     expect(shippingPayDebt.description).toContain('Reads and settlement escape paths do not require a Market Runner.');
-    expect(shippingPayDebt.description).toContain('does not check the facility or the permission');
-    expect(shippingPayDebt.description).toContain('does not refuse the call');
+    expect(shippingPayDebt.description).not.toContain('does not check the facility or the permission');
     expect(shippingPayDebt.description).not.toContain('shipping list');
     expect(shippingPayDebt.description).not.toContain('shipping cancel');
     expect(shippingPayDebt.description).not.toContain('shipping return');
@@ -7873,19 +7651,15 @@ describe('command metadata', () => {
       expect(command.schema).toEqual(generated.schema);
       expect(command.stateSections).toEqual(generated.stateSections);
       expect(command.route).toEqual({ tool: 'spacemolt_shipping', action, method: 'POST' });
-      expect(command.description).toContain("cannot see or accept that shipper's listings");
-      expect(command.description).toContain('invited ones included');
-      expect(command.description).toContain('hauling as themselves');
-      expect(command.description).toContain("accepting the shipper's listings for their faction");
-      expect(command.description).toContain('leader or Manage Diplomacy');
-      expect(command.description).toContain('does not use Manage Treasury');
-      expect(command.description).toContain('stays on faction posting');
-      expect(command.description).toContain('does not resolve a username');
-      expect(command.description).toContain('does not check diplomacy or treasury permission');
-      expect(command.description).toContain('does not refuse the call');
-      expect(command.description).toContain('does not add an error-registry entry');
-      expect(command.description).toContain('prints as sent');
-      expect(command.description).toContain('does not expand a faction into member rows');
+      expect(command.description).toContain(
+        "block_carrier, unblock_carrier, and list_blocked keep carriers off a shipper's freight",
+      );
+      expect(command.description).toContain(
+        'shipper=faction edits the faction list and needs the leader or Manage Diplomacy, not Manage Treasury',
+      );
+      expect(command.description).not.toContain("cannot see or accept that shipper's listings");
+      expect(command.description).not.toContain('does not resolve a username');
+      expect(command.description).not.toContain('does not refuse the call');
       expect(command.discoverWith).toEqual(['shipping_active']);
     }
 

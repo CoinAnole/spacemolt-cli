@@ -14,7 +14,7 @@ export const FACILITY_JOB_LIST_DESCRIPTION =
   'List queued production jobs on a facility you own. A Station Workshop id workshop:<player_id>:<base_id> lists only your jobs there.';
 
 export const FACILITY_JOB_REORDER_DESCRIPTION =
-  'Move a queued facility job to a new position, as job_list shows it. 0 runs first. The client sends that integer as passed, including 0, and does not renumber it.';
+  'Move a queued facility job to a new position, as job_list shows it. 0 runs first. The integer is sent as passed, including 0.';
 
 export const USE_ITEM_DESCRIPTION =
   'Use a consumable from cargo. id may be a fitted mine launcher or mine clearer. emergency_warp_device returns boarding_locked while a boarding party is attached or withdrawing.';
