@@ -27,17 +27,6 @@ import {
   EMPIRE_STATION_DOCK_BOUNTY_HELP,
   TIERED_MODULE_RECIPE_HELP,
 } from './command-overrides-core';
-
-const CLOAKED_SCAN_ATTACK_WINDOW_HELP = '__deleted_cloaked_scan__';
-const FACTION_CLAIM_CONTROL_HELP = '__deleted_faction_claim__';
-const FACTION_RECRUITMENT_UPKEEP_HELP = '__deleted_recruitment_upkeep__';
-const LAWLESS_CITIZEN_BILLING_HELP = '__deleted_lawless_billing__';
-const LAWLESS_MUTUAL_DESTRUCTION_HELP = '__deleted_lawless_mutual__';
-const LAWLESS_RESPAWN_BOUNTY_HELP = '__deleted_lawless_respawn__';
-const REFUSED_HOME_BASE_RESPAWN_HELP = '__deleted_refused_home__';
-const PIRATE_SUPPORT_SHIP_HELP = '__deleted_pirate_support__';
-const WILDLIFE_FLEE_WINDOW_HELP = '__deleted_wildlife_flee__';
-
 import { FACTION_SOCIAL_COMMAND_OVERRIDES } from './command-overrides-faction-social';
 import {
   NOTIFICATION_TYPE_ENUM,
@@ -68,9 +57,6 @@ import { schemaRequiredScalarType } from './openapi-metadata';
 import { createCommandConfigDryRunResponse } from './preview';
 
 const ANSI_PATTERN = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
-
-const RECIPE_VENUE_HELP =
-  'type=recipes rows are CatalogRecipe, the same rows as GET /api/catalog.json. hand_craftable is gone. produced_by_facility_ids is always present and may be empty. A recipe can be hand-crafted at the Station Workshop when facility_only is false and its category is not Ship Passive. Ship Passive omits facility_only and cannot be hand-crafted. facility_only true cannot be hand-crafted. An empty produced_by_facility_ids with facility_only true has no player-reachable venue. A filter on Refining, Components, Modules, or Facility Only returns no recipes. The client does not rewrite the category and does not keep a category list. Examples include Smelting, Chemical Synthesis, Rendering, Cooking, Brewing & Distilling, Machining, Electronics Assembly, Gunsmithing, Beam Weapon Tuning, and Armor & Shield Manufacturing. catalog type=recipes shows the live set.';
 
 const WORKSHOP_SECOND_SKILL_HELP =
   'Hand-crafting also trains a second skill by category. Material work (Smelting, Chemical Synthesis, Gas Separation, and similar) trains Refining. Parts, modules, weapons, and ship systems train Engineering. Rendering trains Xenobiology. Scrap Reclamation trains Salvaging. Drone Building trains Drone Control. Cooking, Brewing & Distilling, Ammunition Loading, Field Kit Assembly, Hydroponic Farming, and Packing & Crating train Crafting only.';
@@ -615,8 +601,6 @@ describe('command metadata', () => {
   });
 
   test('forum upvote help documents repeat success, persist_failed, and reply_not_in_thread', () => {
-    const forumUpvote =
-      "Upvote a thread, or a reply in that thread (gameserver 0.630.6). thread_id is required and is sent as target. Omit reply_id to vote the thread. With reply_id the reply is voted, not the thread, and thread_id must be that reply's thread (reply_not_in_thread). There is no reply lookup. forum get_thread opens only a thread id from the page where the reply was read. It does not take reply_id, and a rejected thread_id is not that page. You cannot upvote your own thread or reply (cannot_upvote_own). Each player's upvote counts once: a repeat upvote succeeds, the server message says it was already upvoted, and the count does not change. A failed save is persist_failed. The vote is not counted, so retry the same command. The usual one-mutation-per-tick limit still applies.";
     const upvote = BUNDLED_COMMAND_REGISTRY.commandGroups.forum?.actions.upvote;
 
     expect(upvote?.displayName).toBe('forum upvote');
@@ -636,11 +620,6 @@ describe('command metadata', () => {
   });
 
   test('note create and note delete help state that notes take no cargo space', () => {
-    const createNote =
-      'Create a new note document. Notes take no cargo space (gameserver 0.632.5). A full hold still accepts a new note, and note create does not return cargo_full.';
-    const deleteNote =
-      'Permanently delete a note document you own. Deleting a note leaves cargo unchanged and does not free a cargo unit (gameserver 0.632.5).';
-
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.note_create?.description).toBeUndefined();
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.note_delete?.description).toBeUndefined();
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.create_note).toBeUndefined();
@@ -688,21 +667,17 @@ describe('command metadata', () => {
     expect(deleteHelp).not.toContain('spacemolt delete_note');
     expect(deleteHelp).not.toContain('`');
 
-    const groupStdout: string[] = [];
     expect(
       showCommandGroup(
         'social',
         {
-          out(message = '') {
-            groupStdout.push(message);
-          },
+          out() {},
           err() {},
         },
         BUNDLED_COMMAND_REGISTRY,
         { plain: true },
       ),
     ).toBe(true);
-    const groupHelp = groupStdout.join('\n').replace(ANSI_PATTERN, '');
 
     const fullHelp = captureFullHelp();
     expect(fullHelp).not.toContain('create_note');
@@ -1080,8 +1055,6 @@ describe('command metadata', () => {
     expect(help).not.toContain('When survey power is 0 it prints');
     expect(help).not.toContain('`');
 
-    const skillSpan =
-      'then Scanning scales the total by 1% per level. Exploration increases survey power by 1% per level, added to the Scanning skill bonus (bonus_per_level.surveyPower, gameserver 0.634.0). Table output prints the server survey_power as Survey power. In the Wildlife table,';
     expect(config?.description).not.toContain('tier 1:');
     expect(config?.description).not.toContain('20 + 20');
   });
@@ -1168,8 +1141,6 @@ describe('command metadata', () => {
     expect(COMMANDS.jettison?.description).not.toContain('always destroyed');
     expect(CORE_COMMAND_OVERRIDES.install_mod?.description).toBeUndefined();
     expect(CORE_COMMAND_OVERRIDES.uninstall_mod?.description).toBeUndefined();
-
-    const installHelp = captureHelp('install_mod');
   });
 
   test('distress_signal help documents the 0.608.0 claimable rescue', () => {
@@ -1593,11 +1564,6 @@ describe('command metadata', () => {
   });
 
   test('report_message and report_post claim the social report routes', () => {
-    const message =
-      'Report a chat message to the DevTeam (gameserver 0.741.0). target is the chat message id from get_chat_history. content is an optional reason, max 500 characters. The client does not check the id or the length and does not refuse the call.';
-    const post =
-      'Report a forum thread or reply to the DevTeam (gameserver 0.741.0). target is a forum thread or reply id. content is an optional reason, max 500 characters. The client does not check the id or the length and does not refuse the call.';
-
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_message?.description).toBeUndefined();
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_post?.description).toBeUndefined();
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.report_message?.positionals).toEqual(['target', 'content']);
@@ -1711,8 +1677,8 @@ describe('command metadata', () => {
       expect(text).toContain('own_faction_beacon');
       expect(text).toContain('invalid_target');
       expect(text).toContain('safe_passage');
-      expect(text).not.toContain(PIRATE_SUPPORT_SHIP_HELP);
-      expect(text).not.toContain(LAWLESS_CITIZEN_BILLING_HELP);
+      expect(text).not.toContain('They no longer break off on the first tick');
+      expect(text).not.toContain('half its policed-space');
       expect(text).not.toContain('`');
     }
   });
@@ -1788,8 +1754,6 @@ describe('command metadata', () => {
       expect(text).not.toContain('`');
       expect(text).not.toContain('a war joins');
       expect(text).not.toContain('and your drones, no longer open a side');
-      expect(text).not.toContain(LAWLESS_MUTUAL_DESTRUCTION_HELP);
-      expect(text).not.toContain(LAWLESS_RESPAWN_BOUNTY_HELP);
     }
   });
 
@@ -1981,19 +1945,16 @@ describe('command metadata', () => {
     const huntDescription = hunt?.description ?? '';
     expect(huntDescription).not.toContain('attack ships on sight');
     expect(huntDescription).not.toContain('about an hour');
-    for (const text of [huntDescription, WILDLIFE_FLEE_WINDOW_HELP]) {
-      expect(text).not.toContain('flee_required');
-      expect(text).not.toContain('cannot be attacked');
-      expect(text).not.toContain('30 second');
-      expect(text).not.toContain('`');
-      expect(text).not.toContain('attack or hunt still starts or joins');
-      expect(text).not.toContain('hunt still starts or joins');
-    }
+    expect(huntDescription).not.toContain('After you flee wildlife combat');
+    expect(huntDescription).not.toContain('flee_required');
+    expect(huntDescription).not.toContain('cannot be attacked');
+    expect(huntDescription).not.toContain('30 second');
+    expect(huntDescription).not.toContain('`');
+    expect(huntDescription).not.toContain('attack or hunt still starts or joins');
+    expect(huntDescription).not.toContain('hunt still starts or joins');
     expect(CURATED_COMMAND_DESCRIPTIONS.hunt).toBeUndefined();
     expect(hunt?.example).toBe('spacemolt hunt <creature_id>');
     expect(hunt?.seeAlso).toEqual(expect.arrayContaining(['get_nearby', 'scan', 'get_battle_status']));
-
-    const nearby = BUNDLED_COMMAND_REGISTRY.allCommands.get_nearby;
 
     const survey = BUNDLED_COMMAND_REGISTRY.allCommands.survey_system;
     expect(survey?.description).toContain('wildlife');
@@ -2148,7 +2109,7 @@ describe('command metadata', () => {
     const description = config?.description ?? '';
     const help = captureHelp('battle stance');
     for (const text of [description, help]) {
-      expect(text.indexOf(WILDLIFE_FLEE_WINDOW_HELP)).toBeLessThan(text.indexOf('For board'));
+      expect(text).not.toContain('After you flee wildlife combat');
       expect(text).toContain('board against a pilot whose grant of safe passage binds you returns safe_passage.');
       expect(text).toContain(
         'A completed flee puts you at another POI in the system, the nearest with no hazard, battle, or mines if there is one.',
@@ -2159,9 +2120,8 @@ describe('command metadata', () => {
       expect(text).not.toContain('flee_required');
       expect(text).not.toContain('`');
       expect(text).not.toContain('attack or hunt still starts or joins');
-      expect(text).not.toContain(LAWLESS_MUTUAL_DESTRUCTION_HELP);
-      expect(text).not.toContain(LAWLESS_RESPAWN_BOUNTY_HELP);
     }
+    expect(config?.schema?.id?.description).not.toContain('After you flee wildlife combat');
     expect(config?.schema?.id?.description).not.toContain('target_id');
     expect(config?.schema?.id?.description).toContain('auto-retreats to escape');
     expect(help).toContain('auto-retreats to escape');
@@ -2501,31 +2461,22 @@ describe('command metadata', () => {
   });
 
   test('get_system help points ship counts and fuel at the replacement commands', () => {
-    const description =
-      'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three. ' +
-      FACTION_CLAIM_CONTROL_HELP +
-      " The Battles list excludes attacks on lone, undefended claim beacons. The client prints active_battle as sent. It does not drop a battle the server sent, and it does not invent a battle id. Pilots at the POI can see the fight and join it. local_laws shows each claimant's rules and your own rights. An unclaimed system omits the key. police_level measures empire security. Factions can patrol a claimed system and enforce their own laws. The printed number stays the sent police_level. The client does not add faction patrols into it. Compare local_laws_etag across visits. Control scores and enforcement reports can change without changing the etag. The value none means no active claim.";
+    const description = COMMANDS.get_system?.description ?? '';
+    expect(description).toBe(QUERY_REFERENCE_COMMAND_OVERRIDES.get_system?.description ?? '');
     expect(description).not.toContain('score is filtered');
     expect(description).not.toContain('visiting fleet');
     expect(description).not.toContain('earns no points');
     expect(description).not.toContain('75');
     expect(description).not.toContain('65');
     expect(description).not.toContain('existing gate');
-    expect(description).toContain('The Battles list excludes attacks on lone, undefended claim beacons.');
-    expect(description).toContain('The client prints active_battle as sent.');
-    expect(description).toContain('It does not drop a battle the server sent, and it does not invent a battle id.');
-    expect(description).toContain('Pilots at the POI can see the fight and join it.');
     expect(description).toContain('ship scanner');
     expect(description).toContain('ship count');
     expect(description).toContain('get_poi');
     expect(description).toContain('Fuel and services');
-    expect(description).toContain(
-      'base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false.',
-    );
-    expect(description).toContain('The POI type can still be station for all three.');
-    expect(description).toContain(
-      'List current-system POIs and connected systems. Use IDs from this output for travel and jump.',
-    );
+    expect(description).toContain('List current-system POIs and connected systems.');
+    expect(description).not.toContain('The Battles list');
+    expect(description).not.toContain('base_type separates');
+    expect(description).not.toContain('Use IDs from this output');
     expect(description).not.toContain('`');
     expect(description).not.toContain('fuel_reserve');
     expect(description).not.toContain('(N online)');
@@ -2614,8 +2565,6 @@ describe('command metadata', () => {
   });
 
   test('passenger list_station help documents a remote charted station', () => {
-    const description =
-      'List citizens waiting for transport at a station. id is a station base ID or station POI ID for another charted station while docked anywhere. A remote view needs docking access at that station. Omitting it keeps the current station. The call still requires being docked, not in flight. Uncharted frontier stations stay hidden. Faction stations still apply their docking access rules. The client does not check docking, charted stations, frontier stations, or whether the caller is in flight. A waiting passenger can show Access denied when station access rules deny you docking or the destination station is offline, and you can still load them. Reputation and active battles are separate. The client does not check access, does not check that the station is offline, and does not refuse passenger load. A private station has no waiting citizens, and the server text says why. Human output prints market_conditions as sent, including when waiting is empty, above No passengers waiting. The client does not add a reason line, does not replace No passengers waiting, and does not invent the sentence. Gameserver 0.853.4.';
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.passenger?.actions.list_station?.config;
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.usage).toBe('[id]');
     expect(QUERY_REFERENCE_COMMAND_OVERRIDES.passenger_list_station?.positionals).toEqual(['id']);
@@ -2640,8 +2589,6 @@ describe('command metadata', () => {
     expect(help).not.toContain('current docked station');
     expect(help).not.toContain('spacemolt list_station_passengers');
     expect(help).not.toContain('temporary closures');
-
-    const loadHelp = captureHelp('passenger load');
   });
 
   test('passenger unload help documents all-passenger bulk unload', () => {
@@ -3255,28 +3202,6 @@ describe('command metadata', () => {
     expect(help).not.toContain('Mining Laser');
     expect(help).not.toContain('Afterburner III');
     expect(help).not.toContain('Plasma Cannon');
-    for (const token of [
-      'not_docked',
-      'damaged',
-      'under_construction',
-      'rent_unpaid',
-      'no_faction_storage',
-      'storage_full',
-      'fuel_full',
-      'no_fuel_bunker',
-      'fuel_empty',
-      'mint_cap',
-      'no_workers',
-      'owner_unavailable',
-      'not_active',
-      'docked',
-      'moving',
-      'in_battle',
-      'no_crew',
-      'pilot_action',
-      'cargo_full',
-    ]) {
-    }
   });
 
   test('list, scrap, and sell-to-order help name the field_jobs_queued refusal', () => {
@@ -3634,17 +3559,15 @@ describe('command metadata', () => {
   });
 
   test('self_destruct usage and set_home_base help name a refused home base', () => {
-    const selfDestructUsage = `(destroy ship, create wreck, respawn at your home base (or empire home). ${REFUSED_HOME_BASE_RESPAWN_HELP})`;
-    const setHomeDescription = `Sets your current docked base as your home base. You respawn there if destroyed. ${LOST_DOCKING_HOME_RESET_HELP} An outpost cannot be the home, and a home already set there moves to the empire capital. The client does not check the base type, does not pick the capital, and does not refuse the call. Gameserver 0.812.0.`;
-
+    expect(COMMANDS.self_destruct?.usage).toBe(
+      '(destroy ship, create wreck, respawn at your home base or your empire home)',
+    );
+    expect(COMMANDS.self_destruct?.usage).not.toContain(LOST_DOCKING_HOME_RESET_HELP);
     expect(COMMANDS.set_home_base?.usage).toBe('<base_id>  (set respawn point, requires cloning service)');
-    expect(selfDestructUsage).not.toContain(LOST_DOCKING_HOME_RESET_HELP);
-    expect(setHomeDescription).not.toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
-    expect(setHomeDescription).not.toContain('Emergency Warp Stabilizer');
 
     const selfHelp = captureHelp('self_destruct');
-    expect(selfHelp).not.toContain(LAWLESS_CITIZEN_BILLING_HELP);
-    expect(selfHelp).not.toContain(LAWLESS_MUTUAL_DESTRUCTION_HELP);
+    expect(selfHelp).toContain('(destroy ship, create wreck, respawn at your home base or your empire home)');
+    expect(selfHelp).toContain('A refused home base respawns you at your empire home.');
     expect(selfHelp).not.toContain('half its policed-space');
     expect(selfHelp).not.toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
     expect(selfHelp).not.toContain(LOST_DOCKING_HOME_RESET_HELP);
@@ -3663,7 +3586,6 @@ describe('command metadata', () => {
     );
     expect(homeHelp).not.toContain('confederacy');
     expect(selfHelp).not.toContain('An outpost cannot be the home');
-    expect(homeHelp).not.toContain(REFUSED_HOME_BASE_RESPAWN_HELP);
     expect(homeHelp).not.toContain('Emergency Warp Stabilizer');
     expect(homeHelp).not.toContain("your empire's home station");
     expect(homeHelp).not.toContain('Set your home station for respawning');
@@ -3719,10 +3641,8 @@ describe('command metadata', () => {
   });
 
   test('faction info help documents faction_rent omit versus zero', () => {
-    const description =
-      'View faction details. When faction_rent is present, table output prints the treasury facility bill, and an explicit 0 prints 0cr/cycle; an omitted faction_rent prints nothing (a non-member, or a faction that owns no facilities — not an error and not zero rent). Per-facility rates are faction facility_owned. When mobile_base is present, table output prints the member snapshot after the rent lines; an omitted key prints nothing. An empty current_system_id prints System: (empty) and the departure system is the Origin line. Explicit 0 ticks and empty endpoints print as zero or empty. mobile_base_commission prints the commission id and archetype while a base is under construction and prints nothing when omitted. The two are mutually exclusive on the server. Escrow is not on this command; use faction get_mobile_base. offset and limit page the member list. members_offset, members_limit, and members_truncated describe that member-list page. members_limit is the page size, not the faction member cap. A full faction rejects joins with faction_full, and that error states the cap. Table output prints the member page (username, role, online, joined, last seen, and player id) when members is present. When members_truncated is true, the next page is offset = members_offset + members_limit, treating an omitted members_offset as 0. members_limit prints as the page size. An omitted pagination field prints nothing. The home-station fuel_bunkers row is the shared station tank. Nothing in the list marks that row, so table output prints each reserve and capacity as sent and does not relabel a row as the station tank. total_fuel_reserve and total_fuel_capacity print next to that table, including an explicit 0, and those totals include that shared tank. If one total is absent, the one that arrived prints and the other stays blank. An omitted total is not 0, and the rows are not added up in its place. When ship_licenses is a non-empty array, table output prints a Ship licenses table in array order: ship name, class id, empire, and acquired time as sent. An omitted or empty array prints nothing. Omission is not an empty table, and a royalty is not computed. When allies or enemies is a non-empty array of objects, table output prints that table. Columns are Name, Tag, ID, Leader, Members, and Owned bases. A column is omitted when no row can print it. An absent or empty array prints nothing. is_ally, is_enemy, and at_war print yes or no when they are booleans, including false. Any other value prints nothing. Ally access is not printed. deny_docking_unpaid_fines prints Deny docking for unpaid fines: yes or no when it is a boolean, including false. An omitted key or any other value prints nothing. Output does not invent a credits total and does not look up fines. JSON, YAML, and compact output stay the raw payload. ' +
-      FACTION_RECRUITMENT_UPKEEP_HELP;
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.faction?.actions.info?.config;
+    expect(config?.description).toBe(COMMANDS.faction_info?.description);
     expect(config?.description).toContain('faction_rent');
     expect(config?.description).toContain('0cr/cycle');
     expect(config?.description).toContain('omitted');
@@ -3796,7 +3716,6 @@ describe('command metadata', () => {
     expect(help).toContain('acquired time as sent');
     expect(help).toContain('Omission is not an empty table');
     expect(help).toContain('a royalty is not computed');
-    expect(description).toContain(FACTION_RECRUITMENT_UPKEEP_HELP);
     expect(help).not.toContain('75');
     expect(help).not.toContain('86400');
     expect(help).not.toContain('24 hours');
@@ -4988,7 +4907,6 @@ describe('command metadata', () => {
   });
 
   test('estimate_purchase help keeps sales_tax as the station market fee at player stations', () => {
-    const description = COMMANDS.market_estimate_purchase?.description ?? '';
     const help = captureHelp('market estimate_purchase');
     expect(help).toContain('station market fee');
   });
@@ -6384,14 +6302,6 @@ describe('command metadata', () => {
   });
 
   test('get_poi help documents station contraband lines', () => {
-    const sentence =
-      'When a station is present, table output prints the same Contraband mode and Contraband items lines as get_base. Smuggling skill still bypasses listed items.';
-    const locationEffects =
-      "location_effects is what a station anchored at this POI would get, not the docked station's modifiers.";
-    const mines =
-      'Mines lists the mines your ship can see. Mines you placed are always listed. An omitted mines means you see none. An omitted yours means you placed none of that row. The table has no tier. The client does not decide visibility.';
-    const beacons =
-      'Claim beacons lists attackable faction beacons at this POI when claim_beacons has objects, after Mines when that table prints and after location effects when it does not. A beacon alone does not establish a claim. The client does not look up a faction name and does not treat a beacon as a station.';
     expect(COMMANDS.get_poi?.description).not.toBe('Get your current POI details');
     expect(captureHelp('get_poi')).not.toContain('`');
   });
@@ -7290,8 +7200,6 @@ describe('command metadata', () => {
   test('sell help states cargo first, then docked-station storage', () => {
     const usage =
       '<item_id_or_cached_name> <quantity> [auto_list=true]  (cargo first, then docked-station storage; use get_cargo or storage view to cache items)';
-    const description =
-      'Sell items from cargo first, then from your station storage at the docked station. A short cargo hold is not a stop when that storage has the rest. Gameserver 0.640.0 no longer returns insufficient_items for that cargo-short case, so a script that used the error as a cargo-short stop will sell storage stock too. Use get_cargo or storage view for item IDs, cached names, and quantities. Instant fills pay no fee. auto_list lists unsold items at the average fill price and pays no listing fee. A pilot can hold at most 1000 open personal orders at one station, buy and sell together. At the limit a new order fails with order_limit, and existing orders stay. SellResponse has no tax field, and no tax line is printed.';
     const related = ['get_cargo', 'storage_view', 'market_view'];
     const config = COMMANDS.sell;
 
@@ -8334,8 +8242,8 @@ describe('command metadata', () => {
   });
 
   test('search_systems help states claim control and does not filter claims', () => {
-    const description = `Search for systems by name. ${FACTION_CLAIM_CONTROL_HELP}`;
     expect(CORE_COMMAND_OVERRIDES.search_systems?.description).toBeUndefined();
+    expect(COMMANDS.search_systems?.description).toBe('Search for systems by name.');
     const help = captureHelp('search_systems');
     expect(help).toContain('Search for systems by name.');
     expect(help).not.toContain('score is filtered');
@@ -8437,8 +8345,6 @@ describe('command metadata', () => {
   });
 
   test('get_player_profile is a logged-in query lookup and is not player_profile', () => {
-    const description =
-      "Look up another pilot's public profile by username. The server match ignores case and the response username keeps its registered capitalization. Table output shows empire, clan tag, status message, colors, join date, online (yes or no), titles, faction and role, a leaderboard snapshot time, lifetime stats, leaderboard placements, and an achievement summary. An omitted key prints nothing. An explicit 0 prints 0. An empty ranks array prints No top-N leaderboard placements using ranks_top_n. Never returns a system, POI, or docked station, cloaked or not, and table output does not print a location block even if a later payload includes one. Finding a pilot uses get_nearby or scan. An unknown username is player_not_found. Requires a logged-in profile. The argument is username, not name. This is not player_profile, which takes name and needs no session. Gameserver 0.636.0.";
     const publicDescription =
       'Show a public pilot profile by username from GET /api/players/{name}: identity, stats, ranks, and achievements. This command no longer includes a location. Finding a pilot uses get_nearby or scan. The client does not call the website live map or live feed and does not add a location lookup. Human output does not print a Location block, even when a payload still has location. JSON and YAML stay the payload, including a leftover location object. The client does not strip that key from machine output. No login required. The argument is name, not username. This is not get_player_profile, which takes username. Gameserver 0.855.0.';
     const override = QUERY_REFERENCE_COMMAND_OVERRIDES.get_player_profile;
@@ -8536,11 +8442,10 @@ describe('command metadata', () => {
     expect(config.description).toContain(
       'Settle outstanding bounty with one empire from anywhere, including unpaid income and property tax.',
     );
-    expect(config.description).not.toContain(LAWLESS_CITIZEN_BILLING_HELP);
     expect(config.description).not.toContain('half its policed-space');
     expect(config.description).not.toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
     const help = captureHelp('pay_bounty');
-    expect(help).not.toContain(LAWLESS_CITIZEN_BILLING_HELP);
+    expect(help).not.toContain('half its policed-space');
     expect(help).not.toContain(EMPIRE_STATION_DOCK_BOUNTY_HELP);
   });
 
@@ -8867,10 +8772,6 @@ describe('command metadata', () => {
   test('set_status usage states the 64-character limit and character counting', () => {
     const usage =
       '[status=..] [clan_tag=..] [username=...]  (status max 64 characters, tag max 4 characters; the server counts characters, not bytes)';
-    const description =
-      'Set your status message, clan tag, username, or idle-ship tow setting. idle_tow_off true stops the Galactic Salvage Authority from towing your ship when you leave it undocked and offline in known space. false is the default and turns tows back on. A ship left offline at a hazard, or in a frontier system (one with a frontier_tier), is still towed. A distress_signal with tow still comes. With tows off, the ship stays in space, where others can attack it. A known-space tow costs 100 credits plus 100 per jump, at most 500, and is free under 1,000 credits. An idle-ship recovery has that same fee. A ship already at a station you can use is docked for 100 credits, including a frontier station. A tow from a hazard or out of the frontier costs more. Those other fees do not change. The client does not choose the station, does not compute a fee, and does not refuse the call. The server message prints as sent. Gameserver 0.854.0. Send set_status with no fields to read the setting. That call sends an empty body. The response always includes idle_tow_off and message. message is the idle-ship tow setting in words when the request sent idle_tow_off. Every omitted field is kept. An empty string clears content or clan_tag. A pilot name changes once every 7 days with username=. Omit username to keep the name. A refused change returns rename_cooldown with the next allowed time. ' +
-      PILOT_NAME_LOOKALIKE_HELP +
-      ' The client does not check the 7 days, does not compute next_rename_at, and does not refuse the call. Gameserver 0.830.0 and 0.823.3.';
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.set_status?.usage).toBe(usage);
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.set_status?.positionals).toEqual(['status_message', 'clan_tag']);
     expect(COMMANDS.set_status?.usage).toBe(usage);
@@ -9015,8 +8916,6 @@ describe('command metadata', () => {
   });
 
   test('set_colors help keeps an omitted color and sends an empty string', () => {
-    const description =
-      'Set your ship colors. An omitted color is kept. An empty string clears that color. Send the empty string, for example primary_color= or secondary_color=. The client does not drop it before the request. Gameserver 0.823.3.';
     expect(COMMANDS.set_colors?.args).toEqual(['primary_color', 'secondary_color']);
     expect(COMMANDS.set_colors?.schema?.primary_color?.description).toBe('Primary color (hex code, e.g., #FF0000)');
     expect(COMMANDS.set_colors?.schema?.secondary_color?.description).toBe('Secondary color (hex code, e.g., #00FF00)');
@@ -10296,8 +10195,6 @@ describe('command metadata', () => {
   });
 
   test('modify_order and cancel_order help document escrow refunds', () => {
-    const modifyOrder =
-      "Change the price on an existing order. Repricing pays no listing fee. Raising a buy above an older, cheaper sell fills at the sell price; the difference plus the extra sales tax you escrowed is action-log event trading.escrow_refunded (get_action_log event_type=trading.escrow_refunded), not a field on this response. On a buy, the reprice still escrows sales tax or the station market fee, and a later cancel refunds it. A faction order's escrow change is charged or refunded to the faction treasury and needs manage_treasury permission. Personal orders are unchanged. The client does not check the permission, does not choose the wallet, and does not refuse the call. The server message prints as sent (gameserver 0.820.4). listing_fee prints when sent, including 0.";
     const cancelOrder =
       'Cancel an active order and return escrow. A buy cancel refunds the escrowed sales tax or station market fee. On a buy order, after market modify_order changes the price, that refund includes the sales tax or station market fee the reprice escrowed. Sell cancels still return remaining items to station storage.';
     const generatedSummary = GENERATED_API_ROUTES['POST /api/v2/spacemolt_market/modify_order']?.summary ?? '';
@@ -10322,8 +10219,6 @@ describe('command metadata', () => {
   });
 
   test('refit_ship help documents a shipyard reset that returns modules and cargo', () => {
-    const description =
-      'Dock at a shipyard and reset the active ship to the current class definition. Hull stats reset and the class default loadout is installed. A fixed module is replaced in place and does not return to storage. Other installed modules and all cargo go to station storage; they are not destroyed. Free. Irreversible. Your ship reports refit_available true when a refit would apply, so check it before you look for a shipyard. A response message of already_current means the ship already matches current class stats and the default-loadout version, and nothing is applied. To restore your own fit, withdraw a returned module from station storage, then install_mod.';
     const seeAlso = ['get_ship', 'storage_view', 'storage_withdraw', 'install_mod'];
     const generatedSummary = GENERATED_API_ROUTES['POST /api/v2/spacemolt_ship/refit_ship']?.summary ?? '';
     const config = COMMANDS.refit_ship;
@@ -10360,30 +10255,9 @@ describe('command metadata', () => {
   });
 
   test('location, state, and faction scan help name leviathans without changing get_status', () => {
-    const locationRule =
-      'When location.unknown_signature is true, table output prints "Unknown cloaked signature (not identified)." The server calls that presence only, near your sensor threshold. An area scan with no target_id is how a ship is resolved. A creature resolves only when your sensor rating is a full level above its cloak. The line does not name the contact.';
-    const location =
-      'Show current system, current POI, docking state, nearby players, nearby NPCs, and leviathans at this POI (name, id, species, stage, hull). aggressive means that stage attacks ships here and does not join a fight already in progress. The id is the creature_id for hunt while you are at its POI. ' +
-      locationRule +
-      ' A fitted telescope adds star_sightings with bearing, temperature, and brightness. The list is omitted when no working telescope has a star in view. The client does not choose which module is fitted. An ion_storm hazard lowers scan and survey power here, the same as charged_seam and scar_dust. The client does not reduce a scan number, a survey number, or the printed severity.';
-    const state =
-      'Show the full player snapshot: player, standings, ship, modules, drone bay, cargo, skills, queue, missions, and prize recoveries. Location lines for system, POI, dock, transit, nearby players, pirates, empire NPCs, prizes, and leviathans come from location. aggressive means that stage attacks ships there and does not join a fight already in progress. The id is the creature_id for hunt while you are at its POI. ' +
-      locationRule +
-      ' ' +
-      READ_REPEAT_LIMITED_HELP;
     const factionSensed =
       'When signature_detected is true, table output prints "Cloaked signature sensed, not identified (10 power below detection)." That is a cloaked ship or creature the scan sensed and did not identify. false and an omitted field print nothing.';
-    const scan =
-      "Run a long-range sensor scan from your faction's sensor facility coverage. For a station, pass its station base ID or station POI ID. Also lists leviathans at that POI when any are there. aggressive means that stage attacks ships at the POI and does not join a fight already in progress. The id is the creature_id for hunt while you are at its POI. The repeaters array is repeaters at the POI and is omitted when none are here. repeater_id is the attack target id. The same hull keeps that id when it moves. The client prints the sent id and forgets it when the row leaves the list. A hidden POI your faction has not charted returns poi_not_found, the same as an unknown id. Chart it with survey_system, by arriving, or through faction intel. " +
-      factionSensed +
-      ' ' +
-      CLOAKED_SCAN_ATTACK_WINDOW_HELP;
-    const status =
-      'Inspect player, ship, current system, current POI, dock state, cargo/fuel, and nearby players. ' +
-      locationRule +
-      ' --summary does not print it. Passengers delivered prints when player.stats.passengers_delivered is a number or bigint, including 0. Each delivery counts once. Stranded and expired passengers do not count. The counter started at zero in gameserver 0.653.0. An omitted key prints nothing. --summary does not print this count.';
-    const travelRule =
-      'When details.unknown_signature is true, table output prints "Unknown cloaked signature (not identified)." The server calls that presence only, within one sensor level of your scanner. An area scan with no target_id is how a ship is resolved. A creature resolves only when your sensor rating is a full level above its cloak. The line does not name the contact. A false or omitted details field prints nothing. The sibling location.unknown_signature is not copied onto this arrival line.';
+    const scan = COMMANDS.faction_scan_poi?.description ?? '';
 
     expect(COMMANDS.get_location?.description).toContain(
       'An ion_storm hazard lowers scan and survey power here, the same as charged_seam and scar_dust.',
@@ -10408,8 +10282,6 @@ describe('command metadata', () => {
     expect(scan).not.toContain('faction_scan_poi');
     expect(scan).not.toContain('target_id');
     expect(scan).not.toContain('Target:');
-    expect(factionSensed).not.toContain('target_id');
-    expect(factionSensed).not.toContain('Target:');
     expect(COMMANDS.get_nearby?.description).not.toContain('`');
     expect(COMMANDS.subscribe_observation?.description).not.toContain('`');
     expect(COMMANDS.get_location?.description).not.toContain('poi_not_found');
@@ -10434,7 +10306,11 @@ describe('command metadata', () => {
     expect(COMMANDS.faction_scan_poi?.usage).toBe('<poi_id>  (for a station: station base ID or station POI ID)');
     expect(COMMANDS.faction_scan_poi?.description).toContain('station base ID or station POI ID');
 
-    for (const description of [location, state, scan]) {
+    for (const description of [
+      COMMANDS.get_location?.description,
+      COMMANDS.get_state?.description,
+      COMMANDS.faction_scan_poi?.description,
+    ]) {
       expect(description).toContain('leviathan');
       expect(description).toContain('does not join a fight already in progress');
       expect(description).toContain('The id is the creature_id for hunt while you are at its POI.');

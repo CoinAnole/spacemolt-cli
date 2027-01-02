@@ -123,7 +123,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
       target_id: 'target',
     },
     schemaExtensions: {
-      // The spec sentence is only the enum list. Keep the board, speed, contested_same_tick, and wildlife text. Help must not say target_id.
+      // The spec sentence is only the enum list. Keep the board, speed, and contested_same_tick text. Help must not say target_id.
       id: {
         description:
           "Battle stance: fire (100% dmg dealt/taken), evade (0%/50%, costs fuel), brace (0%/25%, shields regen 2x), flee (0%/100%, auto-retreats to escape), or board (0%/100%, automatically closes for repeated latch attempts; the server requires target and marines). A completed flee puts you at another POI in the system, the nearest with no hazard, battle, or mines if there is one. The client does not pick the POI. A faster effective speed lets the boarder intercept its target's retreat and flee movement; an equal or faster target can kite. If same-tick eligible boarding requests share either hull, deterministic boarding initiative starts one physical link; rejected contenders retain their prior stance and weapon fire, and the battle log records reason contested_same_tick. Changing away from board begins non-instant withdrawal.",

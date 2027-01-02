@@ -3,7 +3,6 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import type { CliRuntimeContext, CliWriter } from './cli-context';
-import { CURATED_COMMAND_DESCRIPTIONS } from './command-descriptions';
 import { BUNDLED_COMMAND_REGISTRY, type CommandRegistrySnapshot } from './command-registry';
 import { COMMANDS } from './commands';
 import { GENERATED_API_ROUTES } from './generated/api-commands';
@@ -27,9 +26,6 @@ import {
 import { runInvocation } from './main';
 import { colorsForPlain } from './output-style';
 import { setDefaultProfile } from './session';
-
-const RECIPE_VENUE_HELP =
-  'type=recipes rows are CatalogRecipe, the same rows as GET /api/catalog.json. hand_craftable is gone. produced_by_facility_ids is always present and may be empty. A recipe can be hand-crafted at the Station Workshop when facility_only is false and its category is not Ship Passive. Ship Passive omits facility_only and cannot be hand-crafted. facility_only true cannot be hand-crafted. An empty produced_by_facility_ids with facility_only true has no player-reachable venue. A filter on Refining, Components, Modules, or Facility Only returns no recipes. The client does not rewrite the category and does not keep a category list. Examples include Smelting, Chemical Synthesis, Rendering, Cooking, Brewing & Distilling, Machining, Electronics Assembly, Gunsmithing, Beam Weapon Tuning, and Armor & Shield Manufacturing. catalog type=recipes shows the live set.';
 
 const WORKSHOP_SECOND_SKILL_HELP =
   'Hand-crafting also trains a second skill by category. Material work (Smelting, Chemical Synthesis, Gas Separation, and similar) trains Refining. Parts, modules, weapons, and ship systems train Engineering. Rendering trains Xenobiology. Scrap Reclamation trains Salvaging. Drone Building trains Drone Control. Cooking, Brewing & Distilling, Ammunition Loading, Field Kit Assembly, Hydroponic Farming, and Packing & Crating train Crafting only.';
@@ -2935,8 +2931,6 @@ describe('help output branches', () => {
   });
 
   test('analyze_market and faction query_trade_intel help state 0.618.0 book limits', () => {
-    const analyzeDescription =
-      "Get actionable trading insights at your current station. Insights only reference stations in systems you have visited. They show no other faction's private orders, no fuel sell orders, and no contraband you cannot trade at that station. Your own faction's Company Store can still appear, the same as on market view. Contraband you can trade at that station is included, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (the full view hides contraband you cannot trade; incremental diffs still exclude fuel and items restricted by the station contraband policy) and not the market subscribe feed. Price data refreshes every 5 minutes (gameserver 0.651.1), so an insight can lag the newest trades by up to 5 minutes. Outlier trades are filtered against galaxy-wide prices.";
     const queryDescription =
       "Search your faction's market price database, or an allied faction's with source_faction_id. base_id accepts a station base ID or station POI ID. Auto-synced entries come from an online member docked at that station. They show no other faction's private orders, no fuel sell orders, and no contraband that member could not trade. Offline members do not refresh those entries. Contraband that member could trade is kept, including at a contraband-friendly station (pirate strongholds, Outer Rim stations, Treasure Cache). This is not a full market view snapshot (the full view hides contraband you cannot trade; incremental diffs still exclude fuel and items restricted by the station contraband policy) and not the market subscribe feed. Trade intel sharing ends at the treaty deadline, including for a faction that joined late. The client does not decide that the clause has expired and does not refuse the call.";
 
@@ -6045,12 +6039,6 @@ describe('help output branches', () => {
     expect(output).toMatch(/^ {2}get_chat_history /m);
   });
 
-  test('command search for fleet triage finds treat_personnel', () => {
-    const capture = captureWriter();
-    showCommandSearch('fleet triage', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
-    const output = capture.stdout.join('\n');
-  });
-
   test('command search for provider=field finds treat_personnel', () => {
     const capture = captureWriter();
     showCommandSearch('provider=field', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true });
@@ -6294,14 +6282,9 @@ describe('help output branches', () => {
   });
 
   test('showCommandHelp documents forum upvote repeat success and failure rules', () => {
-    const description =
-      "Upvote a thread, or a reply in that thread (gameserver 0.630.6). thread_id is required and is sent as target. Omit reply_id to vote the thread. With reply_id the reply is voted, not the thread, and thread_id must be that reply's thread (reply_not_in_thread). There is no reply lookup. forum get_thread opens only a thread id from the page where the reply was read. It does not take reply_id, and a rejected thread_id is not that page. You cannot upvote your own thread or reply (cannot_upvote_own). Each player's upvote counts once: a repeat upvote succeeds, the server message says it was already upvoted, and the count does not change. A failed save is persist_failed. The vote is not counted, so retry the same command. The usual one-mutation-per-tick limit still applies.";
-
     const capture = captureWriter();
     expect(showCommandHelp('forum upvote', capture.writer, BUNDLED_COMMAND_REGISTRY, { plain: true })).toBe(true);
     const output = capture.stdout.join('\n');
-    const lines = output.split('\n');
-    const descriptionLine = lines.find((line) => line === description);
     expect(output).toContain('Your own posts cannot be upvoted');
     expect(output).toContain("must be the reply's thread");
     expect(output).toContain('<thread_id> [reply_id=..]');
