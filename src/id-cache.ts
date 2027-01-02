@@ -78,6 +78,7 @@ const COMMAND_ID_RESOLVER_RULES: Record<string, Partial<Record<IdKind, string[]>
   attack: { player: ['target_id', 'player_id', 'id'] },
   scan: { player: ['target_id', 'player_id', 'id'] },
   battle_target: { player: ['target_id', 'id'] },
+  battle_stance: { player: ['target', 'target_id'] },
   chat: { player: ['target_id'] },
   get_chat_history: { player: ['target_id'] },
   fleet_invite: { player: ['target_id', 'player_id', 'id'] },
@@ -86,23 +87,7 @@ const COMMAND_ID_RESOLVER_RULES: Record<string, Partial<Record<IdKind, string[]>
   faction_withdraw_invite: { player: ['player_id', 'id'] },
   faction_kick: { player: ['player_id', 'id'] },
   faction_promote: { player: ['player_id', 'id'] },
-  note_write: {},
-  note_read: {},
-  note_delete: {},
-  forum_get_thread: {},
-  forum_delete_thread: {},
-  forum_reply: {},
-  forum_upvote: {},
-  forum_delete_reply: {},
-  forum_edit_thread: {},
-  forum_edit_reply: {},
-  citizenship_apply: {},
-  citizenship_renounce: {},
-  citizenship_withdraw: {},
-  petition: {},
-  // Empty rules block the field-name heuristic. system is a filter, not a cached id.
-  list_battles: {},
-  battle_list: {},
+  faction_issue_fine: { player: ['player_id'] },
   faction_info: { faction: ['faction_id', 'id'] },
   faction_join: { faction: ['faction_id', 'id'] },
   faction_accept_invite: { faction: ['faction_id', 'id'] },
@@ -113,6 +98,11 @@ const COMMAND_ID_RESOLVER_RULES: Record<string, Partial<Record<IdKind, string[]>
   faction_treaty_propose: { faction: ['target_faction_id', 'target_faction_ids'] },
   faction_treaty_public: { faction: ['target_faction_id'] },
   faction_treaty_withdraw: { faction: ['drop_faction_ids'] },
+  faction_create_sell_order: { item: ['item_id'] },
+  faction_create_buy_order: { item: ['item_id'] },
+  faction_deposit_credits: { item: ['item_id', 'items'], player: ['target'] },
+  faction_withdraw_credits: { item: ['item_id', 'items'], player: ['target'] },
+  faction_scan_poi: { poi: ['poi_id'] },
   sell: { item: ['item_id', 'id'] },
   buy: { item: ['item_id', 'id'] },
   storage_view: { poi: ['station_id'] },
@@ -161,7 +151,16 @@ const COMMAND_ID_RESOLVER_RULES: Record<string, Partial<Record<IdKind, string[]>
   transfer_personnel: { player: ['id', 'target'] },
   scrap_ship: { ship: ['ship_id', 'id'] },
   ship_market_list_for_sale: { ship: ['ship_id', 'id'] },
+  ship_market_sell_to_order: { ship: ['ship_id'] },
+  uninstall_mod: { ship: ['ship_id'] },
   get_ship: { ship: ['ship_id', 'id'] },
+  repair: { player: ['target'] },
+  refuel: { player: ['target'] },
+  trade_offer: { player: ['target', 'target_id'] },
+  station_allow_player: { player: ['player'] },
+  station_remove_player: { player: ['player'] },
+  station_ban: { player: ['player'] },
+  station_unban: { player: ['player'] },
   craft: { package: ['package_id'] },
 };
 
@@ -502,21 +501,32 @@ export function resolveCachedId(
 
 export function idKindForCommandField(command: string, field?: string): IdKind | undefined {
   const normalizedField = (field || '').toLowerCase().replace(/-/g, '_');
+  if (!normalizedField) return undefined;
   const resolverRules = COMMAND_ID_RESOLVER_RULES[command];
-  if (resolverRules) {
-    for (const kind of ID_KINDS) {
-      const fields = resolverRules[kind];
-      if (fields && isResolverField(normalizedField, fields)) return kind;
-    }
-    return undefined;
+  if (!resolverRules) return undefined;
+  for (const kind of ID_KINDS) {
+    const fields = resolverRules[kind];
+    if (fields?.includes(normalizedField)) return kind;
   }
+  return undefined;
+}
 
-  if (normalizedField.includes('poi')) return 'poi';
-  if (normalizedField.includes('system')) return 'system';
-  if (normalizedField.includes('player') || normalizedField.includes('target')) return 'player';
-  if (normalizedField === 'ship_id' || normalizedField.endsWith('_ship_id')) return 'ship';
-  if (normalizedField === 'package_id' || normalizedField.endsWith('_package_id')) return 'package';
-  if (normalizedField.includes('item')) return 'item';
+export function commandResolvesCachedIds(command: string): boolean {
+  const rules = COMMAND_ID_RESOLVER_RULES[command];
+  if (!rules) return false;
+  for (const fields of Object.values(rules)) {
+    if (fields && fields.length > 0) return true;
+  }
+  return false;
+}
+
+export function primaryResolverKind(command: string): IdKind | undefined {
+  const rules = COMMAND_ID_RESOLVER_RULES[command];
+  if (!rules) return undefined;
+  for (const kind of ID_KINDS) {
+    const fields = rules[kind];
+    if (fields && fields.length > 0) return kind;
+  }
   return undefined;
 }
 
@@ -564,7 +574,7 @@ export function printCachedIdSuggestions(
   options: { quiet?: boolean; plain?: boolean } = {},
 ): void {
   if (options.quiet) return;
-  const kind = idKindForCommandField(command, field);
+  const kind = field ? idKindForCommandField(command, field) : primaryResolverKind(command);
   if (!kind) return;
   const hints = loadIdCacheSync(sessionPath);
   const suggestions = hintsForKind(kind, hints).slice(0, 8);
@@ -904,10 +914,6 @@ function stringValue(value: unknown): string {
 
 function normalizeSearchText(value: string): string {
   return value.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
-}
-
-function isResolverField(normalizedField: string, fields: string[]): boolean {
-  return !normalizedField || fields.includes(normalizedField);
 }
 
 function isHint(value: unknown): value is IdHint {
