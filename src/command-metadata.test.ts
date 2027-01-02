@@ -10185,6 +10185,7 @@ describe('command metadata', () => {
       'storage_withdraw',
       'wreck_scrap',
       'faction_garages',
+      'faction_treaty_counter',
     ]);
     const schemaAllowlist = new Set([
       'craft.facility_id',
@@ -10202,6 +10203,9 @@ describe('command metadata', () => {
       'register.username',
       'scan.id',
       'trade_offer.station_id',
+      'storage_deposit.credits',
+      'treat_personnel.provider',
+      'treat_personnel.id',
     ]);
 
     const summaryCounts = new Map<string, Map<string, number>>();

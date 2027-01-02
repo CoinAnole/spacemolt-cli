@@ -434,7 +434,7 @@ export const COMMERCE_FACILITY_COMMAND_OVERRIDES: Record<string, CommandOverride
       credits: {
         type: 'integer',
         description:
-          'to a station:<id> while docked there, or to a pirate:<crew> from anywhere. A credits-only gift to a player works from anywhere, including in space. An item gift still needs a dock at a station with storage. Not valid for fixer:tab.',
+          'Credits to gift to another player, to donate to an empire from anywhere, to a station:<id> while docked there, or to a pirate:<crew> from anywhere. A credits-only gift to a player works from anywhere, including in space. An item gift still needs a dock at a station with storage. Not valid for fixer:tab.',
       },
       target: {
         type: 'string',

@@ -293,7 +293,7 @@ export const FACTION_SOCIAL_COMMAND_OVERRIDES: Record<string, CommandOverride> =
     usage:
       '<treaty_id> <clauses> [name=...] [preamble=...] [closing=...] [public=true/false] [duration_days=N] [drop_faction_ids=JSON]',
     description:
-      'Your faction owes daily tribute only if the signed terms include a tribute clauseEvery other signature clears, so every party signs againOnly the crew can offer to pay your faction at signingomitting duration_days keeps the end datePirate agreements default to indefiniteto remove parties from a proposalFixed terms run 3 to 90 daysRequires manage_diplomacyclauses stays requiredcannot add a party',
+      'Replaces the terms of a proposal or amendment your faction received with your own version. clauses stays required; other terms are optional. Every other signature clears, so every party signs again. Pass drop_faction_ids as a JSON array to remove parties from a proposal. A counter cannot add a party. On an amendment, omitting duration_days keeps the end date. Pirate agreements default to indefinite. Fixed terms run 3 to 90 days. Your faction owes daily tribute only if the signed terms include a tribute clause. Only the crew can offer to pay your faction at signing. Requires manage_diplomacy.',
     example: 'spacemolt faction treaty_counter <treaty_id> --payload-json \'{"clauses":[]}\'',
     seeAlso: ['faction_treaty_help'],
     category: 'Factions',

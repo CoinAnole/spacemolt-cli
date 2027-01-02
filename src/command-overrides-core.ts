@@ -370,11 +370,11 @@ export const CORE_COMMAND_OVERRIDES: Record<string, CommandOverride> = {
     schemaExtensions: {
       provider: {
         description:
-          'Treatment source. The station charge is at least 25 credits per crew, and facility list shows the current rates. field is out of combat and uses medical_supplies. It is not automatic fleet triage.',
+          'Treatment source. Omit to choose the appropriate local station or field provider automatically. station is the station medical pool; the charge is at least 25 credits per crew and 50 per marine and rises to cover supply costs, and facility list shows the current rates. field is active out-of-combat onboard treatment with medical_supplies; it is not automatic fleet triage. faction is the faction hospital pool at the station with no personal charge.',
       },
       id: {
         description:
-          'Optional allied player ID. The ally must be at the same location; the action is out of combat. Omit to treat your ship. Field Hospital or Shipboard Sickbay (Remote medical; Capabilities: remote_medical_treatment).',
+          'Optional allied player ID or username for remote field treatment. The ally must be at the same location; the action is out of combat. Omit to treat your active ship or faction reserve. Field Hospital or Shipboard Sickbay (Remote medical; Capabilities: remote_medical_treatment).',
       },
       reserve: {
         description:
