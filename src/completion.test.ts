@@ -616,11 +616,11 @@ describe('shell completion generation', () => {
     expect(topLevel).not.toContain('supply_commission');
   });
 
-  test('runtime completion offers fleet create from the generated fleet summary', () => {
+  test('runtime completion offers fleet create with its action description', () => {
     expect(completeWords({ shell: 'fish', words: ['spacemolt', 'fleet', 'cr'], current: 'cr' })).toEqual([
       {
         value: 'create',
-        description: 'Create and manage player fleets for coordinated movement and combat',
+        description: 'Create a fleet with you as leader.',
       },
     ]);
 

@@ -441,6 +441,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     apiRoute: 'POST /api/v2/spacemolt_fleet/status',
   },
   fleet_create: {
+    description: 'Create a fleet with you as leader.',
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/create',
   },
@@ -459,19 +460,24 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     },
   },
   fleet_accept: {
+    description: 'Accept a pending fleet invite and join that fleet.',
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/accept',
   },
   fleet_decline: {
+    description: 'Decline a pending fleet invite.',
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/decline',
   },
   fleet_leave: {
+    description:
+      'Leave your current fleet. The leader must disband or kick first. In space, a rider whose ship is in the carrier bay is refused with ship_in_bay.',
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/leave',
   },
   fleet_kick: {
     usage: '<player_id_or_name>',
+    description: 'Remove a member from your fleet. Leader only.',
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/kick',
     positionals: ['player_id'],
@@ -480,6 +486,7 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     },
   },
   fleet_disband: {
+    description: 'Disband the fleet and release every member. Leader only.',
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/disband',
   },
@@ -499,6 +506,8 @@ export const QUERY_REFERENCE_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     },
   },
   fleet_disembark: {
+    description:
+      'Stop riding as a passenger and leave the fleet. You must be docked. If you are in transit, wait for the carrier to dock. You stay at that station with no ship.',
     category: 'Fleet',
     apiRoute: 'POST /api/v2/spacemolt_fleet/disembark',
   },

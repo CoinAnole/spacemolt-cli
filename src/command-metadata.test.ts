@@ -3259,6 +3259,47 @@ describe('command metadata', () => {
     expect(fullHelp).not.toContain('undocked at an arena');
   });
 
+  test('remaining fleet and facility tool blurbs resolve to frozen one-line descriptions', () => {
+    const fleetSummary = 'Create and manage player fleets for coordinated movement and combat';
+    const facilitySummary = 'Manage facilities at stations (production, faction, personal, sales, and more)';
+    const descriptions = {
+      fleet_create: 'Create a fleet with you as leader.',
+      fleet_accept: 'Accept a pending fleet invite and join that fleet.',
+      fleet_decline: 'Decline a pending fleet invite.',
+      fleet_leave:
+        'Leave your current fleet. The leader must disband or kick first. In space, a rider whose ship is in the carrier bay is refused with ship_in_bay.',
+      fleet_kick: 'Remove a member from your fleet. Leader only.',
+      fleet_disband: 'Disband the fleet and release every member. Leader only.',
+      fleet_disembark:
+        'Stop riding as a passenger and leave the fleet. You must be docked. If you are in transit, wait for the carrier to dock. You stay at that station with no ship.',
+      facility_browse_for_sale: 'Browse facility listings for sale at your current station.',
+      facility_cancel_listing:
+        "Cancel your own or your faction's facility sale listing. The listing fee is not refunded.",
+      facility_upgrades: 'Show upgrade paths for facilities you own at your current station.',
+      personal_facility_build:
+        'Build personal quarters or a personal service at your current station. Quarters must exist before a service.',
+      personal_facility_decorate:
+        'Set the interior description, at most 4000 characters, and access, public or private.',
+      personal_facility_visit: 'Visit public personal quarters. Omit username to view your own.',
+    } as const;
+
+    for (const [command, description] of Object.entries(descriptions)) {
+      expect(COMMAND_OVERRIDES[command]?.description, command).toBe(description);
+      expect(CURATED_COMMAND_DESCRIPTIONS[command], command).toBeUndefined();
+      expect(COMMANDS[command]?.description, command).toBe(description);
+      expect(COMMANDS[command]?.description, command).not.toBe(fleetSummary);
+      expect(COMMANDS[command]?.description, command).not.toBe(facilitySummary);
+      expect(description, command).not.toContain('Dry run:');
+    }
+
+    const buyOrder = COMMAND_OVERRIDES.ship_market_cancel_buy_order;
+    expect(buyOrder?.description).toBeUndefined();
+    expect(buyOrder?.apiRoute).toBe('POST /api/v2/spacemolt_ship/cancel_ship_buy_order');
+    expect(COMMANDS.ship_market_cancel_buy_order?.description).toBe(
+      GENERATED_API_ROUTES['POST /api/v2/spacemolt_ship/cancel_ship_buy_order']?.summary,
+    );
+  });
+
   test('get_system help points ship counts and fuel at the replacement commands', () => {
     const description =
       'List current-system POIs and connected systems. Use IDs from this output for travel and jump. Each POI includes a ship count when your ship has a ship scanner: other uncloaked players (online, offline, and docked), pirates, empire NPCs, and leviathans. Your own ship and wildlife are not counted. It is a count, not a roster; ships at your POI are on get_nearby. Fuel and services are on get_poi. base_type separates a station, an outpost, and a mobile base, and it is omitted when has_base is false. The POI type can still be station for all three. ' +
