@@ -546,6 +546,11 @@ export function firstLine(value: string): string {
   return value.split(/\r?\n/, 1)[0]?.trim() ?? '';
 }
 
+export function preferDiplomacyMessage(data: Record<string, unknown>, synthesized: string): string {
+  const message = safeScalar(data.message);
+  return message !== undefined ? firstLine(String(message)) : synthesized;
+}
+
 export function truncate(value: string, options: ResolvedPreviewOptions): string {
   const max = options.maxLineLength;
   if (value.length <= max) return value;
