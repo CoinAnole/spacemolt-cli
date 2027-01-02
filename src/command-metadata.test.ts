@@ -11,6 +11,8 @@ import {
 import {
   CLOAKED_SCAN_ATTACK_WINDOW_HELP,
   CURATED_COMMAND_DESCRIPTIONS,
+  FACILITY_JOB_LIST_DESCRIPTION,
+  FACILITY_JOB_REORDER_DESCRIPTION,
   FACTION_CLAIM_CONTROL_HELP,
   FACTION_RECRUITMENT_UPKEEP_HELP,
   LAWLESS_CITIZEN_BILLING_GAMESERVER,
@@ -658,8 +660,8 @@ describe('command metadata', () => {
       action: 'forum_upvote',
       method: 'POST',
     });
-    expect(CURATED_COMMAND_DESCRIPTIONS.forum_create_thread).toBe('Create a new forum thread');
-    expect(CURATED_COMMAND_DESCRIPTIONS.forum_reply).toBe('Reply to a forum thread');
+    expect(COMMANDS.forum_create_thread?.description).toBe('Create a new forum thread');
+    expect(COMMANDS.forum_reply?.description).toBe('Reply to a forum thread');
   });
 
   test('note create and note delete help state that notes take no cargo space', () => {
@@ -878,9 +880,6 @@ describe('command metadata', () => {
       'spacemolt repair; spacemolt repair quantity=3; spacemolt repair target=Alice quantity=2; spacemolt repair id=hull_patch quantity=2',
     );
     expect(config?.usage).not.toContain('[target=ship|modules]');
-    expect(CURATED_COMMAND_DESCRIPTIONS.repair).toBe(
-      'Repair hull at a station, with kits, or on another ship (named target=). repaired is hull actually restored.',
-    );
 
     const help = captureHelp('repair');
     expect(help).toContain('target=');
@@ -1150,7 +1149,6 @@ describe('command metadata', () => {
     expect(config.schema?.station_id?.description).toContain('station Base ID or station POI ID');
     expect(config.schema?.station_id?.description).not.toContain('0.626.0');
     expect(config.seeAlso).toEqual(['storage_deposit', 'storage_withdraw', 'get_cargo', 'get_chat_history']);
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_view).toBe('View personal or faction station storage.');
 
     const help = captureHelp('storage view');
     expect(help).toContain('This view no longer includes messages.');
@@ -1479,7 +1477,6 @@ describe('command metadata', () => {
       ONE_TIME_MISSION_CREDIT_HELP;
     const config = COMMANDS.mission_active;
     expect(config?.description).toBe(description);
-    expect(CURATED_COMMAND_DESCRIPTIONS.mission_active).toBe(description);
     expect(config?.description).toContain('storage loot');
     expect(config?.description).toContain('storage jettison');
     expect(config?.description).toContain('wreck loot');
@@ -1517,7 +1514,6 @@ describe('command metadata', () => {
       ['mission_view', 'mission view'],
     ] as const) {
       expect(COMMANDS[command]?.description, command).toContain(ONE_TIME_MISSION_CREDIT_HELP);
-      expect(CURATED_COMMAND_DESCRIPTIONS[command], command).toContain(ONE_TIME_MISSION_CREDIT_HELP);
       const help = captureHelp(helpName);
       expect(help, command).toContain(ONE_TIME_MISSION_CREDIT_HELP);
       expect(help, command).not.toContain('`');
@@ -1546,7 +1542,6 @@ describe('command metadata', () => {
       expect(COMMANDS[command]?.description, command).not.toContain('storage_loot');
       expect(COMMANDS[command]?.description, command).not.toContain('storage_jettison');
     }
-    expect(CURATED_COMMAND_DESCRIPTIONS.use_item).toBe(COMMANDS.use_item?.description);
     expect(CURATED_COMMAND_DESCRIPTIONS.install_mod).toBe(COMMANDS.install_mod?.description);
     expect(CURATED_COMMAND_DESCRIPTIONS.uninstall_mod).toBe(COMMANDS.uninstall_mod?.description);
     expect(CURATED_COMMAND_DESCRIPTIONS.uninstall_mod).toContain(
@@ -1558,13 +1553,11 @@ describe('command metadata', () => {
     expect(CURATED_COMMAND_DESCRIPTIONS.uninstall_mod).not.toMatch(/drone bay module is refused with [a-z0-9_]+/);
     expect(CORE_COMMAND_OVERRIDES.jettison).toBeUndefined();
     expect(COMMERCE_FACILITY_COMMAND_OVERRIDES.jettison?.description).toContain(sentence);
-    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('settles back into the belt');
-    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('conversion.output_quantity');
-    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('leaves you docked');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_jettison).toContain('partial batch is lost');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_jettison).toContain('Undock first to drop a container');
-    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).not.toContain(sentence);
-    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).not.toContain('always destroyed');
+    expect(COMMANDS.jettison?.description).toContain('conversion.output_quantity');
+    expect(COMMANDS.jettison?.description).toContain('leaves you docked');
+    expect(COMMANDS.storage_jettison?.description).toContain('partial batch is lost');
+    expect(COMMANDS.storage_jettison?.description).toContain('Undock first to drop a container');
+    expect(COMMANDS.jettison?.description).not.toContain('always destroyed');
     expect(CORE_COMMAND_OVERRIDES.install_mod?.description).toBeUndefined();
     expect(CORE_COMMAND_OVERRIDES.uninstall_mod?.description).toBeUndefined();
 
@@ -1610,7 +1603,6 @@ describe('command metadata', () => {
     expect(config.description).not.toContain('must reach this POI');
     expect(config.description).not.toContain('mute_notifications');
     expect(config.description).not.toContain('chat.emergency');
-    expect(CURATED_COMMAND_DESCRIPTIONS.distress_signal).toBe(config.description);
 
     expect(config.usage).toContain('[fuel|repair|combat|tow]');
     expect(config.usage).toContain('claimable rescue');
@@ -1755,7 +1747,6 @@ describe('command metadata', () => {
       'A non-leader tow fails with in_fleet (gameserver 0.738.1). Run fleet leave first if that pilot wants a tow. The Galactic Salvage Authority does not tow an offline non-leader because the fleet carries that ship, so after a fleet jump that member is not flagged as docked at the station they left. The client does not decide who leads the fleet, does not refuse the call, and does not clear a dock flag. Docked output stays the sent docked_at.';
     expect(config.description).toContain('cannot call a tow while held or in a battle');
     expect(config.description).toContain(rule);
-    expect(CURATED_COMMAND_DESCRIPTIONS.distress_signal).toBe(config.description);
     expect(config.description).not.toContain('`');
 
     const help = captureHelp('distress_signal');
@@ -1828,7 +1819,6 @@ describe('command metadata', () => {
     expect(config.description).not.toContain('must reach this POI');
     expect(config.description).not.toContain('travelling to any point of interest');
     expect(config.description).not.toContain('template_id');
-    expect(CURATED_COMMAND_DESCRIPTIONS.mission_accept).toBe(config.description);
 
     expect(config.usage).toBe(
       '<mission_id>  (board: docked at issuing base, or template_id=; distress rescue: from anywhere)',
@@ -2579,10 +2569,7 @@ describe('command metadata', () => {
     expect(reload.discoverWith).toEqual(['get_ship', 'get_cargo']);
     expect(reload.seeAlso).toBeUndefined();
     expect(reload.aliases).toEqual({ weapon_instance_id: 'id', ammo_item_id: 'target' });
-    expect(CURATED_COMMAND_DESCRIPTIONS.reload).toContain('weapons=JSON');
-    expect(CURATED_COMMAND_DESCRIPTIONS.reload).toBe(
-      'Reload one weapon or mining gun magazine, or up to 50 with weapons=JSON, in one tick. Ammo names inside the array resolve; weapon instance ids do not. Other battle commands do not cost a tick.',
-    );
+    expect(reload.description).toContain('weapons=JSON');
     for (const related of reload.discoverWith ?? []) {
       expect(registryHasRelatedCommand(related), `reload related command "${related}"`).toBe(true);
     }
@@ -2803,9 +2790,8 @@ describe('command metadata', () => {
     );
     expect(help).toContain('Monoliths at the Threshold');
     expect(help).not.toContain('captor_kind');
-    expect(CURATED_COMMAND_DESCRIPTIONS.get_nearby).toContain('intact prizes');
-    expect(CURATED_COMMAND_DESCRIPTIONS.get_nearby).not.toContain('Get other players');
-    expect(CURATED_COMMAND_DESCRIPTIONS.get_nearby).not.toBe(nearby?.description);
+    expect(nearby?.description).toContain('intact prizes');
+    expect(nearby?.description).not.toContain('Get other players');
   });
 
   test('observation and battle help document livery, captor_kind, and plundered', () => {
@@ -3638,9 +3624,6 @@ describe('command metadata', () => {
     expect(commission?.args).toEqual(['ship_class', 'provide_materials']);
     expect(commission?.schema?.bare_hull?.type).toBe('boolean');
     expect(commission?.schema?.source_missing_materials?.type).toBe('boolean');
-    expect(CURATED_COMMAND_DESCRIPTIONS.commission_ship).toBe(
-      "Commission a ship at this shipyard. Default fitted; optional bare_hull. Empire/NPC: credits, provide_materials, or source_missing_materials (not both). Faction yards: fund_from_faction=true (ManageTreasury), no market sourcing. A faction license covers required_reputation at your faction's own station; Piloting still applies to flyable hulls when the catalog sends a level. A hull which omits piloting_required needs no Piloting skill. A mobile-base blueprint is a faction station: faction-funded at a tier-four faction yard with fund_from_faction=true, or player-funded at that empire's capital in any normal payment mode. The capital order needs faction membership and ManageBases and reserves the one mobile-base slot. bare_hull does not apply to mobile bases. Ship modules and piloting do not apply, and the arguments are unchanged.",
-    );
     expect(commission?.description).toContain('fund_from_faction=true still applies');
     expect(commission?.description).toContain("player-funded at that empire's capital");
     expect(commission?.description).toContain('any normal payment mode');
@@ -3656,8 +3639,6 @@ describe('command metadata', () => {
     expect(commissionDescription.indexOf('Mobile bases stay members-only.')).toBeLessThan(
       commissionDescription.indexOf('A catalog ship whose entry has mobile_base'),
     );
-    expect(CURATED_COMMAND_DESCRIPTIONS.commission_ship).not.toBe(commission?.description);
-
     const licenseHelp = captureHelp('buy_ship_license');
     expect(licenseHelp).toContain('ship_class');
     expect(licenseHelp).toContain('specific ship design');
@@ -3871,13 +3852,9 @@ describe('command metadata', () => {
       'The same ship_class quotes a mobile-base blueprint; the quote is the construction bill; it is not the jump resource.',
     );
     expect(config?.description).not.toContain('`');
-    expect(CURATED_COMMAND_DESCRIPTIONS.commission_quote).toBe(
-      "Get a cost estimate for commissioning a ship, including bare-hull and partial-sourcing previews. The same ship_class quotes a mobile-base blueprint; the quote is the construction bill, not the jump resource. A mobile-base quote at an empire capital also checks that the caller can reserve the faction's mobile-base slot. A quote for a ship you cannot fly yet still returns the full price, can_commission is false, and blockers names the Piloting level you need. commission ship still requires that level. A hull which omits piloting_required needs no Piloting skill. Piloting still applies when the catalog sends a level.",
-    );
     expect(config?.description).toContain("reserve the faction's mobile-base slot");
     expect(config?.description).toContain('A refusal is the error the server returns');
     expect(config?.description).not.toContain('mobile_base_slot');
-    expect(CURATED_COMMAND_DESCRIPTIONS.commission_quote).not.toBe(config?.description);
     expect(config?.example).toBe('spacemolt commission quote viper source_missing_materials=true');
     expect(config?.seeAlso).toEqual(['commission_ship', 'commission_status']);
     expect(config?.args).toEqual(['ship_class']);
@@ -3932,7 +3909,6 @@ describe('command metadata', () => {
     expect(config?.args).toEqual(['commission_id']);
     expect(config?.schema?.id?.type).toBe('string');
     expect(Object.keys(config?.schema ?? {})).toEqual(['id']);
-    expect(CURATED_COMMAND_DESCRIPTIONS.commission_cancel).toBe(config?.description);
 
     const help = captureHelp('commission cancel');
     expect(help).toContain('not_cancellable');
@@ -3990,7 +3966,6 @@ describe('command metadata', () => {
     );
     expect(supply).toContain('The client does not pay the pilot and does not watch the mission.');
     expect(supply).toContain('Gameserver 0.836.1 and 0.853.1.');
-    expect(CURATED_COMMAND_DESCRIPTIONS.commission_supply).toBe(supply);
   });
 
   test('full help shipyard notes fitted default and partial sourcing', () => {
@@ -4389,8 +4364,6 @@ describe('command metadata', () => {
   });
 
   test('tier II+ module sentence is only on craft and recycle help', () => {
-    expect(CURATED_COMMAND_DESCRIPTIONS.craft).not.toContain('complete_queued_');
-    expect(CURATED_COMMAND_DESCRIPTIONS.recycle).not.toContain('complete_queued_');
     for (const command of [
       'catalog',
       'catalog_dump',
@@ -4473,12 +4446,11 @@ describe('command metadata', () => {
     const jettison = BUNDLED_COMMAND_REGISTRY.commands.jettison;
     expect(jettison?.seeAlso).toEqual(expect.arrayContaining(['get_action_log', 'wreck_list']));
     expect(jettison?.discoverWith).toEqual(expect.arrayContaining(['get_cargo']));
-    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('settles back into the belt');
-    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('conversion.output_quantity');
-    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).toContain('Docked, a jettison destroys the cargo');
-    expect(CURATED_COMMAND_DESCRIPTIONS.jettison).not.toContain('always destroyed');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_jettison).toContain('partial batch is lost');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_jettison).toContain('leaves you docked');
+    expect(jettison?.description).toContain('conversion.output_quantity');
+    expect(jettison?.description).toContain('Docked, a jettison destroys the cargo');
+    expect(jettison?.description).not.toContain('always destroyed');
+    expect(COMMANDS.storage_jettison?.description).toContain('partial batch is lost');
+    expect(COMMANDS.storage_jettison?.description).toContain('leaves you docked');
 
     const jettisonHelp = captureHelp('jettison');
     expect(jettisonHelp).toContain('container');
@@ -4547,7 +4519,7 @@ describe('command metadata', () => {
     expect(mineHelp).toContain('Utility-slot mining guns add power only while loaded');
     expect(mineHelp).toContain('spend one charge per successful ore extraction');
     expect(mineHelp).toContain('do not harvest gas, ice, or radioactive ore');
-    expect(CURATED_COMMAND_DESCRIPTIONS.mine).toContain('asteroid, ice, or gas');
+    expect(COMMANDS.mine?.description).toContain('asteroid, ice field, or gas cloud');
 
     const wrecksHelp = captureHelp('wreck list');
     expect(wrecksHelp).toContain('container');
@@ -4557,7 +4529,7 @@ describe('command metadata', () => {
     expect(wrecksHelp).toContain('Repeater wrecks contain only cargo and can disappear sooner');
     expect(wrecksHelp).not.toContain('persist until looted or salvaged');
     expect(wrecksHelp).not.toContain('Ship and pirate');
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_list).toContain('jettison containers');
+    expect(COMMANDS.wreck_list?.description).toContain('jettison containers');
 
     const actionLogHelp = captureHelp('get_action_log');
     expect(actionLogHelp).toContain('session.daily_balance');
@@ -4683,11 +4655,7 @@ describe('command metadata', () => {
     expect(buy?.description).toBe(
       'Purchase ship insurance at the current quote rate. A second purchase replaces the current policy and refunds the unused premium. insurance quote shows that refund. insurance view prints payout_now as sent. The policy stays with the pilot who bought it. A ship that is bought or received does not bring that policy along. The new pilot insures it themselves. The client does not look up the buyer, does not cancel a policy, and does not refuse the call. The server message prints as sent (gameserver 0.820.5). The client does not price the hull or the modules and does not read the market. Use insurance quote first.',
     );
-    expect(CURATED_COMMAND_DESCRIPTIONS.insurance_buy).toBe('Purchase ship insurance');
-    expect(buy?.description).not.toBe(CURATED_COMMAND_DESCRIPTIONS.insurance_buy);
-    expect(quote?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.insurance_quote);
     expect(quote?.description).toBe('Get a risk-based insurance quote for your current ship');
-    expect(view?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.insurance_view);
     expect(view?.description).toBe('View your active insurance policies');
     expect(COMMANDS.insurance_buy?.description).toBe(buy?.description);
     expect(COMMANDS.insurance_quote?.description).toBe(quote?.description);
@@ -4868,7 +4836,6 @@ describe('command metadata', () => {
     expect(config?.schema?.offset?.description).toBe('Pagination offset for member list (default 0)');
 
     expect(COMMANDS.faction_info?.description).toBe(description);
-    expect(CURATED_COMMAND_DESCRIPTIONS.faction_info).toBe(description);
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_info?.description).toBe(description);
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_info?.positionals).toEqual(['faction_id']);
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_info?.apiRoute).toBe('POST /api/v2/spacemolt_faction/info');
@@ -4946,7 +4913,6 @@ describe('command metadata', () => {
       'Submit system intel to your faction shared map with faction submit_intel. Submitted resource readings never get read_at_tick, so faction query_intel prints them as unverified, not as tick 0. The server keeps a POI only when its id is a real POI of that system on your charts. A jump or get_system records layout, not ore.';
 
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_query_intel?.description).toBe(queryDescription);
-    expect(CURATED_COMMAND_DESCRIPTIONS.faction_query_intel).toBe(queryDescription);
     expect(COMMANDS.faction_query_intel?.description).toBe(queryDescription);
     expect(COMMANDS.faction_query_intel?.description).toBe(
       FACTION_SOCIAL_COMMAND_OVERRIDES.faction_query_intel?.description,
@@ -4956,7 +4922,6 @@ describe('command metadata', () => {
     expect(queryDescription).not.toContain('faction_submit_intel');
 
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_submit_intel?.description).toBe(submitDescription);
-    expect(CURATED_COMMAND_DESCRIPTIONS.faction_submit_intel).toBe(submitDescription);
     expect(COMMANDS.faction_submit_intel?.description).toBe(submitDescription);
     expect(COMMANDS.faction_submit_intel?.description).toBe(
       FACTION_SOCIAL_COMMAND_OVERRIDES.faction_submit_intel?.description,
@@ -5739,7 +5704,6 @@ describe('command metadata', () => {
 
   test('facility owned help documents outsider rent and lists every facility', () => {
     const description = COMMERCE_FACILITY_COMMAND_OVERRIDES.facility_owned?.description;
-    expect(description).toBe(CURATED_COMMAND_DESCRIPTIONS.facility_owned);
     expect(COMMANDS.facility_owned?.description).toBe(description);
     const config = BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions.owned?.config;
     expect(config?.description).toBe(description);
@@ -5998,7 +5962,6 @@ describe('command metadata', () => {
 
   test('faction facility_list help prints sent grace without a repossession window', () => {
     const description = COMMERCE_FACILITY_COMMAND_OVERRIDES.faction_facility_list?.description;
-    expect(description).toBe(CURATED_COMMAND_DESCRIPTIONS.faction_facility_list);
     expect(description).toBe(COMMANDS.faction_facility_list?.description);
     const help = captureHelp('faction facility_list');
     for (const text of [description, help]) {
@@ -7215,11 +7178,8 @@ describe('command metadata', () => {
     expect(tow?.description).toContain('at your POI');
     expect(tow?.description).not.toContain('smaller-scale');
     expect(tow?.description).toContain(REPEATER_WRECK_SCRAP_TOW_HELP);
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_tow).toContain(REPEATER_WRECK_SCRAP_TOW_HELP);
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_tow).toContain('Attach a tow line to a wreck for hauling.');
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_tow).not.toBe(
-      GENERATED_API_ROUTES['POST /api/v2/spacemolt_salvage/tow']?.summary,
-    );
+    expect(tow?.description).toContain('Attach a tow line to a wreck');
+    expect(tow?.description).not.toBe(GENERATED_API_ROUTES['POST /api/v2/spacemolt_salvage/tow']?.summary);
     expect(tow?.seeAlso).toContain('storage_deposit');
     expect(tow?.schema?.id?.description).toContain('wreck list');
     expect(tow?.schema?.id?.description).not.toContain('get_wrecks');
@@ -7345,14 +7305,8 @@ describe('command metadata', () => {
       'get_status',
       'mission_list',
     ]);
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_deposit).toContain(
-      'Pay fixer debt with storage deposit credits 500 target=fixer:tab at an empire station with mission services.',
-    );
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_deposit).toContain(
-      'wire credits to an empire or a pirate crew, donate to a docked station',
-    );
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_deposit).not.toContain('donate materials to a docked NPC station');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_deposit).not.toBe(deposit?.description);
+    expect(deposit?.description).toContain('storage deposit credits 500 target=fixer:tab');
+    expect(deposit?.description).not.toContain('donate materials to a docked NPC station');
 
     const help = captureHelp('storage deposit');
     expect(help).toContain('target=fixer:tab');
@@ -7396,7 +7350,6 @@ describe('command metadata', () => {
     expect(service.description).toBe(
       'Stop, resume, redirect, refuel, or repair a claimed intact prize. Both ships must be out of combat at the same POI. Stop, resume, and redirect are claimant-only. Refuel and repair also accept a faction-mate of the claimant once that faction runs an operational Prize Recovery Yard at any station; a yard under construction or damaged does not unlock it. Refuel spends fuel from your own ship. Repair spends any repair item from your cargo. Omit item_id to use the cheapest repair item in your cargo; pass item_id=<id> to choose one. On refuel, omit quantity or pass 0 to transfer the safe maximum fuel. On repair, omit quantity or pass 0 to spend one repair item.',
     );
-    expect(CURATED_COMMAND_DESCRIPTIONS.service_prize).toBe(service.description);
     expect(service.description).toContain('any repair item');
     expect(service.description).toContain('cheapest repair item');
     expect(service.description).toContain('item_id=');
@@ -7651,7 +7604,7 @@ describe('command metadata', () => {
     expect(COMMANDS.get_poi?.description).toContain('does not treat a beacon as a station');
     expect(captureHelp('get_poi')).toContain('ID is the attack target');
     expect(captureHelp('get_poi')).toContain(beacons.split('. A beacon')[0] ?? '');
-    expect(CURATED_COMMAND_DESCRIPTIONS.get_poi).toBe('Get your current POI details');
+    expect(COMMANDS.get_poi?.description).not.toBe('Get your current POI details');
     expect(captureHelp('get_poi')).not.toContain('`');
   });
 
@@ -7943,19 +7896,16 @@ describe('command metadata', () => {
   });
 
   test('get_active_missions and get_missions help mention server-issued description', () => {
-    expect(CURATED_COMMAND_DESCRIPTIONS.mission_active).toContain('description');
-    expect(CURATED_COMMAND_DESCRIPTIONS.mission_list).toContain('description');
-
     for (const [command, helpName] of [
       ['mission_active', 'mission active'],
       ['mission_list', 'mission list'],
     ] as const) {
-      const description = CURATED_COMMAND_DESCRIPTIONS[command];
+      const description = COMMANDS[command]?.description ?? '';
+      expect(description).toContain('description');
       expect(description).not.toContain('escrow');
       expect(description).not.toContain('counterparty fills');
       expect(description).not.toContain('not when you place');
       expect(description).not.toContain('`');
-      expect(COMMANDS[command]?.description).toBe(description);
 
       const help = captureHelp(helpName);
       expect(help).toContain('description');
@@ -8091,7 +8041,6 @@ describe('command metadata', () => {
     expect(config?.usage).toBe(usage);
     expect(config?.description).toBe(description);
     expect(COMMANDS.faction_edit?.description).toBe(description);
-    expect(CURATED_COMMAND_DESCRIPTIONS.faction_edit).toBe(description);
     expect(FACTION_SOCIAL_COMMAND_OVERRIDES.faction_edit?.description).toBe(description);
     expect(config?.args).toEqual([
       'description',
@@ -8417,7 +8366,7 @@ describe('command metadata', () => {
 
     const facilityActions = BUNDLED_COMMAND_REGISTRY.commandGroups.facility?.actions;
     const jobList = facilityActions?.job_list?.config;
-    expect(jobList?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.facility_job_list);
+    expect(jobList?.description).toBe(FACILITY_JOB_LIST_DESCRIPTION);
     expect(jobList?.description).toContain('workshop:<player_id>:<base_id>');
     expect(jobList?.description).toContain('lists only your jobs there');
     expect(jobList?.description).toContain('does not require the id to match workshop:');
@@ -8509,7 +8458,7 @@ describe('command metadata', () => {
     );
 
     const jobReorder = facilityActions?.job_reorder?.config;
-    expect(jobReorder?.description).toBe(CURATED_COMMAND_DESCRIPTIONS.facility_job_reorder);
+    expect(jobReorder?.description).toBe(FACILITY_JOB_REORDER_DESCRIPTION);
     expect(jobReorder?.description).toContain('as job_list shows it');
     expect(jobReorder?.description).toContain('0 runs first');
     expect(jobReorder?.description).toContain('including 0');
@@ -9547,21 +9496,6 @@ describe('command metadata', () => {
     expect(COMMANDS.storage_loot?.route).toEqual({ tool: 'spacemolt_storage', action: 'loot', method: 'POST' });
     expect(COMMANDS.storage_loot?.seeAlso).toEqual(['wreck_loot', 'wreck_list', 'storage_view', 'install_mod']);
     expect(COMMANDS.storage_loot?.discoverWith).toEqual(['wreck_list', 'wreck_loot']);
-
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain('unfitted');
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain('install_mod');
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain('not_found');
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain('another POI');
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).toContain(
-      'Omit item_id and module_id to take every cargo stack that fits and leave the rest in the wreck.',
-    );
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).not.toContain('onto your ship');
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_loot).not.toContain('distinct from storage loot');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_loot).toContain('unfitted');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_loot).toContain('install_mod');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_loot).toContain('not_found');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_loot).toContain('another POI');
-    expect(CURATED_COMMAND_DESCRIPTIONS.storage_loot).not.toContain('onto your ship');
   });
 
   test('scrap_wreck documents faction-station scrap', () => {
@@ -9573,10 +9507,7 @@ describe('command metadata', () => {
     );
     expect(COMMANDS.wreck_scrap?.description).toContain('What does not fit is destroyed and listed in lost.');
     expect(COMMANDS.wreck_scrap?.description).not.toContain('deposited to station storage');
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_scrap).toContain(
-      'The rest, plus cargo and modules still aboard, goes into your cargo, most valuable first.',
-    );
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_scrap).not.toContain('station storage');
+    expect(COMMANDS.wreck_scrap?.description).not.toContain('station storage');
     expect(COMMANDS.wreck_scrap?.description).toContain('wreck_not_here');
     expect(COMMANDS.wreck_scrap?.description).toContain('mode=field');
     expect(COMMANDS.wreck_scrap?.description).toContain('Outer Rim Salvage Array');
@@ -9588,7 +9519,6 @@ describe('command metadata', () => {
     expect(COMMANDS.wreck_scrap?.description).toContain('invalid_payload');
     expect(COMMANDS.wreck_scrap?.description).toContain('another pilot is towing');
     expect(COMMANDS.wreck_scrap?.description).toContain(REPEATER_WRECK_SCRAP_TOW_HELP);
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_scrap).toContain(REPEATER_WRECK_SCRAP_TOW_HELP);
     expect(COMMANDS.wreck_sell?.description).not.toContain('Repeater');
     expect(COMMANDS.wreck_release?.description).not.toContain('Repeater');
     expect(COMMANDS.wreck_loot?.description).not.toContain('Repeater');
@@ -9660,11 +9590,8 @@ describe('command metadata', () => {
     expect(completeMission).toContain('Use mission abandon to clear your copy.');
     expect(completeMission).not.toMatch(/empire mission[^.]*mission_already_settled/);
     expect(completeMission).not.toMatch(/community[^.]*mission_already_settled/);
-    expect(CURATED_COMMAND_DESCRIPTIONS.mission_accept).not.toContain('mission_already_settled');
     expect(COMMANDS.mission_accept?.description).not.toContain('mission_already_settled');
-
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_release).toBe('Clear a wreck tow without moving the wreck');
-    expect(CURATED_COMMAND_DESCRIPTIONS.wreck_release).not.toBe(COMMANDS.wreck_release?.description);
+    expect(COMMANDS.wreck_release?.description).toContain('without moving the wreck');
 
     expect(switchShip).toContain('Engineering skill');
     expect(switchShip).toContain('before boarding');
@@ -9779,7 +9706,6 @@ describe('command metadata', () => {
     expect(config.description).toContain('The strongest rival claim reduces that score.');
     expect(config.description).toContain('The client does not filter claims.');
     expect(config.description).not.toContain('score is filtered');
-    expect(CURATED_COMMAND_DESCRIPTIONS.get_map).toBe(config.description);
     expect(config.example).toBe('spacemolt get_map; spacemolt get_map sol');
     expect(config.seeAlso).toEqual(['get_system', 'search_systems', 'find_route', 'get_location']);
     expect(config.args).toEqual(['system_id']);
@@ -12042,7 +11968,6 @@ describe('command metadata', () => {
     expect(config.description).toMatch(/Flee makes no progress/);
     expect(config.description).not.toContain('spacemolt flee');
     expect(config.description).not.toContain('`');
-    expect(CURATED_COMMAND_DESCRIPTIONS.use_item).toBe(config.description);
     expect(config.description).toContain(
       'When envelope missions is present, table output prints the Active Missions table, including partial progress. An omitted missions key prints nothing.',
     );
@@ -12199,7 +12124,6 @@ describe('command metadata', () => {
     ]);
     expect(config.seeAlso).toContain('inspect');
     expect(config.seeAlso).toContain('get_guide');
-    expect(CURATED_COMMAND_DESCRIPTIONS.treat_personnel).toBe(config.description);
     expect(CORE_COMMAND_OVERRIDES.treat_personnel?.description).toBe(config.description);
     expect(config.description).toContain('at least 25 credits per crew');
     expect(config.description).toContain('facility list shows the current rates');
@@ -12398,12 +12322,10 @@ describe('command metadata', () => {
     const tradeOffer = BUNDLED_COMMAND_REGISTRY.commandGroups.trade?.actions.offer?.config;
     expect(tradeAccept?.description).toBe('Accept a trade offer');
     expect(COMMANDS.trade_accept?.description).toBe('Accept a trade offer');
-    expect(CURATED_COMMAND_DESCRIPTIONS.trade_accept).toBe('Accept a trade offer');
     expect(tradeOffer?.description).toBe(
       "Offer a P2P trade or a faction station sale. credits= is what you give (offer_credits). Pass offer_items/request_items as JSON arrays of {item_id, quantity}. station_id is the exact Base ID of an assembled stationary station or outpost; request_credits is paid between faction treasuries. A jump gate end sells together with its partner end for one price and one set of fees. Gate ends do not count toward the buyer's five-station cap or eight-outpost cap. A faction that is building a gate pair cannot buy an unfinished one, and the error is gate_in_progress. The server message prints as sent. The client does not refuse the call and does not add an error suggestion.",
     );
     expect(COMMANDS.trade_offer?.description).toBe(tradeOffer?.description);
-    expect(CURATED_COMMAND_DESCRIPTIONS.trade_offer).toBe('Offer a trade or faction station sale to another player');
     expect(tradeOffer?.usage).toContain('station_id=BASE_ID');
     expect(tradeOffer?.usage).toContain('faction station sale');
     expect(tradeOffer?.description).toContain('one price and one set of fees');

@@ -6732,8 +6732,8 @@ describe('help output branches', () => {
       false,
     );
 
-    expect(CURATED_COMMAND_DESCRIPTIONS.forum_create_thread).toBe('Create a new forum thread');
-    expect(CURATED_COMMAND_DESCRIPTIONS.forum_reply).toBe('Reply to a forum thread');
+    expect(COMMANDS.forum_create_thread?.description).toBe('Create a new forum thread');
+    expect(COMMANDS.forum_reply?.description).toBe('Reply to a forum thread');
     for (const [command, oneLiner] of [
       ['forum create_thread', 'Create a new forum thread'],
       ['forum reply', 'Reply to a forum thread'],
