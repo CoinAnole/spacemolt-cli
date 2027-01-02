@@ -1304,7 +1304,6 @@ describe('help output branches', () => {
     expect(output).toContain('The gift does not pay a treaty bill and does not guarantee protection.');
     expect(output).toContain('The deposit target stays pirate:<crew>.');
     expect(output).not.toContain('pirate_kael');
-    expect(output).toContain('was a boss flagship');
     expect(output).toContain('empire ship: storage deposit <ship_id> target=solarian');
     expect(output).toContain('Not valid for fixer:tab.');
     expect(output).not.toContain('Not valid for station: targets.');

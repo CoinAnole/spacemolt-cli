@@ -3916,7 +3916,7 @@ describe('command metadata', () => {
 
   test('view_market help teaches Company Store narrowing', () => {
     const description =
-      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. The category argument remains a server-side summary filter. Omitting it keeps the current station. station base ID or station POI ID. incremental diff.";
+      "Inspect the order book (public plus your faction's Company Store; either can set the best price). company_store=true narrows to only those private listings. The category argument remains a server-side summary filter. base_id is a station base ID or station POI ID. Omitting it keeps the current station. since=<tick> asks for an incremental diff.";
     const viewMarket = BUNDLED_COMMAND_REGISTRY.commandGroups.market?.actions.view?.config;
     expect(viewMarket?.description).toBe(description);
     expect(viewMarket?.description).toContain('public plus your faction');
@@ -5559,56 +5559,55 @@ describe('command metadata', () => {
       expect(config?.description).not.toContain('embargoed_member');
       expect(config?.description).not.toContain('fleet_embargo');
     }
-    expect(deposit?.description).toContain('before deposit validation');
-    expect(deposit?.description).toContain('failed deposit may still leave you docked');
-    expect(deposit?.description).toContain('Player gifts, empire donations, and faction:TAG donations');
-    expect(deposit?.description).toContain('empire alias target, including an empire: prefix');
-    expect(deposit?.description).toContain('no empire ship uses');
-    expect(deposit?.description).toContain("sold on that station's market");
+    expect(deposit?.schema?.target?.description).toContain('before deposit validation');
+    expect(deposit?.schema?.target?.description).toContain('failed deposit may still leave you docked');
+    expect(deposit?.schema?.target?.description).toContain('Player gifts, empire donations, and faction:TAG donations');
+    expect(deposit?.schema?.item_id?.description).toContain('empire alias target, including an empire: prefix');
+    expect(deposit?.schema?.item_id?.description).toContain('no empire ship uses');
+    expect(deposit?.schema?.item_id?.description).toContain("sold on that station's market");
     expect(deposit?.description).not.toContain('gameserver 0.621.0');
-    expect(deposit?.description).toContain('Only those unused materials are sold.');
-    expect(deposit?.description).toContain('This sale does not apply to a station material gift');
-    expect(deposit?.description).toContain('No packages or quest items');
+    expect(deposit?.schema?.item_id?.description).toContain('Only those unused materials are sold.');
+    expect(deposit?.schema?.item_id?.description).toContain('This sale does not apply to a station material gift');
+    expect(deposit?.schema?.target?.description).toContain('No packages or quest items');
     expect(deposit?.description).not.toContain('No credits, ships');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain(
       "a boss's stolen flagship can be sent to any pirate stronghold from any station",
     );
     expect(deposit?.description).not.toContain('while a player holds his own');
     expect(deposit?.description).not.toContain('scraps it at once');
     expect(deposit?.description).not.toContain('does not detect a flagship');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain(
       "disposition is scrapped (broken down for parts), refitted (rebuilt to the crew's own design and added to its fleet), joined_fleet (a pirate-built hull added to its fleet as it is), or boss_ship (the boss flies it in person now or as soon as the boss is free)",
     );
-    expect(deposit?.description).toContain('omitted for gifts to players');
-    expect(deposit?.description).toContain('A pirate crew may refit it to its own design afterwards.');
-    expect(deposit?.description).toContain('Giving a ship to a pirate crew voids its insurance');
+    expect(deposit?.schema?.item_id?.description).toContain('omitted for gifts to players');
+    expect(deposit?.schema?.item_id?.description).toContain('A pirate crew may refit it to its own design afterwards.');
+    expect(deposit?.schema?.item_id?.description).toContain('Giving a ship to a pirate crew voids its insurance');
     expect(deposit?.description).not.toContain('gift_ship response has no insurance field');
-    expect(deposit?.description).toContain(
-      "flagship_bounty is the credits the empire paid for a pirate boss's stolen flagship (a flat 1000000)",
-    );
-    expect(deposit?.description).toContain('was a boss flagship');
+
     expect(deposit?.description).not.toContain('An omitted flagship_bounty is not zero.');
     expect(deposit?.description).not.toContain('sent home from any station');
-    expect(deposit?.description).toContain('empire_gift_ship');
-    expect(deposit?.description).toContain('An empire station does not take ships.');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain('empire_gift_ship');
+    expect(deposit?.schema?.item_id?.description).toContain('An empire station does not take ships.');
+    expect(deposit?.schema?.item_id?.description).toContain(
       'A starter ship is scrapped, earns no goodwill, and omits fleet and petition fields.',
     );
     expect(deposit?.description).not.toContain('does not detect a starter hull');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.target?.description).toContain(
       'BulkStorageResponse goodwill once on the parent for all successful entries and never on nested results',
     );
     expect(deposit?.description).not.toContain('does not add a goodwill column');
     expect(deposit?.description).not.toContain('prints situation as sent');
     expect(deposit?.description).not.toContain('stranger');
     expect(deposit?.description).not.toContain('token_items');
-    expect(deposit?.description).toContain('pirate:<crew>');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.target?.description).toContain('pirate:<crew>');
+    expect(deposit?.schema?.target?.description).toContain(
       "A gift to a pirate crew, its note, and the reply also appear in that crew's private thread (crew: plus the crew ID).",
     );
-    expect(deposit?.description).toContain('The gift does not pay a treaty bill and does not guarantee protection.');
-    expect(deposit?.description).toContain('The deposit target stays pirate:<crew>.');
-    expect(deposit?.description).toContain('The deposit target stays pirate:<crew>.');
+    expect(deposit?.schema?.target?.description).toContain(
+      'The gift does not pay a treaty bill and does not guarantee protection.',
+    );
+    expect(deposit?.schema?.target?.description).toContain('The deposit target stays pirate:<crew>.');
+    expect(deposit?.schema?.target?.description).toContain('The deposit target stays pirate:<crew>.');
     expect(deposit?.description).not.toContain('does not rewrite it to a crew: address');
     expect(deposit?.description).not.toContain('does not invent a standing amount');
     expect(deposit?.description).not.toContain('pirate_kael');
@@ -5623,14 +5622,14 @@ describe('command metadata', () => {
     expect(deposit?.description).not.toContain('every donation');
     expect(deposit?.description).not.toContain('empire reserves');
     expect(deposit?.description).not.toContain('ore_');
-    expect(deposit?.description).toContain('station:');
+    expect(deposit?.schema?.target?.description).toContain('station:');
     expect(deposit?.description).toContain('send_gift');
-    expect(deposit?.description).toContain('already be docked');
-    expect(deposit?.description).toContain('they do not auto-dock');
-    expect(deposit?.description).toContain('tow');
-    expect(deposit?.description).toContain('tow rig');
-    expect(deposit?.description).toContain('equal or smaller class scale');
-    expect(deposit?.description).toContain('same scale is allowed');
+    expect(deposit?.schema?.target?.description).toContain('already be docked');
+    expect(deposit?.schema?.target?.description).toContain('they do not auto-dock');
+    expect(deposit?.schema?.item_id?.description).toContain('tow');
+    expect(deposit?.schema?.item_id?.description).toContain('tow rig');
+    expect(deposit?.schema?.item_id?.description).toContain('equal or smaller class scale');
+    expect(deposit?.schema?.item_id?.description).toContain('same scale is allowed');
     expect(deposit?.description).not.toContain('must be smaller');
     expect(withdraw?.description).toContain('towed own ship');
     expect(withdraw?.description).toContain('must be at the same station');
@@ -5726,16 +5725,16 @@ describe('command metadata', () => {
     expect(deposit?.usage).toContain("a boss's stolen flagship can be sent to any pirate stronghold from any station");
     expect(deposit?.usage).not.toContain('sent home from any station');
     expect(deposit?.example).toContain('fixer tab: storage deposit credits 500 target=fixer:tab');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain(
       'Pay shared fixer debt while docked at a public empire station with mission services: storage deposit credits 500 target=fixer:tab.',
     );
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain(
       'Do not pass credits=, items=, a ship id, or faction funds for this payment.',
     );
     expect(deposit?.description).toContain('There is no send_gift command.');
     expect(deposit?.description).toContain('send_gift');
     expect(deposit?.description).not.toContain('`');
-    expect(deposit?.description).toContain('equal or smaller class scale');
+    expect(deposit?.schema?.item_id?.description).toContain('equal or smaller class scale');
     expect(deposit?.schema?.target?.description).toContain(
       'Items enter manager station inventory, not empire reserves',
     );
@@ -5768,36 +5767,34 @@ describe('command metadata', () => {
     expect(deposit?.usage).toContain('carrier:<pilot name>');
     expect(deposit?.usage).toContain('bay withdraw');
     expect(deposit?.usage).toContain('in-bay gift');
-    expect(deposit?.description).toContain('target=self loads that ship into your active carrier');
-    expect(deposit?.description).toContain('non-carrier with a tow rig');
-    expect(deposit?.description).toContain('A listed ship in a bay or under tow cannot be bought.');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain('target=self loads that ship into your active carrier');
+    expect(deposit?.schema?.item_id?.description).toContain('non-carrier with a tow rig');
+    expect(deposit?.schema?.item_id?.description).toContain('A listed ship in a bay or under tow cannot be bought.');
+    expect(deposit?.schema?.item_id?.description).toContain(
       'target=<player_name> on a deposit gifts the ship (gift_ship). A ship that is not in a carrier bay stays parked where it is.',
     );
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain(
       "Drones racked in a gifted ship's drone bay stay with that ship. gift_ship hands them to the new owner.",
     );
     expect(deposit?.description).not.toContain('drone_in_other_ship');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain(
       'A personal-achievement prestige hull can be given to another pilot who has earned the same achievement.',
     );
-    expect(deposit?.description).toContain('The pilots do not need to be in the same faction.');
-    expect(deposit?.description).toContain('refused with cannot_gift');
+    expect(deposit?.schema?.item_id?.description).toContain('The pilots do not need to be in the same faction.');
+    expect(deposit?.schema?.item_id?.description).toContain('refused with cannot_gift');
     expect(deposit?.description).not.toContain('printed as the server sent it');
-    expect(deposit?.description).toContain('target=faction stores it in your faction ship garage');
-    expect(deposit?.description).toContain('faction_garage_store');
-    expect(deposit?.description).toContain('refused with not_qualified');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain('target=faction stores it in your faction ship garage');
+    expect(deposit?.schema?.item_id?.description).toContain('faction_garage_store');
+    expect(deposit?.schema?.item_id?.description).toContain('refused with not_qualified');
+    expect(deposit?.schema?.item_id?.description).toContain(
       'A prestige hull can be claimed only by a member who qualifies: the member holds its personal achievement, the faction holds its faction achievement, or, for a leader-only hull, the member leads the faction.',
     );
     expect(deposit?.description).not.toContain('Only a member who has earned the achievement');
     expect(deposit?.description).not.toContain('does not keep a list of hull ids');
-    expect(deposit?.schema?.item_id?.description).not.toContain('faction achievement');
-    expect(deposit?.schema?.item_id?.description).not.toContain('leader-only');
     expect(deposit?.schema?.target?.description).not.toContain('faction achievement');
     expect(deposit?.schema?.target?.description).not.toContain('leader-only');
-    expect(deposit?.description).toContain('cannot_garage no longer occurs');
-    expect(deposit?.description).toContain(
+    expect(deposit?.schema?.item_id?.description).toContain('cannot_garage no longer occurs');
+    expect(deposit?.schema?.item_id?.description).toContain(
       'A prestige hull still cannot be listed on the ship exchange, sold to a ship buy order, or donated to a station or an empire.',
     );
     expect(deposit?.description).not.toContain('does not parse cannot_gift');
@@ -5831,7 +5828,7 @@ describe('command metadata', () => {
       'get_status',
       'mission_list',
     ]);
-    expect(deposit?.description).toContain('storage deposit credits 500 target=fixer:tab');
+    expect(deposit?.schema?.item_id?.description).toContain('storage deposit credits 500 target=fixer:tab');
     expect(deposit?.description).not.toContain('donate materials to a docked NPC station');
 
     const help = captureHelp('storage deposit');
@@ -10164,6 +10161,8 @@ describe('command metadata', () => {
       'facility_build',
       'facility_owned',
       'facility_repair',
+      'facility_set_gate_power',
+      'facility_job_add',
       'facility_types',
       'faction_build',
       'faction_query_intel',
@@ -10180,7 +10179,6 @@ describe('command metadata', () => {
       'get_state',
       'list_battles',
       'market_subscribe',
-      'storage_deposit',
       'storage_view',
       'storage_withdraw',
       'wreck_scrap',

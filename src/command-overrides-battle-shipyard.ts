@@ -204,7 +204,7 @@ export const BATTLE_SHIPYARD_COMMAND_OVERRIDES: Record<string, CommandOverride> 
     usage:
       '[status=all|active|completed] [category=pvp|pirate|police|wildlife|pve|npc|arena] [search=name] [system=id-or-name] [station=true/false] [captured=true/false] [limit=N] [offset=N]',
     description:
-      'Do not send all unless you passed it. POST /api/v2/spacemolt_battle/list. This is not list_battles. It is not a station id. no status, no station. GET /api/battles. including false. Login required. sent as given',
+      'List logged-in galaxy battles. Login required. POST /api/v2/spacemolt_battle/list. This is not list_battles. list_battles is GET /api/battles: no status, no station. Do not send all unless you passed it. station is a boolean. true means only battles a station fought in. It is not a station id. captured is sent as given, including false.',
     example:
       'spacemolt battle list; spacemolt battle list status=active category=pvp; spacemolt battle list captured=false station=true; spacemolt battle list system=Sol limit=200 offset=20; spacemolt battle list search=Probe category=wildlife',
     seeAlso: ['list_battles', 'get_battle_summary', 'get_battle_log'],
