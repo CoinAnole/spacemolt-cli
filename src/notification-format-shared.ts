@@ -12,6 +12,7 @@ import {
 } from './error-details.ts';
 import { NON_COMPLETION_ACTION_RESULT_COMMANDS, normalizeActionResultCommand } from './notification-events.ts';
 import {
+  appendFact,
   applyVerboseExtras,
   attachSite,
   autoDockDetails,
@@ -20,6 +21,7 @@ import {
   damageLabel,
   detailPreview,
   exactIntegerDigits,
+  factAlreadyShown,
   finiteNumber,
   firstLine,
   firstSafeScalar,
@@ -29,7 +31,6 @@ import {
   formatOfflineCollapsedText,
   formatShipCountsLine,
   GENERIC_SCALAR_KEYS,
-  headlineAlreadyHasCount,
   headlinePreview,
   INVENTORY_NEST_KEYS,
   isRecord,
@@ -851,7 +852,9 @@ function battlePoiDetail(data: Record<string, unknown>, headline: string): strin
   const poiId = nonEmptyString(data.poi_id);
   if (poiId === undefined) return undefined;
   const line = `POI: ${poiId}`;
-  return headline.includes(line) ? undefined : line;
+  const details: string[] = [];
+  appendFact(headline, details, line);
+  return details[0];
 }
 
 function previewBattleStarted(
@@ -1077,8 +1080,8 @@ function previewArenaObjective(
     objectiveLabel,
   });
 
-  if (messageLine && messageLine !== token && !headline.includes(messageLine) && !details.includes(messageLine)) {
-    details.push(messageLine);
+  if (messageLine && messageLine !== token && !details.includes(messageLine)) {
+    appendFact(headline, details, messageLine);
   }
 
   return details.length > 0
@@ -1112,8 +1115,8 @@ function previewBattleEnded(
     const winningSide = Number(data.winning_side);
     if (finiteNumber(winningSide) === -1) details.push('no winning side');
   }
-  if (reasonToken && messageLine && messageLine !== reasonToken && !headline.includes(messageLine)) {
-    details.push(messageLine);
+  if (reasonToken && messageLine && messageLine !== reasonToken) {
+    appendFact(headline, details, messageLine);
   }
 
   return details.length > 0
@@ -1283,8 +1286,8 @@ function previewPrizeUpdate(
 
   const message = safeScalar(data.message);
   const messageLine = message !== undefined ? firstLine(String(message)) : '';
-  if (details.length > 0 && messageLine && messageLine !== headline && !headline.includes(messageLine)) {
-    details.push(messageLine);
+  if (details.length > 0 && messageLine && messageLine !== headline) {
+    appendFact(headline, details, messageLine);
   }
 
   return {
@@ -1811,31 +1814,18 @@ function previewFactionMobileBaseUpdate(
 
   if (base !== undefined) {
     const baseId = nonEmptyString(base.base_id);
-    if (name !== undefined && baseId !== undefined) {
-      const line = `${name} (${baseId})`;
-      if (!headline.includes(line)) details.push(line);
-    }
+    if (name !== undefined && baseId !== undefined) appendFact(headline, details, `${name} (${baseId})`);
     const state = isRecord(base.mobile_base) ? base.mobile_base : undefined;
     const lifecycle = state !== undefined ? nonEmptyString(state.lifecycle) : undefined;
-    if (lifecycle !== undefined) {
-      const line = `lifecycle ${lifecycle}`;
-      if (!headline.includes(line)) details.push(line);
-    }
+    if (lifecycle !== undefined) appendFact(headline, details, `lifecycle ${lifecycle}`);
     const systemId = nonEmptyString(base.system_id);
-    if (systemId !== undefined) {
-      const line = `in ${systemId}`;
-      if (!headline.includes(line)) details.push(line);
-    }
+    if (systemId !== undefined) appendFact(headline, details, `in ${systemId}`);
     const origin = state !== undefined && isRecord(state.origin) ? state.origin : undefined;
     const originSystem = origin !== undefined ? nonEmptyString(origin.system_id) : undefined;
-    if (originSystem !== undefined) {
-      const line = `from ${originSystem}`;
-      if (!headline.includes(line)) details.push(line);
-    }
-    if (base.wrecked === true && !headline.includes('wrecked')) details.push('wrecked');
+    if (originSystem !== undefined) appendFact(headline, details, `from ${originSystem}`);
+    if (base.wrecked === true) appendFact(headline, details, 'wrecked');
     if (state !== undefined && 'refundable_item_escrow' in state) {
-      const line = mobileBaseEscrowDetail(state.refundable_item_escrow);
-      if (line !== undefined && !headline.includes(line)) details.push(line);
+      appendFact(headline, details, mobileBaseEscrowDetail(state.refundable_item_escrow));
     }
   }
 
@@ -1875,8 +1865,8 @@ function previewServerRestartWarning(
   }
 
   const details: string[] = [];
-  if (messageLine && messageLine !== headline && !headline.includes(messageLine)) {
-    details.push(messageLine);
+  if (messageLine && messageLine !== headline) {
+    appendFact(headline, details, messageLine);
   }
 
   return {
@@ -2718,7 +2708,7 @@ function transitDestinationDetail(headline: string, data: Record<string, unknown
   const id = transitDestinationId(data);
   const name = previewId(data.destination_name);
   if (name === undefined) {
-    if (id !== undefined && !headline.includes(id)) return `→ ${id}`;
+    if (id !== undefined && !factAlreadyShown(headline, id)) return `→ ${id}`;
     return undefined;
   }
   const nameShown = textHasFact(headline, name);
@@ -2831,7 +2821,7 @@ function previewOk(
       } else {
         const destination = transitDestinationDetail(headline, data);
         if (destination !== undefined) details.push(destination);
-        if (arrival !== undefined && !headline.includes(String(arrival))) {
+        if (arrival !== undefined && !factAlreadyShown(headline, String(arrival))) {
           details.push(`arrival tick ${arrival}`);
         }
       }
@@ -2858,17 +2848,17 @@ function previewOk(
         headline = action ? String(safeScalar(data.action)) : 'OK';
       }
       const identity = fleetDockIdentity(data);
-      if (identity && !headline.includes(identity)) details.push(identity);
+      appendFact(headline, details, identity);
       if (action === 'travel' || action === 'jump') {
         const destination = transitDestinationDetail(headline, data);
         if (destination !== undefined) details.push(destination);
         if (action === 'jump') {
           const fuel = formatFiniteNumberAsSent(data.fuel);
-          if (fuel !== undefined && !headline.includes(`fuel ${fuel}`)) details.push(`fuel ${fuel}`);
+          if (fuel !== undefined) appendFact(headline, details, `fuel ${fuel}`);
         }
       } else {
         const destination = safeScalar(data.destination);
-        if (destination !== undefined && !headline.includes(String(destination))) {
+        if (destination !== undefined && !factAlreadyShown(headline, String(destination))) {
           details.push(`→ ${destination}`);
         }
       }
@@ -2903,9 +2893,9 @@ function previewFleet(
 
   const details: string[] = [];
   const leader = safeScalar(data.new_leader);
-  if (leader !== undefined && !headline.includes(String(leader))) details.push(`leader ${leader}`);
+  if (leader !== undefined && !factAlreadyShown(headline, String(leader))) details.push(`leader ${leader}`);
   const member = safeScalar(data.player_name);
-  if (member !== undefined && !headline.includes(String(member))) details.push(String(member));
+  if (member !== undefined) appendFact(headline, details, String(member));
 
   return details.length
     ? detailPreview('FLEET', headline, details, options)
@@ -3000,28 +2990,16 @@ function previewFacilityRentWarning(
   const headline = messageLine || (base ? `Rent overdue at ${base}` : 'Rent overdue');
 
   const details: string[] = [];
-  if (base !== undefined && !headline.includes(base)) details.push(base);
+  appendFact(headline, details, base);
   const factionId = nonEmptyString(data.faction_id);
-  if (factionId !== undefined) {
-    const line = `faction ${factionId}`;
-    if (!headline.includes(line)) details.push(line);
-  }
+  if (factionId !== undefined) appendFact(headline, details, `faction ${factionId}`);
   const owed = formatCreditsAmount(data.credits_owed);
-  if (owed !== undefined) {
-    const line = `${owed} owed`;
-    if (!headline.includes(line)) details.push(line);
-  }
+  if (owed !== undefined) appendFact(headline, details, `${owed} owed`);
   // Finite number or bigint, including 0. Grace is not printed. "260 cycles missed" is not "0 cycles missed".
   const missed = formatIntegerText(data.missed_cycles);
-  if (missed !== undefined) {
-    const line = `${missed} cycles missed`;
-    if (!headlineAlreadyHasCount(headline, line)) details.push(line);
-  }
+  if (missed !== undefined) appendFact(headline, details, `${missed} cycles missed`, 'count-prefix');
   const behind = positiveFinite(data.facilities_behind);
-  if (behind !== undefined) {
-    const line = `${behind} facilities behind`;
-    if (!headline.includes(line)) details.push(line);
-  }
+  if (behind !== undefined) appendFact(headline, details, `${behind} facilities behind`);
 
   const preview = details.length
     ? detailPreview('RENT', headline, details, options)
@@ -3040,14 +3018,10 @@ function previewFacilityReclaimed(
   const headline = messageLine || (base ? `Facilities repossessed at ${base}` : 'Facilities repossessed');
 
   const details: string[] = [];
-  if (base !== undefined && !headline.includes(base)) details.push(base);
+  appendFact(headline, details, base);
   const factionId = nonEmptyString(data.faction_id);
-  if (factionId !== undefined) {
-    const line = `faction ${factionId}`;
-    if (!headline.includes(line)) details.push(line);
-  }
-  const digest = formatRepossessedDigest(data.facilities);
-  if (digest !== undefined && !headline.includes(digest)) details.push(digest);
+  if (factionId !== undefined) appendFact(headline, details, `faction ${factionId}`);
+  appendFact(headline, details, formatRepossessedDigest(data.facilities));
 
   const preview = details.length
     ? detailPreview('FACILITY', headline, details, options)
@@ -3070,10 +3044,7 @@ function previewStationRepaired(
 
   const details: string[] = [];
   const systemId = nonEmptyString(data.system_id);
-  if (systemId !== undefined) {
-    const line = `in ${systemId}`;
-    if (!headline.includes(line)) details.push(line);
-  }
+  if (systemId !== undefined) appendFact(headline, details, `in ${systemId}`);
 
   const preview = details.length
     ? detailPreview('STATION', headline, details, options)
@@ -3092,14 +3063,11 @@ function previewRanchPoached(
 
   const details: string[] = [];
   const herdLeft = finiteNumber(data.herd_left);
-  if (herdLeft !== undefined) {
-    const line = `herd left ${herdLeft}`;
-    if (!headline.includes(line)) details.push(line);
-  }
+  if (herdLeft !== undefined) appendFact(headline, details, `herd left ${herdLeft}`);
   const poi = formatNameId(nonEmptyString(data.poi_name), nonEmptyString(data.poi_id));
   const systemId = nonEmptyString(data.system_id);
   const location = poi !== undefined && systemId !== undefined ? `${poi}, ${systemId}` : (poi ?? systemId);
-  if (location !== undefined && !headline.includes(location)) details.push(location);
+  appendFact(headline, details, location);
 
   const preview = details.length
     ? detailPreview('RANCH', headline, details, options)
@@ -3152,6 +3120,20 @@ function previewLocationUpdate(
     : headlinePreview('LOCATION', headline, options);
 }
 
+function dropWhenPresent(
+  raw: string,
+  detail: string,
+  budget: number,
+): { headline: string; details: string[]; kept?: string } {
+  const maxHeadline = budget - 2 - detail.length;
+  if (maxHeadline <= 1) {
+    return { headline: truncateToBudget(detail, budget), details: [detail] };
+  }
+  const kept = truncateToBudget(raw, maxHeadline);
+  if (kept.includes(detail)) return { headline: raw, details: [] };
+  return { headline: kept, details: [detail], kept };
+}
+
 function previewPathfinderStorm(
   data: Record<string, unknown>,
   _notification: NormalizedNotification,
@@ -3181,26 +3163,18 @@ function previewPathfinderStorm(
 
   if (candidate === undefined || options.maxDetails <= 0) return previewFor(raw, []);
 
-  const budget = options.maxLineLength;
-  const sep = '; ';
-  if (candidate.length > TABLE_DETAIL_FOLD_LIMIT || candidate.length > budget) return previewFor(raw, [candidate]);
+  if (candidate.length > TABLE_DETAIL_FOLD_LIMIT || candidate.length > options.maxLineLength) {
+    return previewFor(raw, [candidate]);
+  }
 
-  const budgetDetail = (detail: string): { headline: string; details: string[]; kept?: string } => {
-    const maxHeadline = budget - sep.length - detail.length;
-    if (maxHeadline <= 1) return { headline: truncateToBudget(detail, budget), details: [detail] };
-    const kept = truncateToBudget(raw, maxHeadline);
-    if (kept.includes(detail)) return { headline: raw, details: [] };
-    return { headline: kept, details: [detail], kept };
-  };
-
-  let fitted = budgetDetail(candidate);
+  let fitted = dropWhenPresent(raw, candidate, options.maxLineLength);
   if (
     fitted.kept !== undefined &&
     deflected === true &&
     fitted.kept.includes('Deflected: true') &&
     !fitted.kept.includes(useGetLocation)
   ) {
-    fitted = budgetDetail(useGetLocation);
+    fitted = dropWhenPresent(raw, useGetLocation, options.maxLineLength);
   }
   return previewFor(fitted.headline, fitted.details);
 }
@@ -3230,14 +3204,11 @@ function previewHoldUpdate(
   if (headline === 'Hold update' && message !== undefined) headline = firstLine(message);
 
   const details: string[] = [];
-  if (message !== undefined && !headline.includes(message)) details.push(firstLine(message));
+  if (message !== undefined && !factAlreadyShown(headline, message)) details.push(firstLine(message));
   const tradeId = nonEmptyString(data.trade_id);
-  if (tradeId !== undefined && !headline.includes(tradeId)) details.push(`trade ${tradeId}`);
+  if (tradeId !== undefined && !factAlreadyShown(headline, tradeId)) details.push(`trade ${tradeId}`);
   const startTick = formatIntegerText(data.start_tick);
-  if (startTick !== undefined) {
-    const line = `start tick ${startTick}`;
-    if (!headline.includes(line)) details.push(line);
-  }
+  if (startTick !== undefined) appendFact(headline, details, `start tick ${startTick}`);
 
   const preview = details.length
     ? detailPreview('HOLD', headline, details, options)
@@ -3333,14 +3304,10 @@ function previewBattleAlert(
 
   const details: string[] = [];
   const battleId = nonEmptyString(data.battle_id);
-  if (battleId !== undefined) {
-    const line = `ID: ${battleId}`;
-    if (!headline.includes(line)) details.push(line);
-  }
+  if (battleId !== undefined) appendFact(headline, details, `ID: ${battleId}`);
   const poi = battlePoiDetail(data, headline);
   if (poi !== undefined) details.push(poi);
-  const sidesDigest = formatBattleSidesDigest(data.sides);
-  if (sidesDigest !== undefined && !headline.includes(sidesDigest)) details.push(sidesDigest);
+  appendFact(headline, details, formatBattleSidesDigest(data.sides));
 
   const preview = details.length
     ? detailPreview('BATTLE', headline, details, options)
@@ -3359,13 +3326,9 @@ function previewDroneScan(
 
   const details: string[] = [];
   if (poiId !== undefined || droneId !== undefined || Array.isArray(data.players)) {
-    const digest = formatPlayerScanDigest(data.players);
-    if (!headline.includes(digest)) details.push(digest);
+    appendFact(headline, details, formatPlayerScanDigest(data.players));
   }
-  if (droneId !== undefined) {
-    const line = `Use: drone get drone_id=${droneId}`;
-    if (!headline.includes(line)) details.push(line);
-  }
+  if (droneId !== undefined) appendFact(headline, details, `Use: drone get drone_id=${droneId}`);
 
   const preview = details.length
     ? detailPreview('DRONE', headline, details, options)
@@ -3397,14 +3360,8 @@ function previewDroneSurvey(
     Array.isArray(data.resources);
 
   const details: string[] = [];
-  if (hasSurveyFrame) {
-    const digest = formatSurveyResourceDigest(data.resources);
-    if (!headline.includes(digest)) details.push(digest);
-  }
-  if (droneId !== undefined) {
-    const line = `Use: drone get drone_id=${droneId}`;
-    if (!headline.includes(line)) details.push(line);
-  }
+  if (hasSurveyFrame) appendFact(headline, details, formatSurveyResourceDigest(data.resources));
+  if (droneId !== undefined) appendFact(headline, details, `Use: drone get drone_id=${droneId}`);
 
   const preview = details.length
     ? detailPreview('DRONE', headline, details, options)
@@ -3461,24 +3418,24 @@ function previewPersonnelUpdate(
   const headline = personnelActionHeadline(action, source);
 
   const details: string[] = [];
-  const counts = personnelCountLine(action, data);
-  if (counts !== undefined && !headline.includes(counts)) details.push(counts);
+  appendFact(headline, details, personnelCountLine(action, data));
 
   const personnel = isRecord(data.personnel) ? data.personnel : undefined;
   if (personnel) {
-    const crew = personnelComplementLine('crew', personnel.fit_crew, data.crew_capacity, personnel.injured_crew);
-    if (crew !== undefined && !headline.includes(crew)) details.push(crew);
-    const marines = personnelComplementLine(
-      'marines',
-      personnel.fit_marines,
-      data.marine_capacity,
-      personnel.injured_marines,
+    appendFact(
+      headline,
+      details,
+      personnelComplementLine('crew', personnel.fit_crew, data.crew_capacity, personnel.injured_crew),
     );
-    if (marines !== undefined && !headline.includes(marines)) details.push(marines);
+    appendFact(
+      headline,
+      details,
+      personnelComplementLine('marines', personnel.fit_marines, data.marine_capacity, personnel.injured_marines),
+    );
   }
 
   const shipId = nonEmptyString(data.ship_id);
-  if (details.length === 0 && shipId !== undefined && !headline.includes(shipId)) {
+  if (details.length === 0 && shipId !== undefined && !factAlreadyShown(headline, shipId)) {
     details.push(`ship ${shipId}`);
   }
 
@@ -3515,12 +3472,8 @@ function previewAchievementUnlocked(
       if (id !== undefined) details.push(`id ${id}`);
     }
     const points = finiteNumber(item.points);
-    if (points !== undefined) {
-      const line = `${points} pts`;
-      if (!headline.includes(line)) details.push(line);
-    }
-    const category = nonEmptyString(item.category);
-    if (category !== undefined && !headline.includes(category)) details.push(category);
+    if (points !== undefined) appendFact(headline, details, `${points} pts`);
+    appendFact(headline, details, nonEmptyString(item.category));
   } else {
     headline = faction ? `${items.length} faction achievements unlocked` : `${items.length} achievements unlocked`;
     const names: string[] = [];
@@ -3531,13 +3484,12 @@ function previewAchievementUnlocked(
     if (names.length) {
       const shown = names.slice(0, 3).join(', ');
       const extra = names.length > 3 ? `, +${names.length - 3} more` : '';
-      const line = `${shown}${extra}`;
-      if (!headline.includes(line)) details.push(line);
+      appendFact(headline, details, `${shown}${extra}`);
     }
   }
 
   const useLine = faction ? 'Use: get_faction_achievements' : 'Use: get_achievements';
-  if (!headline.includes(useLine)) details.push(useLine);
+  appendFact(headline, details, useLine);
 
   const preview = details.length
     ? detailPreview('ACHIEVEMENT', headline, details, options)

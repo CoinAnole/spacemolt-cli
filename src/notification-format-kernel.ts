@@ -451,6 +451,23 @@ export function headlineAlreadyHasCount(headline: string, line: string): boolean
   return false;
 }
 
+export type FactMatch = 'token' | 'count-prefix';
+
+export function factAlreadyShown(text: string, fact: string, match: FactMatch = 'token'): boolean {
+  return match === 'count-prefix' ? headlineAlreadyHasCount(text, fact) : textHasFact(text, fact);
+}
+
+export function appendFact(
+  headline: string,
+  details: string[],
+  fact: string | undefined,
+  match: FactMatch = 'token',
+): void {
+  if (fact === undefined || fact.length === 0) return;
+  if (factAlreadyShown(headline, fact, match)) return;
+  details.push(fact);
+}
+
 /** Ellipsize from the end. Same glyph as truncate() (`…`), but with an explicit budget. */
 export function truncateToBudget(value: string, max: number): string {
   if (max <= 0) return '';
