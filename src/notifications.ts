@@ -36,7 +36,7 @@ function previewTagColor(tag: string, c: NotificationColors): string {
   }
   const named = TAG_COLORS[tag];
   if (named !== undefined) return paint(named, c);
-  // Unknown tags and the NOTIFICATION catch stay magenta.
+  // The fallback covers the generic ladder and the NOTIFICATION catch.
   return c.magenta;
 }
 

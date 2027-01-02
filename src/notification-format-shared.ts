@@ -2094,21 +2094,8 @@ for (const handlers of [
 }
 
 // Same tag with the same color is kept. A disagreement throws at load.
-function mergeTagColors(maps: readonly Readonly<Record<string, TagColor>>[]): Readonly<Record<string, TagColor>> {
-  const merged: Record<string, TagColor> = {};
-  for (const map of maps) {
-    for (const [tag, color] of Object.entries(map)) {
-      const existing = merged[tag];
-      if (existing !== undefined && existing !== color) {
-        throw new Error(`conflicting tag color: ${tag}`);
-      }
-      merged[tag] = color;
-    }
-  }
-  return merged;
-}
-
-export const TAG_COLORS: Readonly<Record<string, TagColor>> = mergeTagColors([
+const tagColors: Record<string, TagColor> = {};
+for (const map of [
   marketTagColors,
   combatTagColors,
   socialTagColors,
@@ -2119,7 +2106,17 @@ export const TAG_COLORS: Readonly<Record<string, TagColor>> = mergeTagColors([
   droneTagColors,
   hazardTagColors,
   remainderTagColors,
-]);
+]) {
+  for (const [tag, color] of Object.entries(map)) {
+    const existing = tagColors[tag];
+    if (existing !== undefined && existing !== color) {
+      throw new Error(`conflicting tag color: ${tag}`);
+    }
+    tagColors[tag] = color;
+  }
+}
+
+export const TAG_COLORS: Readonly<Record<string, TagColor>> = tagColors;
 
 export const TAG_PREFIXES: readonly { prefix: string; color: TagColor }[] = socialTagPrefixes;
 
